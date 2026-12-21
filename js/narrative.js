@@ -560,7 +560,7 @@ const NarrativeEngine = (() => {
 
     return {
       title: `${receiverPregnant && !anyFirstNight ? "孕期溫存 · 輕憐蜜愛" : sc.title} · ${p.name} × ${npc.name}`,
-      cg: CG_BANNERS.chamber,
+      cg: sceneKey === "spring" ? CG_BANNERS.spring : CG_BANNERS.chamber,
       paragraphs
     };
   }
@@ -673,12 +673,12 @@ const NarrativeEngine = (() => {
     };
   }
 
-  // 148 rich balanced interactive events: 18 chaotic-era + 14 street-life + 76 House-of-Legacy + 40 romance & desire events (incl. 10 post-marriage & 10 sensual desire)
+  // 158 rich balanced interactive events: 18 chaotic-era + 14 street-life + 76 House-of-Legacy + 50 romance, marriage & passion events
   // Orchestrated by an equilibrium director (fortuneMeter + max-2 streak guard) so fortune never stays permanently lucky or unlucky.
   function generateRandomEvent(state, categoryFilter = null) {
     const p = state.player;
     const pref = PREFECTURES.find(x => x.id === state.currentPrefId) || PREFECTURES[1];
-    const guardBoost = (state.guards || 0) * 4 + state.npcs.filter(n => n.isRetainer && n.alive && n.retainerDuty === "guard_captain").length * 8;
+    const guardBoost = (state.guards || 0) * 4 + (state.escortLevel || 0) * 6 + state.npcs.filter(n => n.isRetainer && n.alive && n.retainerDuty === "guard_captain").length * 8;
     const luckyBoost = (p.gifts || []).includes("吉星高照") ? 6 : 0;
     const combatProb = Math.min(95, Math.max(35, Math.round(38 + p.stats.mar * 0.52 + (state.mansion.gate_wall || 0) * 4 + guardBoost + luckyBoost)));
     const witProb = Math.min(95, Math.max(38, Math.round(40 + (p.stats.lit + p.stats.sch) * 0.36 + luckyBoost)));
@@ -697,6 +697,7 @@ const NarrativeEngine = (() => {
     const secondPartner = spousePool[1] || null;
     const desireTarget = (state.modeId === "pure_love" && mainPartner) ? mainPartner : (mainPartner || topRom);
     const secondDesire = secondPartner || romPool.find(n => desireTarget && n.id !== desireTarget.id) || secondRom;
+    const outsideRom = romPool.find(n => !n.isSpouse && !n.isSideConsort) || null;
     const aliveKid = state.children.find(c => c.alive) || null;
 
     const chaosEvents = [
@@ -2308,7 +2309,7 @@ const NarrativeEngine = (() => {
         id: "evt_mar_autumn_retreat", category: "romance", tone: "blessing",
         reqCond: () => spousePool.length >= 1,
         title: "秋山紅葉別院 · 婚後二度蜜月",
-        cg: CG_BANNERS.chamber,
+        cg: CG_BANNERS.spring,
         desc: `霜降楓紅，「${mainPartner ? mainPartner.name : "伴侶"}」早已悄悄備妥城郊溫泉別院的車馬與行李，笑吟吟遞來鎏金手爐邀你拋開三日案牘，躲進紅葉溫泉山谷重溫新婚蜜意。`,
         choices: [
           { title: "【溫泉霧暖耳鬢廝磨纏綿】於山莊湯池洗盡風塵，兩人濃情似火", meta: "100% 免費 · 伴侶好感 +26、默契 +14、情動 +18、和睦 +14、健康 +8", prob: 100, action: "evt_mar_ret_spring" },
@@ -2357,7 +2358,7 @@ const NarrativeEngine = (() => {
         id: "evt_des_spring_encounter", category: "romance", tone: "tradeoff",
         reqCond: () => romPool.length >= 1,
         title: "山莊野泉霧氣 · 屏風後撞見寬衣沐浴",
-        cg: CG_BANNERS.chamber,
+        cg: CG_BANNERS.spring,
         desc: `暮色霧氣繚繞城郊山莊湯池，你循暖香繞過漆金屏風，竟迎面撞見「${desireTarget ? desireTarget.name : "心上人"}」正赤裸雙肩倚在白玉池壁沐浴！水珠順著清瘦鎖骨滑落，四目驟然相撞，池水晃得滿室旖旎。`,
         choices: [
           { title: "【借霧色含笑寬衣共浴溫存】輕鎖木門步入暖池相擁纏吻，共浴溫湯", meta: `勝算 ${chaProb}% · 免費 · 成功對方好感 +22、默契 +10、情動 +18、春心 +18、健康 +6；羞窘避讓清譽 -4`, prob: chaProb, action: "evt_des_spr_join" },
@@ -2434,6 +2435,125 @@ const NarrativeEngine = (() => {
           { title: "【當場換上紅紗倚懷勾人心魄】笑解外衫換上薄透紅綾，令伴侶看得呼吸驟停", meta: "100% 免費 · 伴侶好感 +26、默契 +14、情動 +22、春心 +20、和睦 +14、情意 +16", prob: 100, action: "evt_des_slk_wear" },
           { title: "【親替羞紅伴侶繫上紅綾金鈴】溫柔哄著為枕邊人試穿新衣，紅燭下細細溫存", meta: "100% 免費 · 伴侶好感 +24、默契 +12、情動 +20、春心 +18、和睦 +16、魅力 +2", prob: 100, action: "evt_des_slk_tease" },
           { title: "【珍藏朱漆匣中對酌桂花蜜酒】吻過伴侶泛紅眼尾將新衣妥藏，並肩小酌訴深情", meta: "100% 免費 · 伴侶好感 +20、和睦 +18、健康 +8、心情 +16、情意 +12", prob: 100, action: "evt_des_slk_treasure" }
+        ]
+      },
+      // 10 Balanced Passion, Flirtation, Abduction-Crisis & Pre/Post-Marriage Events (4 crisis + 3 tradeoff + 3 blessing)
+      {
+        id: "evt_pas_bandit_abduct", category: "romance", tone: "crisis",
+        title: "荒道劫輿 · 悍匪垂涎異瞳美色企圖強擄",
+        cg: CG_BANNERS.war,
+        desc: `車馬行經${pref.name}城郊荒道，數名持刀山匪忽自密林躍出攔住去路！匪首見你生就雙色異瞳絕世容顏，頓時目露貪婪淫邪，狂笑著喝令手下扯繩套人，企圖將你強擄回山寨充作壓寨玩物！`,
+        choices: [
+          { title: "【拔劍血戰斬繩反殺突圍】冷眸一凜親率護衛與暗衛殺出重圍", meta: `勝算 ${combatProb}% · 免費 · 成功武藝 +3、聲望 +55、繳獲銀兩 +140、偶得血仇線索；負傷脫身健康 -14`, prob: combatProb, action: "evt_pas_abd_fight" },
+          { title: "【佯作柔弱暗藏金針迷香反制】以美色誘匪首近身再驟然下藥點穴脫困", meta: `勝算 ${witProb}% · 免費 · 成功計謀 +3、艷名 +4、聲望 +45、春心 +8；驚險逃脫健康 -10、體力 -15`, prob: witProb, action: "evt_pas_abd_wit" },
+          { title: "【放響箭急召知己／玄影馳援】發出密訊呼救或棄銀設餌脫險", meta: "100% 脫險 · 有正側室／關注知己時觸發英雄救美深情擁護（好感 +24、情動 +16、春心 +14）；無援則棄銀或耗體力脫身", prob: 100, action: "evt_pas_abd_rescue" }
+        ]
+      },
+      {
+        id: "evt_pas_noble_harass", category: "romance", tone: "crisis",
+        title: "長街調戲 · 豪門紈絝攔路輕薄挑釁",
+        cg: CG_BANNERS.market,
+        desc: `上燈時分漫步${pref.name}繁華夜市，一名滿身酒氣的豪門紈絝搖著泥金折扇攔住去路，竟大膽伸扇企圖輕挑你下頷，語帶輕佻調戲欲強拉你入畫舫雅間陪飲，引得長街行人紛紛側目！`,
+        choices: [
+          { title: "【反腕點穴當街掌摑立威】冷笑扣住對方手腕反抽一記響亮耳光斥退狂徒", meta: `勝算 ${duelProb}% · 免費 · 成功聲望 +45、清譽 +8、艷名 +4、心情 +12；推搡略損健康 -8、聲望 -12`, prob: duelProb, action: "evt_pas_har_slap" },
+          { title: "【眼波流轉笑語反撩榨銀賠罪】故作嬌媚幾句暗諷令紈絝魂不守舍自掏重銀", meta: `勝算 ${chaProb}% · 免費 · 成功反賺銀兩 +120、艷名 +6、春心 +10、計謀 +2；惹閒話清譽 -6、心情 -6`, prob: chaProb, action: "evt_pas_har_tease" },
+          { title: "【擲銀召護院與巡街衙差拿人】花銀 60 兩令衙差將登徒子押赴公堂震懾全街", meta: "耗銀 60 · 100% 體面完勝 · 聲望 +30、清譽 +6、定力 +6", prob: 100, costSilver: 60, action: "evt_pas_har_guard" }
+        ]
+      },
+      {
+        id: "evt_pas_forced_banquet", category: "romance", tone: "crisis",
+        reqCond: () => state.resources.reputation >= 80,
+        title: "權貴夜帖強邀 · 假宴逼婚鎖門試探",
+        cg: CG_BANNERS.court,
+        desc: `${pref.name}一名手握實權的倨傲權貴遣甲士送來夜宴帖子，名曰商議商路，入席後卻屏退侍從鎖上軒門，借酒端詳你絕世容顏，竟威逼利誘欲將你強行留宿內院迫作外室禁臠！`,
+        choices: [
+          { title: "【佯醉套話反握其貪墨把柄】假意應承周旋灌酒，反手握住死穴逼其開門賠禮", meta: `勝算 ${witProb}% · 免費 · 成功計謀 +3、權勢 +10、聲望 +50、忌憚 -4；僵持脫身耗體力 -20、心情 -10`, prob: witProb, action: "evt_pas_frc_outwit" },
+          { title: "【亮出匕首與族誓破窗突圍】寧為玉碎不作瓦全，寒刃橫頸震懾宵小殺出別院", meta: `勝算 ${combatProb}% · 免費 · 成功武藝 +2、定力 +10、聲望 +55；衝撞負傷健康 -12`, prob: combatProb, action: "evt_pas_frc_threat" },
+          { title: "【重金暗賄管事假傳軍報脫身】塞給門房總管 95 兩假報急務，從容抽身離席", meta: "耗銀 95 · 100% 毫髮無損脫身 · 定力 +6、計謀 +1", prob: 100, costSilver: 95, action: "evt_pas_frc_bribe" }
+        ]
+      },
+      {
+        id: "evt_pas_married_tease", category: "romance", tone: "crisis",
+        reqCond: () => spousePool.length >= 1,
+        title: "婚後外客輕佻調戲 · 枕邊人醋火暴發",
+        cg: CG_BANNERS.court,
+        desc: `攜${mainPartner ? `${mainPartner.isSpouse ? "正室" : "側君"}「${mainPartner.name}」` : "伴侶"}赴名門園宴，席間一名不知分寸的外郡客商竟藉遞酒之機輕撫你手背出言調戲！身旁的${mainPartner ? mainPartner.name : "伴侶"}登時眼神驟冷，掌中白玉杯幾乎捏碎，滿身醋火與佔有欲瞬間燃爆！`,
+        choices: [
+          { title: "【當眾抽手吻落伴侶頰畔宣示主權】笑喚「我家醋罈真酸」並許諾回閣任其折騰", meta: "100% 免費 · 伴侶好感 +26、情動 +22、春心 +18、和睦 +16、聲望 +25", prob: 100, action: "evt_pas_mrt_kiss" },
+          { title: "【挽住伴侶並肩銳辭斥退登徒子】夫婦同心冷言譏諷令輕薄外客當眾無地自容", meta: `勝算 ${witProb}% · 免費 · 成功伴侶好感 +22、聲望 +45、和睦 +14；爭執微失儀聲望 -10（伴侶仍感念 +10）`, prob: witProb, action: "evt_pas_mrt_duel" },
+          { title: "【顧全顏面溫言打圓場息事寧人】顧忌商誼淡笑帶過未加嚴斥，惹枕邊人暗自生悶氣", meta: "100% 免費 · 清譽 +6、定力 +4，然伴侶醋意難平好感 -10、和睦 -12", prob: 100, action: "evt_pas_mrt_calm" }
+        ]
+      },
+      {
+        id: "evt_pas_premar_tent", category: "romance", tone: "tradeoff",
+        reqCond: () => spousePool.length === 0 && romPool.length >= 1,
+        title: "婚前秋獵帳中 · 未婚暗夜借酒試探",
+        cg: CG_BANNERS.chamber,
+        desc: `尚未成婚的秋山圍獵夜裡，驟雨困住了你與心動對象「${desireTarget ? desireTarget.name : "心上人"}」於同一座錦帳。炭火暖融、烈酒微醺，對方忽地欺身按住你手腕抵落狐裘，眼底暗火翻湧低聲問你婚前可願偷嘗一夕情潮……`,
+        choices: [
+          { title: "【主動環頸迎吻偷嘗婚前禁果餘韻】拋開矜持任唇舌交纏至氣息凌亂，情難自已", meta: `勝算 ${chaProb}% · 免費 · 成功對方好感 +26、默契 +12、情動 +22、春心 +20、情意 +16（清譽 -3）；羞怯止步好感 +12`, prob: chaProb, action: "evt_pas_prm_kiss" },
+          { title: "【指尖輕抵唇瓣笑語吊足胃口】貼耳輕吐暖氣許諾待三書六禮明媒正娶再加倍償還", meta: "100% 免費 · 對方好感 +18、情動 +18、春心 +12、清譽 +6、艷名 +4", prob: 100, action: "evt_pas_prm_tease" },
+          { title: "【恪守未婚元陽處子之禮隔毯夜談】笑推開微醺之人，守禮對坐論月話心至天明", meta: "100% 免費 · 清譽 +10、定力 +8、對方敬重好感 +10", prob: 100, action: "evt_pas_prm_guard" }
+        ]
+      },
+      {
+        id: "evt_pas_secret_affair", category: "romance", tone: "tradeoff",
+        reqCond: () => state.modeId !== "pure_love" && spousePool.length >= 1 && !!outsideRom,
+        title: "紅牆偷香 · 非純愛婚後暗閣私會舊識",
+        cg: CG_BANNERS.chamber,
+        desc: `月色掩映竹牆，府外對你念念不忘的紅塵知己「${outsideRom ? outsideRom.name : "紅塵知己"}」竟冒險將一封薰香密箋塞進你袖口——字字泣血痴纏，只求今夜避開府中正側室耳目，於後園假山暗閣偷得片刻相擁纏吻！`,
+        choices: [
+          { title: "【避開耳目赴約暗閣偷歡纏綿】明知禁忌卻偏愛這份心跳失序，潛赴竹閣抵死擁吻", meta: `勝算 ${witProb}% · 免費 · 隱秘成功對方好感 +28、情動 +24、春心 +22、情意 +18；風聲走漏和睦 -14、清譽 -8`, prob: witProb, action: "evt_pas_aff_meet" },
+          { title: "【回箋寫下曖昧情詞若即若離】既不赴約也不絕情，三言兩語勾得對方魂牽夢縈", meta: "100% 免費 · 對方好感 +16、情動 +16、春心 +12、計謀 +2、艷名 +4", prob: 100, action: "evt_pas_aff_flirt" },
+          { title: "【燭火焚箋歸院溫茶守伴】果斷燒掉密箋回歸暖閣陪伴枕邊人，斷絕府外桃花風波", meta: "100% 免費 · 後宅和睦 +14、清譽 +10、正側室好感 +12（外客失落好感 -8）", prob: 100, action: "evt_pas_aff_refuse" }
+        ]
+      },
+      {
+        id: "evt_pas_wine_flirt", category: "romance", tone: "tradeoff",
+        reqCond: () => romPool.length >= 1,
+        title: "畫舫醉臥 · 紅塵名士借酒輕撩解帶",
+        cg: CG_BANNERS.market,
+        desc: `秦淮燈火映水，畫舫輕晃。「${desireTarget ? desireTarget.name : "心上人"}」半醉斜倚在朱紅憑几旁，指尖忽然勾住你腰間玉帶流蘇輕輕一扯，將你帶入滿懷酒香之中，眼波瀲灩笑問今宵可願宿在船上不歸府。`,
+        choices: [
+          { title: "【反客為主壓回畫舫軟榻深吻】笑著反扣對方手腕，在水波搖曳與紗幔間肆意溫存", meta: `勝算 ${chaProb}% · 免費 · 成功對方好感 +24、默契 +12、情動 +20、春心 +20、心情 +16；船晃笑鬧好感 +12`, prob: chaProb, action: "evt_pas_win_stay" },
+          { title: "【豪擲 65 兩點絲竹佳釀對酌調笑】重賞船家清唱助興，醉眼朦朧間耳鬢廝磨暢飲", meta: "耗銀 65 · 100% 風流盡興 · 對方好感 +20、藝才 +2、情動 +16、春心 +14、聲望 +20", prob: 100, costSilver: 65, action: "evt_pas_win_drink" },
+          { title: "【淡笑理帶拂袖登岸留餘韻】輕拍對方泛紅臉頰抽身離舟，留下一道令人抓心撓肝的背影", meta: "100% 免費 · 艷名 +5、清譽 +8、定力 +6、對方好感 +10", prob: 100, action: "evt_pas_win_depart" }
+        ]
+      },
+      {
+        id: "evt_pas_spring_massage", category: "romance", tone: "blessing",
+        reqCond: () => romPool.length >= 1,
+        title: "梅雪野泉 · 心上人水下暗勾足尖纏綿",
+        cg: CG_BANNERS.spring,
+        desc: `山莊白玉湯池水霧蒸騰、紅梅落瓣。對面倚池閉目的「${desireTarget ? desireTarget.name : "心上人"}」竟悄悄在水波掩映下探出修長腳背，順著你小腿緩緩向上游移勾撩，睜眼時滿目狡黠與灼熱暗火！`,
+        choices: [
+          { title: "【鎖門撈人抵在白玉池壁深吻】不再忍耐直接涉水將撩火之人圈進懷裡濕熱纏吻", meta: "100% 免費 · 對方好感 +24、默契 +12、情動 +20、春心 +20、健康 +8、心情 +16", prob: 100, action: "evt_pas_spm_embrace" },
+          { title: "【笑握對方纖細腳踝反手逗弄】反客為主捉住作亂的腳踝在水霧裡細細摩挲至其求饒", meta: "100% 免費 · 對方好感 +22、情動 +18、春心 +16、情意 +14、心情 +16", prob: 100, action: "evt_pas_spm_tease" },
+          { title: "【並肩倚池共飲暖酒賞梅聽泉】笑把人拉到身側相依小酌，洗盡連日塵勞", meta: "100% 免費 · 對方好感 +18、健康 +12、體力 +24、和睦 +10", prob: 100, action: "evt_pas_spm_soak" }
+        ]
+      },
+      {
+        id: "evt_pas_premar_vow", category: "romance", tone: "blessing",
+        reqCond: () => spousePool.length === 0 && romPool.some(n => n.affinity >= 45),
+        title: "未婚偷送貼身玉帶 · 紅燭下先定私心",
+        cg: CG_BANNERS.chamber,
+        desc: `雖尚未正式下聘完婚，「${desireTarget ? desireTarget.name : "心上人"}」趁夜獨訪暖閣，耳根泛紅地捧出一條親手繡紋的貼身暗香玉帶，輕聲問你可否由他親手替你束在腰間，先將心意悄悄拴住。`,
+        choices: [
+          { title: "【展開雙臂任其貼身束帶趁機偷吻】感受微顫指尖繞過腰際，忽地低頭吻紅對方耳垂", meta: "100% 免費 · 對方好感 +26、默契 +12、情動 +18、春心 +16、情意 +16、心情 +16", prob: 100, action: "evt_pas_pmv_tie" },
+          { title: "【解下自身香囊回繫對方腰間】笑稱禮尚往來，讓彼此體香日夜相伴不離", meta: "100% 免費 · 對方好感 +24、艷名 +4、情動 +16、春心 +14、聲望 +20", prob: 100, action: "evt_pas_pmv_return" },
+          { title: "【共飲桂花蜜酒笑許明媒正娶】珍重收禮舉杯立誓，待時機成熟十里紅禮迎入門庭", meta: "100% 免費 · 對方好感 +20、清譽 +8、和睦 +10、心情 +14", prob: 100, action: "evt_pas_pmv_toast" }
+        ]
+      },
+      {
+        id: "evt_pas_after_quarrel", category: "romance", tone: "blessing",
+        reqCond: () => spousePool.length >= 1,
+        title: "婚後床頭打架床尾和 · 紅帳撒嬌抵死哄纏",
+        cg: CG_BANNERS.chamber,
+        desc: `白日裡才為一樁家務小事賭氣冷臉，入夜熄燈後，「${mainPartner ? mainPartner.name : "伴侶"}」卻披著寬鬆半敞的素紗寢衣悄悄鑽進你的雲錦暖被，從身後緊緊摟住你的細腰，溫熱唇瓣輕咬著頸側軟肉含糊撒嬌討饒。`,
+        choices: [
+          { title: "【笑嘆翻身壓回錦枕熱吻和解】終究心軟，反身將軟糯撒嬌的伴侶吻得氣喘吁吁", meta: "100% 免費 · 伴侶好感 +26、默契 +14、情動 +22、春心 +20、和睦 +18、心情 +18", prob: 100, action: "evt_pas_qrl_forgive" },
+          { title: "【故意板臉索三句情話方賞長吻】捏著伴侶發燙耳尖捉弄到底，惹得紅帳笑喘不斷", meta: "100% 免費 · 伴侶好感 +24、情動 +20、春心 +18、情意 +16、和睦 +16", prob: 100, action: "evt_pas_qrl_tease" },
+          { title: "【輕揉泛紅耳垂相擁說開誤會】笑著替枕邊人掖好暖被，貼耳細語溫存安眠", meta: "100% 免費 · 伴侶好感 +20、和睦 +20、健康 +8、體力 +20", prob: 100, action: "evt_pas_qrl_cuddle" }
         ]
       }
     ];

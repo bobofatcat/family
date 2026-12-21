@@ -1,4 +1,4 @@
-// Complete character name whitelist and curated 73-portrait signature profiles.
+// Complete character name whitelist and curated 85-portrait signature profiles.
 // Every NPC and newborn child name in the game is strictly drawn from ALLOWED_CHARACTER_NAMES.
 
 const ALLOWED_CHARACTER_NAMES = [
@@ -45,8 +45,8 @@ const ALLOWED_CHARACTER_NAMES = [
   "成步堂龍一", "御劍怜侍", "矢張政志", "王泥喜法介", "牙琉霧人", "牙琉響也", "成步堂龍之介", "亞雙義一真", "夏洛克", "巴洛克"
 ];
 
-// 73 Signature NPC profiles mapped 1-to-1 to npc_01..npc_73 across all 13 hairstyles,
-// diverse ages & facial bone structures, all 15 temperaments, and all 16 occupations.
+// 85 Signature NPC profiles mapped 1-to-1 to npc_01..npc_85 across all 13 hairstyles,
+// diverse ages (19-52) & facial bone structures, all 15 temperaments, and all 16 occupations.
 const FEATURED_NPC_PROFILES = [
   { name: "景元", role: "攻", personality: "溫潤腹黑", occId: "occ_official", clanId: "clan_crown", rank: 10, prefId: "pref_capital", portraitKey: "npc_44", age: 27, stats: { lit: 88, mar: 82, com: 76, art: 84, sch: 94, cha: 92, luc: 85 }, traits: ["奇骨貫頂", "神機妙算"], bio: "掌兵權而不顯山露水的京城重臣，笑意溫煦而深不可測。" },
   { name: "鍾離", role: "攻", personality: "沉穩儒雅", occId: "occ_noble", clanId: "clan_danyang", rank: 9, prefId: "pref_danyang", portraitKey: "npc_04", age: 29, stats: { lit: 95, mar: 84, com: 72, art: 92, sch: 90, cha: 93, luc: 80 }, traits: ["文魁轉世", "貴人之相"], bio: "丹陽望族宗主，通曉古禮與金石書畫，舉手投足皆是百年世家的從容氣度。" },
@@ -123,5 +123,18 @@ const FEATURED_NPC_PROFILES = [
   { name: "武藏坊辨慶", role: "攻", personality: "朗潤赤誠", occId: "occ_peddler", clanId: "clan_taiyuan", rank: 3, prefId: "pref_taiyuan", portraitKey: "npc_70", age: 32, stats: { lit: 62, mar: 94, com: 86, art: 76, sch: 74, cha: 84, luc: 85 }, traits: ["武聖轉世", "龜年鶴壽"], bio: "紮靛藍頭巾、膀大腰圓的太原玄鐵鍛造宗師，敞領豪笑間揮錘成劍，為天下名將打造的兵甲一器難求。" },
   { name: "藍龍蓮", role: "受", personality: "風流算計", occId: "occ_storyteller", clanId: "clan_shu", rank: 3, prefId: "pref_shu", portraitKey: "npc_71", age: 28, stats: { lit: 92, mar: 54, com: 66, art: 98, sch: 80, cha: 92, luc: 90 }, traits: ["琴仙轉世", "吉星高照"], bio: "髮髻斜插狼毫、頰沾淡墨的江南落拓山水大畫師，不拘禮法、狂放率真，筆下美人與江山皆成絕品。" },
   { name: "申屠子夜", role: "攻", personality: "冷峻權貴", occId: "occ_official", clanId: "clan_crown", rank: 8, prefId: "pref_capital", portraitKey: "npc_72", age: 26, stats: { lit: 86, mar: 92, com: 78, art: 74, sch: 97, cha: 93, luc: 82 }, traits: ["神機妙算", "天生反骨"], bio: "身著玄黑緋金飛魚服的皇城司錦衣暗探統領，狹長銀瞳寒意森然，手中密檔牽動半個朝堂生死。" },
-  { name: "浪燕青", role: "攻", personality: "溫柔忠犬", occId: "occ_storyteller", clanId: "clan_guangling", rank: 4, prefId: "pref_guangling", portraitKey: "npc_73", age: 37, stats: { lit: 78, mar: 86, com: 92, art: 84, sch: 88, cha: 87, luc: 89 }, traits: ["巧舌如簧", "商聖轉世"], bio: "滿面春風、蓄整齊短髯的廣陵醉月酒樓豪爽東家，提壺勸酒間閱盡三教九流，人脈廣佈大江南北。" }
+  { name: "浪燕青", role: "攻", personality: "溫柔忠犬", occId: "occ_storyteller", clanId: "clan_guangling", rank: 4, prefId: "pref_guangling", portraitKey: "npc_73", age: 37, stats: { lit: 78, mar: 86, com: 92, art: 84, sch: 88, cha: 87, luc: 89 }, traits: ["巧舌如簧", "商聖轉世"], bio: "滿面春風、蓄整齊短髯的廣陵醉月酒樓豪爽東家，提壺勸酒間閱盡三教九流，人脈廣佈大江南北。" },
+  // 12 Newly Painted Cross-Age, Under-represented Occupation & Frontier Specialists (npc_74..npc_85)
+  { name: "加拉赫", role: "攻", personality: "朗潤赤誠", occId: "occ_beggar", clanId: "clan_market", rank: 2, prefId: "pref_nanjun", portraitKey: "npc_74", age: 42, stats: { lit: 68, mar: 94, com: 72, art: 66, sch: 88, cha: 86, luc: 92 }, traits: ["武聖轉世", "龜年鶴壽"], bio: "滿臉風霜胡茬、背負朱漆酒葫蘆的丐幫隱世武學宗師，看似落拓不羈，實則洞悉九州暗巷情報。" },
+  { name: "藍楸瑛", role: "互攻", personality: "驕矜風流", occId: "occ_noble", clanId: "clan_crown", rank: 9, prefId: "pref_capital", portraitKey: "npc_75", age: 20, stats: { lit: 86, mar: 84, com: 80, art: 92, sch: 85, cha: 97, luc: 90 }, traits: ["貴人之相", "命犯桃花"], bio: "頭戴金玉王冠、身披雪狐赤金蟒袍的京華驕矜小王爺，鳳目含傲、極好絕色與風雅。" },
+  { name: "瓦爾特", role: "攻", personality: "沉穩儒雅", occId: "occ_official", clanId: "clan_crown", rank: 12, prefId: "pref_capital", portraitKey: "npc_76", age: 52, stats: { lit: 98, mar: 66, com: 84, art: 88, sch: 97, cha: 88, luc: 86 }, traits: ["文魁轉世", "奇骨貫頂"], bio: "銀鬚飄灑、身著仙鶴藍錦官袍的當朝三朝老相與太學祭酒，淵渟岳峙、門生故吏遍天下。" },
+  { name: "荒瀧一鬥", role: "攻", personality: "桀驁剛烈", occId: "occ_thug", clanId: "clan_blackmarket", rank: 3, prefId: "pref_nanjun", portraitKey: "npc_77", age: 25, stats: { lit: 44, mar: 93, com: 62, art: 68, sch: 64, cha: 88, luc: 84 }, traits: ["武聖轉世", "天生反骨"], bio: "鼻樑帶疤、紮破舊紅巾的長街混混頭目，嘴硬心軟、講義氣又愛虛張聲勢，黑白兩道皆吃得開。" },
+  { name: "卡西烏斯", role: "攻", personality: "溫潤腹黑", occId: "occ_broker", clanId: "clan_market", rank: 4, prefId: "pref_danyang", portraitKey: "npc_78", age: 33, stats: { lit: 82, mar: 64, com: 97, art: 76, sch: 95, cha: 84, luc: 88 }, traits: ["商聖轉世", "巧舌如簧"], bio: "腰懸小檀木算盤的江南第一牙行大經紀，笑臉迎人而算盤精絕，遍掌十三郡田莊宅邸與僕衛買賣。" },
+  { name: "嘉明", role: "受", personality: "溫柔忠犬", occId: "occ_peddler", clanId: "clan_market", rank: 1, prefId: "pref_changsha", portraitKey: "npc_79", age: 23, stats: { lit: 64, mar: 78, com: 90, art: 80, sch: 74, cha: 89, luc: 92 }, traits: ["吉星高照", "商聖轉世"], bio: "背著斗笠與撥浪鼓走遍山野長街的陽光機靈貨郎，笑起滿臉雀斑純真熱忱，總能淘來稀罕好物。" },
+  { name: "洛克昂", role: "攻", personality: "風流算計", occId: "occ_gambler", clanId: "clan_blackmarket", rank: 5, prefId: "pref_guangling", portraitKey: "npc_80", age: 30, stats: { lit: 82, mar: 80, com: 95, art: 86, sch: 94, cha: 94, luc: 96 }, traits: ["命犯桃花", "神機妙算"], bio: "紫黑暗花錦袍、眼尾帶淚痣的廣陵豪賭坊幕後大莊家，慵懶魅惑，最愛與美人在險局中調笑對賭。" },
+  { name: "巴雷特", role: "攻", personality: "霸道梟雄", occId: "occ_general", clanId: "clan_yizhou", rank: 9, prefId: "pref_yunnan", portraitKey: "npc_81", age: 46, stats: { lit: 62, mar: 98, com: 70, art: 58, sch: 84, cha: 86, luc: 82 }, traits: ["武聖轉世", "龜年鶴壽"], bio: "蓄銀黑編辮長髯、披青銅肩甲的雲南蒼山鐵血大首領，雄踞西南邊陲二十載，威震諸部。" },
+  { name: "林尼", role: "互攻", personality: "驕矜風流", occId: "occ_graincloth", clanId: "clan_nanhai", rank: 5, prefId: "pref_nanhai", portraitKey: "npc_82", age: 26, stats: { lit: 84, mar: 66, com: 96, art: 94, sch: 90, cha: 95, luc: 91 }, traits: ["商聖轉世", "巧舌如簧"], bio: "髮簪南海明珠、眨眼含笑的海舶珠玉大少東，言語極具蠱惑力，手握海外奇珍香料與布匹海路。" },
+  { name: "奧利維爾", role: "互攻", personality: "風流算計", occId: "occ_matchmaker", clanId: "clan_crown", rank: 4, prefId: "pref_capital", portraitKey: "npc_83", age: 31, stats: { lit: 88, mar: 60, com: 88, art: 95, sch: 92, cha: 95, luc: 90 }, traits: ["命犯桃花", "聲如鶯啼"], bio: "鬢編紅珊瑚細辮、輕搖折扇的京華風月大媒官，最擅替權貴名流牽紅線與安排暗香私會。" },
+  { name: "刃", role: "攻", personality: "偏執深情", occId: "occ_bandit", clanId: "clan_bandit", rank: 7, prefId: "pref_changsha", portraitKey: "npc_84", age: 27, stats: { lit: 66, mar: 97, com: 58, art: 62, sch: 86, cha: 93, luc: 72 }, traits: ["天生反骨", "武聖轉世"], bio: "蒼白冷厲、紅眸森然的黑風寨夜刃暗探，身負血仇與舊疤，危險致命卻對認定之人偏執入骨。" },
+  { name: "菲米尼", role: "受", personality: "清雅病弱", occId: "occ_courtesan", clanId: "clan_danyang", rank: 2, prefId: "pref_danyang", portraitKey: "npc_85", age: 22, stats: { lit: 86, mar: 46, com: 66, art: 98, sch: 76, cha: 98, luc: 78 }, traits: ["琴仙轉世", "體有異香"], bio: "眼尾輕點戲曲硃砂、配白玉雙簪的秦淮絕色名伶花旦，我見猶憐，一曲水袖清歌令滿座權貴神迷。" }
 ];

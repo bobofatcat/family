@@ -1109,9 +1109,12 @@ const GameUI = (() => {
           </div>
         </div>
         <div class="sub-card">
-          <h4>宅邸內宅人手、風水與家法</h4>
+          <h4>宅邸內宅人手、玄影暗衛與風水</h4>
           <p>府邸男僕：<strong>${st.servants || 0} 名</strong>（月俸 4兩/名 · 助益健康與心情恢復）</p>
           <p>武藝護院：<strong>${st.guards || 0} 名</strong>（月俸 6兩/名 · 決鬥戰力 +${(st.guards || 0) * 5}）</p>
+          <p>貼身玄影暗衛：<strong>Lv.${st.escortLevel || 0}/3</strong>（戰力 +${(st.escortLevel || 0) * 6} · 遇強擄調戲突圍與私會掩護 +${(st.escortLevel || 0) * 6}%）
+            ${(st.escortLevel || 0) < 3 ? `<button class="btn btn-sm btn-gold" style="margin-left:8px;" onclick="GameEngine.trainShadowEscort()">訓練玄影暗衛 Lv.${(st.escortLevel || 0) + 1} (${180 * ((st.escortLevel || 0) + 1)}兩 · 15體力)</button>` : '<span class="pill pill-jade" style="margin-left:6px;">已滿階</span>'}
+          </p>
           <p>祖墳宅邸風水：<strong>Lv.${st.fengshui || 0}</strong>（每月額外增聲望 +${(st.fengshui || 0) * 12}）</p>
           ${(st.gambleAddiction || 0) > 0 ? `<p style="color:var(--crimson);">當前賭癮：<strong>${st.gambleAddiction}%</strong> <button class="btn btn-sm btn-jade" style="margin-left:8px;" onclick="GameEngine.cureGambleAddiction()">宗祠跪香戒賭 (-35%)</button></p>` : ""}
           <p style="color:var(--cyan);">提示：可前往「九州人物」篩選「牙人／牙行掌櫃」僱傭僕役護院，或尋訪「算命先生／風水師」勘察風水！</p>
@@ -1388,7 +1391,7 @@ const GameUI = (() => {
           <option value="mar" ${uiState.peopleSort === "mar" ? "selected" : ""}>按武藝排序</option>
           <option value="age" ${uiState.peopleSort === "age" ? "selected" : ""}>按年齡排序</option>
         </select>
-        <span style="font-size:14px; color:var(--text-sub);">符合 ${uiState.peopleScope === "npc_children" ? (st.npcChildren || []).filter(nc => nc.alive && !nc.graduated).length : list.length} 人${uiState.peopleScope !== "npc_children" && list.length > 80 ? "（顯示前 80 人，可用篩選縮小範圍）" : ""}</span>
+        <span style="font-size:14px; color:var(--text-sub);">符合 ${uiState.peopleScope === "npc_children" ? (st.npcChildren || []).filter(nc => nc.alive && !nc.graduated).length : list.length} 人${uiState.peopleScope !== "npc_children" && list.length > 100 ? "（顯示前 100 人，可用篩選縮小範圍）" : ""}</span>
       </div>
       ${uiState.peopleScope === "npc_children" ? `
         <div class="grid-3">
@@ -1425,7 +1428,7 @@ const GameUI = (() => {
         </div>
       ` : `
       <div class="grid-2">
-        ${list.slice(0, 80).map(n => {
+        ${list.slice(0, 100).map(n => {
           const occ = OCCUPATION_CATALOG[n.occId] || OCCUPATION_CATALOG.occ_noble;
           const vNpc = GameEngine.getVirginitySummary(n);
           const qingguanTag = (n.occId === "occ_courtesan" && n.virginity?.chuzi && !n.isSpouse && !n.isSideConsort) ? "清倌處子" : vNpc.shortLabel;
@@ -1566,7 +1569,15 @@ const GameUI = (() => {
           <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
             ${ROMANTIC_DATE_SPOTS.map(sp => `<button class="btn btn-sm" ${npc.datedThisMonth ? "disabled" : ""} onclick="GameEngine.romanticDate('${npc.id}','${sp.id}')" title="${esc(sp.desc)}">${sp.name} (${sp.cost}兩)</button>`).join("")}
           </div>
-          ${!npc.loveToken ? `<button class="btn btn-sm btn-gold" ${npc.affinity < 60 || (st.resources.affectionPts || 0) < 30 ? "disabled" : ""} onclick="GameEngine.exchangeLoveToken('${npc.id}')">互換定情信物 (需好感60 · -30情意 · 永久情誼+15%)</button>` : ""}
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            ${(() => {
+              const anySp = st.npcs.some(x => x.alive && (x.isSpouse || x.isSideConsort));
+              const trystLabel = (npc.isSpouse || npc.isSideConsort) ? "避人私奔半日遊" : (anySp ? "紅牆暗香偷會" : "婚前暗夜密約");
+              const pureBlocked = st.modeId === "pure_love" && hasMainSpouse && !npc.isSpouse;
+              return !pureBlocked ? `<button class="btn btn-sm btn-plum" ${npc.trystThisMonth || npc.affinity < 30 ? "disabled" : ""} onclick="GameEngine.arrangePrivateTryst('${npc.id}')">${npc.trystThisMonth ? "本月已赴密約" : `${trystLabel} (20兩 · 12體力 · 需好感30)`}</button>` : "";
+            })()}
+            ${!npc.loveToken ? `<button class="btn btn-sm btn-gold" ${npc.affinity < 60 || (st.resources.affectionPts || 0) < 30 ? "disabled" : ""} onclick="GameEngine.exchangeLoveToken('${npc.id}')">互換定情信物 (需好感60 · -30情意 · 永久情誼+15%)</button>` : ""}
+          </div>
         </div>
       ` : ""}
 
@@ -1682,7 +1693,7 @@ const GameUI = (() => {
         : `被內射方「${esc(receiverObj.name)}」本次受孕機率：<strong>${Math.round(chance * 100)}%</strong>（基礎 ${Math.round(st.settings.pregnancyRate * 100)}%${GameEngine.hasTrait(receiverObj, "多子福澤") ? " + 多子福澤 5%" : ""}${hasTaiyang ? " + 胎養令 3%" : ""}${cfg.useFertility ? " + 麒麟送子湯 25%" : ""}）`);
 
     return `
-      <div class="cg-banner"><img src="${CG_BANNERS.chamber}" alt="紅燭暖閣"><div class="cg-caption"><span>與 ${esc(npc.name)} 共度良宵（好感 ${npc.affinity} · 體力需 20）</span><span>全男孕育 · 被內射方基礎 15%</span></div></div>
+      <div class="cg-banner"><img src="${cfg.sceneKey === "spring" ? CG_BANNERS.spring : CG_BANNERS.chamber}" alt="紅燭暖閣"><div class="cg-caption"><span>與 ${esc(npc.name)} 共度良宵（好感 ${npc.affinity} · 體力需 20）</span><span>全男孕育 · 被內射方基礎 15%</span></div></div>
       ${(p.gauges.lust || 0) >= 65 ? `<div style="padding:10px 14px; border-radius:9px; background:rgba(185,68,118,0.22); border:1px solid var(--plum); color:#ffe0ed; margin-bottom:12px; font-size:14.5px;"><strong>春心暗動（情慾 ${Math.round(p.gauges.lust)} / 100）：</strong>積蓄多日的情潮正盛！本回歡好將觸發「春心銷魂倍增」加成（好感 +15% · 默契 +20% · 情意額外 +4），事後自然舒緩。</div>` : ""}
       ${(topVirgin || botVirgin) ? `<div style="padding:10px 14px; border-radius:9px; background:rgba(79,168,130,0.16); border:1px solid rgba(79,168,130,0.45); color:#c9f5df; margin-bottom:12px; font-size:14.5px;"><strong>珍貴初夜預告：</strong>${topVirgin ? `攻方「${esc(topObj.name)}」尚守純粹元陽` : ""}${topVirgin && botVirgin ? "；" : ""}${botVirgin ? `受方「${esc(receiverObj.name)}」尚守冰清處子之身` : ""}。本回破身將觸發「初夜落紅」專屬劇情，額外獲好感 +15、默契 +12，受孕先天胎象 +10！</div>` : ""}
       ${roleClash ? `<div style="padding:10px 14px; border-radius:9px; background:rgba(210,85,95,0.18); border:1px solid var(--crimson); color:#ffd2d6; margin-bottom:12px; font-size:14px;"><strong>攻受本位提醒：</strong>你本回為「${playerRole}」，而 ${esc(npc.name)} 固定為「${npc.role}」。${npc.affinity >= 85 ? "因情深意重（好感≥85），對方願為你破例反轉！" : "須好感達 85 以上，或勾選「合歡醉春散」方可破例共度。"}</div>` : ""}
@@ -1888,7 +1899,7 @@ const GameUI = (() => {
     const wageMult = GameEngine.getWorkWageMultiplier();
     const statLabels = { lit: "文才", mar: "武藝", com: "商才", art: "藝才", sch: "計謀", cha: "魅力" };
     return `
-      <div class="cg-banner"><img src="${CG_BANNERS.mansion}" alt="亂世打工"><div class="cg-caption"><span>${esc(era.name)} · 市井百業零本錢謀生</span><span>當前體力 ${Math.round(p.stamina)}/100 · 現銀 ${Math.floor(st.resources.silver)} 兩 · 存糧 ${Math.floor(st.resources.grain)} 擔</span></div></div>
+      <div class="cg-banner"><img src="${CG_BANNERS.market}" alt="亂世打工"><div class="cg-caption"><span>${esc(era.name)} · 市井百業零本錢謀生</span><span>當前體力 ${Math.round(p.stamina)}/100 · 現銀 ${Math.floor(st.resources.silver)} 兩 · 存糧 ${Math.floor(st.resources.grain)} 擔</span></div></div>
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px; font-size:14.5px; color:var(--text-sub);">
         <span>身無分文起步，可任擇下列八處工坊消耗體力掙銀與粗糧（36% 結識行當名士），亦可隨時上街體驗古風市井奇遇！${wageMult > 1 ? `（底蘊工錢加成 ×${wageMult.toFixed(1)}）` : ""}</span>
         <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">

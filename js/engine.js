@@ -1,7 +1,8 @@
 // Core simulation, economy, relationships, pregnancy (15% on internal ejaculation),
 // 5 heterochromatic child growth portraits, 7 non-heterochromatic NPC child portraits,
-// 73 multi-hairstyle/temperament NPC portraits, 16 interactive occupations, random skills/gifts/flaws,
-// random home prefecture, zero initial acquaintances, imperial exams, military campaigns, tactical duel, and succession engine.
+// 85 multi-age/multi-hairstyle/temperament NPC portraits, 6 CG banners, 16 interactive occupations,
+// random skills/gifts/flaws, random home prefecture, zero initial acquaintances, imperial exams,
+// military campaigns, tactical duel, shadow guards, private trysts, and succession engine.
 
 const GameEngine = (() => {
   const SAVE_PREFIX = "shijia_legacy_slot_";
@@ -172,6 +173,7 @@ const GameEngine = (() => {
     if (s.farmReliefMonth === undefined) s.farmReliefMonth = 0;
     if (s.adoptDoneYear === undefined) s.adoptDoneYear = 0;
     if (s.studyCompanionMonth === undefined) s.studyCompanionMonth = 0;
+    if (s.escortLevel === undefined) s.escortLevel = 0;
     if (!Array.isArray(s.npcChildren)) s.npcChildren = buildInitialNpcChildren(s.npcs || [], s.unusedNames || []);
     if (!Array.isArray(s.pastHeads)) s.pastHeads = [];
     if (s.reignStartYear === undefined) s.reignStartYear = 1;
@@ -202,6 +204,7 @@ const GameEngine = (() => {
         if (n.sparredThisMonth === undefined) n.sparredThisMonth = false;
         if (n.datedThisMonth === undefined) n.datedThisMonth = false;
         if (n.marriedActThisMonth === undefined) n.marriedActThisMonth = false;
+        if (n.trystThisMonth === undefined) n.trystThisMonth = false;
         if (n.loveToken === undefined) n.loveToken = null;
         if (n.recommendedOffice === undefined) n.recommendedOffice = false;
         if (n.isPriorGenElder === undefined) n.isPriorGenElder = (n.relation === "先代長輩");
@@ -340,7 +343,7 @@ const GameEngine = (() => {
       || (charObj.traits && charObj.traits.includes(name));
   }
 
-  // Build world male NPCs strictly from ALLOWED_CHARACTER_NAMES across all 73 portraits & 16 occupations
+  // Build world male NPCs strictly from ALLOWED_CHARACTER_NAMES across all 85 portraits & 16 occupations
   function buildInitialWorldNpcs() {
     const used = new Set();
     const npcs = [];
@@ -355,7 +358,7 @@ const GameEngine = (() => {
     const flawKeys = Object.keys(INNATE_FLAWS);
     const allOccIds = Object.keys(OCCUPATION_CATALOG);
 
-    // 1. Add all curated signature NPCs mapped 1-to-1 to npc_01..npc_73
+    // 1. Add all curated signature NPCs mapped 1-to-1 to npc_01..npc_85
     FEATURED_NPC_PROFILES.forEach((fp, idx) => {
       used.add(fp.name);
       const origin = idx < 20 ? NPC_ORIGINS[idx % NPC_ORIGINS.length] : pick(NPC_ORIGINS);
@@ -411,6 +414,7 @@ const GameEngine = (() => {
         sparredThisMonth: false,
         datedThisMonth: false,
         marriedActThisMonth: false,
+        trystThisMonth: false,
         loveToken: null,
         intimacyCount: 0,
         virginity: initNpcVirginity(fp.age, fp.role, occId, fp.personality, pMeta.temperament),
@@ -421,7 +425,7 @@ const GameEngine = (() => {
       });
     });
 
-    // 2. Add 70 additional world male NPCs covering all 16 occupations & all 73 portraits
+    // 2. Add 70 additional world male NPCs covering all 16 occupations & all 85 portraits
     const remaining = ALLOWED_CHARACTER_NAMES.filter(n => !used.has(n));
     const spawnCount = Math.min(70, remaining.length - 120);
     const clanIds = RIVAL_CLANS.map(c => c.id);
@@ -488,6 +492,7 @@ const GameEngine = (() => {
         sparredThisMonth: false,
         datedThisMonth: false,
         marriedActThisMonth: false,
+        trystThisMonth: false,
         loveToken: null,
         intimacyCount: 0,
         virginity: initNpcVirginity(npcAge, role, occId, personality, pMeta.temperament),
@@ -502,23 +507,21 @@ const GameEngine = (() => {
     return { npcs, unusedNames };
   }
 
-  // Seed 7 non-heterochromatic external clan & town children covering all 7 NPC child portraits
+  // Seed 7 non-heterochromatic external clan & town children covering all 7 NPC child portraits.
+  // Uses realistic clan-elder / branch parent titles so young unmarried virgin NPCs are never listed as parents.
   function buildInitialNpcChildren(npcs, unusedNames) {
     const blueprints = [
-      { age: 4, variant: 0, clanId: "clan_danyang", prefId: "pref_danyang", occHint: "名門幼子", role: "受", statBias: "lit" },
-      { age: 5, variant: 1, clanId: "clan_kuaiji", prefId: "pref_kuaiji", occHint: "杏林藥童", role: "受", statBias: "sch" },
-      { age: 8, variant: 0, clanId: "clan_taiyuan", prefId: "pref_taiyuan", occHint: "將門小郎", role: "攻", statBias: "mar" },
-      { age: 9, variant: 1, clanId: "clan_chenliu", prefId: "pref_chenliu", occHint: "書院小公子", role: "互攻", statBias: "lit" },
-      { age: 14, variant: 0, clanId: "clan_crown", prefId: "pref_capital", occHint: "閥閱少年", role: "攻", statBias: "sch" },
-      { age: 15, variant: 1, clanId: "clan_sanchuan", prefId: "pref_sanchuan", occHint: "鏢局少年", role: "互攻", statBias: "mar" },
-      { age: 13, variant: 2, clanId: "clan_market", prefId: "pref_guangling", occHint: "茶館竹笛學徒", role: "受", statBias: "art" }
+      { age: 4, variant: 0, clanId: "clan_danyang", prefId: "pref_danyang", occHint: "名門幼子", role: "受", statBias: "lit", fatherName: "丹陽鍾氏二房宗叔", carrierName: "鍾氏側支親長" },
+      { age: 5, variant: 1, clanId: "clan_kuaiji", prefId: "pref_kuaiji", occHint: "杏林藥童", role: "受", statBias: "sch", fatherName: "會稽濟世老藥師", carrierName: "杏林內宅親長" },
+      { age: 8, variant: 0, clanId: "clan_taiyuan", prefId: "pref_taiyuan", occHint: "將門小郎", role: "攻", statBias: "mar", fatherName: "太原鎮北老偏將", carrierName: "河東將門親長" },
+      { age: 9, variant: 1, clanId: "clan_chenliu", prefId: "pref_chenliu", occHint: "書院小公子", role: "互攻", statBias: "lit", fatherName: "陳留袁氏族叔", carrierName: "陳留書院親長" },
+      { age: 14, variant: 0, clanId: "clan_crown", prefId: "pref_capital", occHint: "閥閱少年", role: "攻", statBias: "sch", fatherName: "洛京宗室旁支郡公", carrierName: "宗室側支親長" },
+      { age: 15, variant: 1, clanId: "clan_sanchuan", prefId: "pref_sanchuan", occHint: "鏢局少年", role: "互攻", statBias: "mar", fatherName: "三川龍門老鏢頭", carrierName: "汴梁武行親長" },
+      { age: 13, variant: 2, clanId: "clan_market", prefId: "pref_guangling", occHint: "茶館竹笛學徒", role: "受", statBias: "art", fatherName: "廣陵清風老說書人", carrierName: "坊市絲竹親長" }
     ];
     const out = [];
     blueprints.forEach((bp, idx) => {
       const name = unusedNames && unusedNames.length ? unusedNames.shift() : ALLOWED_CHARACTER_NAMES[ALLOWED_CHARACTER_NAMES.length - 1 - idx];
-      const clanNpcs = (npcs || []).filter(n => n.clanId === bp.clanId && n.alive);
-      const parentA = clanNpcs[0] || (npcs || [])[idx % Math.max(1, (npcs || []).length)];
-      const parentB = clanNpcs[1] || parentA;
       const bnd = rollCharacterBundle();
       bnd.stats[bp.statBias] = clamp((bnd.stats[bp.statBias] || 50) + 12, 25, 92);
       out.push({
@@ -532,8 +535,8 @@ const GameEngine = (() => {
         clanId: bp.clanId,
         prefId: bp.prefId,
         background: bp.occHint,
-        fatherName: parentA ? parentA.name : "名門宗長",
-        carrierName: parentB && parentB.id !== parentA?.id ? parentB.name : "世家親眷",
+        fatherName: bp.fatherName,
+        carrierName: bp.carrierName,
         stats: bnd.stats,
         skills: bnd.skills,
         gifts: bnd.gifts,
@@ -698,6 +701,7 @@ const GameEngine = (() => {
       farmReliefMonth: 0,
       adoptDoneYear: 0,
       studyCompanionMonth: 0,
+      escortLevel: 0,
       pastHeads: [],
       reignStartYear: 1,
       householdKeeperId: null,
@@ -1018,7 +1022,7 @@ const GameEngine = (() => {
       if (!state.revenge.resolved && Math.random() < 0.55) {
         gainRevengeClue(1, `在茶館打賞 ${npc.name} 後，從其評書閒談裡聽出黑風寨藏匿線索`);
       } else {
-        const unmet = state.npcs.filter(n => n.alive && !n.met && n.featured);
+        const unmet = state.npcs.filter(n => n.alive && !n.met && n.featured && !n.marriedToChildId && !n.isPriorGenElder && n.relation !== "先代長輩");
         if (unmet.length) {
           const intro = pick(unmet);
           intro.met = true;
@@ -1214,6 +1218,7 @@ const GameEngine = (() => {
       state.resources.silver -= 90;
       npc.affinity = clamp(npc.affinity + 14, -100, 100);
       npc.desire = clamp(npc.desire + 12, 0, 100);
+      p.gauges.lust = clamp((p.gauges.lust || 10) + 10, 0, 100);
       p.stats.art = clamp(p.stats.art + 2, 1, 100);
       p.mood = clamp(p.mood + 18 + (hasTrait(p, "貪戀美色") ? 8 : 0), 0, 100);
       const noble = pick(state.npcs.filter(n => n.alive && !n.met && !n.marriedToChildId && !n.isPriorGenElder && n.relation !== "先代長輩" && (n.occId === "occ_noble" || n.occId === "occ_official")));
@@ -1983,6 +1988,7 @@ const GameEngine = (() => {
                 sparredThisMonth: false,
                 datedThisMonth: false,
                 marriedActThisMonth: false,
+                trystThisMonth: false,
                 loveToken: null,
                 intimacyCount: 0,
                 virginity: createVirginity(true, true),
@@ -2211,7 +2217,7 @@ const GameEngine = (() => {
     state.banquetDoneThisMonth = false;
     state.debateDoneThisMonth = false;
     state.clans.forEach(cl => { cl.diploUsedThisMonth = false; });
-    state.npcs.forEach(n => { n.visitedThisMonth = false; n.occUsedThisMonth = false; n.sparredThisMonth = false; n.datedThisMonth = false; n.marriedActThisMonth = false; });
+    state.npcs.forEach(n => { n.visitedThisMonth = false; n.occUsedThisMonth = false; n.sparredThisMonth = false; n.datedThisMonth = false; n.marriedActThisMonth = false; n.trystThisMonth = false; });
     state.children.forEach(c => { c.educatedThisMonth = false; });
 
     // Retainer monthly active duties: tutors educate young children, spies gather clues/silver
@@ -2297,19 +2303,21 @@ const GameEngine = (() => {
       const clanB = RIVAL_CLANS.find(c => c.id === b.clanId)?.name || "望族";
       addLog("world", `【世家博弈】${clanA}的 ${a.name} 與${clanB}的 ${b.name} 在朝堂議政針鋒相對，暗潮洶湧。`, [a.name, b.name]);
     } else if (roll < 0.80) {
-      // Exclude player spouses/consorts, prior-gen elders, child in-laws, and player-followed unbroken Qingguan courtesans from off-screen encounters
-      const isOffscreenProtected = n => n.isSpouse || n.isSideConsort || n.marriedToChildId || n.isPriorGenElder || n.relation === "先代長輩";
+      // Exclude player spouses/consorts, committed lovers (loveToken / deep followed), prior-gen elders, child in-laws, and unbroken Qingguan courtesans from off-screen encounters
+      const isOffscreenProtected = n => n.isSpouse || n.isSideConsort || !!n.loveToken || (n.followed && n.affinity >= 55) || n.marriedToChildId || n.isPriorGenElder || n.relation === "先代長輩";
       const topCands = aliveNpcs.filter(n => (n.role === "攻" || n.role === "互攻") && !isOffscreenProtected(n));
       const botCands = aliveNpcs.filter(n => (n.role === "受" || n.role === "互攻") && !isOffscreenProtected(n) && !n.pregnancy && !(n.followed && n.occId === "occ_courtesan" && n.virginity?.chuzi));
       if (topCands.length && botCands.length) {
         const topN = pick(topCands);
-        const botN = pick(botCands.filter(x => x.id !== topN.id));
+        const compatibleBots = botCands.filter(x => x.id !== topN.id && ((topN.clanId === "clan_bandit") === (x.clanId === "clan_bandit")));
+        const botN = compatibleBots.length ? pick(compatibleBots) : null;
         if (botN) {
+          const dStr = `第${state.date.year}年${state.date.month}月${state.date.day}日`;
           if (!topN.virginity) topN.virginity = createVirginity(true, true);
           if (!botN.virginity) botN.virginity = createVirginity(true, true);
-          if (topN.virginity.yuanyang) { topN.virginity.yuanyang = false; topN.virginity.firstTopWith = botN.name; }
-          if (botN.virginity.chuzi) { botN.virginity.chuzi = false; botN.virginity.firstBottomWith = topN.name; }
-          const conceived = Math.random() < state.settings.pregnancyRate;
+          if (topN.virginity.yuanyang) { topN.virginity.yuanyang = false; topN.virginity.firstTopWith = botN.name; if (!topN.virginity.firstNightDate) topN.virginity.firstNightDate = dStr; }
+          if (botN.virginity.chuzi) { botN.virginity.chuzi = false; botN.virginity.firstBottomWith = topN.name; if (!botN.virginity.firstNightDate) botN.virginity.firstNightDate = dStr; }
+          const conceived = botN.age <= 55 && Math.random() < state.settings.pregnancyRate;
           if (conceived) {
             botN.pregnancy = { fatherId: topN.id, fatherName: topN.name, carrierName: botN.name, days: 1, fetalHealth: 82, isPlayerChild: false };
           }
@@ -3195,7 +3203,7 @@ const GameEngine = (() => {
 
     const weaponBonus = p.equippedWeapon ? (ITEM_CATALOG.find(i => i.id === p.equippedWeapon)?.combat || 0) : 0;
     const horseBonus = p.equippedHorse ? (ITEM_CATALOG.find(i => i.id === p.equippedHorse)?.combat || 0) : 0;
-    const guardBonus = duelMode === "spar" ? 0 : (state.guards || 0) * 5;
+    const guardBonus = duelMode === "spar" ? 0 : (state.guards || 0) * 5 + (state.escortLevel || 0) * 6;
     const captainBonus = duelMode === "spar" ? 0 : state.npcs.filter(n => n.isRetainer && n.alive && n.retainerDuty === "guard_captain").length * 12;
     const troopsBonus = duelMode === "spar" ? 0 : state.fief.troops * 0.08;
     const moraleBonus = (duelMode === "combat" && state.fief.troops > 0) ? Math.round(((state.fief.morale || 65) - 50) * 0.25) : 0;
@@ -3439,17 +3447,18 @@ const GameEngine = (() => {
     emit("update", state);
   }
 
-  function abdicateToHeir(childId) {
+  function abdicateToHeir(childId, forceOnDeath = false) {
     if (!state) return false;
     const oldPlayer = state.player;
-    if (oldPlayer.pregnancy) {
+    if (oldPlayer.pregnancy && !forceOnDeath) {
       emit("toast", { kind: "crimson", title: "身懷六甲不宜傳位", body: "你目前正懷有身孕，請待十月分娩產下麟兒後再行傳位！" });
       return false;
     }
+    if (forceOnDeath) oldPlayer.pregnancy = null;
     const c = state.children.find(x => x.id === childId && x.alive);
     if (!c || c.age < 15) { emit("toast", { kind: "crimson", title: "尚未成年", body: "繼承人須年滿 15 歲方可接掌家主大印！" }); return false; }
     const oldGene = state.genealogy.find(g => g.id === oldPlayer.id);
-    if (oldGene) oldGene.status = `第 ${oldPlayer.generation} 代退位老家主（${oldPlayer.age}歲）`;
+    if (oldGene && !forceOnDeath) oldGene.status = `第 ${oldPlayer.generation} 代退位老家主（${oldPlayer.age}歲）`;
     if (!Array.isArray(state.pastHeads)) state.pastHeads = [];
     state.pastHeads.unshift({
       generation: oldPlayer.generation,
@@ -4541,7 +4550,7 @@ const GameEngine = (() => {
     const affGain = Math.round(spot.aff * affMult);
     npc.affinity = clamp(npc.affinity + affGain, -100, 100);
     npc.synergy = clamp((npc.synergy || 0) + spot.syn, 0, 100);
-    if (spot.desire) npc.desire = clamp((npc.desire || 0) + spot.desire, 0, 100);
+    if (spot.desire) { npc.desire = clamp((npc.desire || 0) + spot.desire, 0, 100); p.gauges.lust = clamp((p.gauges.lust || 10) + 8, 0, 100); }
     if (npc.affinity >= 65 && !npc.isSpouse && !npc.isSideConsort) npc.relation = "傾心";
     p.mood = clamp(p.mood + spot.mood, 0, 100);
     if (spot.health) p.health = clamp(p.health + spot.health, 1, 100);
@@ -4638,7 +4647,7 @@ const GameEngine = (() => {
     const affGain = Math.round(act.aff * affMult);
     npc.affinity = clamp(npc.affinity + affGain, -100, 100);
     npc.synergy = clamp((npc.synergy || 0) + act.syn, 0, 100);
-    if (act.desire) npc.desire = clamp((npc.desire || 0) + act.desire, 0, 100);
+    if (act.desire) { npc.desire = clamp((npc.desire || 0) + act.desire, 0, 100); p.gauges.lust = clamp((p.gauges.lust || 10) + 10, 0, 100); }
     if (act.harmony) p.gauges.harmony = clamp(p.gauges.harmony + act.harmony, 0, 100);
     if (act.mood) p.mood = clamp(p.mood + act.mood, 0, 100);
     if (act.health) p.health = clamp(p.health + act.health, 1, 100);
@@ -4733,6 +4742,7 @@ const GameEngine = (() => {
     npc.affinity = clamp(npc.affinity + 8, -100, 100);
     npc.desire = clamp(npc.desire + 10, 0, 100);
     npc.synergy = clamp(npc.synergy + 4, 0, 100);
+    state.player.gauges.lust = clamp((state.player.gauges.lust || 10) + 6, 0, 100);
     state.player.mood = clamp(state.player.mood + 4, 0, 100);
     addLog("romance", `【傾心傳情】消耗 20 點情意親撰情箋與香囊贈予 ${npc.name}，對方倍感欣悅（好感 +8、情動 +10、默契 +4）！`, [npc.name]);
     emit("toast", { kind: "plum", title: `傳情予 ${npc.name}`, body: "好感 +8 · 情動 +10 · 默契 +4" });
@@ -4942,7 +4952,7 @@ const GameEngine = (() => {
     if (oldGene) { oldGene.alive = false; oldGene.status = `享年 ${state.player.age} 歲（${cause} · 牌位入宗祠）`; }
     if (adultHeir) {
       addLog("alert", `【一代星殞】家主 ${state.player.name} 享年 ${state.player.age} 歲${cause}，世子「${adultHeir.name}」扶柩即位！`);
-      abdicateToHeir(adultHeir.id);
+      abdicateToHeir(adultHeir.id, true);
     } else {
       state.gameOver = true;
       evaluateEndings();
@@ -5006,6 +5016,7 @@ const GameEngine = (() => {
         return emit("toast", { kind: "plum", title: "純愛專情誓約", body: `「一生一世一雙人」模式下既已迎立正室「${mainSpPure.name}」，不可反邀外人夜訪暖閣！` });
       } else {
         npc.affinity = clamp(npc.affinity + 10, -100, 100); npc.desire = clamp(npc.desire + 18, 0, 100); npc.followed = true;
+        p.gauges.lust = clamp((p.gauges.lust || 10) + 12, 0, 100);
         if (isPartner) p.gauges.harmony = clamp(p.gauges.harmony + 6, 0, 100);
         addLog("romance", `【夜訪暖閣】回箋反邀 ${npc.name} 夜訪暖閣小酌，情動大增（好感 +10${isPartner ? "、後宅和睦 +6" : ""}）。`, [npc.name]);
       }
@@ -6864,6 +6875,194 @@ const GameEngine = (() => {
         addLog("romance", `【珍藏紅紗對酌蜜酒】吻謝「${tName}」一番心意並妥藏朱漆螺鈿匣中，對飲桂花蜜酒溫馨相擁（好感 +20、和睦 +18、健康 +8、心情 +16、情意 +12）！`, dTarget ? [tName] : []);
       }
     }
+    // 10 Balanced Passion, Flirtation, Abduction-Crisis & Pre/Post-Marriage Events (30 unique action handlers)
+    else if (a.startsWith("evt_pas_")) {
+      const eligibleRom = state.npcs.filter(n => n.alive && n.met && n.clanId !== "clan_bandit" && !n.marriedToChildId && !n.isPriorGenElder && n.relation !== "先代長輩").sort((x, y) => y.affinity - x.affinity);
+      const spList = state.npcs.filter(n => n.alive && (n.isSpouse || n.isSideConsort));
+      const pTarget = (state.modeId === "pure_love" && spList[0]) ? spList[0] : (spList[0] || eligibleRom[0] || null);
+      const outTarget = eligibleRom.find(n => !n.isSpouse && !n.isSideConsort) || null;
+      const tName = pTarget ? pTarget.name : "心上人";
+      const oName = outTarget ? outTarget.name : "紅塵知己";
+
+      if (a === "evt_pas_abd_fight") {
+        if (success) {
+          p.stats.mar = clamp(p.stats.mar + 3, 1, 100); state.resources.reputation += 55; state.resources.silver += 140;
+          if (!state.revenge.resolved && Math.random() < 0.45) gainRevengeClue(1, "荒道反殺企圖強擄的悍匪，自匪首身上搜出黑風寨暗記");
+          else addLog("player", "【拔劍反殺破強擄】冷眸拔劍與護衛齊心斬退企圖強擄的悍匪，繳獲銀兩 +140、武藝 +3、聲望 +55！");
+        } else {
+          const loss = Math.min(50, state.resources.silver); state.resources.silver -= loss; p.health = clamp(p.health - 14, 8, 100);
+          addLog("alert", `【血戰負傷脫圍】力拒強擄悍匪時遭刀鋒劃傷（健康 -14、散落銀兩 -${loss}），終衝出重圍平安回宅！`);
+        }
+      } else if (a === "evt_pas_abd_wit") {
+        if (success) {
+          p.stats.sch = clamp(p.stats.sch + 3, 1, 100); p.gauges.allure = clamp(p.gauges.allure + 4, 0, 100); state.resources.reputation += 45; p.gauges.lust = clamp((p.gauges.lust || 10) + 8, 0, 100);
+          addLog("player", "【迷香金針反制匪首】巧施美人計誘匪首近身後驟然點穴迷倒脫身，智勇傳遍郡城（計謀 +3、艷名 +4、聲望 +45）！");
+        } else {
+          p.health = clamp(p.health - 10, 8, 100); p.stamina = clamp(p.stamina - 15, 0, 100);
+          addLog("alert", "【險象環生脫身】金針偏鋒驚險躍下山坡逃脫強擄（健康 -10、體力 -15）。");
+        }
+      } else if (a === "evt_pas_abd_rescue") {
+        const rescuer = spList[0] || eligibleRom[0] || null;
+        if (rescuer) {
+          rescuer.affinity = clamp(rescuer.affinity + 24, -100, 100); rescuer.desire = clamp((rescuer.desire || 0) + 16, 0, 100);
+          p.gauges.lust = clamp((p.gauges.lust || 10) + 14, 0, 100); p.gauges.harmony = clamp(p.gauges.harmony + 10, 0, 100); state.resources.reputation += 25;
+          addLog("romance", `【英雄救美 · 驚魂深擁】響箭才起，「${rescuer.name}」便快馬斬破匪陣將驚魂未定的你一把擁入懷中，吻去額間冷汗誓護周全（好感 +24、情動 +16、春心 +14、和睦 +10、聲望 +25）！`, [rescuer.name]);
+        } else if ((state.escortLevel || 0) >= 1) {
+          state.resources.reputation += 35; p.gauges.composure = clamp(p.gauges.composure + 6, 0, 100);
+          addLog("player", "【玄影暗衛神速護駕】貼身玄影暗衛自林梢現身瞬殺匪眾護主安返（聲望 +35、定力 +6）！");
+        } else {
+          const drop = Math.min(80, state.resources.silver); state.resources.silver -= drop; p.stamina = clamp(p.stamina - 15, 0, 100);
+          addLog("alert", `【棄財設餌脫險】暗中撒落碎銀 ${drop} 兩引開山匪視線，趁隙疾奔脫身（體力 -15）。`);
+        }
+      } else if (a === "evt_pas_har_slap") {
+        if (success) {
+          state.resources.reputation += 45; p.gauges.cleanRep = clamp(p.gauges.cleanRep + 8, 0, 100); p.gauges.allure = clamp(p.gauges.allure + 4, 0, 100); p.mood = clamp(p.mood + 12, 0, 100);
+          addLog("player", "【長街掌摑登徒子】反手點穴抽得輕薄紈絝抱頭鼠竄，滿街百姓拍手叫好（聲望 +45、清譽 +8、艷名 +4、心情 +12）！");
+        } else {
+          p.health = clamp(p.health - 8, 8, 100); state.resources.reputation = Math.max(0, state.resources.reputation - 12);
+          addLog("alert", "【長街推搡受氣】遭紈絝家丁簇擁拉扯略受擦傷（健康 -8、聲望 -12），憤然脫身。");
+        }
+      } else if (a === "evt_pas_har_tease") {
+        if (success) {
+          state.resources.silver += 120; p.gauges.allure = clamp(p.gauges.allure + 6, 0, 100); p.gauges.lust = clamp((p.gauges.lust || 10) + 10, 0, 100); p.stats.sch = clamp(p.stats.sch + 2, 1, 100);
+          addLog("romance", "【眼波反撩榨銀賠罪】幾句軟語帶刺反將好色紈絝戲耍得神魂顛倒，奉上賠罪銀 +120 兩（艷名 +6、春心 +10、計謀 +2）！");
+        } else {
+          p.gauges.cleanRep = clamp(p.gauges.cleanRep - 6, 0, 100); p.mood = clamp(p.mood - 6, 0, 100);
+          addLog("alert", "【長街閒話微起】言語周旋被好事者添油加醋傳為風流談資（清譽 -6、心情 -6）。");
+        }
+      } else if (a === "evt_pas_har_guard") {
+        state.resources.reputation += 30; p.gauges.cleanRep = clamp(p.gauges.cleanRep + 6, 0, 100); p.gauges.composure = clamp(p.gauges.composure + 6, 0, 100);
+        addLog("player", "【巡街拿辦輕薄徒】花銀 60 兩召衙差押走調戲紈絝，世家威嚴盡顯（聲望 +30、清譽 +6、定力 +6）。");
+      } else if (a === "evt_pas_frc_outwit") {
+        if (success) {
+          p.stats.sch = clamp(p.stats.sch + 3, 1, 100); p.gauges.influence = clamp(p.gauges.influence + 10, 0, 100); state.resources.reputation += 50; p.gauges.wanted = Math.max(0, (p.gauges.wanted || 0) - 4);
+          addLog("player", "【假宴反殺握把柄】佯醉套出權貴貪墨實據反將一軍，逼其賠罪開門恭送回府（計謀 +3、權勢 +10、聲望 +50）！");
+        } else {
+          p.stamina = clamp(p.stamina - 20, 0, 100); p.mood = clamp(p.mood - 10, 0, 100);
+          addLog("alert", "【宴中僵持耗神】與倨傲權貴唇槍舌劍周旋半夜方得脫身（體力 -20、心情 -10）。");
+        }
+      } else if (a === "evt_pas_frc_threat") {
+        if (success) {
+          p.stats.mar = clamp(p.stats.mar + 2, 1, 100); p.gauges.composure = clamp(p.gauges.composure + 10, 0, 100); state.resources.reputation += 55;
+          addLog("player", "【亮刃立誓懾權貴】寒刃出鞘震懾滿廳甲士，令逼婚權貴忌憚世家剛烈只得放行（武藝 +2、定力 +10、聲望 +55）！");
+        } else {
+          p.health = clamp(p.health - 12, 8, 100);
+          addLog("alert", "【破窗突圍受創】強行闖門脫身時遭護衛棍棒所傷（健康 -12），幸未失守清白。");
+        }
+      } else if (a === "evt_pas_frc_bribe") {
+        p.gauges.composure = clamp(p.gauges.composure + 6, 0, 100); p.stats.sch = clamp(p.stats.sch + 1, 1, 100);
+        addLog("player", "【重銀買通管事脫席】暗擲 95 兩假傳急報抽身離宴，化險為夷（定力 +6、計謀 +1）。");
+      } else if (a === "evt_pas_mrt_kiss") {
+        if (spList[0]) { spList[0].affinity = clamp(spList[0].affinity + 26, -100, 100); spList[0].desire = clamp((spList[0].desire || 0) + 22, 0, 100); }
+        p.gauges.lust = clamp((p.gauges.lust || 10) + 18, 0, 100); p.gauges.harmony = clamp(p.gauges.harmony + 16, 0, 100); state.resources.reputation += 25;
+        addLog("romance", `【當眾吻伴平醋火】你笑著吻落「${spList[0] ? spList[0].name : "伴侶"}」頰畔宣示主權令外客灰溜溜退場，回府後更遭伴侶抵門熱吻宣洩醋意（好感 +26、情動 +22、春心 +18、和睦 +16）！`, spList[0] ? [spList[0].name] : []);
+      } else if (a === "evt_pas_mrt_duel") {
+        if (success) {
+          if (spList[0]) spList[0].affinity = clamp(spList[0].affinity + 22, -100, 100);
+          state.resources.reputation += 45; p.gauges.harmony = clamp(p.gauges.harmony + 14, 0, 100);
+          addLog("romance", `【並肩斥退輕薄外客】與「${spList[0] ? spList[0].name : "伴侶"}」言辭犀利聯手反擊令調戲客顏面掃地（好感 +22、聲望 +45、和睦 +14）！`, spList[0] ? [spList[0].name] : []);
+        } else {
+          if (spList[0]) spList[0].affinity = clamp(spList[0].affinity + 10, -100, 100);
+          state.resources.reputation = Math.max(0, state.resources.reputation - 10);
+          addLog("romance", `【宴席口角護短】斥退外客略擾宴席雅興（聲望 -10），然「${spList[0] ? spList[0].name : "伴侶"}」欣慰你堅定護短（好感 +10）。`, spList[0] ? [spList[0].name] : []);
+        }
+      } else if (a === "evt_pas_mrt_calm") {
+        if (spList[0]) spList[0].affinity = clamp(spList[0].affinity - 10, -100, 100);
+        p.gauges.cleanRep = clamp(p.gauges.cleanRep + 6, 0, 100); p.gauges.composure = clamp(p.gauges.composure + 4, 0, 100); p.gauges.harmony = clamp(p.gauges.harmony - 12, 0, 100);
+        addLog("romance", `【息事寧人惹伴吃醋】你顧全賓主顏面未當場翻臉，「${spList[0] ? spList[0].name : "伴侶"}」回府一路冷臉吃飛醋（好感 -10、和睦 -12）。`, spList[0] ? [spList[0].name] : []);
+      } else if (a === "evt_pas_prm_kiss") {
+        if (success) {
+          if (pTarget) { pTarget.affinity = clamp(pTarget.affinity + 26, -100, 100); pTarget.synergy = clamp((pTarget.synergy || 0) + 12, 0, 100); pTarget.desire = clamp((pTarget.desire || 0) + 22, 0, 100); }
+          p.gauges.lust = clamp((p.gauges.lust || 10) + 20, 0, 100); state.resources.affectionPts += 16; p.gauges.cleanRep = clamp(p.gauges.cleanRep - 3, 0, 100);
+          addLog("romance", `【秋獵錦帳偷嘗情潮】未婚暗夜雨聲敲帳，你主動環上「${tName}」脖頸沉溺深吻，呼吸滾燙難分（好感 +26、默契 +12、情動 +22、春心 +20、情意 +16）！`, pTarget ? [tName] : []);
+        } else {
+          if (pTarget) pTarget.affinity = clamp(pTarget.affinity + 12, -100, 100);
+          p.gauges.lust = clamp((p.gauges.lust || 10) + 10, 0, 100);
+          addLog("romance", `【帳中微羞淺吻即止】與「${tName}」唇瓣輕觸便被營外馬蹄驚散，心跳如擂（好感 +12、春心 +10）。`, pTarget ? [tName] : []);
+        }
+      } else if (a === "evt_pas_prm_tease") {
+        if (pTarget) { pTarget.affinity = clamp(pTarget.affinity + 18, -100, 100); pTarget.desire = clamp((pTarget.desire || 0) + 18, 0, 100); }
+        p.gauges.lust = clamp((p.gauges.lust || 10) + 12, 0, 100); p.gauges.cleanRep = clamp(p.gauges.cleanRep + 6, 0, 100); p.gauges.allure = clamp(p.gauges.allure + 4, 0, 100);
+        addLog("romance", `【欲擒故縱釣心魂】指尖抵唇笑約三書六禮，「${tName}」眼底暗火更熾（好感 +18、情動 +18、春心 +12、清譽 +6、艷名 +4）！`, pTarget ? [tName] : []);
+      } else if (a === "evt_pas_prm_guard") {
+        if (pTarget) pTarget.affinity = clamp(pTarget.affinity + 10, -100, 100);
+        p.gauges.cleanRep = clamp(p.gauges.cleanRep + 10, 0, 100); p.gauges.composure = clamp(p.gauges.composure + 8, 0, 100);
+        addLog("romance", `【守禮夜談敬重益深】與「${tName}」隔毯清談至黎明，守住婚前清白（清譽 +10、定力 +8、好感 +10）。`, pTarget ? [tName] : []);
+      } else if (a === "evt_pas_aff_meet") {
+        if (success) {
+          if (outTarget) { outTarget.affinity = clamp(outTarget.affinity + 28, -100, 100); outTarget.desire = clamp((outTarget.desire || 0) + 24, 0, 100); }
+          p.gauges.lust = clamp((p.gauges.lust || 10) + 22, 0, 100); state.resources.affectionPts += 18; p.mood = clamp(p.mood + 16, 0, 100);
+          addLog("romance", `【紅牆暗閣偷香私會】避開府中眼線與「${oName}」潛赴竹閣抵死纏吻，禁忌刺激令人心跳欲裂（好感 +28、情動 +24、春心 +22、情意 +18）！`, outTarget ? [oName] : []);
+        } else {
+          if (outTarget) outTarget.affinity = clamp(outTarget.affinity + 14, -100, 100);
+          p.gauges.harmony = clamp(p.gauges.harmony - 14, 0, 100); p.gauges.cleanRep = clamp(p.gauges.cleanRep - 8, 0, 100); p.gauges.lust = clamp((p.gauges.lust || 10) + 14, 0, 100);
+          addLog("alert", `【私會風聲走漏】暗閣會見「${oName}」遭侍從撞見，內宅醋波驟起（和睦 -14、清譽 -8，對方仍感動好感 +14）！`, outTarget ? [oName] : []);
+        }
+      } else if (a === "evt_pas_aff_flirt") {
+        if (outTarget) { outTarget.affinity = clamp(outTarget.affinity + 16, -100, 100); outTarget.desire = clamp((outTarget.desire || 0) + 16, 0, 100); }
+        p.gauges.lust = clamp((p.gauges.lust || 10) + 12, 0, 100); p.stats.sch = clamp(p.stats.sch + 2, 1, 100); p.gauges.allure = clamp(p.gauges.allure + 4, 0, 100);
+        addLog("romance", `【香箋曖昧若即若離】覆以纏綿隱語吊住「${oName}」心魂卻不留把柄（好感 +16、情動 +16、春心 +12、計謀 +2、艷名 +4）！`, outTarget ? [oName] : []);
+      } else if (a === "evt_pas_aff_refuse") {
+        if (spList[0]) spList[0].affinity = clamp(spList[0].affinity + 12, -100, 100);
+        if (outTarget) outTarget.affinity = clamp(outTarget.affinity - 8, -100, 100);
+        p.gauges.harmony = clamp(p.gauges.harmony + 14, 0, 100); p.gauges.cleanRep = clamp(p.gauges.cleanRep + 10, 0, 100);
+        addLog("romance", `【焚箋守節溫茶伴侶】燒掉「${oName}」密箋歸院溫存陪伴枕邊人（和睦 +14、清譽 +10、伴侶好感 +12）。`, spList[0] ? [spList[0].name] : []);
+      } else if (a === "evt_pas_win_stay") {
+        if (success) {
+          if (pTarget) { pTarget.affinity = clamp(pTarget.affinity + 24, -100, 100); pTarget.synergy = clamp((pTarget.synergy || 0) + 12, 0, 100); pTarget.desire = clamp((pTarget.desire || 0) + 20, 0, 100); }
+          p.gauges.lust = clamp((p.gauges.lust || 10) + 20, 0, 100); p.mood = clamp(p.mood + 16, 0, 100);
+          addLog("romance", `【畫舫軟榻反客為主】燈搖水蕩間將微醺「${tName}」按回錦榻纏吻解帶，風流無邊（好感 +24、默契 +12、情動 +20、春心 +20）！`, pTarget ? [tName] : []);
+        } else {
+          if (pTarget) pTarget.affinity = clamp(pTarget.affinity + 12, -100, 100);
+          p.gauges.lust = clamp((p.gauges.lust || 10) + 10, 0, 100); p.stats.art = clamp(p.stats.art + 1, 1, 100);
+          addLog("romance", `【畫舫搖晃醉笑鬧】江浪一晃酒盞翻落，與「${tName}」互拭酒漬相視大笑（好感 +12、春心 +10、藝才 +1）。`, pTarget ? [tName] : []);
+        }
+      } else if (a === "evt_pas_win_drink") {
+        if (pTarget) { pTarget.affinity = clamp(pTarget.affinity + 20, -100, 100); pTarget.desire = clamp((pTarget.desire || 0) + 16, 0, 100); }
+        p.stats.art = clamp(p.stats.art + 2, 1, 100); p.gauges.lust = clamp((p.gauges.lust || 10) + 14, 0, 100); state.resources.reputation += 20;
+        addLog("romance", `【秦淮絲竹對酌耳鬢】擲銀包賞清音助興，與「${tName}」醉臥畫舫調笑盡歡（好感 +20、藝才 +2、情動 +16、春心 +14、聲望 +20）！`, pTarget ? [tName] : []);
+      } else if (a === "evt_pas_win_depart") {
+        if (pTarget) pTarget.affinity = clamp(pTarget.affinity + 10, -100, 100);
+        p.gauges.allure = clamp(p.gauges.allure + 5, 0, 100); p.gauges.cleanRep = clamp(p.gauges.cleanRep + 8, 0, 100); p.gauges.composure = clamp(p.gauges.composure + 6, 0, 100);
+        addLog("romance", `【理帶登岸留餘韻】含笑拂袖離舟令「${tName}」悵然追望（艷名 +5、清譽 +8、定力 +6、好感 +10）。`, pTarget ? [tName] : []);
+      } else if (a === "evt_pas_spm_embrace") {
+        if (pTarget) { pTarget.affinity = clamp(pTarget.affinity + 24, -100, 100); pTarget.synergy = clamp((pTarget.synergy || 0) + 12, 0, 100); pTarget.desire = clamp((pTarget.desire || 0) + 20, 0, 100); }
+        p.gauges.lust = clamp((p.gauges.lust || 10) + 20, 0, 100); p.health = clamp(p.health + 8, 1, 100); p.mood = clamp(p.mood + 16, 0, 100);
+        addLog("romance", `【玉泉池壁濕熱深吻】一把撈起水下挑釁的「${tName}」抵在白玉池壁肆意吻遍，梅瓣隨水波蕩漾（好感 +24、默契 +12、情動 +20、春心 +20、健康 +8）！`, pTarget ? [tName] : []);
+      } else if (a === "evt_pas_spm_tease") {
+        if (pTarget) { pTarget.affinity = clamp(pTarget.affinity + 22, -100, 100); pTarget.desire = clamp((pTarget.desire || 0) + 18, 0, 100); }
+        p.gauges.lust = clamp((p.gauges.lust || 10) + 16, 0, 100); state.resources.affectionPts += 14; p.mood = clamp(p.mood + 16, 0, 100);
+        addLog("romance", `【水霧捉踝反手逗弄】扣住「${tName}」纖細腳踝細細摩挲至對方耳根滴血討饒（好感 +22、情動 +18、春心 +16、情意 +14）！`, pTarget ? [tName] : []);
+      } else if (a === "evt_pas_spm_soak") {
+        if (pTarget) pTarget.affinity = clamp(pTarget.affinity + 18, -100, 100);
+        p.health = clamp(p.health + 12, 1, 100); p.stamina = clamp(p.stamina + 24, 0, 100); p.gauges.harmony = clamp(p.gauges.harmony + 10, 0, 100);
+        addLog("romance", `【梅雪野泉對飲聽水】與「${tName}」倚池品暖酒舒緩疲憊（好感 +18、健康 +12、體力 +24、和睦 +10）！`, pTarget ? [tName] : []);
+      } else if (a === "evt_pas_pmv_tie") {
+        if (pTarget) { pTarget.affinity = clamp(pTarget.affinity + 26, -100, 100); pTarget.synergy = clamp((pTarget.synergy || 0) + 12, 0, 100); pTarget.desire = clamp((pTarget.desire || 0) + 18, 0, 100); }
+        p.gauges.lust = clamp((p.gauges.lust || 10) + 16, 0, 100); state.resources.affectionPts += 16; p.mood = clamp(p.mood + 16, 0, 100);
+        addLog("romance", `【未婚貼身束帶偷吻】任「${tName}」微顫指尖替自己繫上暗香玉帶，俯身吻紅對方耳垂（好感 +26、默契 +12、情動 +18、春心 +16、情意 +16）！`, pTarget ? [tName] : []);
+      } else if (a === "evt_pas_pmv_return") {
+        if (pTarget) { pTarget.affinity = clamp(pTarget.affinity + 24, -100, 100); pTarget.desire = clamp((pTarget.desire || 0) + 16, 0, 100); }
+        p.gauges.allure = clamp(p.gauges.allure + 4, 0, 100); p.gauges.lust = clamp((p.gauges.lust || 10) + 14, 0, 100); state.resources.reputation += 20;
+        addLog("romance", `【解囊回繫氣息相融】將隨身香囊回繫「${tName}」腰間，兩心早暗許（好感 +24、艷名 +4、情動 +16、春心 +14、聲望 +20）！`, pTarget ? [tName] : []);
+      } else if (a === "evt_pas_pmv_toast") {
+        if (pTarget) pTarget.affinity = clamp(pTarget.affinity + 20, -100, 100);
+        p.gauges.cleanRep = clamp(p.gauges.cleanRep + 8, 0, 100); p.gauges.harmony = clamp(p.gauges.harmony + 10, 0, 100); p.mood = clamp(p.mood + 14, 0, 100);
+        addLog("romance", `【桂花蜜酒笑許紅禮】與「${tName}」舉杯約定他日明媒正娶（好感 +20、清譽 +8、和睦 +10、心情 +14）！`, pTarget ? [tName] : []);
+      } else if (a === "evt_pas_qrl_forgive") {
+        if (spList[0]) { spList[0].affinity = clamp(spList[0].affinity + 26, -100, 100); spList[0].synergy = clamp((spList[0].synergy || 0) + 14, 0, 100); spList[0].desire = clamp((spList[0].desire || 0) + 22, 0, 100); }
+        p.gauges.lust = clamp((p.gauges.lust || 10) + 20, 0, 100); p.gauges.harmony = clamp(p.gauges.harmony + 18, 0, 100); p.mood = clamp(p.mood + 18, 0, 100);
+        addLog("romance", `【紅帳熱吻床尾和解】翻身將軟糯撒嬌的「${spList[0] ? spList[0].name : "伴侶"}」壓回雲錦枕間深吻和好，滿室甜膩（好感 +26、默契 +14、情動 +22、春心 +20、和睦 +18）！`, spList[0] ? [spList[0].name] : []);
+      } else if (a === "evt_pas_qrl_tease") {
+        if (spList[0]) { spList[0].affinity = clamp(spList[0].affinity + 24, -100, 100); spList[0].desire = clamp((spList[0].desire || 0) + 20, 0, 100); }
+        p.gauges.lust = clamp((p.gauges.lust || 10) + 18, 0, 100); state.resources.affectionPts += 16; p.gauges.harmony = clamp(p.gauges.harmony + 16, 0, 100);
+        addLog("romance", `【板臉索情話賞長吻】逗得「${spList[0] ? spList[0].name : "伴侶"}」連說三聲蜜語方才賜吻，紅帳笑喘不斷（好感 +24、情動 +20、春心 +18、情意 +16、和睦 +16）！`, spList[0] ? [spList[0].name] : []);
+      } else if (a === "evt_pas_qrl_cuddle") {
+        if (spList[0]) spList[0].affinity = clamp(spList[0].affinity + 20, -100, 100);
+        p.gauges.harmony = clamp(p.gauges.harmony + 20, 0, 100); p.health = clamp(p.health + 8, 1, 100); p.stamina = clamp(p.stamina + 20, 0, 100);
+        addLog("romance", `【枕畔相擁說開誤會】溫言安撫「${spList[0] ? spList[0].name : "伴侶"}」相依安眠（好感 +20、和睦 +20、健康 +8、體力 +20）！`, spList[0] ? [spList[0].name] : []);
+      }
+    }
     else { state.resources.reputation += 30; addLog("player", "【市井奇遇】平安處置妥當，聲望 +30。"); }
 
     // Update dynamic equilibrium fortuneMeter based on event tone & actual net outcome
@@ -7019,7 +7218,10 @@ li{margin:8px 0;color:#cfc4b2;}</style></head><body>
 
     const cl = state.clans.find(c => c.id === nc.clanId && c.id !== "clan_bandit");
     if (cl) cl.relation = clamp(cl.relation + 10, -100, 100);
-    const parentNpc = state.npcs.find(n => n.alive && (n.name === nc.fatherName || n.name === nc.carrierName));
+    let parentNpc = state.npcs.find(n => n.alive && (n.name === nc.fatherName || n.name === nc.carrierName));
+    if (!parentNpc && nc.clanId && nc.clanId !== "clan_bandit") {
+      parentNpc = state.npcs.find(n => n.alive && n.clanId === nc.clanId && !n.marriedToChildId && !n.isPriorGenElder);
+    }
     if (parentNpc) {
       parentNpc.met = true;
       if (parentNpc.relation === "陌生") parentNpc.relation = "初識";
@@ -7045,8 +7247,123 @@ li{margin:8px 0;color:#cfc4b2;}</style></head><body>
       extraMsg = "你親自開蒙指點詩書（文才 +1、藝才 +1、清譽 +4、聲望 +20）";
     }
     unlockAchievement("ach_study_companion");
-    addLog("player", `【世家伴讀 · 廣結下代香火】備茶果筆墨 35 兩邀來${cl ? cl.name : "市井"}非異瞳幼裔「${nc.name}」（${nc.age}歲）入府伴讀，${extraMsg}${cl ? `，${cl.name}關係 +10` : ""}${parentNpc ? `，其親長 ${parentNpc.name} 好感 +8` : ""}！`, parentNpc ? [parentNpc.name] : []);
+    addLog("player", `【世家伴讀 · 廣結下代香火】備茶果筆墨 35 兩邀來${cl ? cl.name : "市井"}非異瞳幼裔「${nc.name}」（${nc.age}歲）入府伴讀，${extraMsg}${cl ? `，${cl.name}關係 +10` : ""}${parentNpc ? `，其同族尊長 ${parentNpc.name} 好感 +8` : ""}！`, parentNpc ? [parentNpc.name] : []);
     emit("toast", { kind: "jade", title: `世家伴讀 · ${nc.name}`, body: `${extraMsg}${cl ? ` · ${cl.name}關係+10` : ""}！` });
+    checkAchievements();
+    emit("update", state);
+    return true;
+  }
+
+  // Train elite personal shadow guards (Lv.0 -> Lv.3) to protect the beauty protagonist from abductions & ambushes
+  function trainShadowEscort() {
+    if (!state) return false;
+    const lv = state.escortLevel || 0;
+    if (lv >= 3) {
+      emit("toast", { kind: "gold", title: "玄影暗衛已臻滿階", body: "貼身玄影暗衛已達最高 Lv.3，護駕反殺無人能近身！" });
+      return false;
+    }
+    const cost = 180 * (lv + 1);
+    const p = state.player;
+    if (state.resources.silver < cost) {
+      emit("toast", { kind: "crimson", title: "軍費銀兩不足", body: `訓練貼身玄影暗衛至 Lv.${lv + 1} 需銀 ${cost} 兩。` });
+      return false;
+    }
+    if (p.stamina < 15) {
+      emit("toast", { kind: "crimson", title: "體力不足", body: "親赴校場篩選訓練玄影暗衛需 15 點體力。" });
+      return false;
+    }
+    state.resources.silver -= cost;
+    p.stamina = clamp(p.stamina - 15, 0, 100);
+    state.escortLevel = lv + 1;
+    state.resources.reputation += 35;
+    p.gauges.composure = clamp(p.gauges.composure + 6, 0, 100);
+    unlockAchievement("ach_allure_shield");
+    addLog("player", `【玄影護駕 · Lv.${state.escortLevel}/3】耗銀 ${cost} 兩於暗處練成第 ${state.escortLevel} 階貼身玄影暗衛！決鬥戰力永久 +${state.escortLevel * 6}，遇強擄調戲突圍與私會掩護勝算大幅提升！`);
+    emit("toast", { kind: "jade", title: `玄影暗衛 Lv.${state.escortLevel}/3`, body: `護駕戰力 +${state.escortLevel * 6} · 遇劫強擄勝算大幅提高！` });
+    checkAchievements();
+    emit("update", state);
+    return true;
+  }
+
+  // Secret private tryst supporting pre-marriage courtship, married spouse getaway, and non-pure-love illicit affair with stealth intrigue
+  function arrangePrivateTryst(npcId) {
+    if (!state) return false;
+    const npc = state.npcs.find(n => n.id === npcId && n.alive);
+    if (!npc) return false;
+    if (npc.marriedToChildId || npc.isPriorGenElder || npc.relation === "先代長輩") {
+      emit("toast", { kind: "crimson", title: "禮法禁忌", body: `${npc.name} 乃家族長輩或姻親，不可相約私會！` });
+      return false;
+    }
+    const mainSp = state.npcs.find(n => n.alive && n.isSpouse);
+    const anySpouse = state.npcs.some(n => n.alive && (n.isSpouse || n.isSideConsort));
+    if (state.modeId === "pure_love" && mainSp && mainSp.id !== npc.id) {
+      emit("toast", { kind: "plum", title: "純愛專情誓約", body: `「一生一世一雙人」模式下既已迎立正室「${mainSp.name}」，不可與他人暗中私會！` });
+      return false;
+    }
+    if (npc.affinity < 30) {
+      emit("toast", { kind: "crimson", title: "情分尚淺", body: `與 ${npc.name} 邀赴暗香密約至少須好感達 30 以上（當前 ${npc.affinity}）。` });
+      return false;
+    }
+    if (npc.trystThisMonth) {
+      emit("toast", { kind: "gold", title: "本月已赴密約", body: `本月已與 ${npc.name} 悄悄私會過一次，慎防耳目待下月再約。` });
+      return false;
+    }
+    const p = state.player;
+    const cost = 20;
+    if (state.resources.silver < cost) {
+      emit("toast", { kind: "crimson", title: "銀兩不足", body: `打點暗閣茶酒赴密約需銀 ${cost} 兩。` });
+      return false;
+    }
+    if (p.stamina < 12) {
+      emit("toast", { kind: "crimson", title: "體力不足", body: "避人耳目夜赴暗香密約需 12 點體力。" });
+      return false;
+    }
+    state.resources.silver -= cost;
+    p.stamina = clamp(p.stamina - 12, 0, 100);
+    npc.trystThisMonth = true;
+    npc.met = true;
+
+    const isSpouseSelf = !!(npc.isSpouse || npc.isSideConsort);
+    const isIllicit = !isSpouseSelf && anySpouse;
+    if (isSpouseSelf) {
+      npc.affinity = clamp(npc.affinity + 18, -100, 100);
+      npc.synergy = clamp((npc.synergy || 0) + 10, 0, 100);
+      npc.desire = clamp((npc.desire || 0) + 18, 0, 100);
+      p.gauges.lust = clamp((p.gauges.lust || 10) + 16, 0, 100);
+      p.gauges.harmony = clamp(p.gauges.harmony + 12, 0, 100);
+      p.mood = clamp(p.mood + 14, 0, 100);
+      state.resources.affectionPts += 12;
+      addLog("romance", `【避人私奔半日遊】與枕邊人「${npc.name}」偷換便裝甩開府僕，於城外竹溪紅亭擁吻溫存如初戀（好感 +18、默契 +10、春心 +16、和睦 +12、情意 +12）！`, [npc.name]);
+      emit("toast", { kind: "plum", title: `私奔密約 · ${npc.name}`, body: "好感 +18 · 春心 +16 · 和睦 +12！" });
+    } else if (isIllicit) {
+      const stealthProb = clamp(Math.round(45 + p.stats.sch * 0.55 + (state.escortLevel || 0) * 6), 40, 95);
+      const hidden = Math.random() * 100 < stealthProb;
+      npc.affinity = clamp(npc.affinity + 20, -100, 100);
+      npc.synergy = clamp((npc.synergy || 0) + 10, 0, 100);
+      npc.desire = clamp((npc.desire || 0) + 22, 0, 100);
+      p.gauges.lust = clamp((p.gauges.lust || 10) + 22, 0, 100);
+      p.mood = clamp(p.mood + 14, 0, 100);
+      state.resources.affectionPts += 14;
+      if (hidden) {
+        addLog("romance", `【紅牆暗香偷會 · 滴水不漏】避開府內耳目與「${npc.name}」於幽靜別院擁吻纏綿，心跳失序而無人察覺（隱秘勝算 ${stealthProb}%，好感 +20、情動 +22、春心 +22、情意 +14）！`, [npc.name]);
+        emit("toast", { kind: "plum", title: `暗香偷會 · ${npc.name}`, body: "滴水不漏！好感 +20 · 春心 +22 · 情意 +14！" });
+      } else {
+        p.gauges.harmony = clamp(p.gauges.harmony - 10, 0, 100);
+        p.gauges.cleanRep = clamp(p.gauges.cleanRep - 4, 0, 100);
+        addLog("alert", `【暗香偷會風聲微漏】與「${npc.name}」紅牆私會纏綿（好感 +20、春心 +22），返府時衣袖異香卻惹枕邊人起疑吃醋（後宅和睦 -10、清譽 -4）！`, [npc.name]);
+        emit("toast", { kind: "crimson", title: "私會暗香微漏！", body: `${npc.name}好感 +20，但後宅和睦 -10、清譽 -4！` });
+      }
+    } else {
+      npc.affinity = clamp(npc.affinity + 16, -100, 100);
+      npc.synergy = clamp((npc.synergy || 0) + 8, 0, 100);
+      npc.desire = clamp((npc.desire || 0) + 16, 0, 100);
+      p.gauges.lust = clamp((p.gauges.lust || 10) + 16, 0, 100);
+      p.mood = clamp(p.mood + 12, 0, 100);
+      state.resources.affectionPts += 10;
+      addLog("romance", `【婚前暗夜密約】未婚之際與「${npc.name}」避開世俗目光於月下假山相擁試探，耳語撩撥春心蕩漾（好感 +16、默契 +8、情動 +16、春心 +16、情意 +10）！`, [npc.name]);
+      emit("toast", { kind: "plum", title: `婚前密約 · ${npc.name}`, body: "好感 +16 · 情動 +16 · 春心 +16！" });
+    }
+    unlockAchievement("ach_secret_tryst");
     checkAchievements();
     emit("update", state);
     return true;
@@ -7060,7 +7377,7 @@ li{margin:8px 0;color:#cfc4b2;}</style></head><body>
     toggleFollowNpc, greetAllFollowed, visitNpc, proposeMarriage, divorcePartner, recruitRetainer, assignRetainerDuty, assignShopManager, performIntimacy,
     doMonthlyTask, takeImperialExam, promoteOfficial, enactDecree, recruitTroops, drillClanTroops, promoteNobility,
     startDuel, playDuelRound, hostClanBanquet, celebrateFestival, setClanDoctrine, designateHeir, abdicateToHeir,
-    holdZhuazhou, educateChild, sendChildToExam, cureGambleAddiction, holdClanTrial, composeClanClassic, holdAncestralSacrifice, dispatchClanSpy, manageFarmProject, adoptBranchChild, inscribeHeadEpitaph, switchHeirAdultPortrait, inviteStudyCompanion,
+    holdZhuazhou, educateChild, sendChildToExam, cureGambleAddiction, holdClanTrial, composeClanClassic, holdAncestralSacrifice, dispatchClanSpy, manageFarmProject, adoptBranchChild, inscribeHeadEpitaph, switchHeirAdultPortrait, inviteStudyCompanion, trainShadowEscort, arrangePrivateTryst,
     replyLetter, resolvePendingEvent, travelToPrefecture,
     saveToSlot, loadFromSlot, listSaveSlots, exportJsonString, importJsonString, exportNovelHtml,
     gainRevengeClue, addLog

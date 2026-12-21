@@ -1,8 +1,8 @@
 // World data catalog inspired by House of Legacy (Wu Jin You Shi Jia)
 // Adapted for an all-male ancient Chinese aristocratic clan legacy RPG.
 // Includes 4 heterochromatic beauty protagonists, 5 heterochromatic child growth portraits,
-// 7 non-heterochromatic NPC-descendant child portraits, 73 distinct multi-hairstyle /
-// multi-temperament adult NPC portraits, and 16 interactive occupations.
+// 7 non-heterochromatic NPC-descendant child portraits, 85 distinct multi-age / multi-hairstyle /
+// multi-temperament adult NPC portraits, 6 painterly scene CG banners, and 16 interactive occupations.
 
 const ATTRIBUTE_TIERS = {
   lit: ["胸無點墨", "才學平平", "博學之士", "當世大儒"],
@@ -94,7 +94,7 @@ const TEMPERAMENT_GROUPS = [
   }
 ];
 
-// 73 Distinct NPC Portrait entries spanning all 13 hairstyles, diverse ages, bone structures & all 15 temperaments
+// 85 Distinct NPC Portrait entries spanning all 13 hairstyles, diverse ages (19-52), bone structures & all 15 temperaments
 const NPC_PORTRAIT_CATALOG = [
   { id: "npc_01", src: "assets/npc_01.jpg", hairstyle: "束髮", group: "溫潤與書卷氣", temperament: "溫文爾雅、儒雅大方", beauty: "俊秀公子" },
   { id: "npc_02", src: "assets/npc_02.jpg", hairstyle: "幞頭", group: "溫潤與書卷氣", temperament: "溫文爾雅、儒雅大方", beauty: "端方官員" },
@@ -171,7 +171,19 @@ const NPC_PORTRAIT_CATALOG = [
   { id: "npc_70", src: "assets/npc_70.jpg", hairstyle: "腦後扁束髮", group: "剛毅與威武感", temperament: "劍眉星眸、虎背熊腰", beauty: "玄鐵鍛造宗師" },
   { id: "npc_71", src: "assets/npc_71.jpg", hairstyle: "丸子束髮半散髮", group: "溫潤與書卷氣", temperament: "風度翩翩、從容不迫", beauty: "落拓山水畫師" },
   { id: "npc_72", src: "assets/npc_72.jpg", hairstyle: "束髮", group: "邪魅、陰柔與複雜氣質", temperament: "斯文敗類、衣冠禽獸", beauty: "錦衣暗探統領" },
-  { id: "npc_73", src: "assets/npc_73.jpg", hairstyle: "平髻", group: "溫潤與書卷氣", temperament: "相貌堂堂、一表人才", beauty: "豪爽酒樓東家" }
+  { id: "npc_73", src: "assets/npc_73.jpg", hairstyle: "平髻", group: "溫潤與書卷氣", temperament: "相貌堂堂、一表人才", beauty: "豪爽酒樓東家" },
+  { id: "npc_74", src: "assets/npc_74.jpg", hairstyle: "半披髮", group: "剛毅與威武感", temperament: "川渟岳峙、沉穩內斂", beauty: "丐幫隱世宗師" },
+  { id: "npc_75", src: "assets/npc_75.jpg", hairstyle: "束髮", group: "邪魅、陰柔與複雜氣質", temperament: "風流倜儻、玩世不恭", beauty: "京華驕矜王孫" },
+  { id: "npc_76", src: "assets/npc_76.jpg", hairstyle: "幞頭", group: "溫潤與書卷氣", temperament: "溫文爾雅、儒雅大方", beauty: "當朝銀鬚老相" },
+  { id: "npc_77", src: "assets/npc_77.jpg", hairstyle: "馬尾束髮", group: "剛毅與威武感", temperament: "器宇軒昂、雄姿英發", beauty: "長街桀驁混混" },
+  { id: "npc_78", src: "assets/npc_78.jpg", hairstyle: "平髻", group: "邪魅、陰柔與複雜氣質", temperament: "城府深沉、笑裡藏刀", beauty: "牙行精明經紀" },
+  { id: "npc_79", src: "assets/npc_79.jpg", hairstyle: "偏椎髻", group: "溫潤與書卷氣", temperament: "相貌堂堂、一表人才", beauty: "山野機靈貨郎" },
+  { id: "npc_80", src: "assets/npc_80.jpg", hairstyle: "半束垂髮", group: "邪魅、陰柔與複雜氣質", temperament: "斯文敗類、衣冠禽獸", beauty: "豪賭坊大莊家" },
+  { id: "npc_81", src: "assets/npc_81.jpg", hairstyle: "辮束髮", group: "剛毅與威武感", temperament: "不怒自威、殺伐果斷", beauty: "蒼山鐵血首領" },
+  { id: "npc_82", src: "assets/npc_82.jpg", hairstyle: "丸子束髮半散髮", group: "溫潤與書卷氣", temperament: "風度翩翩、從容不迫", beauty: "南海海舶少東" },
+  { id: "npc_83", src: "assets/npc_83.jpg", hairstyle: "短髮長辮", group: "邪魅、陰柔與複雜氣質", temperament: "風流倜儻、玩世不恭", beauty: "京華風月媒官" },
+  { id: "npc_84", src: "assets/npc_84.jpg", hairstyle: "馬尾束髮", group: "清冷與出塵系", temperament: "冷若冰霜、孤高自許", beauty: "黑風夜刃暗探" },
+  { id: "npc_85", src: "assets/npc_85.jpg", hairstyle: "披髮", group: "邪魅、陰柔與複雜氣質", temperament: "陰柔俊美、妖冶邪魅", beauty: "秦淮名伶花旦" }
 ];
 
 const NPC_PORTRAIT_MAP = Object.fromEntries(NPC_PORTRAIT_CATALOG.map(p => [p.id, p.src]));
@@ -260,7 +272,9 @@ const CG_BANNERS = {
   mansion: "assets/cg_ruined_mansion.jpg",
   court: "assets/cg_imperial_court.jpg",
   chamber: "assets/cg_warm_chamber.jpg",
-  war: "assets/cg_ruined_mansion.jpg"
+  war: "assets/cg_war_bandit.jpg",
+  market: "assets/cg_market_night.jpg",
+  spring: "assets/cg_hot_spring.jpg"
 };
 
 const PREFECTURES = [
@@ -652,6 +666,8 @@ const ACHIEVEMENTS = [
   { id: "ach_branch_out", name: "開枝散葉", desc: "為族中成年子嗣操辦外娶聯姻，廣開世家支脈" },
   { id: "ach_branch_adopt", name: "過繼承祧", desc: "於宗祠過繼旁系支脈俊彥子弟承續世家香火" },
   { id: "ach_study_companion", name: "世家伴讀", desc: "邀約九州他族或市井非異瞳幼裔入府伴讀切磋，廣結世家下代香火情誼" },
+  { id: "ach_secret_tryst", name: "暗香密約", desc: "避開世俗耳目與心動之人赴紅塵密約，留下刻骨銘心的私密情緣" },
+  { id: "ach_allure_shield", name: "玄影護駕", desc: "訓練貼身玄影暗衛隨行護駕，於亂世中守護家主免遭強擄與宵小輕薄" },
   { id: "ach_treasury", name: "義莊厚積", desc: "宗族族庫義莊存銀突破一千兩，亂世基業穩固" },
   { id: "ach_many_officials", name: "一門簪纓", desc: "保舉族中成年子嗣或門客出仕為官，成就一門多官盛景" },
   { id: "ach_clan_ally", name: "合縱連橫", desc: "透過門閥外交與九州名門締結商盟互市" },

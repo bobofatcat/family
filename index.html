@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>世家手札 · 古風門閥傳承（全男離線版）</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="theme_ink">
+  <canvas id="particle-canvas"></canvas>
+
+  <!-- Pre-Game Character Creation Screen -->
+  <section id="creation-screen">
+    <div class="creation-card">
+      <div class="creation-header">
+        <h1>世家手札 · 亂世門閥傳承</h1>
+        <p>全男古風五代十六國亂世養成 · 滅門孤子身無分文白手起家 · 打工營生與塢堡中興 · 攻受定位、元陽處子與被內射 15% 孕育傳承</p>
+      </div>
+
+      <!-- 1. Founder Portrait Selection -->
+      <div class="creation-section">
+        <h3 class="section-title">
+          <span>一、開山家主立繪</span>
+          <span class="hint">清雅古風線稿淡彩立繪，亦支援進局後自訂上傳圖片</span>
+        </h3>
+        <div id="create-portraits" class="portrait-grid"></div>
+      </div>
+
+      <!-- 2. Identity & Role Positioning -->
+      <div class="creation-section">
+        <h3 class="section-title">
+          <span>二、家主名諱、隨機祖宅與攻受定位</span>
+          <span class="hint">全男世界觀：親密關係中被內射方具 15% 懷孕機率 · 開局孤身不識任何人</span>
+        </h3>
+        <div class="form-grid-3" style="margin-bottom: 14px;">
+          <div class="field-group">
+            <label for="inp-player-name">第一代家主姓名</label>
+            <input id="inp-player-name" type="text" value="徐寶寶" maxlength="10">
+          </div>
+          <div class="field-group">
+            <label for="inp-clan-name">世家名號</label>
+            <input id="inp-clan-name" type="text" value="徐氏世家" maxlength="12">
+          </div>
+          <div class="field-group">
+            <label>殘破祖宅所在郡城</label>
+            <div class="random-pref-box">開局隨機落於九州十二郡之一（踏入塵世後揭曉）</div>
+          </div>
+        </div>
+        <div class="form-grid-3" style="margin-bottom: 14px;">
+          <div class="field-group">
+            <label for="inp-age">開局年齡</label>
+            <input id="inp-age" type="number" min="16" max="28" value="18">
+          </div>
+          <div class="field-group">
+            <label for="inp-bmonth">生辰月份</label>
+            <input id="inp-bmonth" type="number" min="1" max="12" value="3">
+          </div>
+          <div class="field-group">
+            <label for="inp-bday">生辰日期</label>
+            <input id="inp-bday" type="number" min="1" max="30" value="15">
+          </div>
+        </div>
+        <div id="create-roles" class="choice-grid-3"></div>
+      </div>
+
+      <!-- 3. Random Roll: 7 Stats + Skills + Gifts + Flaws -->
+      <div class="creation-section">
+        <h3 class="section-title">
+          <span>三、隨機抽取：七維天資、才能、天賦與缺陷</span>
+          <button id="btn-reroll-stats" type="button" class="btn btn-primary">重新隨機抽取</button>
+        </h3>
+        <p style="margin:0 0 12px; color:var(--text-sub); font-size:14px;">
+          主角與九州 120 位名流男兒皆會隨機生成專屬「才能、天賦、缺陷」，且諸多世間人物亦擁有「劫後遺孤」等亂世出身背景。
+        </p>
+        <div id="create-stats" class="stat-roll-bar"></div>
+        <div id="create-traits-bundle" class="trait-bundle-grid"></div>
+      </div>
+
+      <!-- 4. Destiny Modes -->
+      <div class="creation-section">
+        <h3 class="section-title">
+          <span>四、世家天命模式</span>
+          <span id="meta-legacy-info" class="hint"></span>
+        </h3>
+        <div id="create-modes" class="choice-grid-4"></div>
+      </div>
+
+      <div class="creation-footer">
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button id="btn-continue-slot" type="button" class="btn btn-jade">續玩上次進度</button>
+          <button id="btn-import-start" type="button" class="btn">匯入本機存檔 (.json)</button>
+          <input id="file-import-start" type="file" accept=".json" style="display:none;">
+        </div>
+        <button id="btn-start-game" type="button" class="btn btn-primary btn-lg">重立門戶 · 踏入塵世</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Full-Viewport Spacious Dashboard -->
+  <main id="game-shell" class="hidden">
+    <header class="top-banner">
+      <div class="banner-row">
+        <div class="brand-block">
+          <span class="game-logo">世家手札</span>
+          <button id="btn-clan-badge" class="btn btn-sm" type="button"></button>
+          <span id="date-display" class="date-badge"></span>
+          <span id="world-state-pill" class="pill pill-cyan"></span>
+        </div>
+        <div class="time-controls">
+          <button id="btn-toggle-pause" class="btn btn-sm btn-primary" type="button">繼續</button>
+          <button class="btn btn-sm speed-btn" data-speed="1" type="button">慢</button>
+          <button class="btn btn-sm speed-btn" data-speed="2" type="button">普</button>
+          <button class="btn btn-sm speed-btn" data-speed="3" type="button">快</button>
+          <button class="btn btn-sm speed-btn" data-speed="4" type="button">極快</button>
+          <button id="btn-skip-10" class="btn btn-sm" type="button">+10日</button>
+          <button id="btn-skip-30" class="btn btn-sm" type="button">+1月</button>
+          <button id="btn-seclude" class="btn btn-sm btn-jade" type="button">閉門進修</button>
+        </div>
+        <div class="resource-bar">
+          <span id="res-silver" class="res-pill" title="前往產業與行市">白銀<strong>0</strong></span>
+          <span id="res-grain" class="res-pill res-jade" title="前往農莊田產">糧草<strong>0</strong></span>
+          <span id="res-rep" class="res-pill res-cyan" title="前往宗族殿堂">聲望<strong>0</strong></span>
+          <span id="res-aff" class="res-pill res-plum" title="情意與元氣">情意<strong>0</strong></span>
+        </div>
+      </div>
+
+      <nav class="nav-row">
+        <div class="nav-cluster">
+          <button class="nav-btn" data-modal="work">市井打工</button>
+          <button class="nav-btn" data-modal="clan">宗族</button>
+          <button class="nav-btn" data-modal="mansion">府邸</button>
+          <button class="nav-btn" data-modal="industry">產業</button>
+          <button class="nav-btn" data-modal="career">科舉仕途<span id="badge-tasks" class="nav-badge" style="display:none;"></span></button>
+          <button class="nav-btn" data-modal="military">軍政封地</button>
+          <button class="nav-btn" data-modal="items">行囊坊市</button>
+        </div>
+        <div class="nav-cluster">
+          <button class="nav-btn" data-modal="people">九州人物</button>
+          <button class="nav-btn" data-modal="letters">書信<span id="badge-letters" class="nav-badge" style="display:none;"></span></button>
+        </div>
+        <div class="nav-cluster">
+          <button class="nav-btn" data-modal="map">九州圖</button>
+          <button class="nav-btn" data-modal="gazette">邸報</button>
+          <button class="nav-btn" data-modal="rankings">榜單</button>
+        </div>
+        <div class="nav-cluster">
+          <button class="nav-btn" data-modal="chronicle">紀事冊</button>
+          <button class="nav-btn" data-modal="settings">設定存檔</button>
+          <button class="nav-btn" data-modal="overview">總覽</button>
+        </div>
+      </nav>
+    </header>
+
+    <div class="main-grid">
+      <!-- Left Column: Protagonist & Personal Progression -->
+      <aside class="col-panel" id="left-col"></aside>
+
+      <!-- Center Column: Followed NPCs & Relationships -->
+      <section class="center-col">
+        <div class="panel-top-bar">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+            <span class="card-title" id="follow-title">關注人物</span>
+            <div style="display:flex; gap:8px;">
+              <button id="btn-greet-all" class="btn btn-sm" type="button">一鍵問候</button>
+              <button id="btn-open-people" class="btn btn-sm btn-primary" type="button">結識九州群英</button>
+            </div>
+          </div>
+          <div class="filter-pills" id="npc-filter-bar"></div>
+        </div>
+        <div class="npc-feed" id="npc-feed"></div>
+      </section>
+
+      <!-- Right Column: Live World & Personal Log -->
+      <section class="log-col">
+        <div class="panel-top-bar">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+            <span class="card-title">世家履歷</span>
+            <button id="btn-open-full-log" class="btn btn-sm" type="button">全部履歷</button>
+          </div>
+          <div class="filter-pills" id="log-filter-bar"></div>
+        </div>
+        <div class="log-list" id="log-list"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Modal Layer -->
+  <div id="modal-backdrop" class="modal-backdrop hidden">
+    <div id="modal-box" class="modal-box">
+      <div class="modal-head">
+        <h2 id="modal-title">視窗</h2>
+        <button id="modal-close" class="modal-close" type="button">關閉</button>
+      </div>
+      <div id="modal-tabs" class="modal-tabs" style="display:none;"></div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Floating Toasts -->
+  <div id="toast-container"></div>
+
+  <!-- Portrait Lightbox -->
+  <div id="lightbox" class="hidden">
+    <img id="lightbox-img" src="" alt="立繪大圖">
+  </div>
+
+  <!-- Hidden file input for custom character portrait uploads -->
+  <input id="custom-portrait-input" type="file" accept="image/*" style="display:none;">
+
+  <script src="js/names_data.js"></script>
+  <script src="js/world_data.js"></script>
+  <script src="js/narrative.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/ui.js"></script>
+</body>
+</html>

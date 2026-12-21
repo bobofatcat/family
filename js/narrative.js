@@ -332,8 +332,11 @@ const NarrativeEngine = (() => {
 
   // Intimate encounter detailed narrative generator
   // Supports Top/Bottom/Switch perspective, Yuanyang & Chuzi virginity first-night scenes,
-  // pregnant gentle intimacy, love-token & soulmate resonance, enemies-to-lovers tension, role reversal, relics, and 15% conception lore.
-  function buildIntimacyStory({ state, npc, playerActsAs, sceneKey, relic, usedAphrodisiac, usedFertility, pregChance, conceived, receiverIsPlayer, receiverPregnant, receiverOverAge, firstTimeInfo, enemyTension, roleOverride }) {
+  // Lush 3000+ character sensual & romantic intimacy story builder covering 7 intimate scenes,
+  // deep inner monologue, concrete top-insertion & bottom-receiving sensations, personality-driven
+  // dialogue & vocalizations, relic play, Yuanyang/Chuzi first nights, pregnant gentle tenderness,
+  // lust-surge resonance, enemies-to-lovers tension, role reversal, mutual climax & post-ejaculation visuals.
+  function buildIntimacyStory({ state, npc, playerActsAs, sceneKey, relic, usedAphrodisiac, usedFertility, pregChance, conceived, receiverIsPlayer, receiverPregnant, receiverOverAge, firstTimeInfo, enemyTension, roleOverride, lustSurge }) {
     const p = state.player;
     const season = state.date.season;
     const envDesc = pick(SEASON_ENV[season] || SEASON_ENV["秋"]);
@@ -345,147 +348,213 @@ const NarrativeEngine = (() => {
     const ft = firstTimeInfo || {};
     const anyFirstNight = !!(ft.topLosesYuanyang || ft.bottomLosesChuzi);
     const isSoulmate = npc.affinity >= 85 && (npc.synergy || 0) >= 50;
+    const isRoughMode = !receiverPregnant && (sceneKey === "aphrodisiac" || sceneKey === "drunk");
 
     const sceneMap = {
       chamber: {
         title: anyFirstNight ? "紅燭初夜 · 元陽處子初合" : "紅燭暖閣 · 帳底溫存",
-        open: `暖閣裡早早燃起龍鳳紅燭與沉水薰香，重重緋色紗帳垂落下來，隔絕了門外一切政事紛擾。${envDesc}`,
-        mood: "溫柔綿密"
+        open: `暖閣裡早早燃起龍鳳紅燭與沉水薰香，重重緋色鮫綃紗帳自雕花拔步床頂垂落下來，將門外五季亂世的風霜算計盡數隔絕在外。銅鶴香爐裡吐出細軟青煙，暖意順著腳下炭盆緩緩漫過整座內室，紅燭淚沿著銅台蜿蜒凝成溫潤珊瑚。${envDesc}屋內靜得能聽見彼此衣襟摩挲與心跳重疊的聲響，連空氣都彷彿被這層暖橘燭光烘得又軟又燙。`,
+        stageMove: `兩人十指緊扣跌入鬆軟的蜀錦大床深處，重重紅帳隨著床架輕微晃動而翻湧起落。${topName}單膝跪進${bottomName}腿間，掌心托起對方修長而微微打顫的大腿架在自己勁瘦腰側，俯身將整個人密不透風地覆壓上去。彼此胸膛嚴絲合縫地緊貼著，細密薄汗順著鎖骨凹陷滑進被褥，每一下深沉而穩健的研磨與撞擊都將床頭垂落的流蘇搖得叮咚作響。`
       },
       spring: {
         title: anyFirstNight ? "霧鎖湯池 · 碧水破身初夜" : "霧鎖湯池 · 水月纏綿",
-        open: `後院暖玉湯池蒸騰著氤氳白霧，溫熱泉水漫過肩頭，水面飄著幾瓣紅梅與淡淡藥香。${envDesc}`,
-        mood: "濕熱旖旎"
+        open: `後院白玉砌就的暖閣湯池蒸騰著濃密氤氳的白霧，溫熱泉水漫過肩頸，水面漂浮著幾瓣新摘的紅梅與淡淡藥香，連池畔青石也被水氣潤得濕滑發亮。${envDesc}紗燈透過層層水霧映出朦朧暈黃，水珠沿著兩人白皙緊實的肩背與鎖骨緩緩滾落，在微涼夜氣與滾燙池水的交界處激起陣陣令人心悸的酥麻，衣衫早已散落池畔玉階，唯有肌膚在水波間若隱若現。`,
+        stageMove: `溫熱泉水成為最曖昧的助興之物，${topName}雙手穩穩托住${bottomName}渾圓滑膩的臀瓣，將人抵在溫潤微涼的白玉池壁之上。隨著腰胯一次次破開水波深頂進去，蕩開的浪花接連拍打在兩人緊貼的小腹與胸口，發出清脆又令人面紅耳赤的拍水聲。水氣蒸得兩人眼尾透出極艷的緋紅，${bottomName}雙腿緊緊勾住對方勁腰，腳尖在水面晃出碎銀般的水光，每一記深埋都激起一圈圈止不住的漣漪。`
       },
       drunk: {
         title: anyFirstNight ? "醉酒初夜 · 亂情破元陽" : "醉酒微醺 · 情難自禁",
-        open: `幾壺陳年桃花釀下肚，兩人眼尾皆染上醉人的緋紅，酒氣混著體溫在狹小雅室裡發酵，平日的禮數與顧忌頃刻土崩瓦解。${envDesc}`,
-        mood: "熾烈粗重"
+        open: `幾壺陳年會稽花雕與桃花釀下肚，暖閣裡瀰漫著清冽醉人的酒香。兩人眼尾皆染上抹不去的桃花醉色，連吐息間都帶著甘醇發燙的酒氣，平日裡在世家朝堂間端著的禮數克制早被烈酒燒得一乾二淨。${envDesc}酒盞歪倒在紫檀矮几上，琥珀色酒液沿著桌緣滴落毯面，誰也顧不上收拾，目光甫一對上便像火星落入乾柴般轟然燒灼起來。`,
+        stageMove: `酒勁徹底衝垮了最後一分理智與章法，${topName}眼神暗沉如墨，單手扣住${bottomName}兩隻纖細手腕強硬地壓過頭頂按在錦枕上，另一隻滾燙大掌死死掐住那截一握便軟的細腰。攻勢驟然變得既猛且重，大開大合地將人按在凌亂錦被間反覆深撞，帶著酒香的熱吻粗暴地輾過鎖骨與胸口，留下深深淺淺的紅印，床榻在急促而沉重的肉體拍擊聲裡咯吱微顫。`
       },
       aphrodisiac: {
         title: anyFirstNight ? "春風醉香 · 蝕骨初夜" : "春風醉香 · 蝕骨銷魂",
-        open: `合歡醉春散的甜膩異香化入血脈，渾身彷彿燃起無明暗火，肌膚相觸的一瞬便激起無法按捺的渴求與戰慄。${envDesc}`,
-        mood: "狂熱失控"
+        open: `西域傳來的合歡醉春散在暖玉香爐裡化作一縷甜膩迷離的異香，順著呼吸悄然融進四肢百骸。血脈裡像燃起了一團壓不滅的暗火，連最輕微的衣料摩擦都令人渾身發燙戰慄，喉頭乾渴難耐，眼底浮起一層揮之不去的瀲灩水霧。${envDesc}此刻什麼門第規矩與冷靜矜持全被滾燙情潮吞沒，唯有彼此相擁貼近才能稍稍止住骨縫裡鑽出的空虛與燥熱。`,
+        stageMove: `藥力在血脈深處徹底爆發，理智早已在洶湧情潮裡化為齏粉。${topName}幾乎是失控般地掰開${bottomName}修長雙腿壓向胸口，雙臂青筋微凸地鎖死那具滾燙發顫的身軀，狂風驟雨般沉腰猛力撞擊，每一次都惡狠狠地碾過體內最脆弱敏感的軟肉。異香混著滾燙汗水與曖昧水聲在帳內炸開，逼得${bottomName}連指尖都酥麻到蜷起，只能哭喘著仰頭承接這場近乎失控的佔有。`
       },
       wedding: {
         title: anyFirstNight ? "花燭洞房 · 落紅初夜定終身" : "花燭洞房 · 永結同心",
-        open: `合巹酒尚留餘溫，喜燭爆開一朵明亮燈花，雲錦紅被鋪滿雕花大床，滿室皆是喜慶而令人心跳失序的暖香。${envDesc}`,
-        mood: "深情莊重"
+        open: `喜堂外喧囂賓客漸次散去，洞房內一對龍鳳喜燭燒得正旺，忽然輕輕爆開一朵明亮喜慶的燈花。大紅雲錦鴛鴦被鋪滿雕花喜床，案頭雙鸞合巹杯裡尚留著餘溫醇甜的桂花釀，帳角懸著的並蒂香囊隨夜風輕晃，將滿室映得既莊重又令人心跳失序。${envDesc}脫去繁複的婚服喜冠，眼前人是自此往後要與你共白首、同生死、攜手撐起百年門庭的枕邊道侶。`,
+        stageMove: `紅燭光影在錦被上搖曳流轉，${topName}緩緩拉過大紅錦被半遮住彼此交疊的身軀，將${bottomName}嚴嚴實實圈在自己滾燙懷抱裡。這回沒有絲毫敷衍與急躁，每一下起落都既深重又滿含珍重，額頭相抵著交換綿長纏綿的深吻，讓彼此的姓名在濕熱唇齒間反覆低喚。大紅喜帳隨韻律微微起伏，彷彿連這座劫後重生的古宅也在此刻被溫柔填滿。`
+      },
+      study_desk: {
+        title: anyFirstNight ? "書齋初夜 · 墨香破身" : "書齋暗香 · 硯台壓腰",
+        open: `午後斜陽透過茜紗花窗落滿書齋，端硯裡新磨的松煙墨散發著微涼清苦的氣息，案頭還攤著未批完的郡縣帳冊與詩卷。本該端肅靜心的書房裡，此刻卻因兩人驟然貼近的呼吸而變得旖旎危險。${envDesc}門栓輕輕一落，衣袂翻飛間將書案邊角壓得微響，白日裡藏在禮法衣冠下的隱秘渴望，在滿室墨香與紙頁沙沙聲中再也按捺不住。`,
+        stageMove: `${topName}反手一揮，將案頭幾卷無關緊要的舊書推至一旁，雙手托起${bottomName}的腰臀穩穩抱上那張寬大的黃花梨書案。冰涼光滑的桌面貼上赤裸微燙的腰背，激得${bottomName}渾身輕顫著抱緊對方脖頸。${topName}站在案前分開那雙修長白腿壓向案沿，就著這個居高臨下又一覽無遺的姿勢沉腰深頂，每一次重重沒入都令案頭鎮紙與青瓷筆洗跟著輕輕碰響，滿室斯文墨韻盡化作難耐春色。`
+      },
+      pavilion_rain: {
+        title: anyFirstNight ? "聽雨初夜 · 軒窗落紅" : "聽雨軒窗 · 倚欄纏綿",
+        open: `夜雨忽至，細密雨珠噼啪敲打著後園芭蕉與雕花軒窗，帶著草木泥土清氣的涼風從半支起的竹簾縫隙溜進來，吹得案頭孤燈明滅搖曳。窗外煙雨迷濛看不清遠山，窗內卻早已被彼此貼近的體溫烘得滾燙難當。${envDesc}兩人並肩倚在臨水雕花長欄前，衣襟早被微潮夜氣與滾燙手掌揉得散亂，屋簷滴水聲成了掩蓋滿室細碎低喘最好的天然屏障。`,
+        stageMove: `${topName}從身後將${bottomName}牢牢壓向微涼的雕花窗櫺，掌心隔著滑落肩頭的素色中衣覆上滾燙胸膛，逼得對方雙手撐住紅漆窗框才能勉強站穩。微涼雨霧隔著半捲竹簾偶爾拂過汗濕的背脊，激起一身細密雞皮疙瘩，而體內深處卻正被灼熱硬挺反覆填滿研磨，冰火兩重天的極致感官衝擊令${bottomName}腰肢發軟，只能咬住下唇試圖將泣吟藏進窗外嘩嘩雨聲裡。`
       }
     };
 
     const sc = sceneMap[sceneKey] || sceneMap.chamber;
     const paragraphs = [];
 
-    // Paragraph 1: Environment & Emotional Prelude (with enemy tension, soulmate, loveToken, pregnancy & role-override awareness)
+    // Paragraph 1: Lush environmental setting & sensory stage
     paragraphs.push(sc.open);
-    const tokenPrelude = npc.loveToken ? `解衣之際，兩人貼身珍藏的定情信物「${npc.loveToken}」在紅燭光暈下輕輕碰響，無聲訴說著早已相許的深情。` : "";
+
+    // Paragraph 2: Deep layered inner monologue (150+ chars, grounded in survival, emotion & lustSurge)
+    const tokenPrelude = npc.loveToken ? `解衣相貼之際，兩人貼身珍藏的定情信物「${npc.loveToken}」在微光下輕輕碰響，冰潤觸感喚起往日相知相許的每一寸記憶。` : "";
+    const lustNote = lustSurge
+      ? `連日來積蓄在心底與血脈裡的春心早已飽脹欲燃，光是被眼前人溫熱指尖無意掃過腕骨，小腹深處便猛地竄起一陣難以壓抑的焦渴與戰慄，恨不得立刻將所有克制拋諸腦後，徹底融入彼此的溫度裡。`
+      : `夜色沉沉如水，體內壓抑多時的情潮正隨著對方漸近的氣息一點點翻湧上來，讓人心頭又酸又軟，只想緊緊抱住眼前的真實體溫。`;
+
     if (enemyTension) {
       paragraphs.push(
-        `血海深仇猶在眼前，${p.name}與身為黑風匪眾的${npc.name}本應刀劍相向，此刻卻在暗夜紅燭下呼吸交纏。恨意、不甘與說不清道不明的致命吸引在胸臆間劇烈衝撞，指尖扣進對方肩胛幾乎發白，唇舌相接時既似撕咬折磨，又似在絕望深淵裡彼此糾纏沉淪。`
+        `滅門血仇猶如一柄冷刃懸在頭頂，${p.name}心底明明白白清楚眼前這位黑風寨中人與自家血案牽扯甚深，理當恨入骨髓、拔劍相向。可當${npc.name}帶著危險而灼熱的壓迫感步步逼近，指腹重重摩挲過自己眼尾異瞳時，胸臆間湧上的卻是愛恨撕扯、幾欲失控的致命沉淪。${lustNote}兩人唇舌甫一碰上便帶著近乎報復的啃咬與試探，明明在彼此較勁誰先認輸，呼吸卻在越貼越緊的糾纏裡先亂了節拍。`
       );
     } else if (isSoulmate) {
       paragraphs.push(
-        `${tokenPrelude}一路走過亂世霜雪，${p.name}與${npc.name}早成靈魂相契、生死相許的知己良伴。${npc.isSpouse ? "既是明媒正娶、共掌中饋的正室，" : (npc.isSideConsort ? "既是深情相伴的府中側君，" : "")}燭影搖紅之間，只消一個眼波流轉便懂彼此心意。${pick(voice.tender)}一句低語落入耳畔，心頭滾燙酸軟，只願將懷中人揉進骨血裡再無分離。`
+        `${tokenPrelude}一路走過亂世霜雪、朝堂冷眼與無數孤立無援的寒夜，${p.name}曾以為滅門之後自己再難向任何人交付真心，直到與${npc.name}並肩撐過一次次風雨，才發覺這世間竟真有一人能看穿自己所有堅強背後的脆弱。${npc.isSpouse ? "既是明媒正娶、共掌中饋的結髮正室，" : (npc.isSideConsort ? "既是深情相守的府中側君，" : "")}此刻燭影搖紅，無須隻言片語，只消一個溫熱凝視便讓心底築起多年的高牆轟然軟化。${lustNote}${npc.name}低沉而溫柔的聲音落在耳畔：${pick(voice.tender)}一句話便燙得眼眶發熱，只願將懷中人揉進骨血裡再無分離。`
       );
     } else if (npc.affinity >= 85) {
       paragraphs.push(
-        `${tokenPrelude}歷經亂世風雨與無數日夜相伴，${p.name}與${npc.name}之間早已無須多餘試探。燭影晃動間，彼此注視的目光裡滿是失而復得的珍視與藏不住的滾燙眷戀。${pick(voice.tender)}一句低語落入耳膜，心底長年壓抑的孤寂與重擔悄然融化，只剩下緊貼彼此汲取溫度的渴望。`
+        `${tokenPrelude}回想起孤身逃難踏回殘破祖宅那年冬夜的徹骨寒冷，${p.name}望著近在咫尺的${npc.name}，心頭湧起說不盡的失而復得與滾燙眷戀。世人皆羨慕世家華服與權柄，唯有眼前人懂得自己深夜獨對燈火時的疲憊與孤勇。${lustNote}聽見${npc.name}貼在耳側柔聲低語：${pick(voice.tender)}那份壓在心口許久的重擔悄然卸下，取而代之的是毫無保留的信任，以及想在今夜將彼此徹底交付的灼熱渴望。`
       );
     } else {
       paragraphs.push(
-        `${tokenPrelude}雖仍各自背負世家重擔與未解隱憂，此刻四目相對，空氣中卻浮動著難以言喻的曖昧張力。${p.name}心頭微顫，想起滅門逃難以來孤身掙扎的寒夜，而眼前人溫熱的掌心與近在咫尺的呼吸，竟讓人忍不住卸下所有防備，任憑情愫在靜夜裡悄然失控。`
+        `${tokenPrelude}兩人雖仍各自背負世家門第與亂世算計，心底尚藏著幾分未曾言明的試探與防備，可四目相接的剎那，空氣裡那股無聲拉扯的曖昧張力卻早已繃到極致。${p.name}望著對方近在咫尺的眉眼，想起這一路獨自掙扎求生的艱辛與孤寂，心防竟在對方滾燙掌心覆上腰際的一瞬悄然潰散。${lustNote}既然亂世朝不保夕，何妨趁今宵良辰醉一回紅塵，哪怕明朝風雨再起，至少此刻懷中人的心跳真切滾燙。`
       );
     }
 
+    // Paragraph 3: Situational context (pregnancy care / role override) + natural banter & undressing
+    const situationalLines = [];
+    if (receiverPregnant) {
+      situationalLines.push(`念及${bottomName}如今腹中正孕育著${state.clanName}的新生血脈，${topName}眉眼間平添了十倍珍重與克制，特意在身後墊上兩隻厚軟鬆彈的蜀錦靠枕，又起身將暖閣銅爐撥得更暖幾分，俯身極輕地吻過對方微紅眼尾低聲哄道：「莫怕，我一定放慢力道、小心護著小腹，斷不會傷著你與孩兒半分。」`);
+    }
+    if (roleOverride) {
+      situationalLines.push(`兩人平日裡皆有固守的攻受本位，今夜卻因情深意重或藥香難耐甘願為彼此破例反轉。${bottomName}眼底閃過一抹罕見的驚詫與羞惱，耳廓瞬間燒得通紅，卻終究在對方滾燙綿密的吻與低啞哄勸下緩緩鬆開攥緊衣襟的指節，咬著下唇任由${topName}俯身將自己徹底壓進溫軟錦被深處。`);
+    }
+    const undressLine = `隨著最後一句低笑消散在唇齒之間，${topName}骨節分明的手指順著${bottomName}的玉帶暗扣緩緩勾開，腰間環珮叮噹墜落軟毯。外袍與素白中衣被一層層褪至臂彎，露出如上好羊脂玉般細膩光潔的肩頸與線條清瘦卻暗藏韌勁的腰背。${bottomName}呼吸微亂，指尖也帶著薄汗伸進對方領口，摸索著褪去束縛的玄錦外衫，當兩具溫熱赤裸的軀體毫無阻隔地緊密貼合在一起時，彼此胸膛劇烈起伏的心跳彷彿瞬間融成了同一個頻率，一陣細密酥麻自相觸的每一寸肌膚蔓延至四肢百骸。`;
+    paragraphs.push(`${situationalLines.join("")}${undressLine}`);
+
+    // Paragraph 4: Deep kissing, tactile body exploration & breath escalation
+    const kissLine = isRoughMode
+      ? `${topName}再難按捺胸臆翻湧的燥熱，一隻手扣住${bottomName}後腦，滾燙唇瓣幾乎帶著掠奪意味重重覆上去，舌尖強勢撬開微顫的齒關長驅直入，追逐著對方閃躲的軟舌肆意糾纏吮吸。津液來不及吞嚥，沿著嫣紅唇角牽出一縷晶瑩銀絲，在昏黃光影下顯得格外靡麗。${bottomName}被吻得喘不過氣，喉間溢出幾聲含糊脆弱的嗚咽，卻仍本能地仰起脖頸迎合這場讓人頭暈目眩的深吻。`
+      : `${topName}的吻由淺入深，先是珍而重之地啄吻過對方微濕的眼睫與泛紅鼻尖，隨即溫柔含住那兩片柔軟微涼的唇瓣細細吮磨，舌尖描摹過唇縫後緩緩探入，與對方濕軟舌尖溫存交纏。濕熱氣息交融難分，細微而清晰的水聲在安靜內室裡不斷放大，攪得兩人耳根發熱、呼吸漸漸凌亂。`;
+
+    paragraphs.push(
+      `${kissLine}一吻方歇，${topName}滾燙的唇便順著對方線條優雅的頸側與微凸喉結一路向下游走，齒尖偶爾輕咬敏感的鎖骨凹陷，留下幾朵曖昧嫣紅的吻痕。溫熱微糙的掌心沿著緊繃的脊線反覆愛撫，一路向下揉捏過兩點早已在情動間顫巍巍挺立的殷紅茱萸，又滑過緊實平坦的小腹與敏感腰窩。每當指腹惡劣地捏弄打轉，${bottomName}便止不住地輕弓起腰身，喉間滾出細碎軟糯的抽氣聲，潔白肌膚上泛起一層薄粉紅潮，細汗順著鬢角緩緩滑入枕畔。`
+    );
+
+    // Paragraph 5: Intimate Relic Play OR Bare-Hand Oil Prep + Detailed Finger Opening (with Chuzi virgin care)
+    let relicProse = "";
+    if (relic) {
+      const relicDetails = {
+        relic_oil: `案頭備好的「沉水香玉露油」正透著溫潤暖意，${topName}倒出滿滿一掌清亮香油，雙手搓熱後均勻抹遍${bottomName}的大腿內側、緊實臀肉與最隱秘的褶皺深處，沉水冷香混著滾燙體溫蒸騰開來，令每一寸肌膚都變得如絲緞般滑膩生光。`,
+        relic_ribbon: `案頭那條「鮫綃紅綾帶」柔滑勝雪，${topName}含笑將紅綾輕柔卻不容掙脫地纏繞在${bottomName}纖細雙腕間繫成活結，一端高高引向床柱。緋紅絲緞映著如玉皓腕與微紅眼尾，些許受制於人的無力感反而激起${bottomName}骨子裡更洶湧的羞恥與戰慄。`,
+        relic_incense: `床頭「暖玉合歡爐」裡正嫋嫋升起催人心醉的溫甜薰香，將周遭空氣烘得暖融粘稠。香氣鑽入鼻端，令兩人每一次呼吸都格外綿長滾燙，連指尖輕觸都彷彿帶了微弱電流，直往心尖最軟處鑽去。`,
+        relic_bell: `${topName}俯身握住${bottomName}白皙精緻的腳踝，親手替他繫上一對「鎏金玉踝鈴」。冰涼金飾貼上滾燙肌膚激得腳背微微繃直，只要雙腿稍一顫動或被頂得晃蕩，清脆細碎的鈴聲便會在帳內叮噹作響，羞得${bottomName}耳尖幾乎滴血。`,
+        relic_jade_rod: `早早以溫水浸得暖融融的「羊脂暖玉勢」被塗滿透亮香油，${topName}先以溫熱玉端在${bottomName}緊緻幽口外緣細細打轉按壓，待那處軟肉羞怯張合後再一點點旋入開拓，玉質獨有的微硬圓潤觸感精準刮過敏感壁壘，激起陣陣失控輕喘。`,
+        relic_brush: `${topName}拾起案頭「狼毫點絳筆」，蘸取溫熱花露沿著${bottomName}滾燙鎖骨、胸口與敏感小腹慢條斯理地勾畫題字。細軟狼毫掃過緊繃皮膚帶起一陣陣癢到骨頭裡的酥麻，逼得${bottomName}縮腰躲閃卻又被牢牢按回懷中，笑罵裡全變了調的軟吟。`,
+        relic_winecup: `${topName}舉起「雙鸞合巹杯」淺啜一口溫甜花釀，俯身吻住${bottomName}將醇美酒液渡入對方口中，未及吞嚥的晶瑩酒珠順著下巴滑落鎖骨，又被滾燙舌尖一點點舔舐乾淨，醉意與慾火頃刻難分彼此。`,
+        relic_mirror: `床側早早擺好的「菱花鎏金鏡」將錦帳內交纏相擁的春色纖毫畢現地映入眼底。${topName}故意托起${bottomName}下巴讓他看著鏡中自己眼尾泛紅、衣衫半褪的動情模樣，羞赧與視覺刺激交織，令體內敏感處愈發濕熱難耐。`,
+        relic_feather: `${topName}執起「孔雀翠羽拂」，以輕盈羽尖若有似無地拂過${bottomName}敏感的耳垂、側腰與大腿內側軟肉，那種抓心撓肝卻又搔不到癢處的細密刺激，逼得${bottomName}雙腿微顫發軟，眼尾泛淚地主動攀住對方肩頭求饒。`,
+        relic_chain: `觸膚微涼的「銀絲鏤空鐲」輕輕扣上${bottomName}修長手腕，細碎銀鏈隨著每一次抬手喘息發出微不可察的清鳴。冰冷金屬與灼熱體溫的強烈反差，令這場親密平添了幾分偏執佔有與無處可逃的沉溺。`,
+        relic_beads: `經溫水潤熱的「暖玉連心珠」抹滿香油，${topName}耐著性子將一顆顆圓潤玉珠輕緩送入${bottomName}濕軟深處再緩慢抽拉，每過一顆都令內壁軟肉緊緊咬合戰慄，徹底將深處撩撥得又酸又漲、汁水淋漓。`,
+        relic_brocade: `身下鋪展的「雲錦鴛鴦被」柔軟光滑，蜀錦暗紋摩挲著發燙赤裸的背脊，將滿身溫熱牢牢鎖在方寸錦帳之間，令每一次翻覆纏綿都如新婚燕爾般溫存銷魂。`
+      };
+      relicProse = relicDetails[relic.id] || `案頭備好的「${relic.name}」派上了用場，${topName}借著這件紅塵秘器沿著${bottomName}敏感的鎖骨、腰窩與大腿內側細細描摹撩撥，冰涼與溫熱交替的奇異刺激立時激起一陣難以自抑的輕顫。`;
+    } else {
+      relicProse = `${topName}取過床頭溫熱的沉香茶油，指尖沾滿瑩潤油露後沿著${bottomName}修長腰側一路滑向微顫的腿根，大掌輕揉著微涼卻緊實的臀肉，待掌心將那片細膩肌膚捂得滾燙發紅，才緩緩將指腹貼上那道藏在幽暗深處的羞澀入口。`;
+    }
+
+    const fingerPrep = ft.bottomLosesChuzi
+      ? `${bottomName}至今仍守著冰清玉潔的處子之身，從未容任何外人觸碰過半分隱秘處。當那根沾滿暖油的指節剛抵上生澀緊閉的窄口時，${bottomName}登時倒抽一口涼氣，整具身子繃得如拉滿的弓弦，耳根、脖頸連同眼尾瞬間燒得一片緋紅，十指死死揪住身下錦被微微發抖。${topName}見狀心疼又愛極，忙俯身吻去他唇邊細碎的抽氣，放輕語氣一聲聲喚著他的名字耐心安撫，待緊繃稍緩才極盡溫柔地先探入一指緩慢撐開，又循序漸進添至兩指、三指細細按揉擴張，直到緊澀幽徑漸漸軟化濕潤、不再抗拒地微微吞吐著指節。`
+      : `沾滿溫熱香油的修長手指輕緩按開緊緻柔韌的褶皺，先探入一指細細塗抹潤滑，很快又添作兩指、三指在溫熱濕軟的甬道裡輕輕撐開轉動。熟稔彼此身體的${topName}很快便準確尋到了內壁深處那塊微凸的軟肉，指腹刻意彎起力道輕刮按壓，登時激得${bottomName}小腹猛然一緊，腳背綳直著從喉底溢出一聲甜膩發顫的低哼，溫熱內壁本能地分泌出更多濕潤清液，將探入的指節絞得又滑又熱。`;
+
+    paragraphs.push(`${relicProse}${fingerPrep}`);
+
+    // Paragraph 6: Crucial Detailed Penetration — BOTH Top Inserting AND Bottom Being Inserted Sensations (zero mechanical words)
+    const entryOpen = ft.bottomLosesChuzi
+      ? `待到未經人事的緊緻入口在耐心開拓下漸漸變得柔軟濕熱、不再乾澀，${topName}緩緩抽出沾滿水光的指節，分開${bottomName}微微打顫的修長雙腿，扶著早已蓄勢待發、滾燙硬挺的昂揚輕輕抵在守候多年的處子關隘處。他俯身吻住對方汗濕的額角，低聲柔語令懷中人放鬆呼吸，隨後腰胯穩穩向前一沉，一寸一寸極盡克制地破開那道緊澀窄口緩緩沒入。初破處子之身的剎那，一陣細微撕裂般的酸脹刺痛沿著緊繃邊緣傳開，${bottomName}忍不住仰起修長脖頸低呼出聲，眼角頓時滾落兩滴晶瑩生理淚珠，身下素白錦帕間也悄然暈開幾點殷紅落紅，見證著冰清處子之身從此徹底交付予眼前人。`
+      : `待到幽口在指尖愛撫下變得濕軟微張、難耐地輕輕翕動，${topName}抽回沾滿清亮水色的手指，將早已滾燙發脹、青筋微凸的灼熱昂揚穩穩抵住那處入口，先借著水液在敏感褶皺間輕輕磨蹭了兩下，隨即伴隨著兩人同時響起的一聲壓抑長喘，沉腰一點點撐開緊窒濕軟的壁壘、毫無保留地深埋進去。`;
+
+    const topInsertSensation = ft.topLosesYuanyang
+      ? `對守持純粹元陽多年的${topName}而言，這是此生頭一回真正沒入戀人溫熱身體的最深處——甫一破開那道緊緻窄門，滾燙得近乎灼人的層層軟肉便毫無保留地從四面八方緊密包裹上來，既生澀緊窒得像要將他生生箍斷，又隨著對方的戰慄一圈圈溫柔吸附搏動。前所未有的極致銷魂快感如電流般自腰眼轟然炸開，順著脊骨直衝天靈，逼得向來克制自持的${topName}額角青筋微跳、呼吸驟然粗濁，竟停在深處足足數息不敢輕動，唯恐一動便失了所有分寸。`
+      : `對身為攻方的${topName}而言，一寸寸推進的每分每毫都是極致的感官折磨與享受——那方濕熱窄道緊緻得驚人，柔嫩的內壁褶皺層層疊疊地箍緊滾燙硬挺，每深入一寸便能清晰感覺到體內柔滑軟肉急切地吸附絞纏上來，將頂端包裹得密不透風，連對方細微的抽氣與痙攣都能透過內壁的溫熱脈動傳遞到他身上。酥麻酸爽自下腹直竄脊髓，逼得${topName}喉結劇烈滾動，從胸腔深處溢出一聲低沉沙啞、滿含饜足與渴求的悶哼。`;
+
+    const bottomInsertSensation = ft.bottomLosesChuzi
+      ? `而初承雨露的${bottomName}更是渾身如過電般戰慄不止——初入時的緊澀脹痛與被徹底撐開的異物感很快在滾燙體溫與溫柔安撫中化作排山倒海的酸軟脹滿。他能清清楚楚感覺到那根灼熱硬挺在自己身體裡一點點開疆拓土，將每一道生澀軟肉熨帖得發燙發麻；待到最飽滿滾燙的頂端終於不偏不倚抵上深處那塊軟嫩敏感處輕輕一磨，一股從未體會過的滅頂電流驟然自小腹炸向指尖與腳趾，逼得他眼底瞬間漫上水霧，雙手無助地死死揪緊對方肩頭。`
+      : `而身下承受著一切的${bottomName}，更是清晰體會到那股灼熱硬實的龐然存在如何將自己緊緻的入口一寸寸撐至極限。充盈飽滿的脹意順著濕熱壁壘直抵小腹最深處，既帶著微微發酸的羞恥沉墜感，又在對方緩緩推進、滾燙頂端精準擦過體內那點柔嫩凸起的瞬間，轟然炸開一陣令頭皮發麻的滅頂快感！雙腿登時軟得合不攏，潔白腳趾不受控地緊緊蜷縮起來，滾燙汗珠順著緋紅臉頰滑落鎖骨，整個身子都被這場徹底的填滿釘在了雲端。`;
+
+    paragraphs.push(`${entryOpen}${topInsertSensation}${bottomInsertSensation}`);
+
+    // Paragraph 7: Personality-Specific Dialogue & Authentic Broken Moans
+    const npcDialog = topIsPlayer ? pick(voice.bottomSpeak) : pick(voice.topSpeak);
+    const playerReply = topIsPlayer
+      ? `「別咬著唇忍著……叫出來給我聽。${npc.name}，你裡頭咬得這麼緊，讓我怎麼捨得慢下來……」`
+      : `「唔……${npc.name}……別、別只磨那一處……太脹了……慢一點……啊嗯……」`;
+
+    paragraphs.push(
+      `兩人緊密相連得再無半分縫隙，短暫停頓適應過後，${topName}便開始緩慢抽出大半再穩穩深頂到底。每一次抽離都帶出細嫩泛紅的內壁微翻，發出濕潤黏膩的水聲，而緊接而來的深重沒入又將滿腹空虛徹底填滿。${npc.name}眼尾浸著晃動水光，聲音微顫破碎地從微張唇間溢出來：${npcDialog}${p.name}聞言胸口一燙，氣息紊亂地低聲回應：${playerReply}帳內再無白日裡客套克制的世家辭令，只剩最坦誠赤裸的情話與止不住的軟糯呻吟交織迴盪。`
+    );
+
+    // Paragraph 8: Scene-Specific Choreography & Rhythm Shift (with gentle prenatal override)
     if (receiverPregnant) {
       paragraphs.push(
-        `念及${bottomName}如今腹中正孕育著${state.clanName}的新生血脈，${topName}眉眼間平添了十倍珍重與憐惜，特意在身後墊上厚軟的蜀錦靠枕，並將帳中爐火撥得更暖幾分，俯身輕吻著對方微微泛紅的眼尾低聲保證定會放慢節奏、小心避開小腹。`
+        `因時刻記掛著${bottomName}腹中孕育的世家骨血，${topName}中途小心翼翼將人轉成側臥依偎的姿態，自己從身後緊密貼合環抱住那具微暖的身軀，一隻手始終穩穩托護在對方微微隆起的小腹下方避免受半分壓迫，另一手輕抬起對方纖細修長的大腿微微分開。沒有急躁狂暴的深撞，取而代之的是綿長、穩重而又恰到好處的緩慢淺抽與深處打轉輕碾。這般極盡溫柔的磨人節奏反而將每一分快感拉得無比細長，激得${bottomName}靠在寬闊溫熱的懷裡軟成一灘春水，回過頭去主動尋著唇瓣索吻，低泣著喚著對方的名姓。`
       );
+    } else {
+      paragraphs.push(sc.stageMove);
     }
 
-    if (roleOverride) {
-      paragraphs.push(
-        `兩人平日皆有固守的攻受本位，今夜卻因情深意重或藥香難耐甘願破例反轉。${bottomName}眼底閃過一絲驚詫與羞惱，終究在對方滾燙的吻與低聲哄慰下緩緩鬆開防線，咬著唇任由${topName}俯身將自己徹底壓入錦被深處。`
-      );
-    }
-
-    // Paragraph 2: Foreplay, Touch, Virginity Prelude & Optional Relic
-    const relicLine = relic
-      ? `案頭備好的「${relic.name}」派上了用場——${topName}指尖蘸取溫熱香露，借著這件紅塵秘器沿著${bottomName}敏感的鎖骨、腰窩與大腿內側細細描摹撩撥，冰涼與溫熱交替的奇異刺激立時激起一陣難以自抑的輕顫。`
-      : `${topName}溫熱微粗糙的指腹緩緩滑開衣襟，順著${bottomName}修長脖頸與鎖骨一路向下摩挲，炙熱的吻細細密密落在耳垂、胸口與微顫的小腹之上，每一寸肌膚相貼都泛起灼人的紅潮。`;
-
-    const virginForeplay = ft.bottomLosesChuzi
-      ? `${bottomName}至今仍守著冰清玉潔的處子之身，從未容旁人觸碰過分毫私密處。當${topName}溫熱指節沾滿玉露香油輕抵那道生澀緊閉的幽口時，${bottomName}登時倒抽一口涼氣，整具身子綳得如拉滿的弓弦，耳根與眼尾瞬間燒得通紅，連指尖都在錦被上微微發抖。${topName}見狀心疼又愛極，俯身吻去他唇邊細碎的抽氣，極盡耐心地一指接一指緩慢開拓安撫。`
-      : "";
-
-    const intensityLine = (sceneKey === "aphrodisiac" || sceneKey === "drunk")
-      ? `酒意與藥力翻湧得極快，呼吸驟然變得粗重滾燙。${topName}半帶強勢地扣住${bottomName}手腕壓在錦枕之上，急切而深重地撬開唇齒纏吻，津液交融間發出令人面紅耳赤的細微水聲，連空氣都被攪得熾熱黏稠。`
-      : `兩人的吻由淺入深，溫熱氣息交纏難分。${topName}掌心順著薄汗浸潤的背脊一路撫慰，指尖沾染香油探入緊窒溫熱的後庭細細開拓按揉，耐心尋到體內那處令對方渾身發軟的敏感一點輕輕打轉。`;
-
-    paragraphs.push(`${relicLine}${virginForeplay}${intensityLine}`);
-
-    // Paragraph 3: Penetration Sensation, Virginity Breaking & Dialogue
-    const npcDialog = topIsPlayer ? pick(voice.bottomSpeak) : pick(voice.topSpeak);
-    const penOpen = ft.bottomLosesChuzi
-      ? `待到未經人事的緊緻入口漸漸軟化濕潤，${topName}分開${bottomName}微微發顫的修長雙腿，將滾燙昂揚抵住那道守候多年的處子關隘，輕吻著對方汗濕的額角緩緩沉腰破開生澀窄道。剎那間一陣細微撕裂般的酸脹刺痛襲來，${bottomName}忍不住仰起修長脖頸低呼出聲，眼角滲出晶瑩淚珠，素白中衣與身下錦帕間悄然暈開幾點殷紅落紅，見證著純潔處子之身徹底交付予眼前人。`
-      : `待到軟肉微微張合、濕熱難耐之際，${topName}分開${bottomName}修長雙腿，將灼熱昂揚抵在緊緻入口處，伴隨著一聲壓抑不住的低喘緩緩破開緊窒濕軟的壁壘、一寸寸深埋進去。`;
-
-    const yuanyangNote = ft.topLosesYuanyang
-      ? `這是${topName}此生頭一回破開守持多年的純粹元陽，甫一徹底沒入那方濕熱緊窄的溫柔鄉，極致銷魂的包裹與吸附便如電流般直衝天靈，令向來克制自持的${topName}也不禁呼吸驟亂、雙臂鐵箍般緊緊環住懷中人微顫的腰身；`
-      : `對${topName}而言，甫一進入便被層層疊疊的滾燙軟肉緊密吸附絞纏，每推進半分都能感受到體內細密的搏動與毫無保留的接納，酸麻酥爽直竄脊髓，逼得額角青筋微跳、低哼出聲；`;
-
-    const bottomSens = ft.bottomLosesChuzi
-      ? `而初承雨露的${bottomName}只覺初時的緊澀微痛很快化作排山倒海的滾燙脹滿，隨著對方溫柔而深入的研磨擦過體內敏感軟肉，陌生又滅頂的戰慄快感驟然席捲四肢百骸，腳趾蜷縮著抓緊錦被，汗珠順著緋紅臉頰與鎖骨滑落。`
-      : `而身下的${bottomName}只覺一股滾燙硬實的脹滿感徹底撐開深處，既帶著微微發脹的酸楚，又在頂端精準擦過體內敏感軟肉的剎那炸開滅頂般的戰慄快感，腳趾不由自主蜷縮起來，汗珠順著緋紅臉頰與鎖骨滑入錦被。`;
-
-    paragraphs.push(`${penOpen}${yuanyangNote}${bottomSens}${npc.name}眼尾浸著水光，聲音微顫破碎地溢出口中：${npcDialog}`);
-
-    // Paragraph 4: Rhythm, Escalation, Vocalizations & Sweat
-    const thrustTempo = receiverPregnant
-      ? `因顧及${bottomName}身懷六甲，${topName}刻意放緩了律動，從身後溫柔環抱著懷中人避開微微隆起的小腹，改以深緩綿長、恰到好處的輕頂與細密研磨撩撥深處，掌心始終穩穩護在對方腰側與肩頭。`
-      : ((sceneKey === "aphrodisiac" || sceneKey === "drunk")
-        ? `理智徹底沉入情慾浪潮，${topName}雙手緊扣住${bottomName}纖韌的腰肢，大開大合地沉腰猛烈抽送，每一次深頂都結結實實撞在最深處的紅心之上，床榻隨著急促而沉重的拍擊聲微微作響。`
-        : `兩人十指緊扣，隨著漸急的節奏起落沉浮。${topName}俯身吻去${bottomName}眼角滾落的生理淚水，腰胯穩而深地反覆研磨頂弄，每一次撤出又重重沒入都帶出濕潤黏膩的聲響，將彼此的體溫與心跳徹底揉成一體。`);
+    // Paragraph 9: Escalation, Intense Vocalizations, Sweat, Scratches & Mutual Surrender
+    const intenseMoan = isRoughMode
+      ? `「啊嗯……太快了……受不了了……唔啊……頂得太深了……慢、慢些……啊啊——」`
+      : `「嗯啊……那裡……別總頂那裡……好脹……唔嗯……再、再深一點……啊……」`;
 
     paragraphs.push(
-      `${thrustTempo}錦帳內滿是交錯凌亂的急促喘息與壓不住的浪吟，「嗯啊……慢些……太深了……啊嗯……」破碎嬌軟的呻吟斷續灑落枕邊，${bottomName}雙臂緊緊攀住對方汗濕的肩背，指甲無意識在結實脊背劃出淡紅痕跡，連連被頂得眼底失神、口中只剩無力又動情的低泣與喚名。`
+      `隨著律動愈發緊密急促，帳內早已被交錯凌亂的喘息、肌膚相撞的清脆聲響與壓不住的嬌軟浪吟徹底填滿。${intenseMoan}破碎綿軟的叫床聲隨著每一次深重頂弄斷斷續續灑落枕邊，尾音帶著令人心碎又心動的哭腔。${bottomName}眼底水霧朦朧失了焦距，白皙胸膛隨劇烈呼吸起伏不定，沾滿薄汗的雙臂緊緊攀纏住${topName}結實滑膩的肩背，修剪圓潤的指尖無意識陷進皮肉裡劃出一道道淡紅曖昧的抓痕。汗珠從${topName}緊鎖的眉骨滑落，一滴滴砸在懷中人滾燙的鎖骨與小腹上，順著緊實腰線滾入相連處激起更濕滑的泥濘水聲。兩人徹底卸下所有世家風儀與矜持，只憑著最原始熾烈的本能與深愛彼此索取、彼此沉溺。`
     );
 
-    // Paragraph 5: Mutual Climax, Internal Ejaculation & Yuanyang Climax
+    // Paragraph 10: Approaching the Summit — Coiling Climax Tension for Both Sides
+    paragraphs.push(
+      `情潮終於在反覆精準的碾磨撞擊中攀向無可挽回的頂峰。${topName}只覺那方濕熱花穴愈發炙燙，層層內壁不再規律舒張，而是開始一陣陣急促紊亂地收縮緊咬，像一張滾燙的絲絨柔網死死箍住他不肯放開，逼得他太陽穴突突直跳，下腹積蓄的熱流洶湧翻騰、再難自持，喉間滾出低沉壓抑的粗喘。而懷中的${bottomName}更早已到達承受極限，小腹深處像盤踞著一團越收越緊的白熾電流，每一次深頂擦過內裡紅心都令眼前閃過大片耀眼白光，修長脖頸無力向後仰成極致脆弱的弧度，前端早已溢滿清亮晶瑩的愛液，在緊貼摩擦的小腹間拖曳出一片濕滑水光，整個人如狂浪中的一葉扁舟般劇烈顫抖著，口中只剩帶著嗚咽的破碎呼喚。`
+    );
+
+    // Paragraph 11: Mutual Climax & Deep Internal Ejaculation (with Yuanyang burst if first time)
     const climaxYuanyang = ft.topLosesYuanyang
-      ? `這陣致命的絞吸徹底擊潰了${topName}最後一絲防線——守持多年的純粹元陽在此刻如決堤熔金般轟然迸發！${topName}喉間滾出低沉沙啞的悶哼，緊擁著懷中顫抖不止的軀體重重頂到最深處，滾燙濃稠的初泄元陽隨著猛烈脈動盡數傾瀉灌注進溫熱花穴最深處，一波接一波填滿腹腔。`
-      : `這陣致命的絞吸徹底擊潰了${topName}最後一絲自持——${topName}喉間滾出低沉沙啞的悶哼，緊擁著懷中顫抖不止的軀體重重頂到最深處，灼熱濃稠的精液隨著猛烈脈動盡數傾瀉灌注進溫熱花穴最深處，一波接一波填滿腹腔。`;
-
-    const redMarkDetail = ft.bottomLosesChuzi
-      ? `微微合不攏的紅腫穴口沿著大腿內側緩緩溢出幾縷溫熱濁白與淡淡粉紅落紅，與滿身未乾的薄汗、散落錦被上的濃精交織成一幅香艷旖旎、刻骨銘心的初夜春色。`
-      : `微微合不攏的紅腫穴口沿著大腿內側緩緩溢出幾縷溫熱濁白，與滿身未乾的薄汗、散落錦被上的濃精交織成一幅香艷靡麗、令帳中春色久久不散的畫面。`;
+      ? `那陣密密麻麻、近乎榨乾魂魄的致命絞吸徹底擊潰了${topName}守持多年的最後一道防線——積蘊半生的純粹元陽在此刻如決堤熔金般轟然迸發！${topName}發出一聲低沉沙啞、近乎壓抑不住的長哼，雙臂鐵箍般將懷中顫抖泣喘的愛侶死死鎖入懷中，腰胯重重頂到最無可再深的盡頭，隨即隨著體內一波強過一波的劇烈脈動，將滾燙濃稠的初泄元陽毫無保留地全數傾瀉灌注進最深處，灼熱白濁一波接一波拍打在顫抖不止的敏感內壁之上，直將那方緊緻腹腔填得又熱又滿。`
+      : `那陣密密麻麻、直擊靈魂的劇烈絞吸徹底沖垮了${topName}最後一絲自持——他喉間滾出低沉性感的沙啞悶哼，扣緊懷中人汗濕纖腰猛然沉身頂至最深處，緊貼著那塊劇烈痙攣的敏感軟肉徹底釋放！滾燙濃稠的精液隨著猛烈搏動一股接一股盡數傾瀉灌注進溫熱幽深的腹腔之中，滾燙熱流沖刷過最脆弱的內壁，引得${bottomName}小腹一陣陣敏感收縮，發出一聲綿長微弱、幾近昏厥的銷魂吟哦。`;
 
     paragraphs.push(
-      `情潮終於攀至無可挽回的頂峰。${bottomName}渾身劇烈弓起，在一聲拔高而綿長的泣吟裡率先抵達高潮，前端抖動著噴灑出清白熱液沾染彼此小腹，後穴更因極致快感一陣陣不受控地痙攣緊絞。${climaxYuanyang}許久之後，劇烈起伏的胸膛才漸漸平復。待${topName}戀戀不捨緩緩退開時，${redMarkDetail}`
+      `「啊——！不、不行了……要去了……嗯啊啊——！」${bottomName}渾身劇烈弓起，纖細腳趾緊繃得泛白，在一聲拔高而綿長、帶著甜膩哭腔的絕頂浪吟中率先登上了雲端極樂！前端劇烈抖動著，接連噴灑出數股滾燙清白的熱液，稀稀落落濺滿了彼此劇烈起伏的小腹、胸口與緊貼的大腿內側，與此同時，體內深處更因滅頂快感一陣陣不受控地瘋狂痙攣絞緊。${climaxYuanyang}兩具被汗水浸透的軀體在餘韻浪潮裡緊緊相擁震顫，唇舌依舊難捨難分地輕啄著，久久聽得見彼此如雷鼓般狂跳的心聲。`
     );
 
-    // Paragraph 6: Aftercare, First-Night Milestone & 15% Internal Conception Feedback
+    // Paragraph 12: Post-Climax Withdrawal, Semen Outflow & Sensual Visuals
+    const redMarkVisual = ft.bottomLosesChuzi
+      ? `伴隨著一聲輕微濕滑的「啵」聲，那道早已充血紅腫、微微合不攏的柔嫩穴口頓時兜不住滿溢的濃精，幾縷滾燙濃稠的乳白濁液混著幾絲初夜淡粉落紅緩緩湧了出來，順著白皙微顫的大腿內側蜿蜒流淌，滴落在凌亂緋紅錦被上暈開大片濕痕。`
+      : `伴隨著一聲清晰濕軟的水聲，那道已被徹底疼愛至充血紅腫、一時難以合攏的嬌嫩穴口再也兜不住過滿的熱液，濃稠溫熱的乳白精液立刻一縷接一縷地緩緩溢出，順著泛紅打顫的腿根與大腿內側滑落下去，將白皙細膩的腿肉染得一片濕滑發亮。`;
+
+    paragraphs.push(
+      `許久之後，狂風驟雨般的喘息才漸漸平息下來。${topName}俯身溫柔吻去${bottomName}額際汗濕的碎髮與眼角未乾淚痕，戀戀不捨地緩緩退開身軀。${redMarkVisual}放眼望去，${bottomName}滿身皆是深淺錯落的曖昧紅印與未乾薄汗，平坦小腹、微張腿間乃至身下錦被處處佈滿了彼此交歡留下的晶瑩白濁，濃郁而曖昧的麝香混著殘燭沉香瀰漫整座暖閣，勾勒出一幅香艷旖旎、令人看一眼便心頭再次發燙的春宵絕色圖景。`
+    );
+
+    // Paragraph 13: Tender Aftercare, First-Night & Conception / Pregnancy Epilogue
     const pctText = Math.round(pregChance * 100);
     const firstNightTag = anyFirstNight
       ? `【初夜締結 · ${ft.topLosesYuanyang && ft.bottomLosesChuzi ? "元陽處子雙交" : (ft.bottomLosesChuzi ? `${bottomName}初破處子` : `${topName}初泄元陽`)}】此番珍貴初夜令兩人羈絆深植骨血，額外獲好感 +15、默契 +12。`
       : "";
+    const lustTag = lustSurge ? "【春心銷魂倍增】多日積蓄的情潮盡情宣洩，本回好感額外 +15%、默契 +20%、情意 +4，身心歸於慵懶饜足。" : "";
+
     if (conceived) {
       const targetWho = receiverIsPlayer ? `${p.name}（你自己）` : `${npc.name}`;
       paragraphs.push(
-        `${firstNightTag}【溫存餘韻 · 喜結珠胎】事後${topName}細心取來溫熱錦帕替${bottomName}拭淨身上汗水與殘液，將人擁進懷裡輕拍哄睡。就在這場深情內射之中（本次受孕機率 ${pctText}%${usedFertility ? "，已服麒麟送子湯加持" : ""}${anyFirstNight ? "，元陽初合先天胎象 +10" : ""}），溫熱血脈悄然在${targetWho}腹中落地生根——一段嶄新的世家血脈已然孕育！`
+        `${firstNightTag}${lustTag}【溫存餘韻 · 喜結珠胎】事後${topName}赤著腳下榻取來早已溫在炭盆旁的清水與柔軟錦帕，極盡輕柔地替昏昏欲睡的${bottomName}擦淨腿間流出的殘液與滿身香汗，再將人嚴嚴實實裹進乾燥鬆暖的雲錦被中，低頭親了親對方泛紅的鼻尖輕拍哄睡。就在這場深情熾烈的內射交融之中（本次受孕機率 ${pctText}%${usedFertility ? "，已服麒麟送子湯加持" : ""}${anyFirstNight ? "，元陽初合先天胎象 +10" : ""}），溫熱新脈已悄然在${targetWho}腹中落地生根——一段承襲雙色異瞳的新生世家血脈就此孕育！`
       );
     } else if (receiverPregnant) {
       paragraphs.push(
-        `${firstNightTag}【孕期溫存 · 安胎護脈】餘韻未散，${topName}早早端來溫水與軟帕細細替${bottomName}擦拭乾淨，再拉過雲錦暖被將人緊緊擁入懷中，溫熱的掌心輕柔覆上對方微隆的小腹感受細微胎動，低聲說著孩兒降生後的種種期許。（${sceneKey === "drunk" ? "孕期微醺略顯勞累，胎象 -4，建議日後改擇暖閣靜溫存" : "輕憐蜜愛安神護脈，胎象 +2"}。）`
+        `${firstNightTag}${lustTag}【孕期溫存 · 安胎護脈】餘韻未散，${topName}早已體貼端來溫水與軟帕細細替${bottomName}清理乾淨，換上一件寬鬆柔軟的素紗中衣，再拉過雲錦暖被將人輕輕圈回懷中。溫熱大掌極為珍重地覆上對方微隆的小腹感受細微胎動，貼著耳畔輕聲商量著日後孩兒抓周取名與教養的點點滴滴，直到懷中人安穩沉睡。（${sceneKey === "drunk" ? "孕期微醺略顯勞累，胎象 -4，建議日後改擇暖閣靜溫存" : "輕憐蜜愛安神護脈，胎象 +2"}。）`
       );
     } else if (receiverOverAge) {
       paragraphs.push(
-        `${firstNightTag}【溫存餘韻 · 攜手相守】燭淚堆成紅珊瑚，兩人相擁在雲錦被中細訴半生風雨，歲月沉澱下的愛意比年少時更顯深長。（${bottomName}已過適孕之齡，兩人純享魚水溫存之樂。）`
+        `${firstNightTag}${lustTag}【溫存餘韻 · 攜手白頭】燭淚漸漸堆成溫潤紅珊瑚，${topName}細心替${bottomName}拭去身上汗跡與濃液後熄去外燈，兩人在雲錦被中十指相扣、依偎著細數半生並肩走過的亂世風雨。歲月沉澱下的愛意比年少熾烈時更顯醇厚深長。（${bottomName}已過適孕之齡，兩人純享魚水溫存之樂。）`
       );
     } else {
       paragraphs.push(
-        `${firstNightTag}【溫存餘韻】燭淚堆成紅珊瑚，兩人赤裸相擁在雲錦被中低聲說著體己話，細細清理過後相偎入眠。（本次被內射方為${bottomName}，受孕判定機率 ${pctText}%，暫未受孕。）`
+        `${firstNightTag}${lustTag}【溫存餘韻 · 枕畔私語】紅燭燃過半寸，${topName}細心用溫帕拭淨${bottomName}腰腹與腿間沾染的汗水與白濁，隨後重新鑽進暖被將軟綿綿的懷中人嚴實摟緊。兩人貼著微燙臉頰說了許久無關朝政的體己閒話，笑聲輕軟散入靜夜，方在滿室餘香裡相擁沉沉入夢。（本次被內射方為${bottomName}，受孕判定機率 ${pctText}%，暫未受孕。）`
       );
     }
 
@@ -496,16 +565,16 @@ const NarrativeEngine = (() => {
     };
   }
 
-  // NPC-to-NPC brief atmospheric romance/intimacy world chronicle vignette
+  // NPC-to-NPC vivid atmospheric romance/intimacy world chronicle vignette
   function buildNpcIntimacyLog(topNpc, bottomNpc, conceived) {
     const scenes = [
-      `暖閣紅燭搖曳，${topNpc.name}在醉意微醺間將${bottomNpc.name}擁入錦帳，兩人耳鬢廝磨、低喘交織至夜深，情難自禁深處內射結合。`,
-      `細雨落滿青瓦，${topNpc.name}於後院湯池霧氣中緊擁${bottomNpc.name}溫存纏綿，水聲與細碎呻吟相和，終在一片熾熱高潮中水乳交融。`,
-      `秋夜桂香入懷，${topNpc.name}與${bottomNpc.name}對酌敘舊後情動難抑，紅帳之內相擁抵死纏綿，直鬧到三更方歇。`
+      `暖閣紅燭搖曳，${topNpc.name}在桃花陳釀的醉意微醺間將${bottomNpc.name}抵入緋色錦帳，指尖挑開玉帶一路吻落鎖骨，兩人低喘與破碎呻吟交織至夜深，終在情難自禁的深處內射裡徹底水乳交融。`,
+      `細雨敲打青瓦，${topNpc.name}於後院白玉湯池的白霧氤氳中從身後緊擁${bottomNpc.name}溫存纏綿，滾燙肌膚在水波裡緊貼起落，拍水聲與細碎叫床聲相和，直待雙雙攀上熾熱高潮方擁眠歇息。`,
+      `秋夜桂香穿窗入懷，${topNpc.name}與${bottomNpc.name}秉燭對酌敘舊後春心難抑，書案前寬衣擁吻至錦床深處，紅帳裡喘息汗濕、抵死纏綿，一番濃情內射後直鬧到三更方歇。`
     ];
     let text = pick(scenes);
     if (conceived) {
-      text += `數日後醫官診出喜脈，${bottomNpc.name}竟已暗結珠胎，令兩家驚喜萬分！`;
+      text += `數日後醫官過府診出喜脈，${bottomNpc.name}竟已暗結珠胎，待十月懷胎將誕下非異瞳新丁，令兩家大喜過望！`;
     }
     return text;
   }
@@ -604,7 +673,7 @@ const NarrativeEngine = (() => {
     };
   }
 
-  // 122 rich balanced interactive events: 18 chaotic-era + 14 street-life + 60 House-of-Legacy + 30 romance events (incl. 10 post-marriage)
+  // 148 rich balanced interactive events: 18 chaotic-era + 14 street-life + 76 House-of-Legacy + 40 romance & desire events (incl. 10 post-marriage & 10 sensual desire)
   // Orchestrated by an equilibrium director (fortuneMeter + max-2 streak guard) so fortune never stays permanently lucky or unlucky.
   function generateRandomEvent(state, categoryFilter = null) {
     const p = state.player;
@@ -626,6 +695,8 @@ const NarrativeEngine = (() => {
     const spousePool = state.npcs.filter(n => n.alive && (n.isSpouse || n.isSideConsort));
     const mainPartner = spousePool[0] || null;
     const secondPartner = spousePool[1] || null;
+    const desireTarget = (state.modeId === "pure_love" && mainPartner) ? mainPartner : (mainPartner || topRom);
+    const secondDesire = secondPartner || romPool.find(n => desireTarget && n.id !== desireTarget.id) || secondRom;
     const aliveKid = state.children.find(c => c.alive) || null;
 
     const chaosEvents = [
@@ -1695,6 +1766,196 @@ const NarrativeEngine = (() => {
           { title: "【焚香告祖祈佑全族血脈】帶領闔族叩謝先靈護佑後代興旺", meta: "100% 免費 · 幸運 +3、健康 +8、和睦 +12，全體在世子嗣氣運 +4、文才 +3（無子則家主文才 +2、定力 +8）", prob: 100, action: "evt_hol_omn_blessing" },
           { title: "【刻石記瑞戒驕戒躁訓族】將枯木逢春刻成家誡警惕子孫守成", meta: "100% 免費 · 聲望 +50、定力 +10、計謀 +2、朝廷忌憚 -8", prob: 100, action: "evt_hol_omn_humble" }
         ]
+      },
+      {
+        id: "evt_hol_locust_swarm", category: "hol", tone: "crisis",
+        reqCond: () => state.farms.length > 0 || state.resources.grain >= 30 || state.date.year >= 2,
+        title: "蔽日蝗災 · 莊園田畝告急",
+        cg: CG_BANNERS.war,
+        desc: `暑熱乾旱引來鋪天蓋地的飛蝗，${pref.name}城郊稻田轉眼已被啃噬數頃！佃戶紛紛奔來急報，若不及早設溝舉火撲滅，${state.clanName}秋收與存糧皆恐蒙受重創！`,
+        choices: [
+          { title: "【親率佃戶點火挖溝撲殺】領眾連夜焚艾掘渠阻斷蝗群（已修水利另增防效）", meta: `勝算 ${combatProb}% · 免費 · 成功獲鄰村謝糧 +14 擔、聲望 +50、武藝 +2、清譽 +6；失敗折糧 -26 擔、健康 -8`, prob: combatProb, action: "evt_hol_loc_burn" },
+          { title: "【出銀 75 兩雇工兼搶購平價糧】重金雇人滅蝗並搶在漲價前補糧", meta: "耗銀 75 · 100% 保住莊稼並補糧 +12 擔、聲望 +30、商才 +2", prob: 100, costSilver: 75, action: "evt_hol_loc_buy" },
+          { title: "【閉門焚香祈禳聽天由命】節省人力銀錢，待蝗群自然過境", meta: "100% 免費 · 零銀耗 · 定力 +6，然折損存糧 -30 擔、心情 -6", prob: 100, action: "evt_hol_loc_pray" }
+        ]
+      },
+      {
+        id: "evt_hol_tax_audit", category: "hol", tone: "crisis",
+        reqCond: () => state.shops.length > 0 || state.resources.silver >= 300 || state.date.year >= 2,
+        title: "戶部清丈查稅 · 商號田冊臨檢",
+        cg: CG_BANNERS.court,
+        desc: `朝廷為籌措軍餉特遣戶部清丈使突擊核查${pref.name}各家世族田冊與商號流水，已有兩家豪門因帳目含糊被重罰充公，眼下官差已來到${state.clanName}府門前！`,
+        choices: [
+          { title: "【堂堂正正亮冊迎檢】將族中歷年清白帳目與田契盡數呈核", meta: `勝算 ${lawProb}% · 免費 · 成功聲望 +55、清譽 +12、政績 +35、忌憚 -8；遭書吏挑刺補稅 -95 兩`, prob: lawProb, action: "evt_hol_aud_open" },
+          { title: "【備酒席茶禮 80 兩周旋打點】私下款待清丈書吏令其高抬貴手", meta: "耗銀 80 · 100% 平安過關 · 聲望 +15、計謀 +1（清譽 -5）", prob: 100, costSilver: 80, action: "evt_hol_aud_bribe" },
+          { title: "【稱病推託拖延呈冊】借故帳房外派拖延數日以避風頭", meta: "100% 免費 · 避開細查卻遭課滯納銀 -60 兩、聲望 -18、朝廷忌憚 +6", prob: 100, action: "evt_hol_aud_delay" }
+        ]
+      },
+      {
+        id: "evt_hol_impostor_kin", category: "hol", tone: "crisis",
+        reqCond: () => state.resources.reputation >= 160 || state.date.year >= 2,
+        title: "遠房假宗親登門 · 攀附索財惹紛爭",
+        cg: CG_BANNERS.mansion,
+        desc: `見${state.clanName}漸復望族氣象，忽有幾名自稱「失散多年的遠房堂叔」之人攜偽造族譜堵在朱門外大哭攀親，張口便要索取置產安家銀兩，引來滿街百姓圍觀！`,
+        choices: [
+          { title: "【當眾考問諱字祖墳拆穿騙局】以家譜實據當街揭穿其冒名行騙", meta: `勝算 ${witProb}% · 免費 · 成功追繳詐銀 +80、聲望 +50、計謀 +3、清譽 +8；遭撒潑破財 -70、聲望 -16`, prob: witProb, action: "evt_hol_imp_test" },
+          { title: "【賜銀 65 兩盤纏好言勸離】不與落魄之人計較，以厚道息事寧人", meta: "耗銀 65 · 100% 贏得街坊仁厚讚譽 · 聲望 +30、清譽 +6、和睦 +5", prob: 100, costSilver: 65, action: "evt_hol_imp_settle" },
+          { title: "【喝令護院強行驅逐出門】分文不給直接轟走免開惡例", meta: "100% 免費 · 銀兩無損 · 定力 +6，然遭流言譏諷薄情聲望 -18、清譽 -6", prob: 100, action: "evt_hol_imp_expel" }
+        ]
+      },
+      {
+        id: "evt_hol_salt_monopoly", category: "hol", tone: "tradeoff",
+        reqCond: () => state.date.year >= 2 || state.resources.silver >= 180,
+        title: "官鹽引票配額 · 淮南鹽商密約",
+        cg: CG_BANNERS.court,
+        desc: `朝廷今年新放出一批利潤極厚的淮南官鹽引票，城中鹽商巨賈暗中遞帖，問${state.clanName}是否願憑世家門路一同競標分銷，利益豐厚卻也伴隨商戰波折。`,
+        choices: [
+          { title: "【獨力競標奪取官鹽引票】憑商才與官脈直爭整批運銷配額", meta: `勝算 ${comProb}% · 免費 · 成功淨賺 +175 兩、商才 +3、聲望 +45；競標失利折損押銀 -80`, prob: comProb, action: "evt_hol_slt_bid" },
+          { title: "【出資 90 兩與友族合股分銷】共擔風險穩賺淮鹽差價並結好鄰族", meta: "耗銀 90 · 100% 穩收分紅 +145 兩（淨賺 +55 兩）、商才 +2、聲望 +30、友族關係 +12", prob: 100, costSilver: 90, action: "evt_hol_slt_partner" },
+          { title: "【婉謝鹽利明哲保身】深知官鹽牽涉派系甚深，守本分遠離漩渦", meta: "100% 免費 · 清譽 +6、定力 +6、計謀 +1", prob: 100, action: "evt_hol_slt_decline" }
+        ]
+      },
+      {
+        id: "evt_hol_academy_endow", category: "hol", tone: "tradeoff",
+        title: "義學書院募捐 · 寒門舉子求學",
+        cg: CG_BANNERS.mansion,
+        desc: `${pref.name}城東一座專收亂世寒門孤兒的義學因經費斷絕瀕臨停辦，老先生手捧勸捐簿登門求助，盼${state.clanName}能伸援手延續一城文脈。`,
+        choices: [
+          { title: "【慨捐 85 兩重振義學書院】獨力補足筆墨炭火與先生束脩", meta: "耗銀 85 · 100% 聲望 +65、清譽 +12、政績 +25，並結識敬佩你的清流名士（好感 +18）", prob: 100, costSilver: 85, action: "evt_hol_acd_fund" },
+          { title: "【親赴義學義務登壇授課】不費銀錢，親身講授經史策論育人", meta: `勝算 ${witProb}% · 免費 · 成功文才 +3、聲望 +50、清譽 +8、心情 +10；力拙仍得文才 +1`, prob: witProb, action: "evt_hol_acd_teach" },
+          { title: "【量力贈送舊藏書卷數冊】婉言財力有限，僅捐書冊聊表心意", meta: "100% 免費 · 零銀耗 · 文才 +1、定力 +5", prob: 100, action: "evt_hol_acd_pass" }
+        ]
+      },
+      {
+        id: "evt_hol_bridge_project", category: "hol", tone: "tradeoff",
+        reqCond: () => state.date.year >= 2,
+        title: "郡城修橋補路 · 士紳分攤義捐",
+        cg: CG_BANNERS.mansion,
+        desc: `連年兵馬往來震裂了${pref.name}官道上的青石長橋，商隊車馬通行維艱。郡守召集境內各家士紳商議集資重修，並許諾領銜捐資者可立功德碑永傳後世。`,
+        choices: [
+          { title: "【領銜捐銀 95 兩立碑修橋】以世家名義獨挑大樑重修長橋惠民", meta: "耗銀 95 · 100% 聲望 +70、清譽 +12、政績 +35、幸運 +2", prob: 100, costSilver: 95, action: "evt_hol_brg_lead" },
+          { title: "【主張建商橋設茶棚收輕稅】以商養橋兼收過往商隊茶水紅利", meta: `勝算 ${comProb}% · 免費 · 成功入銀 +135、商才 +2、聲望 +25（清譽 -3）；招怨聲望 -15`, prob: comProb, action: "evt_hol_brg_toll" },
+          { title: "【遣僕隨眾出力低調襄助】不出風頭亦不落人後，平穩盡一份鄉誼", meta: "100% 免費 · 聲望 +25、清譽 +5", prob: 100, action: "evt_hol_brg_modest" }
+        ]
+      },
+      {
+        id: "evt_hol_famous_physician", category: "hol", tone: "blessing",
+        title: "杏林國手駐足 · 贈方調理闔府",
+        cg: CG_BANNERS.chamber,
+        desc: `一位名動江南的杏林國手雲遊行醫路經${pref.name}，聞聽${state.clanName}亂世興家、濟世守禮之名，特登門拜訪願免費替府中把脈贈方！`,
+        choices: [
+          { title: "【請國手替闔府施針固本】全面調理家主氣血與府中有孕胎象", meta: "100% 免費 · 健康全滿、傷病歸零、壽元 +2 年、心情 +14，府中全體胎象升滿至 100", prob: 100, action: "evt_hol_phy_tonic" },
+          { title: "【拜領名醫秘製丸藥入庫】收下稀世傷藥與安胎秘方留待不時之需", meta: "100% 免費 · 獲「九花玉露丸」×2、「紫蘇安胎飲」×1、聲望 +35", prob: 100, action: "evt_hol_phy_elixir" },
+          { title: "【留客煮茶虛心請益醫道】與名醫對談本草養生結下深厚交情", meta: "100% 免費 · 文才 +2、計謀 +2、健康 +12，並結識一位名醫／道士（好感 +20）", prob: 100, action: "evt_hol_phy_teach" }
+        ]
+      },
+      {
+        id: "evt_hol_silk_tribute", category: "hol", tone: "blessing",
+        reqCond: () => state.shops.length > 0 || state.date.year >= 2,
+        title: "江南貢緞欽選 · 家族商號揚名京師",
+        cg: CG_BANNERS.court,
+        desc: `朝廷內務府派員南下採辦秋祭貢緞，無意間相中了${state.clanName}商路承辦的雲錦貢品，誇讚其織工細密華貴，當場下旨欽選入宮並允你自擇賞格！`,
+        choices: [
+          { title: "【實收皇商採辦重金貨款】趁皇商招牌熱銷四方大賺一筆現銀", meta: "100% 免費 · 銀兩 +185、商才 +3、聲望 +45", prob: 100, action: "evt_hol_slk_profit" },
+          { title: "【謙辭重利懇求御賜金匾】將此功化作皇商金字招牌與朝堂實權", meta: "100% 免費 · 聲望 +80、政績 +40、清譽 +10、權勢 +8", prob: 100, action: "evt_hol_slk_honor" },
+          { title: "【邀鄰郡友族聯名承辦貢單】有福同享廣結九州門閥世交情誼", meta: "100% 免費 · 銀兩 +110、聲望 +55、藝才 +2、友族關係 +16", prob: 100, action: "evt_hol_slk_ally" }
+        ]
+      },
+      {
+        id: "evt_hol_silk_fire", category: "hol", tone: "crisis",
+        reqCond: () => state.shops.length > 0 || state.date.year >= 2,
+        title: "坊市夜火 · 商鋪貨棧險遭祝融",
+        cg: CG_BANNERS.war,
+        desc: `三更風燥，${pref.name}西市忽然火光沖天！鄰巷油坊失火迅速蔓延，火舌已逼近${state.clanName}商號囤積錦緞茶貨的後院貨棧！`,
+        choices: [
+          { title: "【親率夥計護院撲火搶救】頂著熱浪拆屋建防火巷力保貨棧與鄰鋪", meta: `勝算 ${combatProb}% · 免費 · 成功獲鄰鋪酬謝 +85 兩、聲望 +50、武藝 +2、清譽 +8；失敗損貨 -95 兩、健康 -10`, prob: combatProb, action: "evt_hol_fir_fight" },
+          { title: "【急雇水龍會重金撲救】立刻掏銀 75 兩請全城民間水會馳援", meta: "耗銀 75 · 100% 貨棧安然無恙 · 聲望 +30、商才 +2", prob: 100, costSilver: 75, action: "evt_hol_fir_insure" },
+          { title: "【棄貨保人急撤夥計】寧可折損部分貨物亦絕不令族人夥計犯險", meta: "100% 免費 · 無人員傷亡 · 定力 +6，然折損貨銀 -85 兩", prob: 100, action: "evt_hol_fir_save" }
+        ]
+      },
+      {
+        id: "evt_hol_border_levy", category: "hol", tone: "crisis",
+        reqCond: () => state.date.year >= 2 || state.resources.silver >= 220,
+        title: "邊關急徵軍馬糧餉 · 藩鎮攤派重稅",
+        cg: CG_BANNERS.court,
+        desc: `北邊戰事吃緊，駐地藩鎮幕府突然貼出軍令，按門第向境內所有富戶世家緊急攤派軍馬銀兩，限三日內繳齊，違者以抗命論處！`,
+        choices: [
+          { title: "【攜歷年納稅冊據理折衝】親赴軍府陳情求免重複苛派", meta: `勝算 ${lawProb}% · 免費 · 成功免稅反獲聲望 +55、政績 +35、計謀 +3、清譽 +8；失敗強徵 -100 兩`, prob: lawProb, action: "evt_hol_lvy_negotiate" },
+          { title: "【慨納 95 兩軍馬銀示忠】爽快繳足攤派銀兩換取藩鎮軍功嘉勉", meta: "耗銀 95 · 100% 平安無事 · 軍功 +30、聲望 +35、忌憚 -6", prob: 100, costSilver: 95, action: "evt_hol_lvy_pay" },
+          { title: "【撥出 18 擔存糧折抵銀稅】以實物軍糧代銀免傷現銀周轉", meta: "需糧草≥18 · 100% 零銀耗 · 軍功 +35、聲望 +25（扣糧 18 擔）", prob: 100, action: "evt_hol_lvy_troops" }
+        ]
+      },
+      {
+        id: "evt_hol_poison_tea", category: "hol", tone: "crisis",
+        reqCond: () => state.resources.reputation >= 200 || state.date.year >= 2,
+        title: "宴席暗毒 · 政敵收買廚役下藥",
+        cg: CG_BANNERS.chamber,
+        desc: `一場名門夜宴正酣，你端起新沏的碧螺春時忽嗅到一縷極淡的苦杏仁異味——竟有嫉恨${state.clanName}崛起的敵對豪門暗中買通外廚欲在茶中下慢性毒藥！`,
+        choices: [
+          { title: "【銀針驗毒當場揪出主使】不動聲色反鎖宴廳當眾揭破陰謀", meta: `勝算 ${witProb}% · 免費 · 成功獲賠銀 +100、聲望 +60、計謀 +3、權勢 +10；失手誤沾餘毒健康 -12、聲望 -15`, prob: witProb, action: "evt_hol_poi_expose" },
+          { title: "【密請名醫清毒肅清灶房】撥銀 70 兩暗中換茶解毒不驚動賓客", meta: "耗銀 70 · 100% 平安化解危機 · 聲望 +30、定力 +8", prob: 100, costSilver: 70, action: "evt_hol_poi_antidote" },
+          { title: "【佯作微恙退席暗記敵蹤】先保大局退回暖閣調養並記下嫌疑人", meta: "100% 免費 · 計謀 +2、定力 +6，然微損氣血健康 -10", prob: 100, action: "evt_hol_poi_endure" }
+        ]
+      },
+      {
+        id: "evt_hol_maritime_ship", category: "hol", tone: "tradeoff",
+        reqCond: () => state.date.year >= 2 || state.resources.silver >= 200,
+        title: "南海海舶招股 · 遠洋香料瓷器航線",
+        cg: CG_BANNERS.mansion,
+        desc: `一艘巨型南海福船即將滿載江南青瓷啟航番邦換取龍腦香料與珍珠，海商大東家聽聞${state.clanName}信譽卓著，特邀你入股合營或派護院隨船押貨。`,
+        choices: [
+          { title: "【出資 100 兩入股遠洋海舶】高風險博取番邦香料暴利分紅", meta: `耗銀 100 · 勝算 ${comProb}% · 成功實收 +210 兩（淨賺 +110）、商才 +3、聲望 +45；遇風僅回殘銀 35 兩`, prob: comProb, costSilver: 100, action: "evt_hol_shp_invest" },
+          { title: "【遣護院隨船押貨賺鏢金】不投本金，憑武勇替海商護航退海盜", meta: `勝算 ${combatProb}% · 免費 · 成功得酬銀 +135、軍功 +35、武藝 +2；受阻健康 -8、聲望 -10`, prob: combatProb, action: "evt_hol_shp_escort" },
+          { title: "【婉謝入股靜察海市行情】先記下番貨市價脈動以待日後良機", meta: "100% 免費 · 商才 +2、定力 +5", prob: 100, action: "evt_hol_shp_watch" }
+        ]
+      },
+      {
+        id: "evt_hol_imperial_tutor", category: "hol", tone: "tradeoff",
+        reqCond: () => state.children.some(c => c.alive) || state.player.officialRank >= 2 || state.date.year >= 2,
+        title: "前朝太傅歸隱 · 擇門收徒授帝王學",
+        cg: CG_BANNERS.court,
+        desc: `曾執掌經筵的前朝名儒太傅避亂歸隱於${pref.name}深山草廬，傳聞他願擇一家家風清正的望族講授經世治國之學，各郡世家皆爭相登門求見。`,
+        choices: [
+          { title: "【親赴草廬對答經史策論】憑真才實學打動太傅傾囊授學", meta: `勝算 ${witProb}% · 免費 · 成功文才 +3、計謀 +2、聲望 +60（全體在世子嗣文才 +5、計謀 +4）；未果仍得文才 +1`, prob: witProb, action: "evt_hol_tut_test" },
+          { title: "【奉銀 90 兩重修草廬備束脩】以誠意重禮敦請太傅按月過府講學", meta: "耗銀 90 · 100% 聲望 +50、文才 +2、清譽 +8，全體在世子嗣文才 +4", prob: 100, costSilver: 90, action: "evt_hol_tut_gift" },
+          { title: "【僅奉清茶請益不強求拜師】淡泊致敬大儒求贈一幅家訓墨寶", meta: "100% 免費 · 文才 +2、清譽 +6", prob: 100, action: "evt_hol_tut_humble" }
+        ]
+      },
+      {
+        id: "evt_hol_clan_graveyard", category: "hol", tone: "tradeoff",
+        reqCond: () => state.date.year >= 2,
+        title: "風水寶地之爭 · 鄰族爭搶龍脈山坡",
+        cg: CG_BANNERS.mansion,
+        desc: `祖墳毗鄰的一處背山面水佳穴近日被堪輿師讚為「玉帶環腰」旺族寶地，鄰郡豪族竟率先立碑圈地，與${state.clanName}舊契界線產生爭議！`,
+        choices: [
+          { title: "【呈出舊契公堂據理力爭】訴諸官府丈量山界奪回龍脈寶地", meta: `勝算 ${lawProb}% · 免費 · 成功聲望 +55、政績 +25、風水氣運免費 +1；敗訴耗費 -70 兩、聲望 -15`, prob: lawProb, action: "evt_hol_grv_law" },
+          { title: "【出銀 100 兩和平買斷地契】花錢消爭既得龍脈又不傷兩族和氣", meta: "耗銀 100 · 100% 聲望 +40、風水氣運 +1、友族關係 +10", prob: 100, costSilver: 100, action: "evt_hol_grv_buy" },
+          { title: "【謙讓山坡化解世家干戈】主動禮讓鄰族贏取士林清譽口碑", meta: "100% 免費 · 清譽 +8、定力 +6、友族關係 +15", prob: 100, action: "evt_hol_grv_yield" }
+        ]
+      },
+      {
+        id: "evt_hol_tea_harvest", category: "hol", tone: "blessing",
+        reqCond: () => state.farms.length > 0 || state.date.year >= 2,
+        title: "明前雨露茶王 · 貢茶頭採名動江南",
+        cg: CG_BANNERS.mansion,
+        desc: `清明將至，${state.clanName}茶山嶺上百年古茶樹今春霧氣氤氳，竟然長出一批色澤翠玉、清香繞樑三日的極品頭採明前茶王！`,
+        choices: [
+          { title: "【高價售予京師名門豪商】趁頭採奇貨可居換取豐厚現銀", meta: "100% 免費 · 銀兩 +170、商才 +3、聲望 +40", prob: 100, action: "evt_hol_tea_sell" },
+          { title: "【精美裝罐分贈知己與名流】以極品新茶潤澤人脈與親近情誼", meta: "100% 免費 · 聲望 +55、情意 +16、藝才 +2，最多 5 位正側室及關注人物好感各 +8", prob: 100, action: "evt_hol_tea_gift" },
+          { title: "【留藏祖宅供闔府品茗養神】與親近之人對坐烹茶論詩度春光", meta: "100% 免費 · 健康 +12、心情 +16、後宅和睦 +10、文才 +2", prob: 100, action: "evt_hol_tea_store" }
+        ]
+      },
+      {
+        id: "evt_hol_royal_banquet", category: "hol", tone: "blessing",
+        reqCond: () => state.resources.reputation >= 240 || state.date.year >= 2,
+        title: "中秋宮廷夜宴 · 天子賜座問家風",
+        cg: CG_BANNERS.court,
+        desc: `中秋佳節，天子於紫宸殿大宴九州望族名臣，特點名賜${state.clanName}家主上座，溫顏垂詢亂世興家之道與治家家風！`,
+        choices: [
+          { title: "【即席賦詩頌太平驚艷滿殿】展露世家絕頂文采與風雅氣度", meta: "100% 免費 · 文才 +3、藝才 +3、聲望 +75、清譽 +10", prob: 100, action: "evt_hol_ryb_poem" },
+          { title: "【條陳安民興農良策表丹心】趁御前奏對爭取朝堂政績與權勢", meta: "100% 免費 · 政績 +60、軍功 +35、聲望 +60、權勢 +10", prob: 100, action: "evt_hol_ryb_merit" },
+          { title: "【謙奏先祖遺訓與闔府和睦】不卑不亢贏得帝王信重並消解猜忌", meta: "100% 免費 · 銀兩 +160、後宅和睦 +12、朝廷忌憚 -10、聲望 +50", prob: 100, action: "evt_hol_ryb_blessing" }
+        ]
       }
     ];
 
@@ -2053,6 +2314,126 @@ const NarrativeEngine = (() => {
           { title: "【溫泉霧暖耳鬢廝磨纏綿】於山莊湯池洗盡風塵，兩人濃情似火", meta: "100% 免費 · 伴侶好感 +26、默契 +14、情動 +18、和睦 +14、健康 +8", prob: 100, action: "evt_mar_ret_spring" },
           { title: "【攜手登高採楓夾入家譜】並肩看遍萬山紅遍，許願共赴十年之約", meta: "100% 免費 · 伴侶好感 +22、聲望 +35、情意 +18、心情 +18", prob: 100, action: "evt_mar_ret_maple" },
           { title: "【古楓樹下封埋十年情書】各寫一封寄予十年後彼此的密箋藏於林間", meta: "100% 免費 · 伴侶好感 +24、文才 +2、定力 +6、和睦 +16", prob: 100, action: "evt_mar_ret_letter" }
+        ]
+      },
+      // 10 Balanced Sensual & Desire Events (3 crisis + 4 tradeoff + 3 blessing)
+      {
+        id: "evt_des_aphrodisiac_incense", category: "romance", tone: "crisis",
+        reqCond: () => romPool.length >= 1,
+        title: "暗香迷魂 · 暖閣誤燃異域合歡香",
+        cg: CG_BANNERS.chamber,
+        desc: `僕役錯將商隊送來的西域催情香餅放入暖閣銅爐！甜膩熾熱的異香瞬間瀰漫室中，前來敘話的「${desireTarget ? desireTarget.name : "心上人"}」雙頰緋紅、呼吸驟亂，緊攥著你的衣袖眼波瀲灩微顫，連你自己也覺得血脈僨張、春心難抑！`,
+        choices: [
+          { title: "【順應情潮擁吻解毒纏綿】摒退僕役落鎖相擁，以炙熱親密共度此劫", meta: "100% 免費 · 對方好感 +22、默契 +10、情動 +20、春心 +18、情意 +14（孕期自動轉輕憐安撫）", prob: 100, action: "evt_des_inc_yield" },
+          { title: "【推窗引風冷泉並肩克制】憑定力扶人赴冷泉散去藥氣，強壓慾火", meta: `勝算 ${witProb}% · 免費 · 成功定力 +8、清譽 +8、對方好感 +14、和睦 +8；體力難支健康 -8`, prob: witProb, action: "evt_des_inc_cold" },
+          { title: "【急傳坐堂郎中奉清心湯】撥銀 60 兩延醫驅香配醒神湯穩妥化解", meta: "耗銀 60 · 100% 平安清心 · 對方好感 +12、健康 +6、清譽 +6、和睦 +8", prob: 100, costSilver: 60, action: "evt_des_inc_purge" }
+        ]
+      },
+      {
+        id: "evt_des_drunk_courtyard", category: "romance", tone: "crisis",
+        reqCond: () => romPool.some(n => n.affinity >= 35),
+        title: "醉意迷離 · 假山竹影險遭狂徒輕薄",
+        cg: CG_BANNERS.chamber,
+        desc: `夜宴散席之際，「${desireTarget ? desireTarget.name : "心上人"}」不勝桃花醇釀醉得衣領微斜、眼尾染紅，獨自於假山竹林吹風醒酒時，竟遭一名好色紈絝攔住去路動手動腳！`,
+        choices: [
+          { title: "【挺身奪人擁入懷中護歸】寒聲震懾狂徒，將微醺失力的佳人緊擁回閣", meta: `勝算 ${duelProb}% · 免費 · 成功對方好感 +26、情動 +16、春心 +14、聲望 +40、和睦 +10；纏鬥略傷健康 -10`, prob: duelProb, action: "evt_des_drk_rescue" },
+          { title: "【重金召護院清場乘輿護送】耗銀 70 兩命護院驅逐登徒子並親送安歇", meta: "耗銀 70 · 100% 滴水不漏 · 對方好感 +20、和睦 +12、聲望 +25、春心 +10", prob: 100, costSilver: 70, action: "evt_des_drk_fend" },
+          { title: "【遣僕役遠遠解圍以避瓜田】差人出面送走紈絝並扶對方回院，自己守禮避嫌", meta: "100% 免費 · 清譽 +8、定力 +6，然對方醉中落寞好感 -8、心情 -6", prob: 100, action: "evt_des_drk_guard" }
+        ]
+      },
+      {
+        id: "evt_des_jealous_pillow", category: "romance", tone: "crisis",
+        reqCond: () => state.modeId !== "pure_love" && (spousePool.length >= 2 || (spousePool.length >= 1 && romPool.filter(n => n.affinity >= 55).length >= 2)),
+        title: "紅帳爭宵 · 醋海掀浪爭奪今夜枕席",
+        cg: CG_BANNERS.chamber,
+        desc: `三更將近，「${desireTarget ? desireTarget.name : "摯愛"}」與「${secondDesire ? secondDesire.name : "紅塵知己"}」竟不約而同身披輕薄寢衣、各捧暖酒與沉香撞在暖閣門前！兩人四目相對醋火暗燃，雙雙凝望著你追問今宵究竟要留誰共枕！`,
+        choices: [
+          { title: "【執手軟語哄慰許以分宵】左右逢源吻手安撫，允諾明日專程陪伴平醋海", meta: `勝算 ${chaProb}% · 免費 · 成功二人好感各 +14、和睦 +16、春心 +14、情意 +12；未平醋意和睦 -14`, prob: chaProb, action: "evt_des_jel_coax" },
+          { title: "【設暖酒雙席笑留徹夜戲春】耗銀 80 兩備佳釀珍果邀二人共飲調笑盡歡", meta: "耗銀 80 · 100% 滿室春色 · 二人好感各 +16、情動 +20、春心 +22、情意 +16（清譽微降 -4）", prob: 100, costSilver: 80, action: "evt_des_jel_both" },
+          { title: "【正色勸歸獨宿書齋守靜】申明內宅規矩請二人各自回房，獨眠明志", meta: "100% 免費 · 定力 +8、清譽 +8，然二人皆生悶氣好感各 -8、和睦 -10", prob: 100, action: "evt_des_jel_fair" }
+        ]
+      },
+      {
+        id: "evt_des_spring_encounter", category: "romance", tone: "tradeoff",
+        reqCond: () => romPool.length >= 1,
+        title: "山莊野泉霧氣 · 屏風後撞見寬衣沐浴",
+        cg: CG_BANNERS.chamber,
+        desc: `暮色霧氣繚繞城郊山莊湯池，你循暖香繞過漆金屏風，竟迎面撞見「${desireTarget ? desireTarget.name : "心上人"}」正赤裸雙肩倚在白玉池壁沐浴！水珠順著清瘦鎖骨滑落，四目驟然相撞，池水晃得滿室旖旎。`,
+        choices: [
+          { title: "【借霧色含笑寬衣共浴溫存】輕鎖木門步入暖池相擁纏吻，共浴溫湯", meta: `勝算 ${chaProb}% · 免費 · 成功對方好感 +22、默契 +10、情動 +18、春心 +18、健康 +6；羞窘避讓清譽 -4`, prob: chaProb, action: "evt_des_spr_join" },
+          { title: "【隔屏笑遞暖酒言語撩撥】隔著霧紗遞過熱酒與錦袍，字句曖昧勾人心弦", meta: "100% 免費 · 對方好感 +14、情動 +14、春心 +12、藝才 +1、心情 +10", prob: 100, action: "evt_des_spr_tease" },
+          { title: "【紅耳疾步退避親自把門】守禮轉身離去並遣僕擋住閒雜人等護其周全", meta: "100% 免費 · 清譽 +10、定力 +6、對方感念好感 +10、和睦 +6", prob: 100, action: "evt_des_spr_leave" }
+        ]
+      },
+      {
+        id: "evt_des_rain_pavilion", category: "romance", tone: "tradeoff",
+        reqCond: () => romPool.some(n => n.affinity >= 30),
+        title: "暴雨困閣 · 濕衣貼膚孤男共處一室",
+        cg: CG_BANNERS.chamber,
+        desc: `傾盆驟雨困住了遊湖歸途，你與「${desireTarget ? desireTarget.name : "心上人"}」雙雙躲入臨水竹閣。被大雨打濕的素白薄衫緊緊貼在修長腰身與鎖骨之上，寒雨淅瀝而炭盆微紅，彼此近在咫尺的微顫吐息令人心跳失序。`,
+        choices: [
+          { title: "【褪去濕衣相擁貼膚取暖】解帶披被緊擁入懷，唇舌交融驅散一身寒雨", meta: `勝算 ${chaProb}% · 免費 · 成功對方好感 +24、默契 +12、情動 +18、春心 +18、情意 +12；微羞輕拒好感 +10`, prob: chaProb, action: "evt_des_rai_warm" },
+          { title: "【細心絞髮披氅對火訴心】替對方擰乾長髮披上乾爽大氅，依偎炭火細語", meta: "100% 免費 · 對方好感 +16、和睦 +10、健康 +6、心情 +10、情動 +8", prob: 100, action: "evt_des_rai_dry" },
+          { title: "【守禮煮薑茶隔案論時局】克制心緒煮茶驅寒談詩論政，雨歇並肩返城", meta: "100% 免費 · 清譽 +8、文才 +2、計謀 +2、對方好感 +10", prob: 100, action: "evt_des_rai_tea" }
+        ]
+      },
+      {
+        id: "evt_des_silk_paint", category: "romance", tone: "tradeoff",
+        reqCond: () => romPool.some(n => n.affinity >= 40),
+        title: "丹青寫意 · 密室解帶繪就春宵美人圖",
+        cg: CG_BANNERS.chamber,
+        desc: `畫室斜陽慵懶，「${desireTarget ? desireTarget.name : "心上人"}」半開玩笑地鬆開一側緋色衣領斜倚羅漢榻，眉眼含勾地問你敢不敢親執狼毫，在密室裡替他寫一幅唯獨二人可賞的半褪羅衫丹青。`,
+        choices: [
+          { title: "【執筆蘸硃點過鎖骨索吻】假借調色欺身近前，筆尖游走肌膚間順勢深吻", meta: `勝算 ${chaProb}% · 免費 · 成功對方好感 +24、藝才 +3、情動 +18、春心 +16、情意 +14；墨漬弄花笑場藝才 +2`, prob: chaProb, action: "evt_des_pnt_pose" },
+          { title: "【反客為主解領換卿寫真】笑著反解自己衣帶倚上軟枕，反邀對方執筆描摹", meta: "100% 免費 · 對方好感 +20、艷名 +5、情動 +16、春心 +14、心情 +14", prob: 100, action: "evt_des_pnt_switch" },
+          { title: "【改繪端雅對弈圖藏書齋】笑替對方拉好衣襟，改畫一幅清雅雙人品茗圖", meta: "100% 免費 · 藝才 +2、文才 +2、清譽 +8、對方好感 +12、和睦 +8", prob: 100, action: "evt_des_pnt_clothed" }
+        ]
+      },
+      {
+        id: "evt_des_courtesan_secret", category: "romance", tone: "tradeoff",
+        title: "松竹閣密室秘戲圖 · 紅塵秘器暗標局",
+        cg: CG_BANNERS.chamber,
+        desc: `夜探${pref.name}松竹閣後院，一名西域異商正點起紗燈舉辦隱秘暗標，案上陳列著罕見的羊脂暖玉器、前朝孤本房中養生秘術與數瓶催情奇香，座中幾位蒙面世家公子已暗自舉牌角逐。`,
+        choices: [
+          { title: "【匿名舉牌拍下紅塵奇珍】擲銀 110 兩收得稀罕紅塵秘器與合歡醉春散", meta: "耗銀 110 · 100% 獲未藏秘器 1 件＋合歡醉春散 1 份（全藏改贈良藥＋情意 +20）· 春心 +12", prob: 100, costSilver: 110, action: "evt_des_sec_bid" },
+          { title: "【暗翻孤本領悟調情要訣】趁人聲雜沓借光默記古籍房中養生與溫存心法", meta: `勝算 ${witProb}% · 免費 · 成功藝才 +2、魅力 +2、情意 +16、春心 +14；遭察覺清譽 -5`, prob: witProb, action: "evt_des_sec_study" },
+          { title: "【清雅守節拂袖徑直離場】不涉紅塵暗標以免落人口實，昂首步出松竹閣", meta: "100% 免費 · 清譽 +8、定力 +6、聲望 +20", prob: 100, action: "evt_des_sec_skip" }
+        ]
+      },
+      {
+        id: "evt_des_massage_oil", category: "romance", tone: "blessing",
+        reqCond: () => romPool.some(n => n.affinity >= 40),
+        title: "沉香推拿 · 暖玉香油指尖游走解乏",
+        cg: CG_BANNERS.chamber,
+        desc: `見你連日操勞肩頸僵緊，「${desireTarget ? desireTarget.name : "心上人"}」溫熱了一碟沉水香茶油，輕輕褪下你外袍，沾著暖油的掌心順著肩胛、脊線一路向下揉壓，指腹有意無意擦過腰窩敏感軟肉，惹得你陣陣酥麻輕喘。`,
+        choices: [
+          { title: "【放任愛撫翻身拉入懷中深吻】順著溫熱滑膩的觸感將人壓回軟榻纏綿調情", meta: "100% 免費 · 對方好感 +22、默契 +10、情動 +18、春心 +18、體力 +18、情意 +12", prob: 100, action: "evt_des_oil_deep" },
+          { title: "【笑著反按榻上親替對方推油】禮尚往來替眼前人塗油按揉，掌下旖旎溫存", meta: "100% 免費 · 對方好感 +24、和睦 +14、情動 +14、春心 +14、健康 +8、心情 +14", prob: 100, action: "evt_des_oil_return" },
+          { title: "【沉香暖意裡安心小憩養神】任對方柔手舒緩筋骨，美美睡上一覺恢復元氣", meta: "100% 免費 · 健康 +12、體力 +28、對方好感 +16、和睦 +10", prob: 100, action: "evt_des_oil_nap" }
+        ]
+      },
+      {
+        id: "evt_des_study_tease", category: "romance", tone: "blessing",
+        reqCond: () => romPool.some(n => n.affinity >= 45),
+        title: "書齋磨墨暗撩 · 案前擁腰吻落耳畔",
+        cg: CG_BANNERS.chamber,
+        desc: `午後書齋靜謐，你正伏案核對商路卷宗，替你研墨的「${desireTarget ? desireTarget.name : "心上人"}」忽然俯身繞至椅後，修長手臂滑過腰際緊緊環抱，溫熱唇瓣若有似無地吻上你泛紅耳垂，低笑著問這筆風流帳該怎麼算。`,
+        choices: [
+          { title: "【擱筆反扣後頸仰頭深吻】任狼毫滾落宣紙暈開墨花，在書齋與之長吻失神", meta: "100% 免費 · 對方好感 +22、情動 +18、春心 +16、情意 +14、心情 +16", prob: 100, action: "evt_des_std_kiss" },
+          { title: "【揮袖掃開卷宗抱上書案調情】笑將這撩火之人抱坐黃花梨書案，耳鬢廝磨", meta: "100% 免費 · 對方好感 +26、默契 +12、情動 +22、春心 +20、心情 +18", prob: 100, action: "evt_des_std_desk" },
+          { title: "【握腕共書一闋纏綿情詞】笑壓心火執起對方沾墨的手腕，並肩題下定情艷詞", meta: "100% 免費 · 對方好感 +18、文才 +2、藝才 +2、和睦 +12、春心 +10", prob: 100, action: "evt_des_std_poem" }
+        ]
+      },
+      {
+        id: "evt_des_wedding_silk", category: "romance", tone: "blessing",
+        reqCond: () => spousePool.length >= 1,
+        title: "紅綾戲春 · 枕畔伴侶親贈薄紗情趣新衣",
+        cg: CG_BANNERS.chamber,
+        desc: `龍鳳紅燭輕輕跳動，「${mainPartner ? mainPartner.name : "伴侶"}」耳根染紅地捧出一隻雕花漆匣——裡頭竟是特意找蘇杭名匠暗中織就的一對薄如蟬翼的絳紅鮫綃寢衣與鎏金小鈴，眼中閃爍著既害羞又熾熱的期盼。`,
+        choices: [
+          { title: "【當場換上紅紗倚懷勾人心魄】笑解外衫換上薄透紅綾，令伴侶看得呼吸驟停", meta: "100% 免費 · 伴侶好感 +26、默契 +14、情動 +22、春心 +20、和睦 +14、情意 +16", prob: 100, action: "evt_des_slk_wear" },
+          { title: "【親替羞紅伴侶繫上紅綾金鈴】溫柔哄著為枕邊人試穿新衣，紅燭下細細溫存", meta: "100% 免費 · 伴侶好感 +24、默契 +12、情動 +20、春心 +18、和睦 +16、魅力 +2", prob: 100, action: "evt_des_slk_tease" },
+          { title: "【珍藏朱漆匣中對酌桂花蜜酒】吻過伴侶泛紅眼尾將新衣妥藏，並肩小酌訴深情", meta: "100% 免費 · 伴侶好感 +20、和睦 +18、健康 +8、心情 +16、情意 +12", prob: 100, action: "evt_des_slk_treasure" }
         ]
       }
     ];

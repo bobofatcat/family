@@ -1,7 +1,8 @@
 // World data catalog inspired by House of Legacy (Wu Jin You Shi Jia)
 // Adapted for an all-male ancient Chinese aristocratic clan legacy RPG.
 // Includes 4 heterochromatic beauty protagonists, 5 heterochromatic child growth portraits,
-// 50 distinct multi-hairstyle / multi-temperament NPC portraits, and 16 interactive occupations.
+// 7 non-heterochromatic NPC-descendant child portraits, 73 distinct multi-hairstyle /
+// multi-temperament adult NPC portraits, and 16 interactive occupations.
 
 const ATTRIBUTE_TIERS = {
   lit: ["胸無點墨", "才學平平", "博學之士", "當世大儒"],
@@ -34,6 +35,23 @@ const CHILD_PORTRAITS = {
   ],
   teen: [
     { id: "child_5", label: "少年 · 藍金異瞳美少年", src: "assets/child_5.jpg" }
+  ]
+};
+
+// 7 Non-Heterochromatic NPC-Descendant & Town Child Portraits across Toddler, Young, and Teen stages
+const NPC_CHILD_PORTRAITS = {
+  toddler: [
+    { id: "npc_child_1", label: "名門幼童 · 雙髻紅繩長命鎖", src: "assets/npc_child_1.jpg" },
+    { id: "npc_child_2", label: "醫門稚童 · 藥囊麻衫小童", src: "assets/npc_child_2.jpg" }
+  ],
+  young: [
+    { id: "npc_child_3", label: "將門小郎 · 紅繩馬尾木劍童", src: "assets/npc_child_3.jpg" },
+    { id: "npc_child_4", label: "書香小童 · 玉環竹葉青衫郎", src: "assets/npc_child_4.jpg" }
+  ],
+  teen: [
+    { id: "npc_child_5", label: "閥閱少年 · 銀冠素袍清冷子", src: "assets/npc_child_5.jpg" },
+    { id: "npc_child_6", label: "鏢局少年 · 側辮青衫開朗郎", src: "assets/npc_child_6.jpg" },
+    { id: "npc_child_7", label: "坊市少年 · 雀斑竹笛說書徒", src: "assets/npc_child_7.jpg" }
   ]
 };
 
@@ -76,7 +94,7 @@ const TEMPERAMENT_GROUPS = [
   }
 ];
 
-// 50 Distinct NPC Portrait entries spanning all 13 hairstyles & all 15 temperaments
+// 73 Distinct NPC Portrait entries spanning all 13 hairstyles, diverse ages, bone structures & all 15 temperaments
 const NPC_PORTRAIT_CATALOG = [
   { id: "npc_01", src: "assets/npc_01.jpg", hairstyle: "束髮", group: "溫潤與書卷氣", temperament: "溫文爾雅、儒雅大方", beauty: "俊秀公子" },
   { id: "npc_02", src: "assets/npc_02.jpg", hairstyle: "幞頭", group: "溫潤與書卷氣", temperament: "溫文爾雅、儒雅大方", beauty: "端方官員" },
@@ -130,7 +148,30 @@ const NPC_PORTRAIT_CATALOG = [
   { id: "npc_47", src: "assets/npc_47.jpg", hairstyle: "偏椎髻", group: "邪魅、陰柔與複雜氣質", temperament: "風流倜儻、玩世不恭", beauty: "狡黠俊莊家" },
   { id: "npc_48", src: "assets/npc_48.jpg", hairstyle: "半束垂髮", group: "邪魅、陰柔與複雜氣質", temperament: "城府深沉、笑裡藏刀", beauty: "巧舌美媒官" },
   { id: "npc_49", src: "assets/npc_49.jpg", hairstyle: "腦後扁束髮", group: "邪魅、陰柔與複雜氣質", temperament: "城府深沉、笑裡藏刀", beauty: "邪魅黑風軍師" },
-  { id: "npc_50", src: "assets/npc_50.jpg", hairstyle: "披髮", group: "邪魅、陰柔與複雜氣質", temperament: "風流倜儻、玩世不恭", beauty: "落魄神秘俊客" }
+  { id: "npc_50", src: "assets/npc_50.jpg", hairstyle: "披髮", group: "邪魅、陰柔與複雜氣質", temperament: "風流倜儻、玩世不恭", beauty: "落魄神秘俊客" },
+  { id: "npc_51", src: "assets/npc_51.jpg", hairstyle: "幞頭", group: "溫潤與書卷氣", temperament: "溫文爾雅、儒雅大方", beauty: "翰林清流學士" },
+  { id: "npc_52", src: "assets/npc_52.jpg", hairstyle: "馬尾束髮", group: "剛毅與威武感", temperament: "劍眉星眸、虎背熊腰", beauty: "邊關鐵血將軍" },
+  { id: "npc_53", src: "assets/npc_53.jpg", hairstyle: "後髻清冷風", group: "清冷與出塵系", temperament: "仙風道骨、超凡脫俗", beauty: "終南隱世道醫" },
+  { id: "npc_54", src: "assets/npc_54.jpg", hairstyle: "偏椎髻", group: "邪魅、陰柔與複雜氣質", temperament: "城府深沉、笑裡藏刀", beauty: "陰鷙朝堂權臣" },
+  { id: "npc_55", src: "assets/npc_55.jpg", hairstyle: "平髻", group: "溫潤與書卷氣", temperament: "風度翩翩、從容不迫", beauty: "江南巨賈當家" },
+  { id: "npc_56", src: "assets/npc_56.jpg", hairstyle: "丸子束髮半散髮", group: "邪魅、陰柔與複雜氣質", temperament: "陰柔俊美、妖冶邪魅", beauty: "松竹絕色樂師" },
+  { id: "npc_57", src: "assets/npc_57.jpg", hairstyle: "短髮長辮", group: "邪魅、陰柔與複雜氣質", temperament: "風流倜儻、玩世不恭", beauty: "黑市金算莊家" },
+  { id: "npc_58", src: "assets/npc_58.jpg", hairstyle: "辮束髮", group: "剛毅與威武感", temperament: "器宇軒昂、雄姿英發", beauty: "江湖鏢局總頭" },
+  { id: "npc_59", src: "assets/npc_59.jpg", hairstyle: "半披髮", group: "清冷與出塵系", temperament: "冷若冰霜、孤高自許", beauty: "落魄前朝王孫" },
+  { id: "npc_60", src: "assets/npc_60.jpg", hairstyle: "腦後扁束髮", group: "剛毅與威武感", temperament: "川渟岳峙、沉穩內斂", beauty: "九州堪輿奇人" },
+  { id: "npc_61", src: "assets/npc_61.jpg", hairstyle: "辮束髮", group: "剛毅與威武感", temperament: "器宇軒昂、雄姿英發", beauty: "朔漠胡商首領" },
+  { id: "npc_62", src: "assets/npc_62.jpg", hairstyle: "披髮", group: "清冷與出塵系", temperament: "芝蘭玉樹、面如冠玉", beauty: "江南病弱美人" },
+  { id: "npc_63", src: "assets/npc_63.jpg", hairstyle: "馬尾束髮", group: "剛毅與威武感", temperament: "不怒自威、殺伐果斷", beauty: "獨眼黑風悍匪" },
+  { id: "npc_64", src: "assets/npc_64.jpg", hairstyle: "平髻", group: "清冷與出塵系", temperament: "仙風道骨、超凡脫俗", beauty: "古剎禁慾武僧" },
+  { id: "npc_65", src: "assets/npc_65.jpg", hairstyle: "幞頭", group: "邪魅、陰柔與複雜氣質", temperament: "城府深沉、笑裡藏刀", beauty: "精明老練掌櫃" },
+  { id: "npc_66", src: "assets/npc_66.jpg", hairstyle: "披髮", group: "清冷與出塵系", temperament: "玉樹臨風、長身玉立", beauty: "蒙眼撫琴樂師" },
+  { id: "npc_67", src: "assets/npc_67.jpg", hairstyle: "短髮長辮", group: "邪魅、陰柔與複雜氣質", temperament: "陰柔俊美、妖冶邪魅", beauty: "苗疆銀飾毒醫" },
+  { id: "npc_68", src: "assets/npc_68.jpg", hairstyle: "偏椎髻", group: "邪魅、陰柔與複雜氣質", temperament: "風流倜儻、玩世不恭", beauty: "紅扇風流媒官" },
+  { id: "npc_69", src: "assets/npc_69.jpg", hairstyle: "幞頭", group: "剛毅與威武感", temperament: "不怒自威、殺伐果斷", beauty: "緋袍鐵面判官" },
+  { id: "npc_70", src: "assets/npc_70.jpg", hairstyle: "腦後扁束髮", group: "剛毅與威武感", temperament: "劍眉星眸、虎背熊腰", beauty: "玄鐵鍛造宗師" },
+  { id: "npc_71", src: "assets/npc_71.jpg", hairstyle: "丸子束髮半散髮", group: "溫潤與書卷氣", temperament: "風度翩翩、從容不迫", beauty: "落拓山水畫師" },
+  { id: "npc_72", src: "assets/npc_72.jpg", hairstyle: "束髮", group: "邪魅、陰柔與複雜氣質", temperament: "斯文敗類、衣冠禽獸", beauty: "錦衣暗探統領" },
+  { id: "npc_73", src: "assets/npc_73.jpg", hairstyle: "平髻", group: "溫潤與書卷氣", temperament: "相貌堂堂、一表人才", beauty: "豪爽酒樓東家" }
 ];
 
 const NPC_PORTRAIT_MAP = Object.fromEntries(NPC_PORTRAIT_CATALOG.map(p => [p.id, p.src]));
@@ -469,6 +510,22 @@ const SHOP_TYPES = [
   { id: "shop_bank", name: "通匯錢莊", cost: 1350, baseProfit: 220, stat: "sch", desc: "執掌匯兌借貸，需聲望達「縣中大戶」方能開設，月入千金。" }
 ];
 
+// Cross-shop merchant guild synergy bonuses inspired by ancient Jiangnan & Shanxi merchant clans
+const SHOP_SYNERGIES = [
+  { id: "syn_silk_tea", name: "絲茶聯運商幫", reqText: "錦繡布行 ＋ 清風茶肆", reqAll: ["shop_cloth", "shop_tea"], profitBonus: 0.08, repBonus: 6, grainBonus: 0, affBonus: 0, troopDiscount: 0, desc: "全商鋪月利 +8% · 每月額外聲望 +6" },
+  { id: "syn_grain_bank", name: "糧匯互保錢號", reqText: "糧肉鋪 ＋ 通匯錢莊", reqAll: ["shop_grain", "shop_bank"], profitBonus: 0.10, repBonus: 0, grainBonus: 10, affBonus: 0, troopDiscount: 0, desc: "全商鋪月利 +10% · 每月額外存糧 +10 擔" },
+  { id: "syn_book_perfume", name: "雅韻風月文市", reqText: "翰墨書肆 ＋ 玉露香粉店／松竹館", reqAll: ["shop_book"], reqAny: ["shop_perfume", "shop_bamboo"], profitBonus: 0.08, repBonus: 0, grainBonus: 0, affBonus: 4, troopDiscount: 0, desc: "全商鋪月利 +8% · 每月額外情意 +4" },
+  { id: "syn_smith_grain", name: "軍需鐵糧補給", reqText: "玄鐵鐵匠鋪 ＋ 糧肉鋪", reqAll: ["shop_smith", "shop_grain"], profitBonus: 0.08, repBonus: 0, grainBonus: 0, affBonus: 0, troopDiscount: 0.15, desc: "全商鋪月利 +8% · 私兵護院月餉 -15%" }
+];
+
+// Ceremonial generational epithets inscribed in the Clan Hall of Ancestors (once per head)
+const HEAD_EPITHETS = [
+  { id: "ep_revive", name: "中興之主", desc: "歷劫重振門庭，百廢俱興再造世家基業" },
+  { id: "ep_scholar", name: "文曲柱國", desc: "耕讀傳家、青衿折桂，以清流文章立朝" },
+  { id: "ep_merchant", name: "陶朱商聖", desc: "聯營商幫、富甲九州，積厚萬代義莊家底" },
+  { id: "ep_martial", name: "鐵血平藩", desc: "練兵築塢、平叛雪仇，威震亂世諸鎮" }
+];
+
 const TRADE_GOODS = [
   { id: "good_tea", name: "雲霧名茶", specialtyKey: "茶葉", basePrice: 42, volatility: 0.35, unit: "箱" },
   { id: "good_silk", name: "蜀錦蘇繡", specialtyKey: "絲綢", basePrice: 78, volatility: 0.38, unit: "匹" },
@@ -572,7 +629,9 @@ const ACHIEVEMENTS = [
   { id: "ach_first_work", name: "白手營生", desc: "身無分文起步，於亂世市井靠雙手掙得第一桶工錢" },
   { id: "ach_fortress", name: "亂世塢堡", desc: "將塢堡圍牆修築至 Lv.3 以上並招滿三名護院，固若金湯" },
   { id: "ach_first_shop", name: "初涉貨殖", desc: "購置家族第一間城中商鋪" },
+  { id: "ach_shop_guild", name: "商幫聯號", desc: "湊成任一組跨業商號聯營商幫，縱橫九州商道" },
   { id: "ach_first_farm", name: "良田千頃", desc: "購置農莊並招滿 20 名佃農設立莊頭" },
+  { id: "ach_farm_waterworks", name: "興修水利", desc: "為家族郊外莊園興修水利渠堰，旱澇保收澤被鄉里" },
   { id: "ach_xiucai", name: "青衿折桂", desc: "通過童試取得秀才功名" },
   { id: "ach_jinshi", name: "金榜題名", desc: "殿試高中進士或奪得狀元" },
   { id: "ach_governor", name: "主政一方", desc: "官至郡守並頒布郡政令" },
@@ -591,6 +650,8 @@ const ACHIEVEMENTS = [
   { id: "ach_golden_marriage", name: "琴瑟和鳴", desc: "與正室或側君相守滿一載以上，且好感達 85、後宅和睦達 75 以上" },
   { id: "ach_child_jinshi", name: "一門進士", desc: "族中子嗣考取進士金榜題名，成就世家一門簪纓盛景" },
   { id: "ach_branch_out", name: "開枝散葉", desc: "為族中成年子嗣操辦外娶聯姻，廣開世家支脈" },
+  { id: "ach_branch_adopt", name: "過繼承祧", desc: "於宗祠過繼旁系支脈俊彥子弟承續世家香火" },
+  { id: "ach_study_companion", name: "世家伴讀", desc: "邀約九州他族或市井非異瞳幼裔入府伴讀切磋，廣結世家下代香火情誼" },
   { id: "ach_treasury", name: "義莊厚積", desc: "宗族族庫義莊存銀突破一千兩，亂世基業穩固" },
   { id: "ach_many_officials", name: "一門簪纓", desc: "保舉族中成年子嗣或門客出仕為官，成就一門多官盛景" },
   { id: "ach_clan_ally", name: "合縱連橫", desc: "透過門閥外交與九州名門締結商盟互市" },

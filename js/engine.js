@@ -1,7 +1,7 @@
 // Core simulation, economy, relationships, pregnancy (15% on internal ejaculation),
-// 5 heterochromatic child growth portraits, 50 multi-hairstyle/temperament NPC portraits,
-// 16 interactive occupations, random skills/gifts/flaws, random home prefecture,
-// zero initial acquaintances, imperial exams, military campaigns, tactical duel, and succession engine.
+// 5 heterochromatic child growth portraits, 7 non-heterochromatic NPC child portraits,
+// 73 multi-hairstyle/temperament NPC portraits, 16 interactive occupations, random skills/gifts/flaws,
+// random home prefecture, zero initial acquaintances, imperial exams, military campaigns, tactical duel, and succession engine.
 
 const GameEngine = (() => {
   const SAVE_PREFIX = "shijia_legacy_slot_";
@@ -57,12 +57,20 @@ const GameEngine = (() => {
     return cur;
   }
 
-  // Return age-appropriate heterochromatic portrait for a child (toddler -> young -> teen)
+  // Return age-appropriate heterochromatic portrait for a clan child (toddler -> young -> teen)
   function getChildPortrait(child) {
     const v = child.childVariant || 0;
     if (child.age <= 5) return CHILD_PORTRAITS.toddler[v % CHILD_PORTRAITS.toddler.length].src;
     if (child.age <= 11) return CHILD_PORTRAITS.young[v % CHILD_PORTRAITS.young.length].src;
     return CHILD_PORTRAITS.teen[0].src;
+  }
+
+  // Return age-appropriate non-heterochromatic portrait for an external NPC/town child
+  function getNpcChildPortrait(nc) {
+    const v = nc.childVariant || 0;
+    if (nc.age <= 5) return NPC_CHILD_PORTRAITS.toddler[v % NPC_CHILD_PORTRAITS.toddler.length].src;
+    if (nc.age <= 11) return NPC_CHILD_PORTRAITS.young[v % NPC_CHILD_PORTRAITS.young.length].src;
+    return NPC_CHILD_PORTRAITS.teen[v % NPC_CHILD_PORTRAITS.teen.length].src;
   }
 
   function getChildStageLabel(age) {
@@ -160,6 +168,14 @@ const GameEngine = (() => {
     if (s.clanTrialDoneYear === undefined) s.clanTrialDoneYear = 0;
     if (s.sacrificeDoneYear === undefined) s.sacrificeDoneYear = 0;
     if (s.spyMissionMonth === undefined) s.spyMissionMonth = 0;
+    if (s.farmIrrigationLv === undefined) s.farmIrrigationLv = 0;
+    if (s.farmReliefMonth === undefined) s.farmReliefMonth = 0;
+    if (s.adoptDoneYear === undefined) s.adoptDoneYear = 0;
+    if (s.studyCompanionMonth === undefined) s.studyCompanionMonth = 0;
+    if (!Array.isArray(s.npcChildren)) s.npcChildren = buildInitialNpcChildren(s.npcs || [], s.unusedNames || []);
+    if (!Array.isArray(s.pastHeads)) s.pastHeads = [];
+    if (s.reignStartYear === undefined) s.reignStartYear = 1;
+    if (s.player && s.player.epitaph === undefined) s.player.epitaph = null;
     if (s.householdKeeperId === undefined) s.householdKeeperId = null;
     if (s.clanTreasury === undefined) s.clanTreasury = 0;
     if (s.fortuneMeter === undefined) s.fortuneMeter = 0;
@@ -324,7 +340,7 @@ const GameEngine = (() => {
       || (charObj.traits && charObj.traits.includes(name));
   }
 
-  // Build 120 world male NPCs strictly from ALLOWED_CHARACTER_NAMES across all 50 portraits & 16 occupations
+  // Build world male NPCs strictly from ALLOWED_CHARACTER_NAMES across all 73 portraits & 16 occupations
   function buildInitialWorldNpcs() {
     const used = new Set();
     const npcs = [];
@@ -339,7 +355,7 @@ const GameEngine = (() => {
     const flawKeys = Object.keys(INNATE_FLAWS);
     const allOccIds = Object.keys(OCCUPATION_CATALOG);
 
-    // 1. Add all 50 curated signature NPCs mapped 1-to-1 to npc_01..npc_50
+    // 1. Add all curated signature NPCs mapped 1-to-1 to npc_01..npc_73
     FEATURED_NPC_PROFILES.forEach((fp, idx) => {
       used.add(fp.name);
       const origin = idx < 20 ? NPC_ORIGINS[idx % NPC_ORIGINS.length] : pick(NPC_ORIGINS);
@@ -405,7 +421,7 @@ const GameEngine = (() => {
       });
     });
 
-    // 2. Add 70 additional world male NPCs covering all 16 occupations & all 50 portraits
+    // 2. Add 70 additional world male NPCs covering all 16 occupations & all 73 portraits
     const remaining = ALLOWED_CHARACTER_NAMES.filter(n => !used.has(n));
     const spawnCount = Math.min(70, remaining.length - 120);
     const clanIds = RIVAL_CLANS.map(c => c.id);
@@ -486,6 +502,51 @@ const GameEngine = (() => {
     return { npcs, unusedNames };
   }
 
+  // Seed 7 non-heterochromatic external clan & town children covering all 7 NPC child portraits
+  function buildInitialNpcChildren(npcs, unusedNames) {
+    const blueprints = [
+      { age: 4, variant: 0, clanId: "clan_danyang", prefId: "pref_danyang", occHint: "名門幼子", role: "受", statBias: "lit" },
+      { age: 5, variant: 1, clanId: "clan_kuaiji", prefId: "pref_kuaiji", occHint: "杏林藥童", role: "受", statBias: "sch" },
+      { age: 8, variant: 0, clanId: "clan_taiyuan", prefId: "pref_taiyuan", occHint: "將門小郎", role: "攻", statBias: "mar" },
+      { age: 9, variant: 1, clanId: "clan_chenliu", prefId: "pref_chenliu", occHint: "書院小公子", role: "互攻", statBias: "lit" },
+      { age: 14, variant: 0, clanId: "clan_crown", prefId: "pref_capital", occHint: "閥閱少年", role: "攻", statBias: "sch" },
+      { age: 15, variant: 1, clanId: "clan_sanchuan", prefId: "pref_sanchuan", occHint: "鏢局少年", role: "互攻", statBias: "mar" },
+      { age: 13, variant: 2, clanId: "clan_market", prefId: "pref_guangling", occHint: "茶館竹笛學徒", role: "受", statBias: "art" }
+    ];
+    const out = [];
+    blueprints.forEach((bp, idx) => {
+      const name = unusedNames && unusedNames.length ? unusedNames.shift() : ALLOWED_CHARACTER_NAMES[ALLOWED_CHARACTER_NAMES.length - 1 - idx];
+      const clanNpcs = (npcs || []).filter(n => n.clanId === bp.clanId && n.alive);
+      const parentA = clanNpcs[0] || (npcs || [])[idx % Math.max(1, (npcs || []).length)];
+      const parentB = clanNpcs[1] || parentA;
+      const bnd = rollCharacterBundle();
+      bnd.stats[bp.statBias] = clamp((bnd.stats[bp.statBias] || 50) + 12, 25, 92);
+      out.push({
+        id: "npc_child_init_" + (idx + 1),
+        name,
+        age: bp.age,
+        role: bp.role,
+        childVariant: bp.variant,
+        birthMonth: ((idx * 2 + 1) % 12) + 1,
+        birthDay: 8 + idx * 2,
+        clanId: bp.clanId,
+        prefId: bp.prefId,
+        background: bp.occHint,
+        fatherName: parentA ? parentA.name : "名門宗長",
+        carrierName: parentB && parentB.id !== parentA?.id ? parentB.name : "世家親眷",
+        stats: bnd.stats,
+        skills: bnd.skills,
+        gifts: bnd.gifts,
+        flaws: bnd.flaws,
+        traits: [...bnd.skills, ...bnd.gifts, ...bnd.flaws],
+        studiedCount: 0,
+        graduated: false,
+        alive: true
+      });
+    });
+    return out;
+  }
+
   function createNewGame(config) {
     stopTimer();
     const meta = getMeta();
@@ -495,6 +556,7 @@ const GameEngine = (() => {
     const homePrefId = chosenPref.id;
 
     const { npcs, unusedNames } = buildInitialWorldNpcs();
+    const npcChildren = buildInitialNpcChildren(npcs, unusedNames);
 
     const bundle = (config.skills && config.gifts && config.flaws && config.stats)
       ? { skills: [...config.skills], gifts: [...config.gifts], flaws: [...config.flaws], stats: { ...config.stats } }
@@ -632,6 +694,12 @@ const GameEngine = (() => {
       clanTrialDoneYear: 0,
       sacrificeDoneYear: 0,
       spyMissionMonth: 0,
+      farmIrrigationLv: 0,
+      farmReliefMonth: 0,
+      adoptDoneYear: 0,
+      studyCompanionMonth: 0,
+      pastHeads: [],
+      reignStartYear: 1,
       householdKeeperId: null,
       workCountTotal: 0,
       recentEvents: [],
@@ -650,6 +718,7 @@ const GameEngine = (() => {
       npcs,
       unusedNames,
       children: [],
+      npcChildren,
       genealogy: [
         {
           id: "anc_parents",
@@ -760,6 +829,7 @@ const GameEngine = (() => {
     if ((state.workCountTotal || 0) >= 1) unlockAchievement("ach_first_work");
     if ((state.mansion.gate_wall || 0) >= 3 && (state.guards || 0) >= 3) unlockAchievement("ach_fortress");
     if (state.shops.length >= 1) unlockAchievement("ach_first_shop");
+    if (getShopSynergies().active.length >= 1) unlockAchievement("ach_shop_guild");
     if (state.farms.some(f => f.hasSteward)) unlockAchievement("ach_first_farm");
     if (p.examRank >= 1) unlockAchievement("ach_xiucai");
     if (p.examRank >= 4) unlockAchievement("ach_jinshi");
@@ -1589,6 +1659,7 @@ const GameEngine = (() => {
         examRank: 0,
         examTitle: "",
         officialRank: 0,
+        examDoneYear: 0,
         schoolExp: 0,
         virginity: createVirginity(true, true),
         zhuazhouDone: false,
@@ -1622,7 +1693,36 @@ const GameEngine = (() => {
       emit("toast", { kind: "gold", title: `喜得異瞳麟兒 · ${childName}`, body: `${preg.carrierName}順利產子！可請算命先生為新生兒批命開竅！` });
       unlockAchievement("ach_first_child");
     } else if (carrierNpc) {
-      addLog("world", `【九州喜訊】${carrierNpc.name}懷胎十月順利產下一子，取名「${childName}」（生父 ${preg.fatherName}），兩家大擺滿月宴慶賀。`, [carrierNpc.name, preg.fatherName]);
+      if (!Array.isArray(state.npcChildren)) state.npcChildren = [];
+      const activeCount = state.npcChildren.filter(nc => nc.alive && !nc.graduated).length;
+      if (activeCount < 30) {
+        const clanLabel = RIVAL_CLANS.find(c => c.id === carrierNpc.clanId)?.name || "市井良家";
+        const npcChildObj = {
+          id: "npc_child_" + Date.now() + "_" + randInt(100, 999),
+          name: childName,
+          age: 0,
+          role: childRole,
+          childVariant: randInt(0, 2),
+          birthMonth: state.date.month,
+          birthDay: state.date.day,
+          clanId: carrierNpc.clanId || "clan_market",
+          prefId: carrierNpc.prefId || state.homePrefId,
+          background: `${clanLabel.slice(0, 4)}幼裔`,
+          fatherName: preg.fatherName,
+          carrierName: carrierNpc.name,
+          stats: childStats,
+          skills: childBundle.skills,
+          gifts: childBundle.gifts,
+          flaws: childBundle.flaws,
+          traits: [...childBundle.skills, ...childBundle.gifts, ...childBundle.flaws],
+          studiedCount: 0,
+          graduated: false,
+          alive: true
+        };
+        state.npcChildren.push(npcChildObj);
+        if (Array.isArray(carrierNpc.childrenIds)) carrierNpc.childrenIds.push(npcChildObj.id);
+      }
+      addLog("world", `【九州喜訊 · 他族添丁】${carrierNpc.name}懷胎十月順利產下一名非異瞳男嬰「${childName}」（生父 ${preg.fatherName}），已載入九州名門幼裔名冊，日後可邀作世家伴讀！`, [carrierNpc.name, preg.fatherName]);
     }
   }
 
@@ -1721,9 +1821,12 @@ const GameEngine = (() => {
           c.branchBirths = (c.branchBirths || 0) + 1;
           const grandName = popAllowedChildName();
           const grandBundle = rollCharacterBundle();
+          const docBonusG = state.doctrineId === "doc_bloodline" ? 6 : 0;
+          const classicsG = state.clanClassics || [];
           const grandStats = {};
           ["lit", "mar", "com", "art", "sch", "cha", "luc"].forEach(k => {
-            grandStats[k] = clamp(Math.round((c.stats[k] || 48) * 0.65 + randInt(12, 26)), 18, 96);
+            const classicBonus = classicsG.some(cl => cl.stat === k) ? 5 : 0;
+            grandStats[k] = clamp(Math.round((c.stats[k] || 48) * 0.65 + randInt(12, 26) + docBonusG + classicBonus), 18, 98);
           });
           grandStats.cha = clamp(Math.max(76, grandStats.cha), 18, 100);
           const grandGen = c.generation + 1;
@@ -1732,11 +1835,11 @@ const GameEngine = (() => {
             id: "child_" + Date.now() + "_" + randInt(100, 999),
             name: grandName, generation: grandGen, role: grandRole,
             age: 0, childVariant: randInt(0, 1), birthMonth: month, birthDay: day,
-            lifespan: 76 + randInt(0, 18), alive: true,
+            lifespan: 76 + randInt(0, 18) + (state.doctrineId === "doc_bloodline" ? 8 : 0) + (grandBundle.gifts.includes("龜年鶴壽") ? 15 : 0), alive: true,
             fatherName: c.name, carrierName: c.spouseName,
             stats: grandStats, skills: grandBundle.skills, gifts: grandBundle.gifts, flaws: grandBundle.flaws,
             traits: [...grandBundle.skills, ...grandBundle.gifts, ...grandBundle.flaws],
-            examRank: 0, examTitle: "", officialRank: 0, schoolExp: 0,
+            examRank: 0, examTitle: "", officialRank: 0, examDoneYear: 0, schoolExp: 0,
             virginity: createVirginity(true, true),
             zhuazhouDone: false, zhuazhouItem: null, educatedThisMonth: false, divinedThisYear: false,
             spouseName: null, spouseWidowed: false, marriedClanId: null, branchBirths: 0, recommendedOffice: false, affinity: 85
@@ -1755,6 +1858,12 @@ const GameEngine = (() => {
         if (c.age >= Math.round((c.lifespan || 80) * state.settings.lifespanMult)) {
           c.alive = false;
           if (gNode) { gNode.alive = false; gNode.status = `享年 ${c.age} 歲（壽終正寢 · 入宗祠）`; }
+          const widSpouse = state.npcs.find(n => n.marriedToChildId === c.id);
+          if (widSpouse) {
+            widSpouse.marriedToChildId = null;
+            widSpouse.isPriorGenElder = true;
+            widSpouse.relation = "族姻故親";
+          }
           if (state.heirId === c.id) {
             const nextHeir = state.children.find(x => x.alive && x.id !== c.id);
             state.heirId = nextHeir ? nextHeir.id : null;
@@ -1811,6 +1920,83 @@ const GameEngine = (() => {
         emit("toast", { kind: "plum", title: `結髮第 ${yearsMarried} 載 · ${npc.name}`, body: "紅燭對飲慶週年，好感 +6 · 和睦 +8 · 情意 +10！" });
       }
     }
+
+    // Age external non-heterochromatic NPC children after adult birthdays so newly promoted age-16 youths do not age twice on the same day
+    if (Array.isArray(state.npcChildren)) {
+      for (const nc of state.npcChildren) {
+        if (!nc.alive || nc.graduated) continue;
+        if (nc.birthMonth === month && nc.birthDay === day) {
+          nc.age += 1;
+          if (nc.age >= 5 && nc.age <= 15) {
+            nc.stats.lit = clamp((nc.stats.lit || 45) + 2, 1, 98);
+            nc.stats.mar = clamp((nc.stats.mar || 45) + 1, 1, 98);
+            nc.stats.art = clamp((nc.stats.art || 45) + 1, 1, 98);
+          }
+          if (nc.age >= 16) {
+            nc.graduated = true;
+            const clanObj = state.clans.find(cl => cl.id === nc.clanId);
+            const clanLabel = clanObj ? clanObj.name : "九州世家";
+            if (state.npcs.length < 185 && !state.npcs.some(x => x.name === nc.name)) {
+              const pMeta = pick(NPC_PORTRAIT_CATALOG);
+              const occId = nc.clanId === "clan_market" ? pick(["occ_storyteller", "occ_peddler", "occ_healer", "occ_graincloth"]) : (nc.clanId === "clan_taiyuan" || nc.clanId === "clan_sanchuan" ? "occ_general" : "occ_noble");
+              state.npcs.push({
+                id: "npc_grad_" + Date.now() + "_" + randInt(100, 999),
+                name: nc.name,
+                role: nc.role || "互攻",
+                personality: pick(["沉穩儒雅", "朗潤赤誠", "清冷克制", "溫柔忠犬", "驕矜風流"]),
+                occId,
+                clanId: nc.clanId || "clan_market",
+                rank: occId === "occ_noble" ? 2 : 0,
+                prefId: nc.prefId || state.homePrefId,
+                portraitKey: pMeta.id,
+                hairstyle: pMeta.hairstyle,
+                temperamentGroup: pMeta.group,
+                temperament: pMeta.temperament,
+                beautyType: pMeta.beauty,
+                customPortrait: null,
+                age: 16,
+                birthMonth: nc.birthMonth,
+                birthDay: nc.birthDay,
+                lifespan: 72 + randInt(0, 18),
+                alive: true,
+                stats: { ...nc.stats },
+                skills: [...(nc.skills || [])],
+                gifts: [...(nc.gifts || [])],
+                flaws: [...(nc.flaws || [])],
+                traits: [...(nc.traits || [])],
+                origin: NPC_ORIGINS[20] || NPC_ORIGINS[0],
+                bio: `${clanLabel}新生代俊彥（生父 ${nc.fatherName} · 孕育 ${nc.carrierName}），自幼與世家交遊，弱冠初登九州舞台。`,
+                affinity: nc.studiedCount > 0 ? Math.min(45, 18 + nc.studiedCount * 8) : 6,
+                desire: 0,
+                possessiveness: randInt(15, 50),
+                synergy: 0,
+                met: nc.studiedCount > 0,
+                followed: false,
+                relation: nc.studiedCount > 0 ? "伴讀舊識" : "陌生",
+                isSpouse: false,
+                isSideConsort: false,
+                isRetainer: false,
+                retainerDuty: "none",
+                isClanMember: false,
+                visitedThisMonth: false,
+                occUsedThisMonth: false,
+                sparredThisMonth: false,
+                datedThisMonth: false,
+                marriedActThisMonth: false,
+                loveToken: null,
+                intimacyCount: 0,
+                virginity: createVirginity(true, true),
+                pregnancy: null,
+                spouseNpcId: null,
+                childrenIds: [],
+                featured: false
+              });
+            }
+            addLog("world", `【他族幼裔加冠】${clanLabel}少年「${nc.name}」年滿十六加冠成年，正式步入九州名流名冊${nc.studiedCount > 0 ? "（念及舊日伴讀之誼，已成世家舊識）" : ""}！`, [nc.name]);
+          }
+        }
+      }
+    }
   }
 
   function processMonthlySettlement() {
@@ -1829,6 +2015,9 @@ const GameEngine = (() => {
     p.stamina = clamp(p.stamina + stamRegen, 0, 100);
     p.health = clamp(p.health + healthDelta, 5, 100);
     p.mood = clamp(p.mood + b.garden * 1.2 + servantBonus + (b.main_hall === 0 ? -2 : 2) - winterDrag, 0, 100);
+    // Natural monthly sensual desire / spring-heart buildup feeding into intimacy resonance
+    const lustRise = 6 + (hasTrait(p, "貪戀美色") ? 4 : 0) + (hasTrait(p, "命犯桃花") ? 3 : 0) + (doc === "doc_romance" ? 2 : 0) + (b.warm_spring >= 2 ? 2 : 0);
+    p.gauges.lust = clamp((p.gauges.lust || 10) + lustRise, 0, 100);
     state.resources.reputation += b.ancestral_hall * 4 + (state.fengshui || 0) * 12 + (hasTrait(p, "貴人之相") ? 4 : 0);
     state.resources.affectionPts += 4 + Math.floor(b.warm_spring * 0.8);
 
@@ -1858,12 +2047,16 @@ const GameEngine = (() => {
     const shopStewards = state.npcs.filter(n => n.isRetainer && n.alive && n.retainerDuty === "steward_shop");
     const stewardBonus = shopStewards.reduce((sum, r) => sum + 0.08 + (r.stats.com || 50) * 0.001, 0);
     const classicComBonus = (state.clanClassics || []).some(cl => cl.id === "cls_com") ? 0.06 : 0;
-    const commBonus = (1 + (b.wealth_temple * 0.08) + stewardBonus + classicComBonus + (doc === "doc_commerce" ? 0.18 : 0)
+    const shopSyn = getShopSynergies();
+    const commBonus = (1 + (b.wealth_temple * 0.08) + stewardBonus + classicComBonus + shopSyn.profitBonus + (doc === "doc_commerce" ? 0.18 : 0)
       + (hasTrait(p, "商聖轉世") ? 0.15 : 0) + (hasTrait(p, "算無遺策") ? 0.15 : 0)
       + (hasTrait(p, "愛財如命") ? 0.10 : 0)
       + (clanTier.rank >= 4 ? 0.10 : (clanTier.rank >= 2 ? 0.05 : 0))) * magistrateTaxRelief;
+    if (shopSyn.repBonus > 0) state.resources.reputation += shopSyn.repBonus;
+    if (shopSyn.affBonus > 0) state.resources.affectionPts += shopSyn.affBonus;
 
     let shopProfit = 0;
+    let shopGrain = shopSyn.grainBonus || 0;
     for (const s of state.shops) {
       const def = SHOP_TYPES.find(x => x.id === s.typeId);
       if (!def) continue;
@@ -1878,13 +2071,13 @@ const GameEngine = (() => {
       if (s.typeId === "shop_tea" && !state.revenge.resolved && Math.random() < 0.25) {
         gainRevengeClue(1, `自家「${s.name}」夥計在茶客閒談中聽到黑風寨密訊`);
       }
-      if (s.typeId === "shop_grain") state.resources.grain += 14 * s.level;
+      if (s.typeId === "shop_grain") shopGrain += 14 * s.level;
       if (s.typeId === "shop_book") state.resources.reputation += 5 * s.level;
       if (s.typeId === "shop_perfume") state.resources.affectionPts += 2 * s.level;
       if (s.typeId === "shop_bamboo") {
         state.resources.affectionPts += 3 * s.level;
         if (Math.random() < 0.25) {
-          const unmet = state.npcs.filter(n => n.alive && !n.met && n.clanId !== "clan_bandit");
+          const unmet = state.npcs.filter(n => n.alive && !n.met && n.clanId !== "clan_bandit" && !n.marriedToChildId && !n.isPriorGenElder && n.relation !== "先代長輩");
           if (unmet.length) {
             const guest = pick(unmet);
             guest.met = true;
@@ -1898,7 +2091,7 @@ const GameEngine = (() => {
 
     let farmRent = 0;
     let farmGrain = 0;
-    const farmSkillMult = hasTrait(p, "治田能手") ? 1.22 : 1.0;
+    const farmSkillMult = (hasTrait(p, "治田能手") ? 1.22 : 1.0) * (1 + (state.farmIrrigationLv || 0) * 0.10);
     for (const f of state.farms) {
       const cap = f.area * 10;
       if (f.farmers < cap) f.farmers = Math.min(cap, f.farmers + randInt(1, 3) + (clanTier.rank >= 3 ? 1 : 0) + (hasTrait(p, "治田能手") ? 1 : 0));
@@ -1912,7 +2105,7 @@ const GameEngine = (() => {
       farmGrain += Math.round(f.farmers * 2.2 * decMult * farmSkillMult * trend.farmMult);
     }
 
-    const troopUpkeep = Math.round(state.fief.troops * 0.35) + (state.guards || 0) * 6 + (state.servants || 0) * 4;
+    const troopUpkeep = Math.round((Math.round(state.fief.troops * 0.35) + (state.guards || 0) * 6) * shopSyn.troopCostMult) + (state.servants || 0) * 4;
     const retainerCount = state.npcs.filter(n => n.isRetainer && n.alive).length;
     const retainerPay = retainerCount * 22;
     const spendMult = hasTrait(p, "揮金如土") ? 1.15 : 1.0;
@@ -1940,8 +2133,9 @@ const GameEngine = (() => {
       state.clanTreasury += treasuryInterest;
     }
 
+    const totalGrainIn = farmGrain + shopGrain;
     const grainUse = Math.max(5, state.children.filter(c => c.alive).length * 2 + Math.round(state.fief.troops * 0.08));
-    state.resources.grain = Math.max(0, state.resources.grain + farmGrain - grainUse);
+    state.resources.grain = Math.max(0, state.resources.grain + totalGrainIn - grainUse);
 
     // Steward auto-buy grain protection when main_hall >= 2 and grain runs low
     if (state.stewardAuto.autoBuyGrain && (b.main_hall || 0) >= 2 && state.resources.grain < 20 && state.resources.silver >= 70) {
@@ -2054,7 +2248,7 @@ const GameEngine = (() => {
       state.npcs.filter(n => n.followed && n.alive).forEach(n => { n.affinity = clamp(n.affinity + 1, -100, 100); });
     }
 
-    addLog("player", `【月度結算】俸祿/封地 +${offSalary + fiefIncome}、商鋪 +${shopProfit}、農莊 +${farmRent}${clanOfficialBonus > 0 ? `、官脈 +${clanOfficialBonus}` : ""}${keeperSavings > 0 ? `、${keeper.name}理家節流 +${keeperSavings}` : ""}、開銷 -${troopUpkeep + retainerPay + mansionUpkeep}（淨收支 ${netSilver >= 0 ? "+" : ""}${netSilver} 兩，糧草 +${farmGrain}${treasuryInterest > 0 ? `，族庫義莊孳息 +${treasuryInterest} 兩` : ""}）。`);
+    addLog("player", `【月度結算】俸祿/封地 +${offSalary + fiefIncome}、商鋪 +${shopProfit}、農莊 +${farmRent}${clanOfficialBonus > 0 ? `、官脈 +${clanOfficialBonus}` : ""}${keeperSavings > 0 ? `、${keeper.name}理家節流 +${keeperSavings}` : ""}、開銷 -${troopUpkeep + retainerPay + mansionUpkeep}（淨收支 ${netSilver >= 0 ? "+" : ""}${netSilver} 兩，糧草 +${totalGrainIn}${treasuryInterest > 0 ? `，族庫義莊孳息 +${treasuryInterest} 兩` : ""}）。`);
 
     runAutonomousWorldMonth();
 
@@ -2433,7 +2627,7 @@ const GameEngine = (() => {
     npc.met = true;
     const p = state.player;
     const flawDrag = hasTrait(p, "不善言辭") ? 2 : 0;
-    const traitBoost = (hasTrait(p, "聲如鶯啼") ? 3 : 0) + (hasTrait(p, "玉樹臨風") ? 2 : 0);
+    const traitBoost = (hasTrait(p, "聲如鶯啼") ? 3 : 0) + (hasTrait(p, "玉樹臨風") ? 2 : 0) + (hasTrait(p, "丹青妙筆") ? 2 : 0) + (hasTrait(p, "體有異香") ? 2 : 0);
     const locMult = samePref ? 1.25 : 1.0;
     const modeAffMult = state.modeId === "pure_love" ? 1.5 : (state.modeId === "harem" ? 1.2 : 1.0);
     const isTaboo = !!(npc.marriedToChildId || npc.isPriorGenElder || npc.relation === "先代長輩");
@@ -2491,7 +2685,7 @@ const GameEngine = (() => {
     npc.affinity = clamp(npc.affinity + (isPromotingSide ? 20 : 15), -100, 100);
     if (isPromotingSide) state.player.gauges.harmony = clamp(state.player.gauges.harmony + 15, 0, 100);
     const clan = state.clans.find(c => c.id === npc.clanId);
-    if (clan) clan.relation = clamp(clan.relation + 25, -100, 100);
+    if (clan && !(clan.id === "clan_bandit" && !state.revenge.resolved)) clan.relation = clamp(clan.relation + 25, -100, 100);
     const pureBonus = (state.player.virginity?.yuanyang && state.player.virginity?.chuzi && npc.virginity?.yuanyang && npc.virginity?.chuzi) ? 25 : 0;
     state.resources.reputation += (isPromotingSide ? 60 : (asMainSpouse ? 80 : 35)) + pureBonus;
     addLog("romance", isPromotingSide
@@ -2555,6 +2749,8 @@ const GameEngine = (() => {
     if (!state) return;
     const npc = state.npcs.find(n => n.id === npcId && n.alive);
     if (!npc || npc.isRetainer) return;
+    if (npc.isPriorGenElder || npc.relation === "先代長輩") return emit("toast", { kind: "crimson", title: "長幼尊卑有別", body: `${npc.name} 乃家族先代長輩，當以禮奉養而非招作受薪門客。` });
+    if (npc.clanId === "clan_bandit" && !state.revenge.resolved && npc.affinity < 80) return emit("toast", { kind: "crimson", title: "匪類難信", body: `${npc.name} 身屬黑風寨，血仇未雪前須好感達 80 以上方可招降為門客。` });
     const maxRetainers = getMaxRetainers();
     const curRetainers = state.npcs.filter(n => n.isRetainer && n.alive).length;
     if (curRetainers >= maxRetainers) return emit("toast", { kind: "crimson", title: "門客席位已滿", body: `請先在「產業」購置民居（每處 +2 席，族階 4 階額外 +2 席，當前 ${curRetainers}/${maxRetainers}）。` });
@@ -2566,6 +2762,7 @@ const GameEngine = (() => {
     npc.prefId = state.homePrefId;
     if (!npc.isSpouse && !npc.isSideConsort && !npc.isPriorGenElder && !npc.marriedToChildId) npc.relation = "門客";
     addLog("player", `【延攬賢才】以厚禮延請 ${npc.name} 入住民居成為門客，日後可委派協理商鋪或教導族人。`, [npc.name]);
+    checkAchievements();
     emit("update", state);
   }
 
@@ -2628,6 +2825,11 @@ const GameEngine = (() => {
       emit("toast", { kind: "crimson", title: "孕期忌燃催情香", body: `被內射方「${receiverObj.name}」正懷有身孕，忌用烈性「合歡醉春散」以免動了胎氣！請取消勾選後溫柔相伴。` });
       return null;
     }
+
+    if (sceneKey === "wedding" && !npc.isSpouse && !npc.isSideConsort) {
+      sceneKey = "chamber";
+    }
+    const lustSurge = (p.gauges.lust || 0) >= 65;
 
     let usedAph = false;
     if (hasAph) {
@@ -2692,20 +2894,23 @@ const GameEngine = (() => {
     }
 
     p.stamina = clamp(p.stamina - 20, 0, 100);
-    p.mood = clamp(p.mood + 14 + (relic ? Math.round(relic.charmBonus * 0.5) : 0) + (usedAph ? 8 : 0) + (anyFirstNight ? 10 : 0) + (hasTrait(p, "貪戀美色") ? 6 : 0), 0, 100);
+    p.mood = clamp(p.mood + 14 + (relic ? Math.round(relic.charmBonus * 0.5) : 0) + (usedAph ? 8 : 0) + (anyFirstNight ? 10 : 0) + (hasTrait(p, "貪戀美色") ? 6 : 0) + (lustSurge ? 5 : 0), 0, 100);
     p.gauges.allure = clamp(p.gauges.allure + 2, 0, 100);
-    p.gauges.lust = clamp(p.gauges.lust + (usedAph ? 10 : 4), 0, 100);
+    // Satisfied release soothes pent-up desire (less reduction when aphrodisiac stokes lingering heat)
+    p.gauges.lust = clamp((p.gauges.lust || 20) - (usedAph ? 15 : 25), 0, 100);
 
     const classicArtMult = (state.clanClassics || []).some(cl => cl.id === "cls_art") ? 1.08 : 1.0;
     const tokenMult = npc.loveToken ? 1.15 : 1.0;
-    const affMult = (state.modeId === "pure_love" ? 1.6 : (state.modeId === "harem" ? 1.2 : 1.0)) * (state.doctrineId === "doc_romance" ? 1.2 : 1.0) * classicArtMult * tokenMult * (hasTrait(p, "溫香調理") ? 1.2 : 1.0) * (hasTrait(p, "聲如鶯啼") ? 1.25 : 1.0) * (hasTrait(p, "體有異香") ? 1.15 : 1.0);
+    const lustMult = lustSurge ? 1.15 : 1.0;
+    const affMult = (state.modeId === "pure_love" ? 1.6 : (state.modeId === "harem" ? 1.2 : 1.0)) * (state.doctrineId === "doc_romance" ? 1.2 : 1.0) * classicArtMult * tokenMult * lustMult * (hasTrait(p, "溫香調理") ? 1.2 : 1.0) * (hasTrait(p, "聲如鶯啼") ? 1.25 : 1.0) * (hasTrait(p, "體有異香") ? 1.15 : 1.0);
     const affGain = Math.round((10 + (relic ? 4 : 0) + (usedAph ? 6 : 0)) * affMult) + (anyFirstNight ? 15 : 0);
     npc.affinity = clamp(npc.affinity + affGain, -100, 100);
-    npc.synergy = clamp(npc.synergy + (hasTrait(p, "溫香調理") ? 10 : 8) + (anyFirstNight ? 12 : 0), 0, 100);
-    npc.desire = clamp(npc.desire + 10, 0, 100);
+    const baseSyn = hasTrait(p, "溫香調理") ? 10 : 8;
+    npc.synergy = clamp(npc.synergy + (lustSurge ? Math.round(baseSyn * 1.2) : baseSyn) + (anyFirstNight ? 12 : 0), 0, 100);
+    npc.desire = clamp(npc.desire + (lustSurge ? 14 : 10), 0, 100);
     npc.intimacyCount = (npc.intimacyCount || 0) + 1;
     state.statsTracker.intimacyTotal += 1;
-    state.resources.affectionPts += anyFirstNight ? 12 : 6;
+    state.resources.affectionPts += (anyFirstNight ? 12 : 6) + (lustSurge ? 4 : 0);
     if (anyFirstNight) unlockAchievement("ach_first_night");
 
     const enemyTension = npc.clanId === "clan_bandit" && !state.revenge.resolved;
@@ -2714,7 +2919,7 @@ const GameEngine = (() => {
       relic, usedAphrodisiac: usedAph, usedFertility: usedFert,
       pregChance: canConceive ? pregChance : 0, conceived, receiverIsPlayer,
       receiverPregnant, receiverOverAge,
-      firstTimeInfo, enemyTension, roleOverride: roleClash
+      firstTimeInfo, enemyTension, roleOverride: roleClash, lustSurge
     });
 
     state.memories.unshift({
@@ -2734,10 +2939,11 @@ const GameEngine = (() => {
     const pregStatusNote = conceived
       ? `喜結珠胎：${receiverObj.name}因內射成功受孕！`
       : (receiverPregnant ? `（孕期輕憐溫存，胎象 ${sceneKey === "drunk" ? "-4" : "+2"}）` : "");
-    addLog("romance", `${anyFirstNight ? "【初夜締結 · 紅帳落紅】" : (receiverPregnant ? "【孕期溫存 · 紅帳輕憐】" : "【紅帳纏綿】")}與 ${npc.name} 共度良宵（${effectivePlayerRole === "攻" ? `${p.name}攻 / ${npc.name}受` : `${npc.name}攻 / ${p.name}受`}），${firstTag}好感 +${affGain}。${pregStatusNote}`, [npc.name]);
+    addLog("romance", `${anyFirstNight ? "【初夜締結 · 紅帳落紅】" : (receiverPregnant ? "【孕期溫存 · 紅帳輕憐】" : "【紅帳纏綿】")}與 ${npc.name} 共度良宵（${effectivePlayerRole === "攻" ? `${p.name}攻 / ${npc.name}受` : `${npc.name}攻 / ${p.name}受`}），${firstTag}${lustSurge ? "春心正盛銷魂倍增，" : ""}好感 +${affGain}。${pregStatusNote}`, [npc.name]);
 
     const dramaBoost = (hasTrait(p, "命犯桃花") ? 0.35 : 0) + (hasTrait(p, "痴心偏執") ? 0.25 : 0) + (hasTrait(p, "貪戀美色") ? 0.18 : 0);
-    const jealousPeers = state.npcs.filter(x => x.alive && x.id !== npc.id && !x.marriedToChildId && !x.isPriorGenElder && x.relation !== "先代長輩" && (x.isSpouse || x.isSideConsort || x.affinity >= 75) && x.possessiveness >= 55);
+    const skipJealousy = (state.modeId === "pure_love" && npc.isSpouse);
+    const jealousPeers = skipJealousy ? [] : state.npcs.filter(x => x.alive && x.id !== npc.id && !x.marriedToChildId && !x.isPriorGenElder && x.relation !== "先代長輩" && (x.isSpouse || x.isSideConsort || x.affinity >= 75) && x.possessiveness >= 55);
     let jealousyTriggered = false;
     if (jealousPeers.length && Math.random() < (0.22 + dramaBoost) * state.settings.dramaFreq) {
       const jp = pick(jealousPeers);
@@ -3244,6 +3450,22 @@ const GameEngine = (() => {
     if (!c || c.age < 15) { emit("toast", { kind: "crimson", title: "尚未成年", body: "繼承人須年滿 15 歲方可接掌家主大印！" }); return false; }
     const oldGene = state.genealogy.find(g => g.id === oldPlayer.id);
     if (oldGene) oldGene.status = `第 ${oldPlayer.generation} 代退位老家主（${oldPlayer.age}歲）`;
+    if (!Array.isArray(state.pastHeads)) state.pastHeads = [];
+    state.pastHeads.unshift({
+      generation: oldPlayer.generation,
+      name: oldPlayer.name,
+      reignStart: state.reignStartYear || 1,
+      reignEnd: state.date.year,
+      ageAtEnd: oldPlayer.age,
+      epitaph: oldPlayer.epitaph || "承先啟後",
+      officialTitle: OFFICIAL_RANKS[oldPlayer.officialRank || 0]?.title || "布衣白身",
+      nobilityTitle: NOBILITY_TITLES[oldPlayer.nobilityRank || 0]?.title || "無爵",
+      clanTierTitle: getClanTier(state.resources.reputation).title,
+      revengeDone: !!state.revenge.resolved,
+      birthsTotal: state.statsTracker?.birthsTotal || 0,
+      battlesWon: state.statsTracker?.battlesWon || 0
+    });
+    state.reignStartYear = state.date.year;
 
     state.generation = c.generation;
     state.player = {
@@ -3257,6 +3479,7 @@ const GameEngine = (() => {
       nobilityRank: Math.max(0, oldPlayer.nobilityRank - 1), militaryMerit: 0,
       gauges: { cleanRep: 40, influence: 25, allure: Math.round(c.stats.cha * 0.45), composure: 80, injury: 0, wanted: 0, lust: 10, harmony: 85 },
       pregnancy: null,
+      epitaph: null,
       virginity: c.virginity ? { ...c.virginity } : createVirginity(true, true),
       equippedWeapon: oldPlayer.equippedWeapon, equippedHorse: oldPlayer.equippedHorse
     };
@@ -3578,6 +3801,241 @@ const GameEngine = (() => {
     return true;
   }
 
+  // Farm waterworks infrastructure (permanent +10%/Lv rent & grain) and monthly public granary price-relief
+  function manageFarmProject(actionKey) {
+    if (!state) return false;
+    const p = state.player;
+    if (actionKey === "irrigate") {
+      if (!state.farms.length) {
+        emit("toast", { kind: "crimson", title: "尚無郊外農莊", body: "興修水利渠堰前請先置辦至少一座郊外農莊。" });
+        return false;
+      }
+      const curLv = state.farmIrrigationLv || 0;
+      if (curLv >= 3) {
+        emit("toast", { kind: "gold", title: "水利已臻完備", body: "莊園水利渠堰已達最高 Lv.3（全莊佃租與糧產永久 +30%）！" });
+        return false;
+      }
+      const cost = 180 + curLv * 140;
+      if (state.resources.silver < cost) {
+        emit("toast", { kind: "crimson", title: "工程銀兩不足", body: `興修水利渠堰至 Lv.${curLv + 1} 需銀 ${cost} 兩。` });
+        return false;
+      }
+      if (p.stamina < 15) {
+        emit("toast", { kind: "crimson", title: "體力不足", body: "親赴莊園督建水渠堤堰需消耗 15 點體力。" });
+        return false;
+      }
+      state.resources.silver -= cost;
+      p.stamina = clamp(p.stamina - 15, 0, 100);
+      state.farmIrrigationLv = curLv + 1;
+      state.resources.reputation += 45;
+      p.gauges.cleanRep = clamp(p.gauges.cleanRep + 6, 0, 100);
+      p.officialMerit += 20;
+      p.stats.com = clamp(p.stats.com + 1, 1, 100);
+      addLog("player", `【莊園農政 · 興修水利】耗銀 ${cost} 兩於郊外農莊開鑿溝渠築堰，水利升至 Lv.${state.farmIrrigationLv}/3（全莊佃租與糧產永久 +${state.farmIrrigationLv * 10}%、聲望 +45、清譽 +6、政績 +20）！`);
+      emit("toast", { kind: "jade", title: `興修水利 Lv.${state.farmIrrigationLv}`, body: `全莊佃租與產糧永久 +${state.farmIrrigationLv * 10}% · 聲望 +45！` });
+      unlockAchievement("ach_farm_waterworks");
+      checkAchievements();
+      emit("update", state);
+      return true;
+    }
+    if (actionKey === "relief") {
+      const monthStamp = state.date.year * 100 + state.date.month;
+      if (state.farmReliefMonth === monthStamp) {
+        emit("toast", { kind: "gold", title: "本月已開倉平糶", body: "義倉平糶每月限行一次，請待下月收成後再行惠民。" });
+        return false;
+      }
+      if (state.resources.grain < 25) {
+        emit("toast", { kind: "crimson", title: "存糧不足", body: "開倉平糶賑濟鄉里至少須撥糧 25 擔。" });
+        return false;
+      }
+      if (p.stamina < 10) {
+        emit("toast", { kind: "crimson", title: "體力不足", body: "主持義倉平糶需消耗 10 點體力。" });
+        return false;
+      }
+      state.resources.grain -= 25;
+      p.stamina = clamp(p.stamina - 10, 0, 100);
+      state.farmReliefMonth = monthStamp;
+      const isDrought = getWorldTrend().id === "trend_drought";
+      const sellSilver = isDrought ? 75 : 55;
+      state.resources.silver += sellSilver;
+      state.resources.reputation += 35;
+      p.gauges.cleanRep = clamp(p.gauges.cleanRep + 8, 0, 100);
+      p.officialMerit += 15;
+      p.mood = clamp(p.mood + 8, 0, 100);
+      addLog("player", `【義倉平糶賑鄉】撥出存糧 25 擔按平價售予鄉鄰${isDrought ? "（大旱荒年加倍活人）" : ""}，收回銀 ${sellSilver} 兩、聲望 +35、清譽 +8、政績 +15！`);
+      emit("toast", { kind: "gold", title: "義倉平糶美名遠播", body: `收銀 +${sellSilver} 兩 · 聲望 +35 · 清譽 +8 · 政績 +15` });
+      checkAchievements();
+      emit("update", state);
+      return true;
+    }
+    return false;
+  }
+
+  // Adopt a gifted collateral branch kinsman in the Ancestral Hall to preserve dynasty succession (once every 3 years)
+  function adoptBranchChild() {
+    if (!state) return null;
+    if ((state.mansion.ancestral_hall || 0) < 1) {
+      emit("toast", { kind: "crimson", title: "尚未修復世家宗祠", body: "宗祠過繼旁系子弟須先修復「世家宗祠」Lv.1！" });
+      return null;
+    }
+    const tier = getClanTier(state.resources.reputation);
+    if (tier.rank < 2 && state.date.year < 3) {
+      emit("toast", { kind: "crimson", title: "族望未足", body: "須家族晉升「寒門立戶」（2 階）或開局滿三年後方可召集旁支過繼承祧。" });
+      return null;
+    }
+    if (state.adoptDoneYear && (state.date.year - state.adoptDoneYear) < 3) {
+      const waitYears = 3 - (state.date.year - state.adoptDoneYear);
+      emit("toast", { kind: "gold", title: "過繼禮制間隔未滿", body: `依世家宗法，過繼旁支子弟每三年限行一次（尚須靜候 ${waitYears} 年）。` });
+      return null;
+    }
+    const aliveKids = state.children.filter(c => c.alive);
+    if (aliveKids.length >= 8) {
+      emit("toast", { kind: "gold", title: "府中人丁已盛", body: "本支已有 8 位在世子嗣承歡膝下，無須再自旁支過繼。" });
+      return null;
+    }
+    const cost = 180;
+    if (state.resources.silver < cost) {
+      emit("toast", { kind: "crimson", title: "過繼禮銀不足", body: `於宗祠設祭安撫旁支並過繼俊彥子弟需備禮銀 ${cost} 兩。` });
+      return null;
+    }
+    const p = state.player;
+    if (p.stamina < 15) {
+      emit("toast", { kind: "crimson", title: "體力不足", body: "主持宗祠過繼大禮需消耗 15 點體力。" });
+      return null;
+    }
+    state.resources.silver -= cost;
+    p.stamina = clamp(p.stamina - 15, 0, 100);
+    state.adoptDoneYear = state.date.year;
+
+    const childName = popAllowedChildName();
+    const childBundle = rollCharacterBundle();
+    const childAge = randInt(6, 10);
+    const childGen = state.generation + 1;
+    const childRole = pick(["攻", "受", "互攻"]);
+    const docBonus = state.doctrineId === "doc_bloodline" ? 6 : 0;
+    const classics = state.clanClassics || [];
+    const childStats = {};
+    ["lit", "mar", "com", "art", "sch", "cha", "luc"].forEach(k => {
+      const classicBonus = classics.some(cl => cl.stat === k) ? 5 : 0;
+      childStats[k] = clamp(randInt(38, 66) + docBonus + classicBonus, 24, 96);
+    });
+    childStats.cha = clamp(Math.max(78, childStats.cha), 24, 100);
+
+    const childObj = {
+      id: "child_" + Date.now() + "_" + randInt(100, 999),
+      name: childName,
+      generation: childGen,
+      role: childRole,
+      age: childAge,
+      childVariant: randInt(0, 1),
+      birthMonth: randInt(1, 12),
+      birthDay: randInt(1, 28),
+      lifespan: 76 + randInt(0, 18) + (state.doctrineId === "doc_bloodline" ? 8 : 0) + (childBundle.gifts.includes("龜年鶴壽") ? 15 : 0),
+      alive: true,
+      fatherName: "旁支宗親",
+      carrierName: "過繼承祧",
+      stats: childStats,
+      skills: childBundle.skills,
+      gifts: childBundle.gifts,
+      flaws: childBundle.flaws,
+      traits: [...childBundle.skills, ...childBundle.gifts, ...childBundle.flaws],
+      examRank: 0,
+      examTitle: "",
+      officialRank: 0,
+      examDoneYear: 0,
+      schoolExp: 4,
+      virginity: createVirginity(true, true),
+      zhuazhouDone: true,
+      zhuazhouItem: "宗祠過繼玉牌",
+      educatedThisMonth: false,
+      divinedThisYear: false,
+      spouseName: null,
+      spouseWidowed: false,
+      marriedClanId: null,
+      branchBirths: 0,
+      recommendedOffice: false,
+      affinity: 75
+    };
+    state.children.push(childObj);
+    state.genealogy.push({
+      id: childObj.id,
+      name: childObj.name,
+      generation: childGen,
+      role: childRole,
+      status: `第 ${childGen} 代過繼異瞳子弟（${getChildStageLabel(childAge)} · ${childAge}歲）`,
+      fatherName: "旁支宗親",
+      carrierName: "過繼承祧",
+      alive: true,
+      officialTitle: "過繼嗣子"
+    });
+    if (!state.heirId) state.heirId = childObj.id;
+    state.resources.reputation += 35;
+    p.gauges.harmony = clamp(p.gauges.harmony + 6, 0, 100);
+    p.mood = clamp(p.mood + 10, 0, 100);
+
+    addLog("player", `【宗祠過繼 · 承祧續嗣】備銀 180 兩召集族老於宗祠行過繼大禮，正式過繼旁系支脈 ${childAge} 歲異瞳俊彥「${childName}」入嗣本支（攻受：${childRole}，才能：${childBundle.skills.join("、")}，天賦：${childBundle.gifts.join("、")}），家族聲望 +35、和睦 +6！`);
+    emit("toast", { kind: "gold", title: `過繼承祧 · ${childName}入嗣`, body: `${childAge} 歲異瞳少年正式載入族譜，可立即入私塾培養！` });
+    unlockAchievement("ach_branch_adopt");
+    checkAchievements();
+    emit("update", state);
+    return childObj;
+  }
+
+  // Evaluate active cross-shop merchant guild synergies for monthly settlement & ledger UI
+  function getShopSynergies() {
+    if (!state || !Array.isArray(state.shops)) {
+      return { active: [], profitBonus: 0, repBonus: 0, grainBonus: 0, affBonus: 0, troopCostMult: 1.0 };
+    }
+    const ownedTypes = new Set(state.shops.map(s => s.typeId));
+    const active = SHOP_SYNERGIES.filter(syn => {
+      const allOk = (syn.reqAll || []).every(id => ownedTypes.has(id));
+      const anyOk = !syn.reqAny || syn.reqAny.some(id => ownedTypes.has(id));
+      return allOk && anyOk;
+    });
+    const profitBonus = active.reduce((sum, s) => sum + (s.profitBonus || 0), 0);
+    const repBonus = active.reduce((sum, s) => sum + (s.repBonus || 0), 0);
+    const grainBonus = active.reduce((sum, s) => sum + (s.grainBonus || 0), 0);
+    const affBonus = active.reduce((sum, s) => sum + (s.affBonus || 0), 0);
+    const troopDiscount = active.reduce((sum, s) => sum + (s.troopDiscount || 0), 0);
+    return { active, profitBonus, repBonus, grainBonus, affBonus, troopCostMult: Math.max(0.5, 1 - troopDiscount) };
+  }
+
+  // Inscribe a ceremonial generational epithet for the current Clan Head in the Hall of Ancestors (once per head)
+  function inscribeHeadEpitaph(epithetId) {
+    if (!state) return false;
+    const p = state.player;
+    const def = HEAD_EPITHETS.find(e => e.id === epithetId);
+    if (!def) return false;
+    if ((state.mansion.ancestral_hall || 0) < 1) {
+      emit("toast", { kind: "crimson", title: "尚未修復世家宗祠", body: "為現任家主立碑銘誌須先修復「世家宗祠」Lv.1！" });
+      return false;
+    }
+    if (p.epitaph) {
+      emit("toast", { kind: "gold", title: "本代堂號銘誌已立", body: `第 ${state.generation} 代家主已鐫刻銘誌「${p.epitaph}」，一代家主限立一銘。` });
+      return false;
+    }
+    const cost = 30;
+    if (state.resources.silver < cost) {
+      emit("toast", { kind: "crimson", title: "刻石銀兩不足", body: `鐫刻宗祠功績碑銘需備石料工銀 ${cost} 兩。` });
+      return false;
+    }
+    if (p.stamina < 5) {
+      emit("toast", { kind: "crimson", title: "體力不足", body: "親筆題寫功績碑銘需消耗 5 點體力。" });
+      return false;
+    }
+    state.resources.silver -= cost;
+    p.stamina = clamp(p.stamina - 5, 0, 100);
+    p.epitaph = def.name;
+    state.resources.reputation += 35;
+    p.gauges.cleanRep = clamp(p.gauges.cleanRep + 5, 0, 100);
+    p.gauges.harmony = clamp(p.gauges.harmony + 5, 0, 100);
+    addLog("player", `【宗祠功績碑銘】第 ${state.generation} 代家主「${p.name}」於宗祠親題本世功績銘誌「${def.name}」— ${def.desc}（聲望 +35、清譽 +5、和睦 +5）！`);
+    emit("toast", { kind: "gold", title: `銘誌立碑 · ${def.name}`, body: "永載歷代家主功績碑，聲望 +35！" });
+    checkAchievements();
+    emit("update", state);
+    return true;
+  }
+
   // Hold First-Birthday Zhuazhou ceremony for children age 1-5
   function holdZhuazhou(childId, itemId) {
     if (!state) return;
@@ -3772,7 +4230,6 @@ const GameEngine = (() => {
     emit("update", state);
   }
 
-  // Allow an inherited heir who has reached adulthood (18+) to adopt one of the 4 adult heterochromatic beauty portraits
   // Allow an inherited heir who has reached adulthood (18+) to adopt one of the 4 adult heterochromatic beauty portraits
   function switchHeirAdultPortrait(portraitSrc) {
     if (!state || !portraitSrc) return;
@@ -4230,11 +4687,20 @@ const GameEngine = (() => {
       emit("toast", { kind: "crimson", title: "不可委任", body: "唯有在世之正室或側君方可執掌府中中饋玄鑰。" });
       return false;
     }
+    if (state.householdKeeperId === npc.id) {
+      emit("toast", { kind: "gold", title: "已執掌中饋", body: `${npc.name} 現正總理內宅中饋，無須重複授鑰。` });
+      return false;
+    }
     state.householdKeeperId = npc.id;
-    npc.affinity = clamp(npc.affinity + 8, -100, 100);
-    state.player.gauges.harmony = clamp(state.player.gauges.harmony + 6, 0, 100);
     const estSave = Math.round(((npc.stats.com || 50) + (npc.stats.sch || 50)) * 0.25);
-    addLog("romance", `【授鑰掌中饋】正式將內宅中饋玄鑰交付${npc.isSpouse ? "正室" : "側君"}「${npc.name}」總理！府邸月用度永久 -20%，每月額外節流約 +${estSave} 兩並穩增後宅和睦 +3（好感 +8、和睦 +6）！`, [npc.name]);
+    let bonusNote = "";
+    if (npc.keeperEntrustedYear !== state.date.year) {
+      npc.keeperEntrustedYear = state.date.year;
+      npc.affinity = clamp(npc.affinity + 8, -100, 100);
+      state.player.gauges.harmony = clamp(state.player.gauges.harmony + 6, 0, 100);
+      bonusNote = "（好感 +8、和睦 +6）";
+    }
+    addLog("romance", `【授鑰掌中饋】正式將內宅中饋玄鑰交付${npc.isSpouse ? "正室" : "側君"}「${npc.name}」總理！府邸月用度永久 -20%，每月額外節流約 +${estSave} 兩並穩增後宅和睦 +3${bonusNote}！`, [npc.name]);
     emit("toast", { kind: "jade", title: `${npc.name} 掌理中饋`, body: `府邸月費 -20% · 月省約 +${estSave} 兩 · 月增和睦 +3！` });
     checkAchievements();
     emit("update", state);
@@ -4304,6 +4770,10 @@ const GameEngine = (() => {
       return false;
     }
     const p = state.player;
+    if (cl.id === "clan_bandit" && !state.revenge.resolved && (actionType === "gift" || actionType === "trade")) {
+      emit("toast", { kind: "crimson", title: "血仇大敵不可修好", body: "黑風總寨乃滅門血仇大敵，未雪血債豈可厚禮修好或通商互市！" });
+      return false;
+    }
     if (actionType === "gift") {
       if (state.resources.silver < 80) { emit("toast", { kind: "crimson", title: "銀兩不足", body: "遣使厚禮修好需備禮銀 80 兩。" }); return false; }
       state.resources.silver -= 80;
@@ -4408,7 +4878,8 @@ const GameEngine = (() => {
     const shopStewards = state.npcs.filter(n => n.isRetainer && n.alive && n.retainerDuty === "steward_shop");
     const stewardBonus = shopStewards.reduce((sum, r) => sum + 0.08 + (r.stats.com || 50) * 0.001, 0);
     const classicComBonus = (state.clanClassics || []).some(cl => cl.id === "cls_com") ? 0.06 : 0;
-    const commBonus = (1 + (b.wealth_temple * 0.08) + stewardBonus + classicComBonus + (doc === "doc_commerce" ? 0.18 : 0)
+    const shopSyn = getShopSynergies();
+    const commBonus = (1 + (b.wealth_temple * 0.08) + stewardBonus + classicComBonus + shopSyn.profitBonus + (doc === "doc_commerce" ? 0.18 : 0)
       + (hasTrait(p, "商聖轉世") ? 0.15 : 0) + (hasTrait(p, "算無遺策") ? 0.15 : 0)
       + (hasTrait(p, "愛財如命") ? 0.10 : 0)
       + (clanTier.rank >= 4 ? 0.10 : (clanTier.rank >= 2 ? 0.05 : 0))) * magistrateTaxRelief;
@@ -4430,7 +4901,7 @@ const GameEngine = (() => {
     let farmRent = 0;
     let farmGrain = 0;
     const farmDetails = {};
-    const farmSkillMult = hasTrait(p, "治田能手") ? 1.22 : 1.0;
+    const farmSkillMult = (hasTrait(p, "治田能手") ? 1.22 : 1.0) * (1 + (state.farmIrrigationLv || 0) * 0.10);
     for (const f of state.farms) {
       const prefObj = state.prefectures.find(pr => pr.id === f.prefId);
       const decMult = (prefObj && prefObj.activeDecree === "dec_kencao") ? 1.25 : 1.0;
@@ -4441,6 +4912,7 @@ const GameEngine = (() => {
       farmGrain += g;
     }
     for (const s of state.shops) { if (s.typeId === "shop_grain") farmGrain += 14 * s.level; }
+    farmGrain += shopSyn.grainBonus || 0;
 
     const hasBank = state.shops.some(s => s.typeId === "shop_bank");
     const treasuryInterest = ((state.clanTreasury || 0) > 0 && (clanTier.rank >= 2 || hasBank))
@@ -4450,7 +4922,7 @@ const GameEngine = (() => {
     const officialMembers = state.children.filter(c => c.alive && c.recommendedOffice).length
       + state.npcs.filter(n => n.alive && n.recommendedOffice).length;
     const clanOfficialBonus = officialMembers * 45;
-    const troopUpkeep = Math.round(state.fief.troops * 0.35) + (state.guards || 0) * 6 + (state.servants || 0) * 4;
+    const troopUpkeep = Math.round((Math.round(state.fief.troops * 0.35) + (state.guards || 0) * 6) * shopSyn.troopCostMult) + (state.servants || 0) * 4;
     const retainerPay = state.npcs.filter(n => n.isRetainer && n.alive).length * 22;
     const spendMult = hasTrait(p, "揮金如土") ? 1.15 : 1.0;
     const keeper = state.householdKeeperId ? state.npcs.find(n => n.id === state.householdKeeperId && n.alive && (n.isSpouse || n.isSideConsort)) : null;
@@ -4506,7 +4978,14 @@ const GameEngine = (() => {
     }
     else if (ch.type === "investigate") {
       if (state.resources.silver < 30) { ltr.replied = false; return emit("toast", { kind: "crimson", title: "銀兩不足", body: "回信詳詢消息與附禮需 30 兩白銀。" }); }
-      state.resources.silver -= 30; npc.affinity = clamp(npc.affinity + 10, -100, 100); p.stats.sch = clamp(p.stats.sch + 2, 1, 100); if (!state.revenge.resolved) gainRevengeClue(1, `從 ${npc.name} 來信回函中獲得黑風寨動向情報`); else state.resources.silver += 80;
+      state.resources.silver -= 30; npc.affinity = clamp(npc.affinity + 10, -100, 100); p.stats.sch = clamp(p.stats.sch + 2, 1, 100);
+      if (!state.revenge.resolved) {
+        gainRevengeClue(1, `從 ${npc.name} 來信回函中獲得黑風寨動向情報`);
+      } else {
+        state.resources.silver += 80;
+        addLog("player", `【互通商情】回函詳詢後獲 ${npc.name} 密報商機，反賺 80 兩、計謀 +2、好感 +10！`, [npc.name]);
+        emit("toast", { kind: "jade", title: `互通商情 · ${npc.name}`, body: "反賺 80 兩 · 計謀 +2 · 好感 +10！" });
+      }
     }
     else if (ch.type === "date") {
       if (violatesPureLove) {
@@ -5987,6 +6466,404 @@ const GameEngine = (() => {
       }
     }
     else if (a === "evt_hol_omn_humble") { state.resources.reputation += 50; p.gauges.composure = clamp(p.gauges.composure + 10, 0, 100); p.stats.sch = clamp(p.stats.sch + 2, 1, 100); p.gauges.wanted = Math.max(0, (p.gauges.wanted || 0) - 8); addLog("player", "【刻石記瑞戒驕躁】以古柏重生自勉修身齊家，深得朝野敬重（聲望 +50、定力 +10、計謀 +2、忌憚 -8）！"); }
+    // Phase 18: 8 balanced House-of-Legacy clan events (24 handlers)
+    else if (a === "evt_hol_loc_burn") {
+      const irrBonus = (state.farmIrrigationLv || 0) >= 1;
+      if (success || irrBonus && Math.random() < 0.35) {
+        state.resources.grain += 14; state.resources.reputation += 50; p.stats.mar = clamp(p.stats.mar + 2, 1, 100); p.gauges.cleanRep = clamp(p.gauges.cleanRep + 6, 0, 100);
+        addLog("player", `【舉火滅蝗保豐】親率佃戶點燃艾草火溝驅散蝗群${irrBonus ? "（水利渠堰阻斷蝗蝻大立奇功）" : ""}，保住秋糧更獲鄰村謝糧 +14 擔（聲望 +50、武藝 +2、清譽 +6）！`);
+      } else {
+        const gLoss = Math.min(26, state.resources.grain); state.resources.grain -= gLoss; p.health = clamp(p.health - 8, 10, 100);
+        addLog("alert", `【蝗群過境受損】徹夜撲打仍遭啃食外田，折損存糧 ${gLoss} 擔、勞頓健康 -8。`);
+      }
+    }
+    else if (a === "evt_hol_loc_buy") { state.resources.grain += 12; state.resources.reputation += 30; p.stats.com = clamp(p.stats.com + 2, 1, 100); addLog("player", "【先手購糧雇人滅蝗】耗銀 75 兩雇工挖溝並趁早補進平價陳糧 +12 擔（聲望 +30、商才 +2）。"); }
+    else if (a === "evt_hol_loc_pray") { const gLoss = Math.min(30, state.resources.grain); state.resources.grain -= gLoss; p.gauges.composure = clamp(p.gauges.composure + 6, 0, 100); p.mood = clamp(p.mood - 6, 0, 100); addLog("alert", `【閉門祈禳避蝗】無力大規模驅蝗，田租折損糧草 ${gLoss} 擔（定力 +6、心情 -6）。`); }
+    else if (a === "evt_hol_aud_open") {
+      if (success) {
+        state.resources.reputation += 55; p.gauges.cleanRep = clamp(p.gauges.cleanRep + 12, 0, 100); p.officialMerit += 35; p.gauges.wanted = Math.max(0, (p.gauges.wanted || 0) - 8);
+        addLog("player", "【坦然核冊獲欽讚】帳目分明、田契合律令清丈使大加讚許（聲望 +55、清譽 +12、政績 +35、忌憚 -8）！");
+      } else {
+        const fine = Math.min(95, state.resources.silver); state.resources.silver -= fine;
+        p.gauges.cleanRep = clamp(p.gauges.cleanRep - 6, 0, 100); p.mood = clamp(p.mood - 8, 0, 100);
+        addLog("alert", `【核冊挑刺補稅】戶部書吏吹毛求疵罰補陳年田稅 ${fine} 兩（清譽 -6、心情 -8）。`);
+      }
+    }
+    else if (a === "evt_hol_aud_bribe") { state.resources.reputation += 15; p.stats.sch = clamp(p.stats.sch + 1, 1, 100); p.gauges.cleanRep = clamp(p.gauges.cleanRep - 5, 0, 100); addLog("player", "【打點查稅安然過關】塞銀 80 兩備酒席茶禮免遭細查（聲望 +15、計謀 +1、清譽 -5）。"); }
+    else if (a === "evt_hol_aud_delay") { const fine = Math.min(60, state.resources.silver); state.resources.silver -= fine; state.resources.reputation = Math.max(0, state.resources.reputation - 18); p.gauges.wanted = clamp((p.gauges.wanted || 0) + 6, 0, 100); addLog("alert", `【拖延報冊遭斥】推託帳冊未齊被課滯納罰銀 ${fine} 兩（聲望 -18、朝廷忌憚 +6）。`); }
+    else if (a === "evt_hol_imp_test") {
+      if (success) {
+        state.resources.reputation += 50; p.stats.sch = clamp(p.stats.sch + 3, 1, 100); p.gauges.cleanRep = clamp(p.gauges.cleanRep + 8, 0, 100); state.resources.silver += 80;
+        addLog("player", "【當堂考譜揭冒充】連問三代諱字與祖墳方位當眾拆穿假宗親騙局，追繳詐銀 +80 兩、聲望 +50、計謀 +3、清譽 +8！");
+      } else {
+        const loss = Math.min(70, state.resources.silver); state.resources.silver -= loss;
+        state.resources.reputation = Math.max(0, state.resources.reputation - 16); p.mood = clamp(p.mood - 8, 0, 100);
+        addLog("alert", `【假親撒潑鬧門】騙徒在坊口哭鬧博取同情，被迫破財 ${loss} 兩打發（聲望 -16、心情 -8）。`);
+      }
+    }
+    else if (a === "evt_hol_imp_settle") { state.resources.reputation += 30; p.gauges.cleanRep = clamp(p.gauges.cleanRep + 6, 0, 100); p.gauges.harmony = clamp(p.gauges.harmony + 5, 0, 100); addLog("player", "【厚道賜路費息紛】贈銀 65 兩盤纏好言勸離攀親流民，贏得仁厚美名（聲望 +30、清譽 +6、和睦 +5）。"); }
+    else if (a === "evt_hol_imp_expel") { state.resources.reputation = Math.max(0, state.resources.reputation - 18); p.gauges.cleanRep = clamp(p.gauges.cleanRep - 6, 0, 100); p.gauges.composure = clamp(p.gauges.composure + 6, 0, 100); addLog("alert", "【命護院強驅出門】雖分文未損卻遭街坊議其薄情（聲望 -18、清譽 -6、定力 +6）。"); }
+    else if (a === "evt_hol_slt_bid") {
+      if (success) {
+        state.resources.silver += 175; p.stats.com = clamp(p.stats.com + 3, 1, 100); state.resources.reputation += 45;
+        addLog("player", "【奪得官鹽引票】憑絕佳商才與官脈標得淮鹽運銷配額，淨利 +175 兩、商才 +3、聲望 +45！");
+      } else {
+        const loss = Math.min(80, state.resources.silver); state.resources.silver -= loss; p.mood = clamp(p.mood - 8, 0, 100);
+        addLog("alert", `【鹽引競標惜敗】大賈聯手抬價致押標折銀 ${loss} 兩（心情 -8）。`);
+      }
+    }
+    else if (a === "evt_hol_slt_partner") {
+      const fc = pick(state.clans.filter(c => c.id !== "clan_bandit")); if (fc) fc.relation = clamp(fc.relation + 12, -100, 100);
+      state.resources.silver += 145; p.stats.com = clamp(p.stats.com + 2, 1, 100); state.resources.reputation += 30;
+      addLog("player", `【合股分銷淮鹽】出資 90 兩與友族合營鹽引穩收分紅 +145 兩（淨賺 +55 兩、商才 +2、聲望 +30${fc ? `、${fc.name}關係 +12` : ""}）！`);
+    }
+    else if (a === "evt_hol_slt_decline") { p.gauges.cleanRep = clamp(p.gauges.cleanRep + 6, 0, 100); p.gauges.composure = clamp(p.gauges.composure + 6, 0, 100); p.stats.sch = clamp(p.stats.sch + 1, 1, 100); addLog("player", "【辭謝鹽利避是非】深知鹽政水深婉拒密約，獨保清名（清譽 +6、定力 +6、計謀 +1）。"); }
+    else if (a === "evt_hol_acd_fund") {
+      const peer = meetByFilter(n => n.occId === "occ_official" || n.temperamentGroup === "溫潤與書卷氣", 18);
+      state.resources.reputation += 65; p.gauges.cleanRep = clamp(p.gauges.cleanRep + 12, 0, 100); p.officialMerit += 25;
+      addLog("romance", `【捐資興辦義學】慷慨捐銀 85 兩資助寒門學子筆墨燈油（聲望 +65、清譽 +12、政績 +25${peer ? `，結交清流名士「${peer.name}」好感 +18` : ""}）！`, peer ? [peer.name] : []);
+    }
+    else if (a === "evt_hol_acd_teach") {
+      if (success) {
+        p.stats.lit = clamp(p.stats.lit + 3, 1, 100); state.resources.reputation += 50; p.gauges.cleanRep = clamp(p.gauges.cleanRep + 8, 0, 100); p.mood = clamp(p.mood + 10, 0, 100);
+        addLog("player", "【登壇義講化春風】親往義學義務講授策論詩賦，寒門舉子無不敬仰（文才 +3、聲望 +50、清譽 +8、心情 +10）！");
+      } else {
+        p.mood = clamp(p.mood - 6, 0, 100); p.stats.lit = clamp(p.stats.lit + 1, 1, 100);
+        addLog("player", "【講席略感力拙】連日授課耗神不少，唯教學相長仍得文才 +1（心情 -6）。");
+      }
+    }
+    else if (a === "evt_hol_acd_pass") { p.gauges.composure = clamp(p.gauges.composure + 5, 0, 100); p.stats.lit = clamp(p.stats.lit + 1, 1, 100); addLog("player", "【量力婉謝捐募】僅贈舊書數卷略表心意（文才 +1、定力 +5）。"); }
+    else if (a === "evt_hol_brg_lead") {
+      state.resources.reputation += 70; p.gauges.cleanRep = clamp(p.gauges.cleanRep + 12, 0, 100); p.officialMerit += 35; p.stats.luc = clamp(p.stats.luc + 2, 1, 100);
+      addLog("player", "【領銜修橋澤鄉里】獨力捐銀 95 兩重修青石長橋，碑刻族號萬民頌德（聲望 +70、清譽 +12、政績 +35、幸運 +2）！");
+    }
+    else if (a === "evt_hol_brg_toll") {
+      if (success) {
+        state.resources.silver += 135; p.stats.com = clamp(p.stats.com + 2, 1, 100); state.resources.reputation += 25; p.gauges.cleanRep = clamp(p.gauges.cleanRep - 3, 0, 100);
+        addLog("player", "【義建商橋收輕稅】修橋兼設商旅茶棚分紅入帳 +135 兩（商才 +2、聲望 +25、清譽 -3）。");
+      } else {
+        state.resources.reputation = Math.max(0, state.resources.reputation - 15); p.gauges.cleanRep = clamp(p.gauges.cleanRep - 6, 0, 100);
+        addLog("alert", "【橋稅招議作罷】商旅不滿過橋收費引發怨言（聲望 -15、清譽 -6）。");
+      }
+    }
+    else if (a === "evt_hol_brg_modest") { state.resources.reputation += 25; p.gauges.cleanRep = clamp(p.gauges.cleanRep + 5, 0, 100); addLog("player", "【隨眾義捐鋪路】低調出人出力助修官道（聲望 +25、清譽 +5）。"); }
+    else if (a === "evt_hol_phy_tonic") {
+      p.health = 100; p.gauges.injury = 0; p.mood = clamp(p.mood + 14, 0, 100); p.lifespan += 2;
+      if (p.pregnancy) p.pregnancy.fetalHealth = 100;
+      state.npcs.filter(n => n.alive && n.pregnancy && n.pregnancy.isPlayerChild).forEach(n => { n.pregnancy.fetalHealth = 100; });
+      addLog("player", "【國手駐足調理闔府】名醫施針開方令家主氣血全滿、延壽 +2 載，府中孕象盡皆大安（心情 +14）！");
+    }
+    else if (a === "evt_hol_phy_elixir") {
+      state.inventory.items.med_heal = (state.inventory.items.med_heal || 0) + 2;
+      state.inventory.items.med_fetus = (state.inventory.items.med_fetus || 0) + 1;
+      state.resources.reputation += 35;
+      addLog("player", "【名醫贈藥入庫】獲杏林國手贈送「九花玉露丸」2 瓶與「紫蘇安胎飲」1 份（聲望 +35）！");
+    }
+    else if (a === "evt_hol_phy_teach") {
+      const docNpc = meetByFilter(n => n.occId === "occ_healer" || n.occId === "occ_diviner", 20);
+      p.stats.lit = clamp(p.stats.lit + 2, 1, 100); p.stats.sch = clamp(p.stats.sch + 2, 1, 100); p.health = clamp(p.health + 12, 1, 100);
+      addLog("romance", `【虛心問道岐黃】隨國手研習醫理本草（文才 +2、計謀 +2、健康 +12${docNpc ? `，結識名醫「${docNpc.name}」好感 +20` : ""}）！`, docNpc ? [docNpc.name] : []);
+    }
+    else if (a === "evt_hol_slk_profit") { state.resources.silver += 185; p.stats.com = clamp(p.stats.com + 3, 1, 100); state.resources.reputation += 45; addLog("player", "【欽選貢緞名揚京華】宮中內務府重金採辦家族商號貢緞，實收銀 +185 兩、商才 +3、聲望 +45！"); }
+    else if (a === "evt_hol_slk_honor") { state.resources.reputation += 80; p.officialMerit += 40; p.gauges.cleanRep = clamp(p.gauges.cleanRep + 10, 0, 100); p.gauges.influence = clamp(p.gauges.influence + 8, 0, 100); addLog("player", "【御賜皇商金匾】謙辭重利換取天子親題金匾，聲望 +80、政績 +40、清譽 +10、權勢 +8！"); }
+    else if (a === "evt_hol_slk_ally") {
+      const fc = pick(state.clans.filter(c => c.id !== "clan_bandit")); if (fc) fc.relation = clamp(fc.relation + 16, -100, 100);
+      state.resources.silver += 110; state.resources.reputation += 55; p.stats.art = clamp(p.stats.art + 2, 1, 100);
+      addLog("player", `【聯名貢緞結世交】邀友族共承皇商訂單同享榮光，入銀 +110 兩、聲望 +55、藝才 +2${fc ? `、${fc.name}關係 +16` : ""}！`);
+    }
+    // Phase 19: 8 balanced House-of-Legacy clan events (24 handlers)
+    else if (a === "evt_hol_fir_fight") {
+      if (success) {
+        state.resources.reputation += 50; p.stats.mar = clamp(p.stats.mar + 2, 1, 100); p.gauges.cleanRep = clamp(p.gauges.cleanRep + 8, 0, 100); state.resources.silver += 85;
+        addLog("player", "【夜撲祝融護街坊】親率夥計護院截斷火勢保住貨棧並救鄰鋪，獲坊鄰酬謝 +85 兩、聲望 +50、武藝 +2、清譽 +8！");
+      } else {
+        const loss = Math.min(95, state.resources.silver); state.resources.silver -= loss; p.health = clamp(p.health - 10, 10, 100);
+        addLog("alert", `【濃煙嗆傷損貨】雖搶出帳冊仍燒損部分貨物折銀 ${loss} 兩、健康 -10。`);
+      }
+    }
+    else if (a === "evt_hol_fir_insure") { state.resources.reputation += 30; p.stats.com = clamp(p.stats.com + 2, 1, 100); addLog("player", "【急雇水龍隊保棧】耗銀 75 兩速調民間水會撲滅火頭，貨棧絲毫未損（聲望 +30、商才 +2）。"); }
+    else if (a === "evt_hol_fir_save") { const loss = Math.min(85, state.resources.silver); state.resources.silver -= loss; p.gauges.composure = clamp(p.gauges.composure + 6, 0, 100); addLog("alert", `【棄貨保人安然脫身】急令夥計棄貨撤離，人人平安唯折貨銀 ${loss} 兩（定力 +6）。`); }
+    else if (a === "evt_hol_lvy_negotiate") {
+      if (success) {
+        state.resources.reputation += 55; p.officialMerit += 35; p.stats.sch = clamp(p.stats.sch + 3, 1, 100); p.gauges.cleanRep = clamp(p.gauges.cleanRep + 8, 0, 100);
+        addLog("player", "【援律折衝免重徵】以歷年納糧實績說服藩鎮減免苛派，朝野交譽（聲望 +55、政績 +35、計謀 +3、清譽 +8）！");
+      } else {
+        const fine = Math.min(100, state.resources.silver); state.resources.silver -= fine; p.mood = clamp(p.mood - 8, 0, 100);
+        addLog("alert", `【藩鎮強徵苛銀】交涉未果被迫補繳軍馬銀 ${fine} 兩（心情 -8）。`);
+      }
+    }
+    else if (a === "evt_hol_lvy_pay") { p.militaryMerit += 30; state.resources.reputation += 35; p.gauges.wanted = Math.max(0, (p.gauges.wanted || 0) - 6); addLog("player", "【慨納軍餉保太平】出銀 95 兩助軍購馬獲藩鎮嘉勉（軍功 +30、聲望 +35、忌憚 -6）。"); }
+    else if (a === "evt_hol_lvy_troops") { state.resources.grain = Math.max(0, state.resources.grain - 18); p.militaryMerit += 35; state.resources.reputation += 25; addLog("player", "【撥糧充軍抵銀稅】以 18 擔存糧折抵軍馬攤派（軍功 +35、聲望 +25）。"); }
+    else if (a === "evt_hol_poi_expose") {
+      if (success) {
+        state.resources.reputation += 60; p.stats.sch = clamp(p.stats.sch + 3, 1, 100); p.gauges.influence = clamp(p.gauges.influence + 10, 0, 100); state.resources.silver += 100;
+        addLog("player", "【銀針驗毒當席反殺】當眾試出毒茶揪出幕後主使，震懾群敵兼獲賠銀 +100 兩、聲望 +60、計謀 +3、權勢 +10！");
+      } else {
+        p.health = clamp(p.health - 12, 10, 100); state.resources.reputation = Math.max(0, state.resources.reputation - 15);
+        addLog("alert", "【毒計漏網微中殘毒】下毒廚役趁亂逃逸且誤沾餘毒（健康 -12、聲望 -15）。");
+      }
+    }
+    else if (a === "evt_hol_poi_antidote") { p.gauges.composure = clamp(p.gauges.composure + 8, 0, 100); state.resources.reputation += 30; addLog("player", "【密請名醫解毒肅內】耗銀 70 兩秘密請醫清毒並整肅灶房，不驚動賓客安穩化解（聲望 +30、定力 +8）。"); }
+    else if (a === "evt_hol_poi_endure") { p.health = clamp(p.health - 10, 10, 100); p.stats.sch = clamp(p.stats.sch + 2, 1, 100); p.gauges.composure = clamp(p.gauges.composure + 6, 0, 100); addLog("alert", "【隱忍裝病暗記黑手】佯作微恙退席免生大亂，雖小傷氣血（健康 -10）卻暗記敵跡（計謀 +2、定力 +6）。"); }
+    else if (a === "evt_hol_shp_invest") {
+      if (success) {
+        state.resources.silver += 210; p.stats.com = clamp(p.stats.com + 3, 1, 100); state.resources.reputation += 45;
+        addLog("player", "【南海海舶滿載歸帆】出資 100 兩入股遠洋商船順風凱旋，分紅實收 +210 兩（淨賺 +110 兩、商才 +3、聲望 +45）！");
+      } else {
+        state.resources.silver += 35; p.mood = clamp(p.mood - 8, 0, 100);
+        addLog("alert", "【海舶遇颶微折本金】商船遭風暴損貨僅收回殘銀 35 兩（淨虧 65 兩、心情 -8）。");
+      }
+    }
+    else if (a === "evt_hol_shp_escort") {
+      if (success) {
+        state.resources.silver += 135; p.militaryMerit += 35; p.stats.mar = clamp(p.stats.mar + 2, 1, 100);
+        addLog("player", "【護航商舶大破海盜】派護院隨船退賊獲船東重酬 +135 兩、軍功 +35、武藝 +2！");
+      } else {
+        p.health = clamp(p.health - 8, 10, 100); state.resources.reputation = Math.max(0, state.resources.reputation - 10);
+        addLog("alert", "【海路受阻護航無功】風浪劇烈折返無獲（健康 -8、聲望 -10）。");
+      }
+    }
+    else if (a === "evt_hol_shp_watch") { p.stats.com = clamp(p.stats.com + 2, 1, 100); p.gauges.composure = clamp(p.gauges.composure + 5, 0, 100); addLog("player", "【靜觀海市記商情】不冒風濤之險，細察南海香料行價走勢（商才 +2、定力 +5）。"); }
+    else if (a === "evt_hol_tut_test") {
+      if (success) {
+        p.stats.lit = clamp(p.stats.lit + 3, 1, 100); p.stats.sch = clamp(p.stats.sch + 2, 1, 100); state.resources.reputation += 60;
+        const kids = state.children.filter(c => c.alive);
+        kids.forEach(c => { c.stats.lit = clamp(c.stats.lit + 5, 1, 100); c.stats.sch = clamp(c.stats.sch + 4, 1, 100); });
+        addLog("player", `【太傅考校大為驚艷】對答治國策論獲前朝太傅傾囊授學（文才 +3、計謀 +2、聲望 +60${kids.length ? `，全體 ${kids.length} 位子嗣文計暴漲` : ""}）！`);
+      } else {
+        p.stats.lit = clamp(p.stats.lit + 1, 1, 100); p.mood = clamp(p.mood - 6, 0, 100);
+        addLog("player", "【太傅點撥仍須精進】考校略遜火候未納為入室弟子，猶得指點文才 +1（心情 -6）。");
+      }
+    }
+    else if (a === "evt_hol_tut_gift") {
+      state.resources.reputation += 50; p.stats.lit = clamp(p.stats.lit + 2, 1, 100); p.gauges.cleanRep = clamp(p.gauges.cleanRep + 8, 0, 100);
+      const kids = state.children.filter(c => c.alive);
+      kids.forEach(c => { c.stats.lit = clamp(c.stats.lit + 4, 1, 100); });
+      addLog("player", `【重修草廬禮聘太傅】耗銀 90 兩奉上束脩獲太傅定期過府講學（聲望 +50、文才 +2、清譽 +8${kids.length ? `，子嗣文才 +4` : ""}）！`);
+    }
+    else if (a === "evt_hol_tut_humble") { p.gauges.cleanRep = clamp(p.gauges.cleanRep + 6, 0, 100); p.stats.lit = clamp(p.stats.lit + 2, 1, 100); addLog("player", "【清茶請益不強求】備素茶拜見大儒得贈家訓墨寶（文才 +2、清譽 +6）。"); }
+    else if (a === "evt_hol_grv_law") {
+      if (success) {
+        const caps = getMansionCaps();
+        let fsNote = "";
+        if ((state.fengshui || 0) < caps.maxFengshui) { state.fengshui = (state.fengshui || 0) + 1; fsNote = `、風水氣運免費升至 Lv.${state.fengshui}`; }
+        state.resources.reputation += 55; p.officialMerit += 25;
+        addLog("player", `【官契定界奪龍脈】呈出古契勝訴保住風水山坡（聲望 +55、政績 +25${fsNote}）！`);
+      } else {
+        const loss = Math.min(70, state.resources.silver); state.resources.silver -= loss; state.resources.reputation = Math.max(0, state.resources.reputation - 15);
+        addLog("alert", `【山林訟案落敗】地界舊碑殘缺判歸鄰族，耗訟費 ${loss} 兩（聲望 -15）。`);
+      }
+    }
+    else if (a === "evt_hol_grv_buy") {
+      const caps = getMansionCaps();
+      let fsNote = "";
+      if ((state.fengshui || 0) < caps.maxFengshui) { state.fengshui = (state.fengshui || 0) + 1; fsNote = `、祖墳風水升至 Lv.${state.fengshui}`; }
+      const fc = pick(state.clans.filter(c => c.id !== "clan_bandit")); if (fc) fc.relation = clamp(fc.relation + 10, -100, 100);
+      state.resources.reputation += 40;
+      addLog("player", `【重銀和平買斷山林】出銀 100 兩與鄰族和平讓渡龍脈坡地（聲望 +40${fsNote}${fc ? `、${fc.name}關係 +10` : ""}）！`);
+    }
+    else if (a === "evt_hol_grv_yield") {
+      const fc = pick(state.clans.filter(c => c.id !== "clan_bandit")); if (fc) fc.relation = clamp(fc.relation + 15, -100, 100);
+      p.gauges.cleanRep = clamp(p.gauges.cleanRep + 8, 0, 100); p.gauges.composure = clamp(p.gauges.composure + 6, 0, 100);
+      addLog("player", `【謙讓睦鄰贏美名】主動相讓山坡化解兩族干戈（清譽 +8、定力 +6${fc ? `、${fc.name}關係 +15` : ""}）。`);
+    }
+    else if (a === "evt_hol_tea_sell") { state.resources.silver += 170; p.stats.com = clamp(p.stats.com + 3, 1, 100); state.resources.reputation += 40; addLog("player", "【明前茶王高價售罄】頭採極品貢茶遭京師豪商搶購一空，入銀 +170 兩、商才 +3、聲望 +40！"); }
+    else if (a === "evt_hol_tea_gift") {
+      const topFriends = state.npcs.filter(n => n.alive && (n.isSpouse || n.isSideConsort || n.followed)).slice(0, 5);
+      topFriends.forEach(n => { n.affinity = clamp(n.affinity + 8, -100, 100); });
+      state.resources.reputation += 55; state.resources.affectionPts += 16; p.stats.art = clamp(p.stats.art + 2, 1, 100);
+      addLog("romance", `【分贈頭採明前茶】將極品雨露新茶分贈知己與名流（聲望 +55、情意 +16、藝才 +2${topFriends.length ? `，${topFriends.length} 位親近人物好感各 +8` : ""}）！`);
+    }
+    else if (a === "evt_hol_tea_store") { p.health = clamp(p.health + 12, 1, 100); p.mood = clamp(p.mood + 16, 0, 100); p.gauges.harmony = clamp(p.gauges.harmony + 10, 0, 100); p.stats.lit = clamp(p.stats.lit + 2, 1, 100); addLog("player", "【府中品茗養神】珍藏明前茶王供闔府煮茶論詩（健康 +12、心情 +16、和睦 +10、文才 +2）！"); }
+    else if (a === "evt_hol_ryb_poem") { p.stats.lit = clamp(p.stats.lit + 3, 1, 100); p.stats.art = clamp(p.stats.art + 3, 1, 100); state.resources.reputation += 75; p.gauges.cleanRep = clamp(p.gauges.cleanRep + 10, 0, 100); addLog("player", "【御前中秋賦詩奪魁】一首佳作令天子拍案叫絕，名滿長安（文才 +3、藝才 +3、聲望 +75、清譽 +10）！"); }
+    else if (a === "evt_hol_ryb_merit") { p.officialMerit += 60; p.militaryMerit += 35; state.resources.reputation += 60; p.gauges.influence = clamp(p.gauges.influence + 10, 0, 100); addLog("player", "【金殿論策獲聖眷】御前條陳安民興農良策深合帝心，政績 +60、軍功 +35、聲望 +60、權勢 +10！"); }
+    else if (a === "evt_hol_ryb_blessing") { state.resources.silver += 160; p.gauges.harmony = clamp(p.gauges.harmony + 12, 0, 100); p.gauges.wanted = Math.max(0, (p.gauges.wanted || 0) - 10); state.resources.reputation += 50; addLog("player", "【謙奏家風獲御賜】盛讚先祖遺訓與闔府和睦，獲賞宮錦庫銀 +160 兩、和睦 +12、忌憚 -10、聲望 +50！"); }
+    // 10 Balanced Sensual & Desire Events (30 unique action handlers)
+    else if (a.startsWith("evt_des_")) {
+      const eligibleRom = state.npcs.filter(n => n.alive && n.met && n.clanId !== "clan_bandit" && !n.marriedToChildId && !n.isPriorGenElder && n.relation !== "先代長輩").sort((x, y) => y.affinity - x.affinity);
+      const spList = state.npcs.filter(n => n.alive && (n.isSpouse || n.isSideConsort));
+      const dTarget = (state.modeId === "pure_love" && spList[0]) ? spList[0] : (spList[0] || eligibleRom[0] || null);
+      const dSecond = spList[1] || eligibleRom.find(n => dTarget && n.id !== dTarget.id) || null;
+      const tName = dTarget ? dTarget.name : "心上人";
+      const sName = dSecond ? dSecond.name : "紅塵知己";
+      const anyPreg = !!(p.pregnancy || (dTarget && dTarget.pregnancy));
+
+      if (a === "evt_des_inc_yield") {
+        if (dTarget) { dTarget.affinity = clamp(dTarget.affinity + 22, -100, 100); dTarget.synergy = clamp((dTarget.synergy || 0) + 10, 0, 100); dTarget.desire = clamp((dTarget.desire || 0) + 20, 0, 100); }
+        p.gauges.lust = clamp((p.gauges.lust || 10) + 18, 0, 100); p.mood = clamp(p.mood + 14, 0, 100); state.resources.affectionPts += 14;
+        if (dTarget && !dTarget.isSpouse && !dTarget.isSideConsort && dTarget.affinity < 50) p.gauges.cleanRep = clamp(p.gauges.cleanRep - 4, 0, 100);
+        addLog("romance", anyPreg ? `【暗香輕憐安撫】暖閣誤燃異香，顧及身懷六甲，你以溫水與輕柔擁吻安撫「${tName}」平安渡過燥熱（好感 +22、默契 +10、春心 +18、情意 +14）！` : `【暗香迷魂纏綿】異域合歡香漫滿暖閣，你與「${tName}」落鎖解衣抵死擁吻，春潮翻湧難捨難分（好感 +22、默契 +10、情動 +20、春心 +18、情意 +14）！`, dTarget ? [tName] : []);
+      } else if (a === "evt_des_inc_cold") {
+        if (success) {
+          if (dTarget) dTarget.affinity = clamp(dTarget.affinity + 14, -100, 100);
+          p.gauges.composure = clamp(p.gauges.composure + 8, 0, 100); p.gauges.cleanRep = clamp(p.gauges.cleanRep + 8, 0, 100); p.gauges.harmony = clamp(p.gauges.harmony + 8, 0, 100); p.gauges.lust = clamp((p.gauges.lust || 10) - 10, 0, 100);
+          addLog("romance", `【冷泉克己解香】你憑驚人定力扶著「${tName}」推窗引風並浸冷泉散去藥性，贏得由衷敬重（好感 +14、定力 +8、清譽 +8、和睦 +8）！`, dTarget ? [tName] : []);
+        } else {
+          if (dTarget) dTarget.affinity = clamp(dTarget.affinity + 8, -100, 100);
+          p.health = clamp(p.health - 8, 8, 100); p.stamina = clamp(p.stamina - 15, 0, 100);
+          addLog("alert", `【寒氣入體略損】強壓藥火共吹夜風受了微寒（健康 -8、體力 -15），所幸護住「${tName}」安然無恙（好感 +8）。`, dTarget ? [tName] : []);
+        }
+      } else if (a === "evt_des_inc_purge") {
+        if (dTarget) dTarget.affinity = clamp(dTarget.affinity + 12, -100, 100);
+        p.health = clamp(p.health + 6, 1, 100); p.gauges.cleanRep = clamp(p.gauges.cleanRep + 6, 0, 100); p.gauges.harmony = clamp(p.gauges.harmony + 8, 0, 100); p.gauges.lust = clamp((p.gauges.lust || 10) - 15, 0, 100);
+        addLog("romance", `【清心湯穩妥驅香】延醫驅盡暖閣合歡香並共飲清心湯，「${tName}」感念你處事周全（好感 +12、健康 +6、清譽 +6、和睦 +8）。`, dTarget ? [tName] : []);
+      } else if (a === "evt_des_drk_rescue") {
+        if (success) {
+          if (dTarget) { dTarget.affinity = clamp(dTarget.affinity + 26, -100, 100); dTarget.desire = clamp((dTarget.desire || 0) + 16, 0, 100); }
+          p.gauges.lust = clamp((p.gauges.lust || 10) + 14, 0, 100); state.resources.reputation += 40; p.gauges.harmony = clamp(p.gauges.harmony + 10, 0, 100);
+          addLog("romance", `【竹影護美人歸閣】你寒聲斥退輕薄狂徒，將醉意迷離、雙頰緋紅的「${tName}」打橫擁入懷中護送回閣，一路耳鬢廝磨情動難抑（好感 +26、情動 +16、春心 +14、聲望 +40）！`, dTarget ? [tName] : []);
+        } else {
+          if (dTarget) dTarget.affinity = clamp(dTarget.affinity + 14, -100, 100);
+          p.health = clamp(p.health - 10, 8, 100); state.resources.reputation += 10;
+          addLog("alert", `【奪人交手擦傷】與醉酒紈絝護衛推搡時擦傷臂膀（健康 -10），終將「${tName}」平安奪回（好感 +14、聲望 +10）。`, dTarget ? [tName] : []);
+        }
+      } else if (a === "evt_des_drk_fend") {
+        if (dTarget) { dTarget.affinity = clamp(dTarget.affinity + 20, -100, 100); dTarget.desire = clamp((dTarget.desire || 0) + 12, 0, 100); }
+        p.gauges.harmony = clamp(p.gauges.harmony + 12, 0, 100); state.resources.reputation += 25; p.gauges.lust = clamp((p.gauges.lust || 10) + 10, 0, 100);
+        addLog("romance", `【護院封園嚴懲登徒】重銀調護院嚴辦輕薄狂徒，乘軟輿護送微醺「${tName}」安眠（好感 +20、和睦 +12、聲望 +25、春心 +10）！`, dTarget ? [tName] : []);
+      } else if (a === "evt_des_drk_guard") {
+        if (dTarget) dTarget.affinity = clamp(dTarget.affinity - 8, -100, 100);
+        p.gauges.cleanRep = clamp(p.gauges.cleanRep + 8, 0, 100); p.gauges.composure = clamp(p.gauges.composure + 6, 0, 100); p.mood = clamp(p.mood - 6, 0, 100);
+        addLog("romance", `【避嫌遣僕解圍】派僕役送走狂徒並扶「${tName}」回院，雖守住清譽（+8、定力 +6），對方醒後卻覺你過分疏離（好感 -8）。`, dTarget ? [tName] : []);
+      } else if (a === "evt_des_jel_coax") {
+        if (success) {
+          if (dTarget) { dTarget.affinity = clamp(dTarget.affinity + 14, -100, 100); dTarget.desire = clamp((dTarget.desire || 0) + 14, 0, 100); }
+          if (dSecond) { dSecond.affinity = clamp(dSecond.affinity + 14, -100, 100); dSecond.desire = clamp((dSecond.desire || 0) + 14, 0, 100); }
+          p.gauges.harmony = clamp(p.gauges.harmony + 16, 0, 100); p.gauges.lust = clamp((p.gauges.lust || 10) + 14, 0, 100); state.resources.affectionPts += 12;
+          addLog("romance", `【巧言溫吻平醋海】你一手一個輕吻安撫「${tName}」與「${sName}」，定下分宵專寵之約，兩人紅著耳根化醋為甜（二人好感各 +14、和睦 +16、春心 +14、情意 +12）！`, [tName, sName]);
+        } else {
+          if (dTarget) dTarget.affinity = clamp(dTarget.affinity - 6, -100, 100);
+          if (dSecond) dSecond.affinity = clamp(dSecond.affinity - 6, -100, 100);
+          p.gauges.harmony = clamp(p.gauges.harmony - 14, 0, 100); p.mood = clamp(p.mood - 8, 0, 100);
+          addLog("alert", `【醋海掀浪難平】安撫失衡反令「${tName}」與「${sName}」各自拂袖而去（和睦 -14、二人好感各 -6、心情 -8）。`, [tName, sName]);
+        }
+      } else if (a === "evt_des_jel_both") {
+        if (dTarget) { dTarget.affinity = clamp(dTarget.affinity + 16, -100, 100); dTarget.desire = clamp((dTarget.desire || 0) + 20, 0, 100); }
+        if (dSecond) { dSecond.affinity = clamp(dSecond.affinity + 16, -100, 100); dSecond.desire = clamp((dSecond.desire || 0) + 20, 0, 100); }
+        p.gauges.lust = clamp((p.gauges.lust || 10) + 22, 0, 100); p.mood = clamp(p.mood + 18, 0, 100); p.gauges.harmony = clamp(p.gauges.harmony + 10, 0, 100); state.resources.affectionPts += 16; p.gauges.cleanRep = clamp(p.gauges.cleanRep - 4, 0, 100);
+        addLog("romance", `【紅帳雙席戲春宵】暖酒沉香間笑留「${tName}」與「${sName}」徹夜把酒調情，帳中軟語連連春色無邊（二人好感各 +16、情動 +20、春心 +22、情意 +16、清譽 -4）！`, [tName, sName]);
+      } else if (a === "evt_des_jel_fair") {
+        if (dTarget) dTarget.affinity = clamp(dTarget.affinity - 8, -100, 100);
+        if (dSecond) dSecond.affinity = clamp(dSecond.affinity - 8, -100, 100);
+        p.gauges.composure = clamp(p.gauges.composure + 8, 0, 100); p.gauges.cleanRep = clamp(p.gauges.cleanRep + 8, 0, 100); p.gauges.harmony = clamp(p.gauges.harmony - 10, 0, 100); p.gauges.lust = clamp((p.gauges.lust || 10) - 12, 0, 100);
+        addLog("romance", `【獨宿書齋正內規】請「${tName}」與「${sName}」各自回院靜心（定力 +8、清譽 +8），二人略感委屈（好感各 -8、和睦 -10）。`, [tName, sName]);
+      } else if (a === "evt_des_spr_join") {
+        if (success) {
+          if (dTarget) { dTarget.affinity = clamp(dTarget.affinity + 22, -100, 100); dTarget.synergy = clamp((dTarget.synergy || 0) + 10, 0, 100); dTarget.desire = clamp((dTarget.desire || 0) + 18, 0, 100); }
+          p.gauges.lust = clamp((p.gauges.lust || 10) + 18, 0, 100); p.health = clamp(p.health + 6, 1, 100); p.mood = clamp(p.mood + 14, 0, 100);
+          addLog("romance", `【野泉霧暖共浴纏吻】借氤氳霧色寬衣步入白玉泉池，與「${tName}」水波相擁唇舌纏綿（好感 +22、默契 +10、情動 +18、春心 +18、健康 +6）！`, dTarget ? [tName] : []);
+        } else {
+          if (dTarget) dTarget.affinity = clamp(dTarget.affinity + 8, -100, 100);
+          p.gauges.cleanRep = clamp(p.gauges.cleanRep - 4, 0, 100); p.gauges.lust = clamp((p.gauges.lust || 10) + 10, 0, 100);
+          addLog("romance", `【霧池羞窘潑水】「${tName}」又羞又惱潑來一捧溫水將你趕出屏風外，眼尾卻藏著笑意（好感 +8、春心 +10、清譽 -4）。`, dTarget ? [tName] : []);
+        }
+      } else if (a === "evt_des_spr_tease") {
+        if (dTarget) { dTarget.affinity = clamp(dTarget.affinity + 14, -100, 100); dTarget.desire = clamp((dTarget.desire || 0) + 14, 0, 100); }
+        p.gauges.lust = clamp((p.gauges.lust || 10) + 12, 0, 100); p.stats.art = clamp(p.stats.art + 1, 1, 100); p.mood = clamp(p.mood + 10, 0, 100);
+        addLog("romance", `【隔屏暖酒語撩撥】隔著水霧遞上溫酒錦袍與「${tName}」笑語試探，旖旎暗生（好感 +14、情動 +14、春心 +12、藝才 +1）！`, dTarget ? [tName] : []);
+      } else if (a === "evt_des_spr_leave") {
+        if (dTarget) dTarget.affinity = clamp(dTarget.affinity + 10, -100, 100);
+        p.gauges.cleanRep = clamp(p.gauges.cleanRep + 10, 0, 100); p.gauges.composure = clamp(p.gauges.composure + 6, 0, 100); p.gauges.harmony = clamp(p.gauges.harmony + 6, 0, 100);
+        addLog("romance", `【君子守禮護湯泉】紅耳退避並親自守在院門免閒人誤闖，「${tName}」大為動容（清譽 +10、定力 +6、好感 +10、和睦 +6）。`, dTarget ? [tName] : []);
+      } else if (a === "evt_des_rai_warm") {
+        if (success) {
+          if (dTarget) { dTarget.affinity = clamp(dTarget.affinity + 24, -100, 100); dTarget.synergy = clamp((dTarget.synergy || 0) + 12, 0, 100); dTarget.desire = clamp((dTarget.desire || 0) + 18, 0, 100); }
+          p.gauges.lust = clamp((p.gauges.lust || 10) + 18, 0, 100); p.mood = clamp(p.mood + 16, 0, 100); state.resources.affectionPts += 12;
+          addLog("romance", `【雨閣褪衣相擁取暖】暴雨敲窗，你與「${tName}」解去濕冷薄衣共披暖被相擁纏吻，體溫炙熱驅散滿室寒意（好感 +24、默契 +12、情動 +18、春心 +18、情意 +12）！`, dTarget ? [tName] : []);
+        } else {
+          if (dTarget) dTarget.affinity = clamp(dTarget.affinity + 10, -100, 100);
+          p.gauges.lust = clamp((p.gauges.lust || 10) + 8, 0, 100); p.mood = clamp(p.mood + 6, 0, 100);
+          addLog("romance", `【雨閣羞怯輕依】「${tName}」紅著臉輕輕按住你解衣的手，只願靠在肩頭聽雨低語（好感 +10、春心 +8、心情 +6）。`, dTarget ? [tName] : []);
+        }
+      } else if (a === "evt_des_rai_dry") {
+        if (dTarget) { dTarget.affinity = clamp(dTarget.affinity + 16, -100, 100); dTarget.desire = clamp((dTarget.desire || 0) + 8, 0, 100); }
+        p.gauges.harmony = clamp(p.gauges.harmony + 10, 0, 100); p.health = clamp(p.health + 6, 1, 100); p.mood = clamp(p.mood + 10, 0, 100);
+        addLog("romance", `【炭火絞髮訴衷腸】細心替「${tName}」擦乾濕髮披上外氅，對火長談至雨歇（好感 +16、和睦 +10、健康 +6、心情 +10）。`, dTarget ? [tName] : []);
+      } else if (a === "evt_des_rai_tea") {
+        if (dTarget) dTarget.affinity = clamp(dTarget.affinity + 10, -100, 100);
+        p.gauges.cleanRep = clamp(p.gauges.cleanRep + 8, 0, 100); p.stats.lit = clamp(p.stats.lit + 2, 1, 100); p.stats.sch = clamp(p.stats.sch + 2, 1, 100);
+        addLog("romance", `【雨夜薑茶清談】與「${tName}」隔案品薑茶論亂世局勢（清譽 +8、文才 +2、計謀 +2、好感 +10）。`, dTarget ? [tName] : []);
+      } else if (a === "evt_des_pnt_pose") {
+        if (success) {
+          if (dTarget) { dTarget.affinity = clamp(dTarget.affinity + 24, -100, 100); dTarget.desire = clamp((dTarget.desire || 0) + 18, 0, 100); }
+          p.stats.art = clamp(p.stats.art + 3, 1, 100); p.gauges.lust = clamp((p.gauges.lust || 10) + 16, 0, 100); state.resources.affectionPts += 14; p.mood = clamp(p.mood + 16, 0, 100);
+          addLog("romance", `【硃砂點鎖骨索深吻】狼毫滑過「${tName}」微燙鎖骨點落紅印，畫未成而人先吻入懷中，春意滿室（好感 +24、藝才 +3、情動 +18、春心 +16、情意 +14）！`, dTarget ? [tName] : []);
+        } else {
+          if (dTarget) dTarget.affinity = clamp(dTarget.affinity + 12, -100, 100);
+          p.stats.art = clamp(p.stats.art + 2, 1, 100); p.gauges.lust = clamp((p.gauges.lust || 10) + 8, 0, 100);
+          addLog("romance", `【墨漬染頰笑滿室】手一抖將墨點沾在「${tName}」鼻尖，兩人互拭墨痕笑鬧成一團（好感 +12、藝才 +2、春心 +8）。`, dTarget ? [tName] : []);
+        }
+      } else if (a === "evt_des_pnt_switch") {
+        if (dTarget) { dTarget.affinity = clamp(dTarget.affinity + 20, -100, 100); dTarget.desire = clamp((dTarget.desire || 0) + 16, 0, 100); }
+        p.gauges.allure = clamp(p.gauges.allure + 5, 0, 100); p.gauges.lust = clamp((p.gauges.lust || 10) + 14, 0, 100); p.mood = clamp(p.mood + 14, 0, 100);
+        addLog("romance", `【反解羅衫邀卿寫真】你含笑斜倚軟榻任「${tName}」執筆描摹絕色異瞳與微露鎖骨，令對方筆尖微顫（好感 +20、艷名 +5、情動 +16、春心 +14）！`, dTarget ? [tName] : []);
+      } else if (a === "evt_des_pnt_clothed") {
+        if (dTarget) dTarget.affinity = clamp(dTarget.affinity + 12, -100, 100);
+        p.stats.art = clamp(p.stats.art + 2, 1, 100); p.stats.lit = clamp(p.stats.lit + 2, 1, 100); p.gauges.cleanRep = clamp(p.gauges.cleanRep + 8, 0, 100); p.gauges.harmony = clamp(p.gauges.harmony + 8, 0, 100);
+        addLog("romance", `【清雅雙人品茗丹青】改繪衣冠齊整之雅集圖藏於書齋（藝才 +2、文才 +2、清譽 +8、好感 +12、和睦 +8）。`, dTarget ? [tName] : []);
+      } else if (a === "evt_des_sec_bid") {
+        const unowned = ITEM_CATALOG.filter(i => i.type === "relic" && !state.inventory.relics.includes(i.id));
+        p.gauges.lust = clamp((p.gauges.lust || 10) + 12, 0, 100); p.mood = clamp(p.mood + 12, 0, 100);
+        if (unowned.length) {
+          const gotRelic = pick(unowned);
+          state.inventory.relics.push(gotRelic.id);
+          state.inventory.items.med_aphrodisiac = (state.inventory.items.med_aphrodisiac || 0) + 1;
+          addLog("romance", `【暗標得紅塵秘器】於松竹閣密室拍下珍稀秘器「${gotRelic.name}」並附贈「合歡醉春散」1 份（春心 +12、心情 +12）！`);
+        } else {
+          state.inventory.items.med_aphrodisiac = (state.inventory.items.med_aphrodisiac || 0) + 2;
+          state.inventory.items.med_fertility = (state.inventory.items.med_fertility || 0) + 1;
+          state.resources.affectionPts += 20;
+          addLog("romance", `【暗標收西域奇藥】紅塵秘器早已集齊，改以重銀拍下「合歡醉春散」2 份與「麒麟送子湯」1 份（情意 +20、春心 +12）！`);
+        }
+      } else if (a === "evt_des_sec_study") {
+        if (success) {
+          p.stats.art = clamp(p.stats.art + 2, 1, 100); p.stats.cha = clamp(p.stats.cha + 2, 1, 100); state.resources.affectionPts += 16; p.gauges.lust = clamp((p.gauges.lust || 10) + 14, 0, 100); p.mood = clamp(p.mood + 10, 0, 100);
+          addLog("romance", "【暗閱房中秘術精進】默記孤本房中養生調情心法，風韻大增（藝才 +2、魅力 +2、情意 +16、春心 +14）！");
+        } else {
+          p.gauges.cleanRep = clamp(p.gauges.cleanRep - 5, 0, 100); p.gauges.lust = clamp((p.gauges.lust || 10) + 8, 0, 100);
+          addLog("alert", "【翻閱秘圖遭識破】被席間紈絝認出打趣，微損清譽 -5（春心 +8）。");
+        }
+      } else if (a === "evt_des_sec_skip") {
+        p.gauges.cleanRep = clamp(p.gauges.cleanRep + 8, 0, 100); p.gauges.composure = clamp(p.gauges.composure + 6, 0, 100); state.resources.reputation += 20;
+        addLog("player", "【清雅拂袖出風月】不染紅塵暗標，清流美名更盛（清譽 +8、定力 +6、聲望 +20）。");
+      } else if (a === "evt_des_oil_deep") {
+        if (dTarget) { dTarget.affinity = clamp(dTarget.affinity + 22, -100, 100); dTarget.synergy = clamp((dTarget.synergy || 0) + 10, 0, 100); dTarget.desire = clamp((dTarget.desire || 0) + 18, 0, 100); }
+        p.gauges.lust = clamp((p.gauges.lust || 10) + 18, 0, 100); p.stamina = clamp(p.stamina + 18, 0, 100); p.mood = clamp(p.mood + 16, 0, 100); state.resources.affectionPts += 12;
+        addLog("romance", `【沉香推油翻身纏吻】「${tName}」溫熱油掌揉開腰背疲憊，你順勢翻身將人拉入懷中熱吻調情（好感 +22、默契 +10、情動 +18、春心 +18、體力 +18、情意 +12）！`, dTarget ? [tName] : []);
+      } else if (a === "evt_des_oil_return") {
+        if (dTarget) { dTarget.affinity = clamp(dTarget.affinity + 24, -100, 100); dTarget.desire = clamp((dTarget.desire || 0) + 14, 0, 100); }
+        p.gauges.harmony = clamp(p.gauges.harmony + 14, 0, 100); p.gauges.lust = clamp((p.gauges.lust || 10) + 14, 0, 100); p.health = clamp(p.health + 8, 1, 100); p.mood = clamp(p.mood + 14, 0, 100);
+        addLog("romance", `【反客為主暖油互愛】笑按「${tName}」於軟榻親手塗抹沉香玉露油揉按腰肩，曖昧笑聲溢滿內室（好感 +24、和睦 +14、情動 +14、春心 +14、健康 +8）！`, dTarget ? [tName] : []);
+      } else if (a === "evt_des_oil_nap") {
+        if (dTarget) dTarget.affinity = clamp(dTarget.affinity + 16, -100, 100);
+        p.health = clamp(p.health + 12, 1, 100); p.stamina = clamp(p.stamina + 28, 0, 100); p.gauges.harmony = clamp(p.gauges.harmony + 10, 0, 100);
+        addLog("romance", `【沉香暖手安眠養神】在「${tName}」輕柔推拿下安心沉睡，元氣大復（健康 +12、體力 +28、好感 +16、和睦 +10）！`, dTarget ? [tName] : []);
+      } else if (a === "evt_des_std_kiss") {
+        if (dTarget) { dTarget.affinity = clamp(dTarget.affinity + 22, -100, 100); dTarget.desire = clamp((dTarget.desire || 0) + 18, 0, 100); }
+        p.gauges.lust = clamp((p.gauges.lust || 10) + 16, 0, 100); state.resources.affectionPts += 14; p.mood = clamp(p.mood + 16, 0, 100);
+        addLog("romance", `【書齋擱筆反扣深吻】墨花暈染宣紙，你反手扣住「${tName}」後頸仰頭纏吻至氣喘吁吁（好感 +22、情動 +18、春心 +16、情意 +14、心情 +16）！`, dTarget ? [tName] : []);
+      } else if (a === "evt_des_std_desk") {
+        if (dTarget) { dTarget.affinity = clamp(dTarget.affinity + 26, -100, 100); dTarget.synergy = clamp((dTarget.synergy || 0) + 12, 0, 100); dTarget.desire = clamp((dTarget.desire || 0) + 22, 0, 100); }
+        p.gauges.lust = clamp((p.gauges.lust || 10) + 20, 0, 100); p.mood = clamp(p.mood + 18, 0, 100); p.stamina = clamp(p.stamina - 6, 0, 100);
+        addLog("romance", `【書案壓腰耳鬢廝磨】揮袖掃開案頭帳冊將「${tName}」抱上黃花梨書案極盡撩撥溫存，滿室墨香化春潮（好感 +26、默契 +12、情動 +22、春心 +20、心情 +18）！`, dTarget ? [tName] : []);
+      } else if (a === "evt_des_std_poem") {
+        if (dTarget) dTarget.affinity = clamp(dTarget.affinity + 18, -100, 100);
+        p.stats.lit = clamp(p.stats.lit + 2, 1, 100); p.stats.art = clamp(p.stats.art + 2, 1, 100); p.gauges.harmony = clamp(p.gauges.harmony + 12, 0, 100); p.gauges.lust = clamp((p.gauges.lust || 10) + 10, 0, 100);
+        addLog("romance", `【握腕同題纏綿艷詞】與「${tName}」案前共執狼毫寫下情詞珍藏（好感 +18、文才 +2、藝才 +2、和睦 +12、春心 +10）！`, dTarget ? [tName] : []);
+      } else if (a === "evt_des_slk_wear") {
+        if (dTarget) { dTarget.affinity = clamp(dTarget.affinity + 26, -100, 100); dTarget.synergy = clamp((dTarget.synergy || 0) + 14, 0, 100); dTarget.desire = clamp((dTarget.desire || 0) + 22, 0, 100); }
+        p.gauges.lust = clamp((p.gauges.lust || 10) + 20, 0, 100); p.gauges.harmony = clamp(p.gauges.harmony + 14, 0, 100); state.resources.affectionPts += 16; p.mood = clamp(p.mood + 18, 0, 100);
+        addLog("romance", `【紅綾薄紗傾倒枕邊人】換上「${tName}」親贈的絳紅鮫綃寢衣倚入懷中，令伴侶目眩神迷、情濃如炙（好感 +26、默契 +14、情動 +22、春心 +20、和睦 +14、情意 +16）！`, dTarget ? [tName] : []);
+      } else if (a === "evt_des_slk_tease") {
+        if (dTarget) { dTarget.affinity = clamp(dTarget.affinity + 24, -100, 100); dTarget.synergy = clamp((dTarget.synergy || 0) + 12, 0, 100); dTarget.desire = clamp((dTarget.desire || 0) + 20, 0, 100); }
+        p.gauges.lust = clamp((p.gauges.lust || 10) + 18, 0, 100); p.gauges.harmony = clamp(p.gauges.harmony + 16, 0, 100); p.stats.cha = clamp(p.stats.cha + 2, 1, 100);
+        addLog("romance", `【紅燭親繫紅綾金鈴】哄著耳根通紅的「${tName}」換上薄紗新衣與鎏金小鈴，燈下細賞溫存（好感 +24、默契 +12、情動 +20、春心 +18、和睦 +16、魅力 +2）！`, dTarget ? [tName] : []);
+      } else if (a === "evt_des_slk_treasure") {
+        if (dTarget) dTarget.affinity = clamp(dTarget.affinity + 20, -100, 100);
+        p.gauges.harmony = clamp(p.gauges.harmony + 18, 0, 100); p.health = clamp(p.health + 8, 1, 100); p.mood = clamp(p.mood + 16, 0, 100); state.resources.affectionPts += 12;
+        addLog("romance", `【珍藏紅紗對酌蜜酒】吻謝「${tName}」一番心意並妥藏朱漆螺鈿匣中，對飲桂花蜜酒溫馨相擁（好感 +20、和睦 +18、健康 +8、心情 +16、情意 +12）！`, dTarget ? [tName] : []);
+      }
+    }
     else { state.resources.reputation += 30; addLog("player", "【市井奇遇】平安處置妥當，聲望 +30。"); }
 
     // Update dynamic equilibrium fortuneMeter based on event tone & actual net outcome
@@ -6113,15 +6990,77 @@ li{margin:8px 0;color:#cfc4b2;}</style></head><body>
 <h2>世家大事編年史</h2><ul>${logsHtml}</ul></body></html>`;
   }
 
+  // Invite a non-heterochromatic external clan/town child to study together as a clan study companion (once/month)
+  function inviteStudyCompanion(npcChildId) {
+    if (!state) return false;
+    const p = state.player;
+    const nc = (state.npcChildren || []).find(x => x.id === npcChildId && x.alive && !x.graduated);
+    if (!nc) return false;
+    const stamp = state.date.year * 100 + state.date.month;
+    if (state.studyCompanionMonth === stamp) {
+      emit("toast", { kind: "gold", title: "本月已邀伴讀", body: "每月限邀約一次他族或市井幼裔入府伴讀，請下月再邀。" });
+      return false;
+    }
+    const cost = 35;
+    if (state.resources.silver < cost) {
+      emit("toast", { kind: "crimson", title: "茶點筆墨費不足", body: `設席邀約伴讀需備茶果筆墨 ${cost} 兩。` });
+      return false;
+    }
+    if (p.stamina < 10) {
+      emit("toast", { kind: "crimson", title: "體力不足", body: "安排世家伴讀至少需 10 點體力。" });
+      return false;
+    }
+    state.resources.silver -= cost;
+    p.stamina = clamp(p.stamina - 10, 0, 100);
+    state.studyCompanionMonth = stamp;
+    nc.studiedCount = (nc.studiedCount || 0) + 1;
+    nc.stats.lit = clamp((nc.stats.lit || 45) + 3, 1, 100);
+    nc.stats.art = clamp((nc.stats.art || 45) + 2, 1, 100);
+
+    const cl = state.clans.find(c => c.id === nc.clanId && c.id !== "clan_bandit");
+    if (cl) cl.relation = clamp(cl.relation + 10, -100, 100);
+    const parentNpc = state.npcs.find(n => n.alive && (n.name === nc.fatherName || n.name === nc.carrierName));
+    if (parentNpc) {
+      parentNpc.met = true;
+      if (parentNpc.relation === "陌生") parentNpc.relation = "初識";
+      parentNpc.affinity = clamp(parentNpc.affinity + 8, -100, 100);
+    }
+
+    const youngClanKids = state.children.filter(c => c.alive && c.age >= 3 && c.age <= 17);
+    let extraMsg = "";
+    if (youngClanKids.length) {
+      const k = pick(youngClanKids);
+      k.stats.lit = clamp(k.stats.lit + 3, 1, 100);
+      k.stats.art = clamp(k.stats.art + 2, 1, 100);
+      k.stats.cha = clamp(k.stats.cha + 1, 1, 100);
+      state.resources.reputation += 25;
+      p.mood = clamp(p.mood + 8, 0, 100);
+      extraMsg = `與族中子弟「${k.name}」同窗切磋（${k.name} 文才 +3、藝才 +2），家族聲望 +25`;
+    } else {
+      p.stats.lit = clamp(p.stats.lit + 1, 1, 100);
+      p.stats.art = clamp(p.stats.art + 1, 1, 100);
+      p.gauges.cleanRep = clamp(p.gauges.cleanRep + 4, 0, 100);
+      state.resources.reputation += 20;
+      p.mood = clamp(p.mood + 8, 0, 100);
+      extraMsg = "你親自開蒙指點詩書（文才 +1、藝才 +1、清譽 +4、聲望 +20）";
+    }
+    unlockAchievement("ach_study_companion");
+    addLog("player", `【世家伴讀 · 廣結下代香火】備茶果筆墨 35 兩邀來${cl ? cl.name : "市井"}非異瞳幼裔「${nc.name}」（${nc.age}歲）入府伴讀，${extraMsg}${cl ? `，${cl.name}關係 +10` : ""}${parentNpc ? `，其親長 ${parentNpc.name} 好感 +8` : ""}！`, parentNpc ? [parentNpc.name] : []);
+    emit("toast", { kind: "jade", title: `世家伴讀 · ${nc.name}`, body: `${extraMsg}${cl ? ` · ${cl.name}關係+10` : ""}！` });
+    checkAchievements();
+    emit("update", state);
+    return true;
+  }
+
   return {
-    subscribe, getState, getMeta, saveMeta, getAttributeTier, getClanTier, getChildPortrait, getChildStageLabel, getVirginitySummary, getWorldTrend, getDynastyEra, getWorkWageMultiplier, getMansionCaps, getFengshuiCost, getMaxRetainers, getFortuneStatus, getMonthlyFinanceProjection, getLocalCommodityPrice, getEndingProgress, rollCharacterBundle, hasTrait,
+    subscribe, getState, getMeta, saveMeta, getAttributeTier, getClanTier, getChildPortrait, getNpcChildPortrait, getChildStageLabel, getVirginitySummary, getWorldTrend, getDynastyEra, getWorkWageMultiplier, getMansionCaps, getFengshuiCost, getMaxRetainers, getFortuneStatus, getShopSynergies, getMonthlyFinanceProjection, getLocalCommodityPrice, getEndingProgress, rollCharacterBundle, hasTrait,
     createNewGame, advanceDays, startTimer, pauseTimer, togglePause, setSpeed,
     setPersonalAction, doWorkGig, strollMarket, depositTreasury, withdrawTreasury, arrangeChildMarriage, romanticDate, exchangeLoveToken, marriedLifeAction, assignHouseholdKeeper, sendAffection, redeemRelicWithAffection, clanDiplomacy, recommendForOffice, setFiefTaxRate, upgradeBuilding, buyShop, upgradeShop, buyFarm, expandFarm, buyHouse,
     tradeCommodity, buyItem, useItem, performOccupationAction,
     toggleFollowNpc, greetAllFollowed, visitNpc, proposeMarriage, divorcePartner, recruitRetainer, assignRetainerDuty, assignShopManager, performIntimacy,
     doMonthlyTask, takeImperialExam, promoteOfficial, enactDecree, recruitTroops, drillClanTroops, promoteNobility,
     startDuel, playDuelRound, hostClanBanquet, celebrateFestival, setClanDoctrine, designateHeir, abdicateToHeir,
-    holdZhuazhou, educateChild, sendChildToExam, cureGambleAddiction, holdClanTrial, composeClanClassic, holdAncestralSacrifice, dispatchClanSpy, switchHeirAdultPortrait,
+    holdZhuazhou, educateChild, sendChildToExam, cureGambleAddiction, holdClanTrial, composeClanClassic, holdAncestralSacrifice, dispatchClanSpy, manageFarmProject, adoptBranchChild, inscribeHeadEpitaph, switchHeirAdultPortrait, inviteStudyCompanion,
     replyLetter, resolvePendingEvent, travelToPrefecture,
     saveToSlot, loadFromSlot, listSaveSlots, exportJsonString, importJsonString, exportNovelHtml,
     gainRevengeClue, addLog

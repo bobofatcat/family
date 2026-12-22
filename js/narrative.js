@@ -705,6 +705,75 @@ const NarrativeEngine = (() => {
     };
   }
 
+  // Generate interactive provincial/official or self-matchmaking correspondence letters from clan children
+  function generateChildLetter(state, child, info = {}) {
+    const p = state.player;
+    const isBranchLord = !!info.prefName;
+    const offTitle = info.officialTitle || (OFFICIAL_RANKS[child.officialRank || 0]?.title || "");
+    const canSelfMatch = !!(info.forceMatchProposal || (child.age >= 16 && (!child.spouseName || child.spouseWidowed) && Math.random() < 0.42));
+    if (canSelfMatch) {
+      const matchClans = (state.clans || []).filter(cl => cl.id !== "clan_bandit" && (cl.relation || 0) >= -15);
+      const targetClan = (info.proposedClanId ? matchClans.find(cl => cl.id === info.proposedClanId) : null) || (matchClans.length ? pick(matchClans) : null);
+      if (targetClan) {
+        const placeLabel = isBranchLord ? `坐鎮「${info.prefName}別院」` : (offTitle ? `任職「${offTitle}」` : "外出遊歷雅集");
+        return {
+          id: "ltr_ch_" + Date.now() + "_" + Math.floor(Math.random() * 9999),
+          isChildLetter: true,
+          isMatchProposal: true,
+          childId: child.id,
+          proposedClanId: targetClan.id,
+          proposedClanName: targetClan.name,
+          npcId: child.id,
+          npcName: child.name,
+          senderTag: isBranchLord ? `${info.prefName}別房主 · 自請議親` : "成年族嗣 · 自請議親",
+          dateStr: `第${state.date.year}年${state.date.month}月${state.date.day}日`,
+          subject: `族嗣自請議親 · 傾慕「${targetClan.name}」良緣`,
+          body: `父親大人膝下敬稟：兒「${child.name}」近日${placeLabel}之際，於詩會茶席結識了「${targetClan.name}（${targetClan.tier}）」一位氣度溫雅、才貌出眾的同齡俊彥，彼此傾蓋如故、頗有相知之意。兒不敢私專終身大事，特修飛鴿家書稟呈尊親，懇請家主裁奪並代為遣媒提親！`,
+          choices: [
+            { label: `核准良緣 · 備聘 150 兩與「${targetClan.name}」締親`, effectText: "耗銀 150 · 正式與該望族完婚並收高門奩儀回禮 · 親情 +10 · 和睦 +6", type: "child_match_approve" },
+            { label: "先遣媒官查訪家風並與對族通好", effectText: "免費 · 對族關係 +10 · 該子魅力 +2 · 親情 +8 · 聲望 +20", type: "child_match_visit" },
+            { label: "勉其先立功業，婚事待日後再議", effectText: "免費 · 該子文才/計謀各 +2 · 親情 +4 · 體力 +8", type: "child_match_delay" }
+          ],
+          read: false,
+          replied: false
+        };
+      }
+    }
+    const tpl = isBranchLord
+      ? {
+        subject: `外郡別房家書 · ${info.prefName}商情與平安稟報`,
+        body: `父親大人膝下敬稟：兒「${child.name}」自奉命坐鎮「${info.prefName}別院」以來，每日巡視庫房商棧、打點地方紳商，不敢有絲毫懈怠。近來本郡市井買賣漸旺，兒已將盈餘細細入帳，並探得幾處低價糧源，特遣信鴿飛書請示家主裁斷，並問祖宅尊親安好！`,
+        choices: [
+          { label: "批紅嘉勉並收下別房回寄盈餘銀", effectText: "親情 +12 · 該子商才 +2 · 白銀 +95 兩 · 後宅和睦 +6", type: "child_praise" },
+          { label: "撥銀 60 兩令其就地擴倉囤糧拓市", effectText: "耗銀 60 · 該子計謀 +3/商才 +2 · 聲望 +40 · 粗糧 +20 擔", type: "child_expand" },
+          { label: "溫言回書叮囑保重身體莫忘歸省", effectText: "親情 +10 · 心情 +10 · 體力 +8", type: "child_comfort" }
+        ]
+      }
+      : {
+        subject: `外放族嗣官書 · ${offTitle || "在官"}任上密稟`,
+        body: `父親大人尊鑒：兒「${child.name}」忝居「${offTitle || "朝官"}」之職，承蒙${state.clanName}家學訓誨，任上審理詞訟、籌辦糧賦皆力求清正。近日朝中諸部頗多風聲，兒特修密箋稟明官場動向，盼得家主指點迷津！`,
+        choices: [
+          { label: "親筆回書面授清廉為官與權衡之道", effectText: "該子文才 +2/計謀 +2 · 家主政績 +35 · 清譽 +6 · 忌憚 -5", type: "child_court" },
+          { label: "附銀 60 兩助其於任上施粥修渠博望", effectText: "耗銀 60 · 親情 +12 · 聲望 +50 · 政績 +45 · 清譽 +8", type: "child_expand" },
+          { label: "簡覆平安保重，叮囑切莫操勞過度", effectText: "親情 +8 · 心情 +8 · 體力 +8", type: "child_comfort" }
+        ]
+      };
+    return {
+      id: "ltr_ch_" + Date.now() + "_" + Math.floor(Math.random() * 9999),
+      isChildLetter: true,
+      childId: child.id,
+      npcId: child.id,
+      npcName: child.name,
+      senderTag: isBranchLord ? `${info.prefName}別房主` : `在官族嗣 · ${offTitle}`,
+      dateStr: `第${state.date.year}年${state.date.month}月${state.date.day}日`,
+      subject: tpl.subject,
+      body: tpl.body,
+      choices: tpl.choices,
+      read: false,
+      replied: false
+    };
+  }
+
   // 188 rich balanced interactive events: 28 chaotic-era & political-life + 14 street-life + 86 House-of-Legacy & inter-clan diplomacy + 60 romance, clan-passion & wartime events
   // Orchestrated by an equilibrium director (fortuneMeter + max-2 streak guard) so fortune never stays permanently lucky or unlucky.
   function generateRandomEvent(state, categoryFilter = null) {
@@ -2434,6 +2503,114 @@ const NarrativeEngine = (() => {
           { title: "【出資 110 兩整批吃下滯留特產】趁亂低價收購全車名產入庫，擇機跨郡高賣套利", meta: "耗銀 110 · 100% 獲隨機高價特產 3 單位入庫、商才 +2、聲望 +20", prob: 100, costSilver: 110, action: "evt_hol_cd_buyout" },
           { title: "【婉謝介入 · 閉門檢點自家帳冊】亂世多一事不如少一事，穩守家業為先", meta: "100% 免費 · 定力 +5、體力 +10、心情 +5", prob: 100, action: "evt_hol_cd_decline" }
         ]
+      },
+      {
+        id: "evt_hol_rebel_prince_coup", category: "hol", tone: "crisis",
+        reqCond: () => state.date.year >= 2 || (p.officialRank || 0) >= 3 || (p.nobilityRank || 0) >= 1,
+        title: "藩王起兵逼宮 · 洛京烽煙驟起",
+        cg: CG_BANNERS.war,
+        desc: `急報自汴洛飛馳而至！鎮守北疆的強藩擁兵數萬直逼洛京宮城，朝廷連夜頒布勤王密詔，藩王使者亦暗攜金帛敲響${state.clanName}側門。這場五季鼎革風雲，一步之差便是萬代榮華或傾覆危機！`,
+        choices: [
+          { title: "【調兵援護皇室保駕 · 恪守臣節平亂】舉旗馳援洛京天子，立下護國首功", meta: `勝算 ${marProb}% · 免費 · 成功軍功 +95、聲望 +90、清譽 +10、洛京宗室關係 +25、忌憚 -12（計入從龍定策）；小挫仍獲清譽 +6`, prob: marProb, action: "evt_hol_rpc_defend" },
+          { title: "【暗通強藩從龍改朝 · 押注新朝權柄】借機助新主登基改元，博取滔天富貴與軍權", meta: `勝算 ${witProb}% · 免費 · 成功立即改朝換代、賞銀 +280 兩、軍功 +90、權勢 +14（計入從龍定策）；敗露忌憚 +18、清譽 -10`, prob: witProb, action: "evt_hol_rpc_back" },
+          { title: "【緊閉塢堡中立保境 · 靜觀皇城易主】不涉刀兵黨禍，加固城防囤糧護全族安泰", meta: "100% 免費 · 定力 +8、私兵士氣 +8、備荒粗糧 +15 擔", prob: 100, action: "evt_hol_rpc_fortify" }
+        ]
+      },
+      {
+        id: "evt_hol_child_heroism", category: "hol", tone: "blessing",
+        reqCond: () => state.children.some(c => c.alive && c.age >= 12),
+        title: "族嗣外出行俠 · 仗義救困傳美名",
+        cg: CG_BANNERS.mansion_courtyard,
+        desc: `捷報傳回祖宅：族中少年英才外出遊歷或駐守別房途中，巧遇流寇當街欺壓孤苦商旅與寒門書生，竟毫不畏懼挺身揮劍喝退惡徒，救下滿車貨銀與書卷，一時傳遍郡城街巷！`,
+        choices: [
+          { title: "【宗祠公開嘉勉並厚賞行資 · 弘揚俠義家風】大讚子嗣英氣，令闔族倍增榮光", meta: "100% 免費 · 該子武藝 +3、魅力 +2、親情 +12，全族聲望 +60、清譽 +10", prob: 100, action: "evt_hol_ch_praise" },
+          { title: "【順勢邀獲救商旅與才俊入府敘恩】將義舉化作人脈商緣，雙喜臨門", meta: "100% 免費 · 獲謝銀 +135 兩、結識名士好感 +16、該子商才 +3", prob: 100, action: "evt_hol_ch_recruit" },
+          { title: "【溫言勉勵並賜配護衛叮囑戒急用忍】愛護子嗣安危，教其智勇兼備方行長遠", meta: "100% 免費 · 該子計謀 +3、文才 +2、家主定力 +6、後宅和睦 +10", prob: 100, action: "evt_hol_ch_caution" }
+        ]
+      },
+      {
+        id: "evt_hol_guild_boom", category: "hol", tone: "blessing",
+        reqCond: () => state.shops.length >= 1 || state.farms.length >= 1,
+        title: "百業旺市契機 · 商鋪農莊歲末大豐",
+        cg: CG_BANNERS.market,
+        desc: `九州漕運開閘暢通、風調雨順，${state.clanName}名下城中商肆客似雲來、郊外農莊稻浪翻金！各地掌櫃與莊頭齊齊抬著紅封帳冊趕回祖宅報捷，正是擴大基業的大好時機！`,
+        choices: [
+          { title: "【即時結算旺市紅利充實公庫】按現有商鋪農莊規模立刻提領大筆現銀", meta: "100% 免費 · 獲現銀 110 + 每鋪 35 + 每莊 30 兩、商才 +2", prob: 100, action: "evt_hol_gb_dividend" },
+          { title: "【趁旺市免銀擴建一處商鋪或農莊規模】將旺季盈餘原地轉為永久產業升級", meta: "100% 免費 · 隨機令 1 間未滿級商鋪 +1 級或 1 座未滿級農莊 +1 頃（並添佃 4 戶）、聲望 +45", prob: 100, action: "evt_hol_gb_reinvest" },
+          { title: "【開倉設席犒賞全體夥計佃農與門客】與下屬共享豐收，凝聚向心並添存糧", meta: "100% 免費 · 粗糧 +25 擔、後宅和睦 +14、清譽 +10、所有在世門客好感 +10", prob: 100, action: "evt_hol_gb_feast" }
+        ]
+      },
+      {
+        id: "evt_hol_steward_audit", category: "hol", tone: "tradeoff",
+        reqCond: () => state.shops.length >= 2 || state.npcs.some(n => n.alive && n.isRetainer),
+        title: "歲末總管清查 · 商號掌櫃獻策革新",
+        cg: CG_BANNERS.market,
+        desc: `歲末核帳之際，府中總管與名下商肆掌櫃聯名呈上一本朱筆革新策：提議統一各鋪採辦渠道並推行分紅賞罰，以杜絕浮報耗損並大幅拉升客源！`,
+        choices: [
+          { title: "【斥資 75 兩推行聯號採辦分紅新制】先行墊資革新帳務，讓掌櫃與門客共享紅利", meta: "耗銀 75 · 100% 回流白銀 +165 兩（淨賺 +90）、商才 +2、聲望 +40、在世門客好感 +8", prob: 100, costSilver: 75, action: "evt_hol_sa_reform" },
+          { title: "【鐵腕稽核追回歷年浮報耗損銀】逐筆嚴查舊帳追繳漏銀，嚴肅商號紀律", meta: "100% 免費 · 追回白銀 +120 兩、計謀 +2、清譽 +6（心情微降 -4）", prob: 100, action: "evt_hol_sa_strict" },
+          { title: "【穩字當頭嘉勉掌櫃維持舊制】亂世以穩為貴，小額分紅安撫人心", meta: "100% 免費 · 結餘白銀 +55 兩、定力 +6、後宅和睦 +8", prob: 100, action: "evt_hol_sa_steady" }
+        ]
+      },
+      {
+        id: "evt_hol_academy_showcase", category: "hol", tone: "blessing",
+        reqCond: () => state.children.some(c => c.alive && c.age >= 5) || (state.mansion.school || 0) >= 1,
+        title: "私塾歲試匯演 · 郡中名儒登門觀學",
+        cg: CG_BANNERS.study,
+        desc: `晨霧初散，郡中書院山長與兩位清流大儒聽聞${state.clanName}私塾書聲清朗、族中子弟與門生才思敏捷，特遞帖前來觀課考校，滿城文士皆翹首以盼！`,
+        choices: [
+          { title: "【大開書院請名儒公開考校指點】令全族子嗣與門生登台論經賦詩，名震文壇", meta: "100% 免費 · 全體在世子嗣文才 +3/藝才 +2、在學門生進度 +2、聲望 +65、清譽 +10", prob: 100, action: "evt_hol_as_host" },
+          { title: "【備銀 50 兩設蘭亭雅席廣結清流】藉觀學盛事宴請名儒與翰林才俊", meta: "耗銀 50 · 100% 聲望 +50、政績 +35、文才 +2、結識清流名士好感 +18", prob: 100, costSilver: 50, action: "evt_hol_as_banquet" },
+          { title: "【謙辭喧囂僅奉清茶請益家學心得】低調虛心向大儒請教治學之道", meta: "100% 免費 · 文才 +2、計謀 +2、後宅和睦 +10、心情 +10", prob: 100, action: "evt_hol_as_humble" }
+        ]
+      },
+      {
+        id: "evt_hol_branch_feast", category: "hol", tone: "blessing",
+        reqCond: () => (state.clanBranches || []).length >= 1,
+        title: "外郡別房報喜 · 跨郡商旅同慶立碑",
+        cg: CG_BANNERS.mansion_courtyard,
+        desc: `${state.clanName}設於外郡的別院多年來平抑糧價、義助往來客商，善名遠播他鄉！今日該郡商會聯名遣使送來「德澤他鄉」青石賀匾與豐厚土儀，令門庭生光！`,
+        choices: [
+          { title: "【欣然受匾並令別房續辦義市】收下商會厚禮並嘉勉駐外親族", meta: "100% 免費 · 白銀 +150 兩、聲望 +65、清譽 +10、所有別房房主魅力商才各 +2", prob: 100, action: "evt_hol_bf_accept" },
+          { title: "【將商會賀禮悉數折購軍糧運回祖宅】化虛名為實糧，厚積亂世防荒之本", meta: "100% 免費 · 粗糧 +32 擔、清譽 +12、聲望 +75、朝廷忌憚 -6", prob: 100, action: "evt_hol_bf_charity" },
+          { title: "【借慶典遍邀該郡望族聯誼修好】趁勢深化跨郡世家交情", meta: "100% 免費 · 隨機 2 家非匪世家關係各 +14、聲望 +50、情意 +12", prob: 100, action: "evt_hol_bf_ally" }
+        ]
+      },
+      {
+        id: "evt_hol_fief_harvest", category: "hol", tone: "blessing",
+        reqCond: () => (p.nobilityRank || 0) >= 1,
+        title: "封邑秋收報捷 · 義倉榷場盈餘進京",
+        cg: CG_BANNERS.mansion_palace,
+        desc: `百輛懸掛爵府徽旗的大車魚貫駛入大門——受封食邑的長史押送本季封地秋稅與榷場羨餘回府報帳，並呈上封邑百姓聯名敬獻的清德萬民傘！`,
+        choices: [
+          { title: "【將封邑羨餘全數納入義莊族庫生息】厚積萬世門閥銀底，穩固百年傳承", meta: "100% 免費 · 族庫義莊 +220 兩、聲望 +50、商才 +2", prob: 100, action: "evt_hol_fh_treasury" },
+          { title: "【折購軍糧入倉並犒軍操演私兵】趁秋收充實戰備糧草與軍威", meta: "100% 免費 · 粗糧 +35 擔、私兵士氣 +12、軍功 +45", prob: 100, action: "evt_hol_fh_granary" },
+          { title: "【宣諭封邑減免來季三成雜稅與民同慶】以仁德廣收封地民心與清望", meta: "100% 免費 · 清譽 +12、聲望 +80、朝廷忌憚 -8、後宅和睦 +8", prob: 100, action: "evt_hol_fh_remit" }
+        ]
+      },
+      {
+        id: "evt_hol_child_courtship", category: "hol", tone: "tradeoff",
+        reqCond: () => state.children.some(c => c.alive && c.age >= 16 && (!c.spouseName || c.spouseWidowed)),
+        title: "望族媒官登門 · 替族中成年子嗣求親",
+        cg: CG_BANNERS.clan_summit,
+        desc: `晨間喜鵲登枝，郡中一戶底蘊深厚的名門望族特遣媒官攜紅箋厚禮上門，稱自家適齡俊彥傾慕${state.clanName}成年異瞳子嗣的風儀才學已久，願免去我方聘銀、反奉厚禮懇請締結婚好！`,
+        choices: [
+          { title: "【爽快應允良緣 · 免聘成婚並收望族賀儀】既省聘銀又結高門強援，喜事臨門", meta: "100% 免費 · 免費替成年子嗣成婚並倒賺賀銀 +110 兩、聲望 +65、友族關係 +22！", prob: 100, action: "evt_hol_cc_accept" },
+          { title: "【設文武考題當堂考校來親才俊】先驗對方門風與真才實學再定去留", meta: `勝算 ${witProb}% · 免費 · 成功收敬師賀銀 +140 兩、清譽 +8、該子才學 +3；平手聲望 +20`, prob: witProb, action: "evt_hol_cc_test" },
+          { title: "【婉稱子嗣尚須專心功業 · 禮謝辭退】寧缺毋濫，留待日後精挑更合心意之選", meta: "100% 免費 · 清譽 +6、該子文才計謀各 +2、家主定力 +5", prob: 100, action: "evt_hol_cc_polite" }
+        ]
+      },
+      {
+        id: "evt_hol_garrison_inspection", category: "hol", tone: "tradeoff",
+        reqCond: () => (state.fief.troops || 0) >= 40 || (state.guards || 0) >= 3,
+        title: "御前校閱私兵 · 兵部侍郎臨陣巡營",
+        cg: CG_BANNERS.war,
+        desc: `旌旗獵獵，兵部巡邊大員突至本郡校閱各家塢堡部曲與封地私兵！軍陣整齊可博御前嘉獎與重賞軍功，若露怯或逾制則恐招兵部猜忌！`,
+        choices: [
+          { title: "【甲冑鮮明堂堂演陣受閱 · 展露世家雄風】親登點將台指揮合陣，震撼全場", meta: `勝算 ${combatProb}% · 免費 · 成功軍功 +90、聲望 +75、賞銀 +160 兩、士氣 +10；小失仍得軍功 +25`, prob: combatProb, action: "evt_hol_gi_parade" },
+          { title: "【備酒饌 70 兩宴請巡營大員圓滑過關】花銀打點軍府上下，化險為夷", meta: "耗銀 70 · 100% 朝廷忌憚 -10、政績 +40、聲望 +35", prob: 100, costSilver: 70, action: "evt_hol_gi_banquet" },
+          { title: "【斂芒示弱 · 僅呈守堡義勇名冊免遭猜忌】以低調恭謹自保，打消朝廷疑慮", meta: "100% 免費 · 朝廷忌憚 -12、清譽 +8、定力 +6", prob: 100, action: "evt_hol_gi_humble" }
+        ]
       }
     ];
 
@@ -3317,6 +3494,7 @@ const NarrativeEngine = (() => {
     buildNpcIntimacyLog,
     ANCESTOR_DREAMS,
     generateLetter,
+    generateChildLetter,
     generateRandomEvent
   };
 })();

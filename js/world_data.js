@@ -750,6 +750,11 @@ const ACHIEVEMENTS = [
   { id: "ach_six_ministries", name: "部院權衡", desc: "官入六部（正四品六部郎中以上）並親自主持六部實權政務批示滿二次，執掌天下銓選財賦兵刑" },
   { id: "ach_royal_kin", name: "天潢皇親", desc: "與「洛京殘淵宗室」聯姻結親或歃血會盟並獲冊封「皇親家族」，或參與御前立儲議政／奏請御旨賜婚滿二次" },
   { id: "ach_trade_contract", name: "九州契主", desc: "與友好世家簽訂並履約滿期至少一份跨年特產供貨合約，或同時執掌二份跨郡供貨長約" },
+  { id: "ach_kingmaker", name: "從龍定策", desc: "於五季易鼎或藩鎮逼宮風雲中，憑儲君押注建下從龍定策之功，或保駕護君／從龍改朝成功" },
+  { id: "ach_provincial_network", name: "藩屏九州", desc: "委派別房房主坐鎮外郡並頒行別房軍政密令滿二次，或於單次整頓中一鍵集體擴建至少二處產業" },
+  { id: "ach_family_correspondence", name: "鴻雁家書", desc: "批覆來自外郡別房房主或在官族嗣之飛鴿家書滿二封，尺素傳情維繫跨郡血脈" },
+  { id: "ach_steward_master", name: "大總管治家", desc: "運籌全族高效治家：使用一鍵集體督課、一鍵補派商鋪掌櫃或一鍵統修府邸建築累計滿二次" },
+  { id: "ach_self_match", name: "良緣自薦", desc: "於飛鴿家書中核准成年子嗣自薦之世家良緣成全美事，或累計批覆族嗣家書滿三封" },
   { id: "ach_child_jinshi", name: "一門進士", desc: "族中子嗣考取進士金榜題名，成就世家一門簪纓盛景" },
   { id: "ach_branch_out", name: "開枝散葉", desc: "為族中成年子嗣操辦外娶聯姻，廣開世家支脈" },
   { id: "ach_branch_adopt", name: "過繼承祧", desc: "於宗祠過繼旁系支脈俊彥子弟承續世家香火" },
@@ -1353,3 +1358,19 @@ const TRADE_CONTRACT_CONFIG = {
   maturityRep: 30,
   maturityRel: 8
 };
+
+// 3 Annual Strategic Orders executed across all staffed Outer-Prefecture Branch Estates
+const BRANCH_LORD_ORDERS = [
+  {
+    id: "order_trade", name: "外郡商路拓銷",
+    desc: "令所有坐鎮外郡之別房房主聯手批售名產：每處房主別院賺回紅利 +85 兩、聲望 +20，家主商才 +1、各房主商才 +2！"
+  },
+  {
+    id: "order_charity", name: "別房施粥廣善",
+    desc: "令外郡別房於當地開倉施粥修橋：每處房主別院增聲望 +35、清譽 +5、和睦 +4、消忌 -4，各房主文才與魅力各 +2！"
+  },
+  {
+    id: "order_intel", name: "外郡密網查案",
+    desc: "令各郡別房暗中串聯商隊與官府探聽情報：每處房主別院增政績 +30、軍功 +25，血仇未雪再得線索 +1，各房主計謀 +3！"
+  }
+];

@@ -755,6 +755,8 @@ const ACHIEVEMENTS = [
   { id: "ach_family_correspondence", name: "鴻雁家書", desc: "批覆來自外郡別房房主或在官族嗣之飛鴿家書滿二封，尺素傳情維繫跨郡血脈" },
   { id: "ach_steward_master", name: "大總管治家", desc: "運籌全族高效治家：使用一鍵集體督課、一鍵補派商鋪掌櫃或一鍵統修府邸建築累計滿二次" },
   { id: "ach_self_match", name: "良緣自薦", desc: "於飛鴿家書中核准成年子嗣自薦之世家良緣成全美事，或累計批覆族嗣家書滿三封" },
+  { id: "ach_generation_poem", name: "玉牒排輩", desc: "於世家宗譜訂立世代傳承之宗族字輩詩並刻入玉牒，昭明長幼輩分與門庭法度" },
+  { id: "ach_disaster_relief", name: "救災活民", desc: "於五季亂世親自主持撥銀或開倉放糧平息九州郡邑天災滿二次，澤被蒼生清望永流" },
   { id: "ach_child_jinshi", name: "一門進士", desc: "族中子嗣考取進士金榜題名，成就世家一門簪纓盛景" },
   { id: "ach_branch_out", name: "開枝散葉", desc: "為族中成年子嗣操辦外娶聯姻，廣開世家支脈" },
   { id: "ach_branch_adopt", name: "過繼承祧", desc: "於宗祠過繼旁系支脈俊彥子弟承續世家香火" },
@@ -1373,4 +1375,20 @@ const BRANCH_LORD_ORDERS = [
     id: "order_intel", name: "外郡密網查案",
     desc: "令各郡別房暗中串聯商隊與官府探聽情報：每處房主別院增政績 +30、軍功 +25，血仇未雪再得線索 +1，各房主計謀 +3！"
   }
+];
+
+// 4 Classical Clan Generation Poem Presets (House of Legacy generation-ranking system; preserves ALLOWED_CHARACTER_NAMES)
+const CLAN_GENERATION_POEMS = [
+  { id: "poem_scholar", name: "清貴書香字輩", chars: "承景宣明德澤昭遠", desc: "書香門第雅頌字輩，世代以承先啟後、德澤昭遠為念。" },
+  { id: "poem_martial", name: "將門勳貴字輩", chars: "定安靖遠威武興邦", desc: "開國勳戚將門字輩，世代以定安亂世、威武興邦為志。" },
+  { id: "poem_grace", name: "詩禮簪纓字輩", chars: "清和雅正瑞慶綿長", desc: "高門清流簪纓字輩，世代以清和雅正、瑞慶綿長為訓。" },
+  { id: "poem_sovereign", name: "萬世門閥字輩", chars: "玄啟鴻圖盛世永昌", desc: "百年巨族王佐字輩，世代以玄啟鴻圖、盛世永昌為願。" }
+];
+
+// 4 Prefecture Calamity Types inspired by House of Legacy governance disaster relief
+const PREFECTURE_DISASTERS = [
+  { id: "dis_drought", name: "赤地大旱", shortTag: "旱災", silverCost: 110, grainCost: 30, desc: "連月無雨禾苗焦枯，米價騰貴；須速撥銀鑿井或開倉放糧安民，否則別院月入減四成、祖宅農產減收。" },
+  { id: "dis_flood", name: "江河潰堤", shortTag: "洪災", silverCost: 110, grainCost: 30, desc: "秋汛暴漲沖毀堤堰與渡口商道；撥銀搶修堤防或開倉賑民即可平息災情並大獲清望與政績。" },
+  { id: "dis_locust", name: "飛蝗蔽日", shortTag: "蝗災", silverCost: 110, grainCost: 30, desc: "蝗群過境啃噬田疇，佃農惶恐；及時賑濟捕蝗可保住封地與別院生計，更獲朝廷嘉許消忌。" },
+  { id: "dis_plague", name: "時疫肆虐", shortTag: "瘟疫", silverCost: 110, grainCost: 30, desc: "亂世流民夾帶時疫入城，街市蕭條；撥銀延醫施藥或施糧濟民可迅速平疫，贏得萬世仁聲。" }
 ];

@@ -1142,10 +1142,31 @@ const GameUI = (() => {
             </div>
           ` : ""}
         </div>
+        ${(() => {
+          const curPoem = st.clanGenerationPoem || "";
+          const poemChars = curPoem ? Array.from(curPoem) : [];
+          return `
+            <div class="sub-card" style="margin-bottom:16px; border-color:rgba(229,193,123,0.52); background:rgba(26,20,14,0.86);">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+                <h4 style="margin:0;">宗族玉牒字輩詩 · 昭明世代長幼（源自《吾今有世家》 · 刻定後永久凝聚 +4）</h4>
+                ${curPoem ? `<span class="pill pill-gold">現行字輩：${esc(poemChars.join(" · "))}</span>` : '<span class="pill pill-jade">首度刻定免費 · 聲望 +40 · 清譽 +6</span>'}
+              </div>
+              <p style="margin:0 0 8px; font-size:13px; color:var(--text-sub);">依古制訂立 4 至 8 字不重複宗族字輩詩（重刻改訂需 60 兩），各世代族人於族譜樹與傳記電子書皆自動標註「某字輩」尊序！</p>
+              <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
+                ${CLAN_GENERATION_POEMS.map(pm => `<button class="btn btn-sm ${curPoem === pm.chars ? "btn-gold active" : "btn-primary"}" ${curPoem === pm.chars ? "disabled" : ""} title="${esc(pm.desc)}" onclick="GameEngine.setClanGenerationPoem('${pm.chars}')">${esc(pm.name)}（${esc(pm.chars)}）</button>`).join("")}
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                <input id="clan-poem-input" type="text" maxlength="8" placeholder="自訂 4–8 字不重複字輩詩（如：承景宣明德澤昭遠）" value="${esc(curPoem)}" style="flex:1; min-width:220px; background:rgba(8,11,18,0.88); border:1px solid var(--border-gold); color:var(--text-main); padding:6px 10px; border-radius:7px; font-size:13.5px;">
+                <button class="btn btn-sm btn-gold" onclick="GameEngine.setClanGenerationPoem(document.getElementById('clan-poem-input')?.value)">${curPoem ? "重刻玉牒字輩 (60兩)" : "刻定字輩入玉牒 (免費)"}</button>
+              </div>
+            </div>
+          `;
+        })()}
         <p style="color:var(--text-sub); margin-top:0;">記載${esc(st.clanName)}自戰禍劫後餘生以降的歷代異瞳血脈與牌位（金框：家主／嫡脈；青框：庶出支脈；紫框：外室支脈；赤框：宗祠牌位）。</p>
         ${gens.map(gen => {
           const members = st.genealogy.filter(g => g.generation === gen);
-          return `<div class="gene-gen-row"><div class="gene-gen-title">${gen === 0 ? "第 0 代 · 罹難先祖（宗祠牌位）" : `第 ${gen} 代血脈族人（共 ${members.length} 人）`}</div><div class="grid-3">${members.map(m => {
+          const gChar = gen >= 1 ? GameEngine.getGenerationChar(gen, st) : "";
+          return `<div class="gene-gen-row"><div class="gene-gen-title">${gen === 0 ? "第 0 代 · 罹難先祖（宗祠牌位）" : `第 ${gen} 代血脈族人${gChar ? ` · 「${esc(gChar)}」字輩` : ""}（共 ${members.length} 人）`}</div><div class="grid-3">${members.map(m => {
             const isCurHead = m.id === p.id;
             const isHeirNode = m.id === st.heirId && m.alive;
             const bs = m.birthStatus || (m.generation > 0 ? "嫡子" : "");
@@ -1361,6 +1382,7 @@ const GameUI = (() => {
                   </div>
                 ` : ""}
                 <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                  <button class="btn btn-sm btn-gold" ${c.rewardedYear === st.date.year ? "disabled" : ""} onclick="GameEngine.rewardClanMember('child','${c.id}')">${c.rewardedYear === st.date.year ? "本年已頒賞" : "家主頒賞 (40兩 · 親情+14 · 才學+2)"}</button>
                   ${!isHeir ? `<button class="btn btn-sm" onclick="GameEngine.designateHeir('${c.id}')">立為世子</button>` : ""}
                   ${canLegitimize ? `<button class="btn btn-sm btn-gold" ${!hasHall ? "disabled" : ""} onclick="GameEngine.legitimizeChild('${c.id}')">${hasHall ? "宗祠記嫡歸宗 (120兩 · 10體力)" : "宗祠記嫡 (需宗祠Lv.1)"}</button>` : ""}
                   ${c.age >= 12 && (c.examRank || 0) < 4 ? `<button class="btn btn-sm btn-gold" ${c.examDoneYear === st.date.year ? "disabled" : ""} onclick="GameEngine.sendChildToExam('${c.id}')">${c.examDoneYear === st.date.year ? "本年已赴文試" : `送赴文試 (${EXAM_RANKS[(c.examRank || 0) + 1].title} · ${45 + (c.examRank || 0) * 45}兩)`}</button>` : ""}
@@ -2490,7 +2512,10 @@ const GameUI = (() => {
 
       ${npc.isRetainer ? `
         <div class="sub-card" style="margin-bottom:14px; border-color:rgba(79,168,130,0.45);">
-          <h4>家族門客職司委任（現任：${esc(RETAINER_DUTIES[npc.retainerDuty || "none"]?.name || "閒居候命")}）</h4>
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+            <h4 style="margin:0;">家族門客職司委任（現任：${esc(RETAINER_DUTIES[npc.retainerDuty || "none"]?.name || "閒居候命")}）</h4>
+            <button class="btn btn-sm btn-gold" ${npc.rewardedYear === st.date.year ? "disabled" : ""} onclick="GameEngine.rewardClanMember('npc','${npc.id}')">${npc.rewardedYear === st.date.year ? "本年已頒賞" : "家主頒賞門客 (40兩 · 好感+14 · 默契+6)"}</button>
+          </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             ${Object.values(RETAINER_DUTIES).map(d => `<button class="btn btn-sm ${(npc.retainerDuty || "none") === d.id ? "btn-jade active" : ""}" onclick="GameEngine.assignRetainerDuty('${npc.id}','${d.id}')" title="${esc(d.desc)}">${d.name}</button>`).join("")}
           </div>
@@ -2503,7 +2528,10 @@ const GameUI = (() => {
           <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
             ${MARRIED_LIFE_ACTIONS.map(ma => `<button class="btn btn-sm btn-gold" ${npc.marriedActThisMonth ? "disabled" : ""} onclick="GameEngine.marriedLifeAction('${npc.id}','${ma.id}')" title="${esc(ma.desc)}">${ma.name}${ma.cost > 0 ? ` (${ma.cost}兩)` : ""}</button>`).join("")}
           </div>
-          <button class="btn btn-sm ${isHouseholdKeeper ? "btn-crimson" : "btn-jade"}" onclick="GameEngine.assignHouseholdKeeper('${isHouseholdKeeper ? "" : npc.id}')">${isHouseholdKeeper ? "收回中饋玄鑰（暫由家主親理）" : "委任掌理中饋（府邸月費 -20% · 月增和睦 +3 · 內宅節流）"}</button>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-sm ${isHouseholdKeeper ? "btn-crimson" : "btn-jade"}" onclick="GameEngine.assignHouseholdKeeper('${isHouseholdKeeper ? "" : npc.id}')">${isHouseholdKeeper ? "收回中饋玄鑰（暫由家主親理）" : "委任掌理中饋（府邸月費 -20% · 月增和睦 +3 · 內宅節流）"}</button>
+            <button class="btn btn-sm btn-gold" ${npc.rewardedYear === st.date.year ? "disabled" : ""} onclick="GameEngine.rewardClanMember('npc','${npc.id}')">${npc.rewardedYear === st.date.year ? "本年已頒賞" : "家主頒賞錦緞玉器 (40兩 · 好感+14 · 默契+6)"}</button>
+          </div>
         </div>
       ` : ""}
 
@@ -2776,14 +2804,17 @@ const GameUI = (() => {
       });
     });
     const branches = Array.isArray(st.clanBranches) ? st.clanBranches : [];
+    const disPrefList = st.prefectures.filter(pr => !!pr.disaster);
     const nodesSvg = st.prefectures.map(p => {
       const isHere = p.id === st.currentPrefId; const isHome = p.id === st.homePrefId; const isSel = p.id === sel.id; const isBr = branches.includes(p.id);
-      const fill = isHere ? "#e5c17b" : (p.pacified ? "#4fa882" : "#c95863");
-      const tag = isHere ? "（身在）" : (isHome ? "（祖宅）" : (isBr ? "（別院）" : ""));
-      return `<g class="map-node" onclick="GameUI.selectMapPref('${p.id}')">${isBr ? `<circle cx="${p.x}" cy="${p.y}" r="16" fill="none" stroke="#e5c17b" stroke-width="2"/>` : ""}${isSel ? `<circle cx="${p.x}" cy="${p.y}" r="21" fill="none" stroke="#f7de9f" stroke-width="2.2" stroke-dasharray="3 2"/>` : ""}<circle cx="${p.x}" cy="${p.y}" r="${p.id === "pref_capital" ? 14 : 11}" fill="${fill}" stroke="#0d111b" stroke-width="2"/><text x="${p.x}" y="${p.y + 27}" text-anchor="middle" fill="${isBr ? "#f7de9f" : "#f0e8da"}" font-size="13.5" font-weight="${isHere || isHome || isBr ? "700" : "400"}">${p.name}${tag}</text></g>`;
+      const disObj = p.disaster ? (PREFECTURE_DISASTERS.find(d => d.id === p.disaster.id) || PREFECTURE_DISASTERS[0]) : null;
+      const fill = isHere ? "#e5c17b" : (disObj ? "#e68a3c" : (p.pacified ? "#4fa882" : "#c95863"));
+      const tag = disObj ? `（${disObj.shortTag}）` : (isHere ? "（身在）" : (isHome ? "（祖宅）" : (isBr ? "（別院）" : "")));
+      return `<g class="map-node" onclick="GameUI.selectMapPref('${p.id}')">${disObj ? `<circle cx="${p.x}" cy="${p.y}" r="18" fill="none" stroke="#f0944d" stroke-width="2.2" stroke-dasharray="4 2"/>` : ""}${isBr ? `<circle cx="${p.x}" cy="${p.y}" r="16" fill="none" stroke="#e5c17b" stroke-width="2"/>` : ""}${isSel ? `<circle cx="${p.x}" cy="${p.y}" r="21" fill="none" stroke="#f7de9f" stroke-width="2.2" stroke-dasharray="3 2"/>` : ""}<circle cx="${p.x}" cy="${p.y}" r="${p.id === "pref_capital" ? 14 : 11}" fill="${fill}" stroke="#0d111b" stroke-width="2"/><text x="${p.x}" y="${p.y + 27}" text-anchor="middle" fill="${disObj ? "#ffb978" : (isBr ? "#f7de9f" : "#f0e8da")}" font-size="13.5" font-weight="${isHere || isHome || isBr || disObj ? "700" : "400"}">${p.name}${tag}</text></g>`;
     }).join("");
     const selIsHome = sel.id === st.homePrefId;
     const selIsBranch = branches.includes(sel.id);
+    const selDisDef = sel.disaster ? (PREFECTURE_DISASTERS.find(d => d.id === sel.disaster.id) || PREFECTURE_DISASTERS[0]) : null;
     const hasEstateHere = selIsHome || selIsBranch;
     const fastMount = st.player.equippedHorse || GameEngine.hasTrait(st.player, "御馬善射");
     const travelDays = hasEstateHere ? (fastMount ? 1 : 2) : (fastMount ? 3 : 6);
@@ -2797,6 +2828,27 @@ const GameUI = (() => {
     const branchOrderDone = st.branchOrderYear === st.date.year;
     return `
       <div class="map-wrap"><svg viewBox="0 0 840 500">${linesSvg}${nodesSvg}</svg></div>
+      ${disPrefList.length ? `
+        <div style="margin-bottom:10px; padding:10px 12px; border-radius:8px; background:rgba(42,20,16,0.88); border:1px solid rgba(240,148,77,0.6); font-size:13px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:7px;">
+            <strong style="color:#ffb978;">九州郡邑急報 · 現行天災賑災（源自《吾今有世家》 · 累計救災活民 ${st.disastersRelieved || 0} 次）</strong>
+            <span class="pill pill-crimson">賑災獲聲望+75 · 清譽+10 · 政績+45 · 消忌-6</span>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:7px;">
+            ${disPrefList.map(dp => {
+              const dd = PREFECTURE_DISASTERS.find(x => x.id === dp.disaster.id) || PREFECTURE_DISASTERS[0];
+              const ownTag = dp.id === st.homePrefId ? "祖宅所在 · 農莊 -15%" : (branches.includes(dp.id) ? "外郡別院 · 月入 -40%" : "外郡賑濟 · 博望清譽");
+              return `<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; padding:6px 9px; border-radius:6px; background:rgba(16,10,12,0.6);">
+                <span><strong style="color:#ffd0a1;">${esc(dp.name)} · ${esc(dd.name)}</strong>（餘 ${dp.disaster.monthsLeft} 月 · ${ownTag}）</span>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  <button class="btn btn-sm btn-gold" ${st.resources.silver < dd.silverCost || st.player.stamina < 10 ? "disabled" : ""} onclick="GameEngine.relievePrefectureDisaster('${dp.id}','silver')">撥銀賑災 (${dd.silverCost}兩 · 10體力)</button>
+                  <button class="btn btn-sm btn-jade" ${st.resources.grain < dd.grainCost || st.player.stamina < 10 ? "disabled" : ""} onclick="GameEngine.relievePrefectureDisaster('${dp.id}','grain')">開倉放糧 (${dd.grainCost}擔 · 10體力)</button>
+                </div>
+              </div>`;
+            }).join("")}
+          </div>
+        </div>
+      ` : ""}
       <div style="margin-bottom:10px; padding:8px 12px; border-radius:8px; background:rgba(24,20,14,0.78); border:1px solid rgba(229,193,123,0.35); font-size:13.5px; color:var(--text-sub); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
         <span>世家外郡別院據點（<strong style="color:var(--gold-bright);">${branches.length} / 4</strong> · 鎮州別房房主 <strong style="color:var(--jade);">${activeLordsCount}</strong> 位）：${branches.length ? branches.map(bid => { const pn = st.prefectures.find(x => x.id === bid)?.name || bid; const ld = branchLords[bid] ? st.children.find(c => c.id === branchLords[bid] && c.alive) : null; return `${esc(pn)}${ld ? `(${esc(ld.name)}坐鎮)` : ""}`; }).join("、") : "尚未設立（達 3 階縣中大戶可於已平定外郡設院）"}</span>
         <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
@@ -2817,9 +2869,10 @@ const GameUI = (() => {
       ` : ""}
       <div class="sub-card">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
-          <h4 style="margin:0;">${sel.name} · ${sel.subtitle} <span class="pill ${sel.pacified ? "pill-jade" : "pill-crimson"}">${sel.status}</span>${selIsHome ? ' <span class="pill pill-gold">家族祖宅</span>' : (selIsBranch ? ` <span class="pill pill-gold">世家外郡別院${selLord ? ` · ${esc(selLord.name)}坐鎮` : ""}</span>` : "")}</h4>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">${sel.id !== st.currentPrefId ? `<button class="btn btn-sm btn-primary" onclick="GameEngine.travelToPrefecture('${sel.id}')">車馬前往 (${hasEstateHere ? "別院免費" : "25兩"} · ${travelDays}日)</button>` : `<span class="pill pill-gold">你正身處此郡</span>`}${!selIsHome && !selIsBranch && sel.pacified ? `<button class="btn btn-sm btn-gold" ${tierRank < 3 || branches.length >= 4 ? "disabled" : ""} onclick="GameEngine.establishClanBranch('${sel.id}')">${tierRank < 3 ? "需3階縣中大戶設別院" : (branches.length >= 4 ? "別院已滿4處" : "設立外郡別院 (480兩 · 15體力)")}</button>` : ""}${!sel.pacified ? `<button class="btn btn-sm btn-crimson" onclick="GameEngine.startDuel({mode:'combat', enemyName:'${sel.name}亂匪', enemyPower:${45 + sel.rebelPower}, prefId:'${sel.id}'})">出兵平叛</button>` : ""}</div>
+          <h4 style="margin:0;">${sel.name} · ${sel.subtitle} <span class="pill ${sel.pacified ? "pill-jade" : "pill-crimson"}">${sel.status}</span>${selDisDef ? ` <span class="pill pill-crimson">${esc(selDisDef.name)}（餘${sel.disaster.monthsLeft}月）</span>` : ""}${selIsHome ? ' <span class="pill pill-gold">家族祖宅</span>' : (selIsBranch ? ` <span class="pill pill-gold">世家外郡別院${selLord ? ` · ${esc(selLord.name)}坐鎮` : ""}</span>` : "")}</h4>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">${selDisDef ? `<button class="btn btn-sm btn-gold" ${st.resources.silver < selDisDef.silverCost || st.player.stamina < 10 ? "disabled" : ""} onclick="GameEngine.relievePrefectureDisaster('${sel.id}','silver')">撥銀賑災 (${selDisDef.silverCost}兩)</button><button class="btn btn-sm btn-jade" ${st.resources.grain < selDisDef.grainCost || st.player.stamina < 10 ? "disabled" : ""} onclick="GameEngine.relievePrefectureDisaster('${sel.id}','grain')">開倉放糧 (${selDisDef.grainCost}擔)</button>` : ""}${sel.id !== st.currentPrefId ? `<button class="btn btn-sm btn-primary" onclick="GameEngine.travelToPrefecture('${sel.id}')">車馬前往 (${hasEstateHere ? "別院免費" : "25兩"} · ${travelDays}日)</button>` : `<span class="pill pill-gold">你正身處此郡</span>`}${!selIsHome && !selIsBranch && sel.pacified ? `<button class="btn btn-sm btn-gold" ${tierRank < 3 || branches.length >= 4 ? "disabled" : ""} onclick="GameEngine.establishClanBranch('${sel.id}')">${tierRank < 3 ? "需3階縣中大戶設別院" : (branches.length >= 4 ? "別院已滿4處" : "設立外郡別院 (480兩 · 15體力)")}</button>` : ""}${!sel.pacified ? `<button class="btn btn-sm btn-crimson" onclick="GameEngine.startDuel({mode:'combat', enemyName:'${sel.name}亂匪', enemyPower:${45 + sel.rebelPower}, prefId:'${sel.id}'})">出兵平叛</button>` : ""}</div>
         </div>
+        ${selDisDef ? `<p style="margin:0 0 8px; color:#ffb978; font-size:13.5px;"><strong>現行災情：</strong>${esc(selDisDef.desc)}</p>` : ""}
         ${selIsBranch ? `
           <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; padding:8px 10px; margin-bottom:10px; border-radius:8px; background:rgba(79,168,130,0.1); border:1px solid rgba(79,168,130,0.38);">
             <strong style="font-size:13px; color:var(--jade);">分房鎮州 · 委任外郡別房房主（限年滿 16 歲非世子子嗣，月入躍升 +54%）：</strong>

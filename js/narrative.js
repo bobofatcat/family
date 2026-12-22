@@ -2611,6 +2611,42 @@ const NarrativeEngine = (() => {
           { title: "【備酒饌 70 兩宴請巡營大員圓滑過關】花銀打點軍府上下，化險為夷", meta: "耗銀 70 · 100% 朝廷忌憚 -10、政績 +40、聲望 +35", prob: 100, costSilver: 70, action: "evt_hol_gi_banquet" },
           { title: "【斂芒示弱 · 僅呈守堡義勇名冊免遭猜忌】以低調恭謹自保，打消朝廷疑慮", meta: "100% 免費 · 朝廷忌憚 -12、清譽 +8、定力 +6", prob: 100, action: "evt_hol_gi_humble" }
         ]
+      },
+      {
+        id: "evt_hol_tablet_engrave", category: "hol", tone: "blessing",
+        reqCond: () => (state.mansion.ancestral_hall || 0) >= 1,
+        title: "宗祠重修玉牒 · 遠房族老獻舊譜",
+        cg: CG_BANNERS.ancestral,
+        desc: `一名鬚髮皆白的遠房老宗親千里迢迢捧著一卷戰前藏於佛寺夾壁的舊世家譜牒登門拜見！譜中詳載先祖字輩淵源與舊時世交名錄，令宗祠香火更添厚重底蘊！`,
+        choices: [
+          { title: "【焚香迎譜入祠 · 刻石昭明世代字輩】將舊譜補入宗祠玉牒，凝聚全族歸屬", meta: "100% 免費 · 聲望 +75、清譽 +10、後宅和睦 +8、心情 +10", prob: 100, action: "evt_hol_te_engrave" },
+          { title: "【設雅席 60 兩盛情款待老宗親並聯誼舊世交】趁機重拾戰前名門商脈與交情", meta: "耗銀 60 · 100% 聲望 +60、商才 +2、情意 +14、隨機友好世家關係 +15", prob: 100, costSilver: 60, action: "evt_hol_te_feast" },
+          { title: "【親筆謄錄舊譜史料珍藏於藏書閣】細考先人處世方略與官場筆記，以史為鑑", meta: "100% 免費 · 文才 +3、計謀 +2、清譽 +8、聲望 +35", prob: 100, action: "evt_hol_te_archive" }
+        ]
+      },
+      {
+        id: "evt_hol_disaster_refugee", category: "hol", tone: "tradeoff",
+        reqCond: () => state.date.year >= 2,
+        title: "鄰郡災民湧城 · 設粥棚抑或閉門自保",
+        cg: CG_BANNERS.chaotic_road,
+        desc: `鄰近州郡連遭旱蝗流離失所，數百衣衫襤褸的災民湧至${pref.name}城門外乞食！開倉施粥賑濟可贏得全城清望與朝廷政績，招納壯丁可充實農莊，然倉糧有限亦須量力而行！`,
+        choices: [
+          { title: "【開倉取糧 20 擔於門前搭棚施粥賑災】以世家仁厚之心救濟流離蒼生", meta: "需糧草≥20 · 100% 零銀耗 · 聲望 +85、清譽 +12、政績 +40、朝廷忌憚 -8", prob: 100, action: "evt_hol_dr_porridge" },
+          { title: "【出銀 65 兩以工代賑雇流民壯丁整修莊園】既活饑民又添田莊勞力，一舉兩得", meta: "耗銀 65 · 100% 農莊添佃 +3 人（無莊則購回粗糧 +18 擔）、商才 +2、聲望 +40", prob: 100, costSilver: 65, action: "evt_hol_dr_hire" },
+          { title: "【緊閉宅門增派護院巡邏自保】亂世當以本族安危為先，不貿然動用存糧", meta: "100% 免費 · 糧銀無損、家主定力 +6（清譽微降 -3）", prob: 100, action: "evt_hol_dr_guard" }
+        ]
+      },
+      {
+        id: "evt_hol_family_reward_feast", category: "hol", tone: "blessing",
+        reqCond: () => state.children.some(c => c.alive) || state.npcs.some(n => n.alive && n.isRetainer),
+        title: "歲末家主頒賞 · 滿府上下翹首以盼",
+        cg: CG_BANNERS.mansion_courtyard,
+        desc: `臘梅初綻，府中帳房結清一季收支，家僕早已將成匹錦緞、端溪筆墨與賀歲紅封擺滿正廳長案。族中子嗣、門客與正側室齊聚花廳，等候家主主持歲末頒賞大禮！`,
+        choices: [
+          { title: "【擲銀 90 兩遍賞滿府子嗣、門客與正側室】恩威並施厚賞功臣，全族上下同心", meta: "耗銀 90 · 100% 全體子嗣親情 +10、正側室與門客好感 +10、後宅和睦 +14、聲望 +50", prob: 100, costSilver: 90, action: "evt_hol_fr_generous" },
+          { title: "【依文武課業實績獎掖族中英才】以書畫兵法勉勵上進，激發子弟向學之心", meta: "100% 免費 · 全體在世子嗣文武各 +2、門客好感 +8、聲望 +40、政績 +20", prob: 100, action: "evt_hol_fr_merit" },
+          { title: "【手書勉語贈予眾人並宣導勤儉家風】以清廉克己垂範後輩，盈餘歸入公庫", meta: "100% 免費 · 節省公銀 +50 兩、清譽 +8、定力 +6、和睦 +6", prob: 100, action: "evt_hol_fr_frugal" }
+        ]
       }
     ];
 

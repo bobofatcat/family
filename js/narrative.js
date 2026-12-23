@@ -4526,6 +4526,174 @@ const NarrativeEngine = (() => {
     return chosen;
   }
 
+  // 12 realistic chaotic-era workplace random events tied to the 8 zero-silver gigs
+  function generateWorkEvent(state, gigId) {
+    const p = state.player;
+    const pref = state.prefectures.find(pr => pr.id === state.currentPrefId) || state.prefectures[1];
+    const prefName = pref ? pref.name : "郡城";
+    const era = (typeof GameEngine !== "undefined" && GameEngine.getDynastyEra) ? GameEngine.getDynastyEra(state) : { name: "亂世" };
+    const scholarPool = (state.npcs || []).filter(n => n.alive && n.clanId !== "clan_bandit" && !n.marriedToChildId && !n.isPriorGenElder && n.relation !== "先代長輩" && (n.occId === "occ_noble" || n.occId === "occ_official"));
+    const patronNpc = scholarPool.length ? pick(scholarPool) : null;
+    const patronName = patronNpc ? patronNpc.name : "雅士公子";
+    const litArtProb = Math.min(92, Math.max(25, Math.round(36 + (p.stats.lit + p.stats.art) * 0.36)));
+    const schProb = Math.min(92, Math.max(28, Math.round(38 + p.stats.sch * 0.55)));
+    const marSchProb = Math.min(92, Math.max(25, Math.round(34 + (p.stats.mar + p.stats.sch) * 0.36)));
+    const comChaProb = Math.min(92, Math.max(25, Math.round(34 + (p.stats.com + p.stats.cha) * 0.36)));
+    const schComProb = Math.min(92, Math.max(25, Math.round(36 + (p.stats.sch + p.stats.com) * 0.36)));
+    const schChaProb = Math.min(92, Math.max(25, Math.round(36 + (p.stats.sch + p.stats.cha) * 0.36)));
+    const litProb = Math.min(92, Math.max(28, Math.round(38 + p.stats.lit * 0.55)));
+    const artChaProb = Math.min(92, Math.max(25, Math.round(35 + (p.stats.art + p.stats.cha) * 0.36)));
+    const comProb = Math.min(92, Math.max(28, Math.round(36 + p.stats.com * 0.58)));
+
+    const workEvents = [
+      {
+        id: "evt_work_scribe_ink", category: "work", gigId: "gig_scribe", tone: "tradeoff",
+        title: "翰墨書肆 · 墨漬誤卷風波",
+        cg: CG_BANNERS.study,
+        desc: `你在${prefName}翰墨書肆伏案謄抄前朝孤本，臨近收尾時一名跑進門買字帖的頑童誤撞案角，硯台傾覆，一大片濃墨正巧潑在末頁紙邊！掌櫃聞聲皺眉走來，這卷書乃是城中士紳預訂之物。`,
+        choices: [
+          { title: "【自掏碎銀買宣紙重抄賠禮】寧可貼補紙墨錢，也要保住清流字攤信譽", meta: "100% · 花費 5 兩 · 清譽 +4、文才 +1、聲望 +10", costSilver: 5, prob: 100, action: "evt_work_sc_repay" },
+          { title: "【就墨跡補繪寒梅一枝化瑕為瑜】以書畫筆意巧改墨漬成卷尾清供", meta: `${litArtProb}%（文藝檢定）· 成則獲貴客另賞 +10 兩與藝才 +2；敗則掌櫃扣銀 -4 兩`, prob: litArtProb, action: "evt_work_sc_paint" },
+          { title: "【據理分說請掌櫃共擔紙費】指出童子闖肆非己之過，不肯獨吞虧空", meta: `${schProb}%（計謀檢定）· 成則免賠並獲補貼 +3 兩；敗則掌櫃不悅扣工錢 -3 兩`, prob: schProb, action: "evt_work_sc_argue" }
+        ]
+      },
+      {
+        id: "evt_work_scribe_patron", category: "work", gigId: "gig_scribe", tone: "blessing",
+        title: "翰墨書肆 · 寒門雅客賞字",
+        cg: CG_BANNERS.teahouse_salon,
+        desc: `抄經歇腕之際，路過書肆的「${patronName}」停步案前，見你一筆楷書清勁挺拔、抬眸時異瞳流光更添風華，不禁擊節讚嘆，當場取出素面摺扇欲請你題詩留墨並出銀致謝。`,
+        choices: [
+          { title: `【揮毫題扇與「${patronName}」結交】借翰墨因緣結識城中雅士`, meta: `100% · 潤筆賞銀 +8 兩、文才 +1、聲望 +12、結識${patronName}(好感 +14)`, prob: 100, action: "evt_work_sp_gift", targetNpcId: patronNpc ? patronNpc.id : null },
+          { title: "【婉謝逾格厚賞 · 僅收書肆常例】不卑不亢守住寒門士子風骨", meta: `100% · 實收常例 +4 兩、清譽 +5、定力 +3、${patronName}好感 +10`, prob: 100, action: "evt_work_sp_humble", targetNpcId: patronNpc ? patronNpc.id : null },
+          { title: "【藉題字閒談探聽城中秘聞】順口問起近日藩鎮動向與舊案傳言", meta: "100% · 潤筆 +3 兩、計謀 +1，血仇未雪再獲線索 +1（或聲望 +12）", prob: 100, action: "evt_work_sp_ask" }
+        ]
+      },
+      {
+        id: "evt_work_dock_bully", category: "work", gigId: "gig_dock", tone: "crisis",
+        title: "漕運碼頭 · 腳行把頭剋扣工錢",
+        cg: CG_BANNERS.canal_caravan,
+        desc: `${era.name}流民漸多，漕運碼頭的腳行把頭見你面生單薄，竟在過秤結帳時暗移秤砣，硬稱你少扛了四袋稻米，企圖剋扣近半腳錢與粗糧，身旁幾名壯漢更斜眼瞪視。`,
+        choices: [
+          { title: "【亂世孤身暫忍一時】少領殘薪免起血光，把屈辱記在心底", meta: "100% · 遭剋扣 -4 兩、心情 -8，但免受傷且定力 +4", prob: 100, action: "evt_work_db_endure" },
+          { title: "【當眾掰正鐵秤據理力爭】冷聲揭穿秤星貓膩，亮出世家筋骨震懾把頭", meta: `${marSchProb}%（武計檢定）· 成則追回銀 +8 兩與粗糧 +2 擔、聲望 +16；敗則推搡受傷`, prob: marSchProb, action: "evt_work_db_stand" },
+          { title: "【暗中招呼同工苦力齊聲停卸】聯合十餘名腳夫逼糧行東家出面主持公道", meta: `${comChaProb}%（商魅檢定）· 成則補發 +6 兩、清譽 +4、商才 +1；敗則遭把頭擠兌失銀 -2 兩`, prob: comChaProb, action: "evt_work_db_rally" }
+        ]
+      },
+      {
+        id: "evt_work_dock_rain", category: "work", gigId: "gig_dock", tone: "tradeoff",
+        title: "漕運碼頭 · 驟雨搶搬官糧",
+        cg: CG_BANNERS.canal_caravan,
+        desc: `午後天色驟暗、傾盆急雨砸向${prefName}漕運棧橋，岸邊百餘袋待入倉的糧包眼看要被雨水泡壞！糧行掌櫃焦頭爛額，在雨幕中大喊凡肯加把勁搶扛者皆有額外散銀與濕米相酬。`,
+        choices: [
+          { title: "【冒雨咬牙多扛三趟搶救糧袋】拚著濕寒風邪換點血汗加賞", meta: "100% · 體力 -8、健康 -4 · 額外得賞銀 +9 兩、粗糧 +3 擔、武藝 +1", prob: 100, action: "evt_work_dr_rush" },
+          { title: "【急智組織油布竹篙搭起避雨棚】先護糧垛再分批移倉，省力免損貨", meta: `${schComProb}%（計商檢定）· 成則無傷獲賞 +7 兩、粗糧 +2 擔、計謀 +1；敗則滑倒微傷`, prob: schComProb, action: "evt_work_dr_tarp" },
+          { title: "【護完分內糧袋便避雨歇息】留得青山在不拚寒病，平穩保身", meta: "100% · 健康 +3、體力 +4（無額外賞錢）", prob: 100, action: "evt_work_dr_rest" }
+        ]
+      },
+      {
+        id: "evt_work_tavern_drunk", category: "work", gigId: "gig_tavern", tone: "crisis",
+        title: "清風茶肆 · 醉客調戲異瞳跑堂",
+        cg: CG_BANNERS.teahouse_salon,
+        desc: `你端著溫茶穿行堂間，鄰桌幾名豪門惡奴喝得滿臉通紅，忽然瞥見你生得藍金異瞳、眉目傾城，竟伸手攔路輕佻拉扯你的袖角，哄笑著要你坐下斟酒作陪！`,
+        choices: [
+          { title: "【冷臉巧身閃避 · 借滾茶逼退】手腕一傾令滾水濺落對方衣擺，寸步不讓", meta: `${schChaProb}%（計魅檢定）· 成則保住體面獲茶客打賞 +7 兩、定力 +4；敗則打翻茶具賠 -5 兩`, prob: schChaProb, action: "evt_work_td_dodge" },
+          { title: "【強壓慍色抽身周旋 · 暗記家徽】冷靜記下其主家紋飾與酒後狂言", meta: "100% · 艷名 +2、心情 -4 · 計謀 +1，血仇未雪線索 +1（或聲望 +12）", prob: 100, action: "evt_work_td_probe" },
+          { title: "【摔壺正色請四座清流茶客評理】寧賠茶器錢也絕不容惡奴玷污清白", meta: "100% · 賠器費 4 兩 · 清譽 +4、定力 +4、護住元陽體面", costSilver: 4, prob: 100, action: "evt_work_td_scold" }
+        ]
+      },
+      {
+        id: "evt_work_tavern_rumor", category: "work", gigId: "gig_tavern", tone: "tradeoff",
+        title: "清風茶肆 · 隔牆耳聽亂世密語",
+        cg: CG_BANNERS.teahouse_salon,
+        desc: `你提銅壺入雅間添炭時，忽聞屏風後兩名外鄉商賈壓低聲音密談，言語間提及下月某郡米鹽行市異動，更夾雜疑似黑風寨銷贓轉手的暗語。`,
+        choices: [
+          { title: "【佯作撥炭多留半盞茶細聽全貌】冒著怠工受責的風險記全底細", meta: `${schProb}%（計謀檢定）· 成則血仇線索 +1（或商才 +2）並得小利 +5 兩；敗則掌櫃扣銀 -3 兩`, prob: schProb, action: "evt_work_tr_listen" },
+          { title: "【點到即止記下商路風聲便退】不惹是非，暗中積累行市見識", meta: "100% · 商才 +1、順手多收茶資 +4 兩（零風險）", prob: 100, action: "evt_work_tr_note" },
+          { title: "【把行市風聲轉告茶博士換茶錢】與市井消息靈通之輩互通有無", meta: "100% · 實收茶資賞銀 +6 兩、藝才 +1", prob: 100, action: "evt_work_tr_share" }
+        ]
+      },
+      {
+        id: "evt_work_apothecary_herb", category: "work", gigId: "gig_apothecary", tone: "crisis",
+        title: "濟世藥堂 · 錯抓虎狼之藥驚魂",
+        cg: CG_BANNERS.market,
+        desc: `藥堂午後門庭若市，你替郎中校對藥包時眼尖一瞥，竟發現身旁忙昏頭的學徒把性烈有毒的生川烏當作熟地黃抓進了一帖安胎補劑裡，病家夥計馬上就要拎走！`,
+        choices: [
+          { title: "【當堂喝止並依方重配救人】人命關天絕不姑息，立保病家父子平安", meta: "100% · 郎中重謝 +9 兩、獲贈傷寒金瘡藥 1 份、清譽 +5、文才 +1", prob: 100, action: "evt_work_ah_stop" },
+          { title: "【悄然調換藥材替同工遮掩】事後私下嚴叮對方勿再疏忽，留人一條生路", meta: "100% · 實得微賞 +4 兩、清譽 +3、健康 +3、和睦 +3", prob: 100, action: "evt_work_ah_quiet" },
+          { title: "【救場後順勢請益君臣佐使藥理】借機向坐堂老郎中求教本草奧義", meta: `${litProb}%（文才檢定）· 成則健康 +6、文才 +2、獲贈紫蘇安胎飲 1 份；敗則耗體力 -5`, prob: litProb, action: "evt_work_ah_study" }
+        ]
+      },
+      {
+        id: "evt_work_pawn_fake", category: "work", gigId: "gig_pawn_clerk", tone: "tradeoff",
+        title: "長街當鋪 · 殘玉典當爭執",
+        cg: CG_BANNERS.market,
+        desc: `一名衣衫單薄的寒門書生捧著半塊溫潤青玉前來典當，只為替家中臥病老父湊抓藥錢。你細手摩挲玉底，卻一眼識破玉身乃舊玉拼黏補胎，實價遠不如對方所盼。`,
+        choices: [
+          { title: "【依當鋪行規照實拆穿並壓價】替東家守住銀櫃不吃虧", meta: "100% · 掌櫃喜給分紅 +10 兩、商才 +2，唯見書生落淚略折清譽 -2", prob: 100, action: "evt_work_pf_strict" },
+          { title: "【暗指書生另沽舊卷並自墊碎銀濟急】亂世同是落難人，能拉一把是一把", meta: "100% · 花費 4 兩 · 清譽 +6、聲望 +15、心情 +8、幸運 +1", costSilver: 4, prob: 100, action: "evt_work_pf_help" },
+          { title: "【細辨殘玉雲紋套問舊門閥來歷】這枚玉紋竟似前朝失落望族信物", meta: `${schComProb}%（商計檢定）· 成則商才 +2、計謀 +1，並得血仇線索或藏寶圖殘片；敗則商才 +1`, prob: schComProb, action: "evt_work_pf_trace" }
+        ]
+      },
+      {
+        id: "evt_work_escort_toll", category: "work", gigId: "gig_escort", tone: "tradeoff",
+        title: "龍門鏢局 · 關卡兵丁勒索過路錢",
+        cg: CG_BANNERS.war,
+        desc: `押運貨車行至${prefName}郊外荒野關卡，幾名衣甲不整的藩鎮散兵斜橫長槍攔路，皮笑肉不笑地獅子大開口索要「驗關茶水錢」，鏢隊眾人手按刀柄一時劍拔弩張。`,
+        choices: [
+          { title: "【按江湖規矩遞上碎銀息事寧人】破財消災保鏢貨準時安抵", meta: "100% · 花費 6 兩 · 鏢頭感念周全另補 3 兩、計謀 +1、免受傷", costSilver: 6, prob: 100, action: "evt_work_et_bribe" },
+          { title: "【亮出寒刃並報郡衙公幹名目喝退】以氣勢與兵法口令震懾散兵", meta: `${marSchProb}%（武計檢定）· 成則省銀獲鏢頭加賞 +12 兩、武藝 +2、聲望 +14；敗則起衝突受傷 -8`, prob: marSchProb, action: "evt_work_et_bluff" },
+          { title: "【獻策趁夜改走荒嶺羊腸道繞關】避開勒索關卡但崎嶇山路極耗氣力", meta: "100% · 體力 -8 · 獲險路押鏢津貼 +8 兩、武藝 +1", prob: 100, action: "evt_work_et_detour" }
+        ]
+      },
+      {
+        id: "evt_work_music_patron", category: "work", gigId: "gig_music_hall", tone: "tradeoff",
+        title: "松竹風月閣 · 貴客擲金求揭面紗",
+        cg: CG_BANNERS.garden_banquet,
+        desc: `一曲清商琴音方歇，二樓雕花雅座裡一名氣派不凡的權貴「${patronName}」竟擲下一錠雪花銀在紅毯上，含笑點名要你摘下輕紗近前奉茶一盞，滿堂賓客霎時鴉雀無聲。`,
+        choices: [
+          { title: "【隔簾斂袖婉拒 · 守身立規】明言只售清音不侍杯酒，寸步不失體面", meta: "100% · 保住元陽清白 · 清譽 +4、定力 +5、獲清賞 +6 兩", prob: 100, action: "evt_work_mp_refuse" },
+          { title: "【即席改彈古風清調暗寓風骨】以才藝與氣節折服雅座賓客", meta: `${artChaProb}%（藝魅檢定）· 成則賞銀 +14 兩、藝才 +2、結識${patronName}；敗則僅得薄酬 +2 兩`, prob: artChaProb, action: "evt_work_mp_song", targetNpcId: patronNpc ? patronNpc.id : null },
+          { title: "【佯作失手撥斷絲弦順勢退場】借修弦之名靈巧脫身避開糾纏", meta: "100% · 補弦費 3 兩 · 平安脫身、定力 +3", costSilver: 3, prob: 100, action: "evt_work_mp_snap" }
+        ]
+      },
+      {
+        id: "evt_work_yamen_bribe", category: "work", gigId: "gig_yamen_clerk", tone: "tradeoff",
+        title: "郡守衙門 · 胥吏暗遞潤筆改卷",
+        cg: CG_BANNERS.official_county,
+        desc: `夜燈下謄抄本郡秋稅魚鱗冊時，一旁的老書吏四顧無人，悄然往你袖口塞進一小錠碎銀，壓低嗓音示意你把城東富戶名下的十畝水田漏寫成荒坡。`,
+        choices: [
+          { title: "【凜然退回私銀 · 秉筆直書】寧可受老吏穿小鞋，也絕不舞文弄墨", meta: "100% · 清譽 +6、政績 +10、文才 +1（遭老吏挑刺減工錢 -3 兩）", prob: 100, action: "evt_work_yb_refuse" },
+          { title: "【暗留塗改底冊密報佐貳上官】借此揭發衙中積弊博取上官賞識", meta: `${schProb}%（計謀檢定）· 成則賞銀 +12 兩、政績 +18、清譽 +8、聲望 +18；敗則反遭倒打一耙`, prob: schProb, action: "evt_work_yb_report" },
+          { title: "【假作墨污拖延推託 · 圓滑退銀】既不改帳也不與老吏撕破臉", meta: "100% · 計謀 +1、穩領本分茶水銀 +4 兩", prob: 100, action: "evt_work_yb_smooth" }
+        ]
+      },
+      {
+        id: "evt_work_livelihood_price", category: "work", gigId: "all", tone: "crisis",
+        title: "市井百業 · 亂世米貴工荒風波",
+        cg: CG_BANNERS.tax_street,
+        desc: `${era.name}戰火波及商道，${prefName}近月市集米價節節攀升，各家工坊東家藉口生意難做，欲將夥計工錢折減三成，眾做工者面露難色、怨聲漸起。`,
+        choices: [
+          { title: "【挺身折衷提議「以糧抵銀」】請東家按實發粗糧抵補工錢，先解溫飽之急", meta: "100% · 領得口糧 +4 擔、清譽 +4、聲望 +10", prob: 100, action: "evt_work_lp_grain" },
+          { title: "【咬牙多熬半宿夜工換足額現銀】拿體力硬扛亂世生計", meta: "100% · 體力 -8、健康 -4、心情 -4 · 掙足現銀 +8 兩", prob: 100, action: "evt_work_lp_overtime" },
+          { title: "【與熟識攤販湊資倒騰柴米微利】趁市價未穩靈活賺取些許差價", meta: `${comProb}%（商才檢定）· 成則商才 +2、淨利 +11 兩；敗則遇差役驅攤失銀 -3 兩`, prob: comProb, action: "evt_work_lp_trade" }
+        ]
+      }
+    ];
+
+    const matching = workEvents.filter(e => e.gigId === gigId || e.gigId === "all");
+    const recent = Array.isArray(state.recentEvents) ? state.recentEvents : [];
+    const freshSpecific = matching.filter(e => e.gigId === gigId && !recent.includes(e.id));
+    const freshAny = matching.filter(e => !recent.includes(e.id));
+    const pool = freshSpecific.length ? freshSpecific : (freshAny.length ? freshAny : matching);
+    const chosen = pick(pool);
+
+    if (!Array.isArray(state.recentEvents)) state.recentEvents = [];
+    state.recentEvents.push(chosen.id);
+    if (state.recentEvents.length > 16) state.recentEvents.shift();
+
+    return chosen;
+  }
+
   return {
     pick,
     getVoice,
@@ -4537,6 +4705,7 @@ const NarrativeEngine = (() => {
     ANCESTOR_DREAMS,
     generateLetter,
     generateChildLetter,
-    generateRandomEvent
+    generateRandomEvent,
+    generateWorkEvent
   };
 })();

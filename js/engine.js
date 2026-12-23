@@ -182,6 +182,7 @@ const GameEngine = (() => {
     if (s.dynastyIndex === undefined) s.dynastyIndex = 0;
     if (!Array.isArray(s.recentEvents)) s.recentEvents = [];
     if (s.workCountTotal === undefined) s.workCountTotal = 0;
+    if (s.workEventsTriggered === undefined) s.workEventsTriggered = 0;
     if (s.banquetDoneThisMonth === undefined) s.banquetDoneThisMonth = false;
     if (s.debateDoneThisMonth === undefined) s.debateDoneThisMonth = false;
     if (s.examDoneMonth === undefined) s.examDoneMonth = 0;
@@ -279,6 +280,9 @@ const GameEngine = (() => {
         if (c.zhuazhouItem === undefined) c.zhuazhouItem = null;
         if (c.educatedThisMonth === undefined) c.educatedThisMonth = false;
         if (c.examDoneYear === undefined) c.examDoneYear = 0;
+        if (c.lastExamPassAbsMonth === undefined) c.lastExamPassAbsMonth = 0;
+        if (c.examAttemptYear === undefined) c.examAttemptYear = 0;
+        if (c.examAttemptRank === undefined) c.examAttemptRank = -1;
         if (c.divinedThisYear === undefined) c.divinedThisYear = false;
         if (c.spouseName === undefined) c.spouseName = null;
         if (c.spouseWidowed === undefined) c.spouseWidowed = false;
@@ -289,6 +293,9 @@ const GameEngine = (() => {
         if (c.martialExamRank === undefined) c.martialExamRank = 0;
         if (c.martialExamTitle === undefined) c.martialExamTitle = "";
         if (c.martialExamDoneYear === undefined) c.martialExamDoneYear = 0;
+        if (c.lastMartialExamPassAbsMonth === undefined) c.lastMartialExamPassAbsMonth = 0;
+        if (c.martialExamAttemptYear === undefined) c.martialExamAttemptYear = 0;
+        if (c.martialExamAttemptRank === undefined) c.martialExamAttemptRank = -1;
         if (c.campaignDoneYear === undefined) c.campaignDoneYear = 0;
         if (c.campaignMerits === undefined) c.campaignMerits = 0;
         if (c.disciplinedYear === undefined) c.disciplinedYear = 0;
@@ -301,6 +308,12 @@ const GameEngine = (() => {
     if (s.heirChangedYear === undefined) s.heirChangedYear = 0;
     if (s.player && s.player.martialExamRank === undefined) s.player.martialExamRank = 0;
     if (s.player && s.player.martialExamTitle === undefined) s.player.martialExamTitle = "";
+    if (s.player && s.player.lastExamPassAbsMonth === undefined) s.player.lastExamPassAbsMonth = 0;
+    if (s.player && s.player.examAttemptYear === undefined) s.player.examAttemptYear = 0;
+    if (s.player && s.player.examAttemptRank === undefined) s.player.examAttemptRank = -1;
+    if (s.player && s.player.lastMartialExamPassAbsMonth === undefined) s.player.lastMartialExamPassAbsMonth = 0;
+    if (s.player && s.player.martialExamAttemptYear === undefined) s.player.martialExamAttemptYear = 0;
+    if (s.player && s.player.martialExamAttemptRank === undefined) s.player.martialExamAttemptRank = -1;
     if (s.martialExamDoneMonth === undefined) s.martialExamDoneMonth = 0;
     if (s.rebelOpMonth === undefined) s.rebelOpMonth = 0;
     if (s.rebelOpsDone === undefined) s.rebelOpsDone = 0;
@@ -713,6 +726,88 @@ const GameEngine = (() => {
       cg: CG_BANNERS.study,
       nextHint: "考中舉人或立軍功 100 授官「縣尉」後即可開啟「縣衙明鏡公堂」！",
       debateBonus: 0, repBonus: 0
+    };
+  }
+
+  // Authentic lunar imperial examination calendar & inter-exam spacing checker (both civil & martial exams, player & children)
+  function getExamScheduleStatus(subject, kind = "civil", stOverride = null) {
+    const s = stOverride || state;
+    if (!s || !subject) return { canTake: false, maxReached: true, reason: "無效對象", statusText: "無效" };
+    const isMartial = kind === "martial";
+    const ranks = isMartial ? MARTIAL_EXAM_RANKS : EXAM_RANKS;
+    const curRank = isMartial ? (subject.martialExamRank || 0) : (subject.examRank || 0);
+    if (curRank >= 4) {
+      return { canTake: false, maxReached: true, curRank, nextExam: null, reason: "已登甲第", statusText: isMartial ? "已高中武進士" : "已高中進士", monthsUntil: 0 };
+    }
+    const nextExam = ranks[curRank + 1];
+    const curYear = s.date.year;
+    const curMonth = s.date.month;
+    const curAbs = curYear * 12 + curMonth;
+    const lastPassAbs = isMartial ? (subject.lastMartialExamPassAbsMonth || 0) : (subject.lastExamPassAbsMonth || 0);
+    const attemptYear = isMartial ? (subject.martialExamAttemptYear || 0) : (subject.examAttemptYear || 0);
+    const attemptRank = isMartial ? (subject.martialExamAttemptRank ?? -1) : (subject.examAttemptRank ?? -1);
+    const minGap = nextExam.minGapMonths || 0;
+    const examMonths = nextExam.examMonths || [];
+
+    const inSeason = examMonths.includes(curMonth);
+    const triedThisCycle = attemptYear === curYear && attemptRank === curRank;
+    const gapRemaining = lastPassAbs > 0 ? Math.max(0, minGap - (curAbs - lastPassAbs)) : 0;
+
+    let nextOpenOffset = 0;
+    let nextOpenYear = curYear;
+    let nextOpenMonth = curMonth;
+    for (let offset = 0; offset <= 24; offset++) {
+      const testMonth = ((curMonth - 1 + offset) % 12) + 1;
+      const testYear = curYear + Math.floor((curMonth - 1 + offset) / 12);
+      const testAbs = curAbs + offset;
+      const okMonth = examMonths.includes(testMonth);
+      const okAttempt = !(attemptYear === testYear && attemptRank === curRank);
+      const okGap = lastPassAbs === 0 || (testAbs - lastPassAbs) >= minGap;
+      if (okMonth && okAttempt && okGap) {
+        nextOpenOffset = offset;
+        nextOpenYear = testYear;
+        nextOpenMonth = testMonth;
+        break;
+      }
+    }
+
+    if (nextOpenOffset === 0) {
+      return {
+        canTake: true,
+        maxReached: false,
+        curRank,
+        nextExam,
+        inSeason: true,
+        monthsUntil: 0,
+        nextOpenYear: curYear,
+        nextOpenMonth: curMonth,
+        reason: "正值考期",
+        statusText: `本月正值「${nextExam.seasonTag}」開考！`
+      };
+    }
+
+    let reason = "未屆考期";
+    let statusText = `下場開考：第 ${nextOpenYear} 年 ${nextOpenMonth} 月（尚須 ${nextOpenOffset} 個月）`;
+    if (inSeason && triedThisCycle) {
+      reason = "本屆已試";
+      statusText = `本屆「${nextExam.seasonTag}」已赴試，請待第 ${nextOpenYear} 年 ${nextOpenMonth} 月（尚須 ${nextOpenOffset} 個月）`;
+    } else if (inSeason && gapRemaining > 0) {
+      reason = "備試間隔未足";
+      statusText = `距前場登第須滿 ${minGap} 個月（尚差 ${gapRemaining} 月），次場：第 ${nextOpenYear} 年 ${nextOpenMonth} 月`;
+    }
+    return {
+      canTake: false,
+      maxReached: false,
+      curRank,
+      nextExam,
+      inSeason,
+      triedThisCycle,
+      gapRemaining,
+      monthsUntil: nextOpenOffset,
+      nextOpenYear,
+      nextOpenMonth,
+      reason,
+      statusText
     };
   }
 
@@ -1199,8 +1294,14 @@ const GameEngine = (() => {
       traits: allTraits,
       examRank: 0,
       examTitle: "",
+      lastExamPassAbsMonth: 0,
+      examAttemptYear: 0,
+      examAttemptRank: -1,
       martialExamRank: 0,
       martialExamTitle: "",
+      lastMartialExamPassAbsMonth: 0,
+      martialExamAttemptYear: 0,
+      martialExamAttemptRank: -1,
       officialRank: 0,
       officialMerit: 0,
       nobilityRank: 0,
@@ -2477,15 +2578,33 @@ const GameEngine = (() => {
 
     if (act.type === "work_casual") {
       const wageMult = getWorkWageMultiplier();
-      act.progress += 12 + (p.stats.com + p.stats.lit) * 0.04;
+      act.progress += 6 + (p.stats.com + p.stats.lit) * 0.02;
       if (act.progress >= 100) {
         act.progress = 0;
-        const earned = Math.round((randInt(28, 52) + Math.max(p.stats.lit, p.stats.mar, p.stats.com, p.stats.art) * 0.35) * wageMult);
-        const grainGain = randInt(2, 5);
+        const bestStat = Math.max(p.stats.lit, p.stats.mar, p.stats.com, p.stats.art);
+        let earned = Math.max(4, Math.round((randInt(7, 13) + bestStat * 0.08) * wageMult));
+        let grainGain = randInt(1, 2);
+        let incidentNote = "";
+        const incRoll = Math.random();
+        if (incRoll < 0.10) {
+          const tip = randInt(2, 5);
+          earned += tip;
+          p.mood = clamp(p.mood + 3, 0, 100);
+          incidentNote = `（遇寬厚商客多賞茶錢 +${tip} 兩，心情 +3）`;
+        } else if (incRoll < 0.20) {
+          const cut = Math.min(earned - 3, randInt(2, 4));
+          earned = Math.max(3, earned - cut);
+          p.mood = clamp(p.mood - 3, 0, 100);
+          incidentNote = `（遇苛刻工頭藉故剋扣 -${cut} 兩，亂世討生活不易）`;
+        } else if (incRoll < 0.28) {
+          grainGain += 1;
+          p.health = clamp(p.health - 2, 8, 100);
+          incidentNote = "（冒雨幫糧行趕貨略受風寒，健康 -2，多領粗糧 +1 擔）";
+        }
         state.resources.silver += earned;
         state.resources.grain += grainGain;
         state.workCountTotal = (state.workCountTotal || 0) + 1;
-        addLog("player", `【市井零工】奔走長街代書搬貨打零工，領回血汗銀 ${earned} 兩與粗糧 ${grainGain} 擔。`);
+        addLog("player", `【市井零工】奔走長街代書搬貨打零工，掙回薄薪 ${earned} 兩與粗糧 ${grainGain} 擔${incidentNote}。`);
       }
     } else if (act.type === "socialize") {
       const bonus = 1 + (hasTrait(p, "察言觀色") ? 0.25 : 0) + (hasTrait(p, "丹青妙筆") ? 0.15 : 0) + (hasTrait(p, "玉樹臨風") ? 0.18 : 0) + ((p.gauges.allure || 0) >= 60 ? 0.15 : 0) + (p.stats.cha * 0.004);
@@ -2495,16 +2614,16 @@ const GameEngine = (() => {
         meetNewStranger();
       }
     } else if (act.type === "repair") {
-      act.progress += 9 + (p.stats.com * 0.08);
+      act.progress += 7 + (p.stats.com * 0.05);
       if (act.progress >= 100) {
         act.progress = 0;
-        const silverFound = randInt(55, 130);
+        const silverFound = (b.main_hall || 0) >= 2 ? randInt(8, 18) : randInt(14, 28);
         state.resources.silver += silverFound;
-        state.resources.reputation += 12;
+        state.resources.reputation += 8;
         if (!state.revenge.resolved && Math.random() < 0.35) {
           gainRevengeClue(1, "清理祖宅瓦礫時翻出先人藏下的染血帳頁");
         } else {
-          addLog("player", `【修繕廢墟】清理殘破祖宅，拾得先祖遺留碎銀 ${silverFound} 兩並修補了部分廊柱（聲望 +12）。`);
+          addLog("player", `【修繕廢墟】清理殘破祖宅，拾得零星舊物變賣碎銀 ${silverFound} 兩並修補廊柱（聲望 +8）。`);
         }
       }
     } else if (act.type === "study") {
@@ -2528,13 +2647,14 @@ const GameEngine = (() => {
       }
     } else if (act.type === "commerce") {
       const bonus = 1 + (b.wealth_temple * 0.12) + (doc === "doc_commerce" ? 0.18 : 0) + (hasTrait(p, "商聖轉世") ? 0.25 : 0) + (hasTrait(p, "算無遺策") ? 0.22 : 0);
-      act.progress += 8 * bonus;
+      act.progress += 7 * bonus;
       if (act.progress >= 100) {
         act.progress = 0;
-        const earn = Math.round((65 + p.stats.com * 1.4) * bonus);
+        const shopScale = Math.min(48, (state.shops || []).length * 6);
+        const earn = Math.round((16 + p.stats.com * 0.35 + shopScale) * bonus);
         p.stats.com = clamp(p.stats.com + 2, 1, 100);
         state.resources.silver += earn;
-        addLog("player", `【市井貨殖】走訪牙行商賈學得生財門道，商才 +2、賺得銀兩 ${earn} 兩。`);
+        addLog("player", `【市井貨殖】走訪牙行商賈學得生財門道，商才 +2、抽得居間微利 ${earn} 兩。`);
       }
     } else if (act.type === "arts") {
       const bonus = 1 + (b.stage_hall * 0.1) + (hasAntique("ant_qin") ? 0.12 : 0) + (hasTrait(p, "琴仙轉世") ? 0.25 : 0) + (hasTrait(p, "絲竹雅音") ? 0.22 : 0);
@@ -4051,10 +4171,18 @@ const GameEngine = (() => {
       }
     }
 
-    if (state.date.month === 3 && p.examRank === 0) {
-      emit("toast", { kind: "gold", title: "春季童試開考", body: "本郡童試現已開啟，可前往「科舉仕途」應試考取秀才！" });
-    } else if (state.date.month === 8 && state.date.year % 3 === 0 && p.examRank === 1) {
-      emit("toast", { kind: "gold", title: "三年鄉試開榜", body: "秋闈鄉試已開，秀才可赴試爭奪舉人解元！" });
+    const civilSched = getExamScheduleStatus(p, "civil", state);
+    const martialSched = getExamScheduleStatus(p, "martial", state);
+    const openNotices = [];
+    if (civilSched.canTake && civilSched.nextExam) openNotices.push(`文科「${civilSched.nextExam.seasonTag} · 考${civilSched.nextExam.title}」`);
+    if (martialSched.canTake && martialSched.nextExam) openNotices.push(`武科「${martialSched.nextExam.seasonTag} · 考${martialSched.nextExam.title}」`);
+    if (openNotices.length) {
+      emit("toast", { kind: "gold", title: `${state.date.month}月科場正期開考！`, body: `本月開考：${openNotices.join("、")}，請速赴「科舉仕途」應試！` });
+    } else {
+      const readyKid = state.children.find(c => c.alive && !c.expelled && !c.splitOut && !c.inPalace && c.age >= 12 && (getExamScheduleStatus(c, "civil", state).canTake || (!c.pregnancy && getExamScheduleStatus(c, "martial", state).canTake)));
+      if (readyKid) {
+        emit("toast", { kind: "gold", title: `${state.date.month}月子嗣科場開考`, body: `「${readyKid.name}」等適齡子弟本月正值科舉正期，可於「宗族 → 子嗣」遣赴試場！` });
+      }
     }
 
     const r = Math.random();
@@ -5680,15 +5808,21 @@ const GameEngine = (() => {
     if (!state) return null;
     const p = state.player;
     if (p.examRank >= 4) { emit("toast", { kind: "gold", title: "已登進士甲第", body: "你早已金榜題名，可於官場專心升遷！" }); return null; }
-    const monthStamp = state.date.year * 100 + state.date.month;
-    if (state.examDoneMonth === monthStamp) { emit("toast", { kind: "gold", title: "本月已赴科場", body: "每月限赴考一次，請潛心溫書待下月開考！" }); return null; }
+    const sched = getExamScheduleStatus(p, "civil", state);
+    if (!sched.canTake) {
+      emit("toast", { kind: "gold", title: `文科${sched.reason}`, body: sched.statusText });
+      return null;
+    }
     const nextExam = EXAM_RANKS[p.examRank + 1];
     const fee = 40 + p.examRank * 55;
     if (state.resources.silver < fee) { emit("toast", { kind: "crimson", title: "盤纏不足", body: `赴考「${nextExam.title}」需備筆墨盤纏 ${fee} 兩。` }); return null; }
     if (p.stamina < 25) { emit("toast", { kind: "crimson", title: "精力不足", body: "科場應試極耗心神，至少需 25 點體力。" }); return null; }
     state.resources.silver -= fee;
     p.stamina = clamp(p.stamina - 25, 0, 100);
+    const monthStamp = state.date.year * 100 + state.date.month;
     state.examDoneMonth = monthStamp;
+    p.examAttemptYear = state.date.year;
+    p.examAttemptRank = p.examRank;
 
     const trend = getWorldTrend();
     const era = getDynastyEra();
@@ -5709,8 +5843,9 @@ const GameEngine = (() => {
     const passed = Math.random() * 100 < chance;
 
     if (passed) {
-      const prevOffRank = p.officialRank || 0;
+      const prevUnlockedIds = new Set(PROTAGONIST_OFFICIAL_PORTRAITS.filter(op => isOfficialPortraitUnlocked(p, op)).map(op => op.id));
       p.examRank += 1;
+      p.lastExamPassAbsMonth = state.date.year * 12 + state.date.month;
       state.statsTracker.examsPassed += 1;
       let honor = nextExam.title;
       if (p.examRank === 2 && p.stats.lit + p.stats.luc > 145) honor = "解元（鄉試第一）";
@@ -5725,7 +5860,7 @@ const GameEngine = (() => {
       } else if (p.examRank === 2 && !p.retiredOfficial && p.officialRank < 1) {
         p.officialRank = 1;
       }
-      const newRobes = PROTAGONIST_OFFICIAL_PORTRAITS.filter(op => op.minRank > prevOffRank && op.minRank <= p.officialRank);
+      const newRobes = PROTAGONIST_OFFICIAL_PORTRAITS.filter(op => !prevUnlockedIds.has(op.id) && isOfficialPortraitUnlocked(p, op));
       const examRobeNote = newRobes.length ? `，並解鎖官服立繪「${newRobes.map(r => r.name).join("、")}」` : "";
       p.examTitle = honor;
       const repGain = 60 * p.examRank * (state.modeId === "shura" ? 1.4 : 1.0);
@@ -5746,7 +5881,9 @@ const GameEngine = (() => {
         if (state.npcs.filter(x => x.followed && x.alive).length < state.settings.followCap) cohort.followed = true;
         cohortNote = `，更與「${cohort.name}」結下${cohortTitle}之誼（好感 +18）`;
       }
-      addLog("player", `【金榜題名】赴考得中「${honor}」（勝算 ${chance}%）！捷報傳回祖宅，聲望 +${Math.round(repGain)}${cohortNote}${examRobeNote}！`, cohort ? [cohort.name] : []);
+      const nextSched = getExamScheduleStatus(p, "civil", state);
+      const nextHint = nextSched.nextExam ? `（下階「${nextSched.nextExam.title}」須待第 ${nextSched.nextOpenYear} 年 ${nextSched.nextOpenMonth} 月開考）` : "";
+      addLog("player", `【金榜題名】於「${nextExam.seasonTag}」赴考得中「${honor}」（勝算 ${chance}%）！捷報傳回祖宅，聲望 +${Math.round(repGain)}${cohortNote}${examRobeNote}${nextHint}！`, cohort ? [cohort.name] : []);
       if (p.examRank === 4) {
         recordClanMilestone("金榜", `${p.name}殿試高中${honor}`, `第 ${p.generation} 代家主金榜題名，捷報傳遍九州文壇。`);
       }
@@ -5757,8 +5894,9 @@ const GameEngine = (() => {
     } else {
       p.mood = clamp(p.mood - 12, 0, 100);
       p.stats.lit = clamp(p.stats.lit + 2, 1, 100);
-      addLog("player", `【名落孫山】本次赴考「${nextExam.title}」遺憾落榜（勝算 ${chance}%），文才 +2，再接再厲。`);
-      emit("toast", { kind: "crimson", title: "科舉落榜", body: `勝算 ${chance}% 未中，文才 +2，重整旗鼓待來年！` });
+      const retrySched = getExamScheduleStatus(p, "civil", state);
+      addLog("player", `【名落孫山】本次赴考「${nextExam.title}」遺憾落榜（勝算 ${chance}%），文才 +2，請靜候第 ${retrySched.nextOpenYear} 年 ${retrySched.nextOpenMonth} 月再戰科場。`);
+      emit("toast", { kind: "crimson", title: "科舉落榜", body: `勝算 ${chance}% 未中，文才 +2，待第 ${retrySched.nextOpenYear} 年 ${retrySched.nextOpenMonth} 月再考！` });
       emit("update", state);
       return { passed: false, honor: nextExam.title, chance };
     }
@@ -5776,17 +5914,18 @@ const GameEngine = (() => {
     if ((p.gauges.wanted || 0) >= 50) { emit("toast", { kind: "crimson", title: "朝廷忌憚 · 吏部暫緩升遷", body: `當前朝廷忌憚達 ${Math.round(p.gauges.wanted)}（須降至 50 以下方可晉升），請先託請朝官消忌、派暗探闢謠或維持清譽 ≥ 50 逐月化解！` }); return false; }
     const next = OFFICIAL_RANKS[p.officialRank + 1];
     if (p.officialMerit < next.meritReq) { emit("toast", { kind: "crimson", title: "政績不足", body: `晉升「${next.title}（${next.pin}）」需累計政績 ${next.meritReq}（當前 ${p.officialMerit}）。` }); return false; }
+    const prevUnlockedOff = new Set(PROTAGONIST_OFFICIAL_PORTRAITS.filter(op => isOfficialPortraitUnlocked(p, op)).map(op => op.id));
     p.officialRank += 1;
     state.resources.reputation += 90 + p.officialRank * 35;
     p.gauges.influence = clamp(p.gauges.influence + 10, 0, 100);
     syncPlayerGenealogyTitle(p);
-    const unlockedRobe = PROTAGONIST_OFFICIAL_PORTRAITS.find(op => op.minRank === p.officialRank);
-    const robeNote = unlockedRobe ? `（同時解鎖主角專屬異瞳官服立繪「${unlockedRobe.name}」，可於家主詳情一鍵換裝！）` : "";
+    const unlockedRobes = PROTAGONIST_OFFICIAL_PORTRAITS.filter(op => !prevUnlockedOff.has(op.id) && isOfficialPortraitUnlocked(p, op));
+    const robeNote = unlockedRobes.length ? `（同時解鎖主角專屬異瞳官服立繪「${unlockedRobes.map(r => r.name).join("、")}」，可於家主詳情一鍵換裝！）` : "";
     addLog("player", `【加官進爵】朝廷降旨擢升 ${p.name} 為「${next.pin} · ${next.title}」，基準月俸增至 ${next.salary} 兩！${robeNote}`);
     if (p.officialRank === 12) {
       recordClanMilestone("登相", `${p.name}位極人臣 · 拜${next.title}`, `第 ${p.generation} 代家主榮登${next.pin}大位，威震朝堂百官。`);
     }
-    emit("toast", { kind: "gold", title: `榮升 ${next.title}`, body: `${next.pin} · 月俸 ${next.salary} 兩${unlockedRobe ? ` · 解鎖「${unlockedRobe.name}」` : ""}` });
+    emit("toast", { kind: "gold", title: `榮升 ${next.title}`, body: `${next.pin} · 月俸 ${next.salary} 兩${unlockedRobes.length ? ` · 解鎖「${unlockedRobes.map(r => r.name).join("、")}」` : ""}` });
     checkAchievements();
     emit("update", state);
     return true;
@@ -5883,16 +6022,17 @@ const GameEngine = (() => {
     if (p.nobilityRank >= 6) return false;
     const next = NOBILITY_TITLES[p.nobilityRank + 1];
     if (p.militaryMerit < next.meritReq) { emit("toast", { kind: "crimson", title: "軍功未足", body: `請封「${next.title}」需軍功 ${next.meritReq}（當前 ${p.militaryMerit}）。` }); return false; }
+    const prevUnlockedNob = new Set(PROTAGONIST_OFFICIAL_PORTRAITS.filter(op => isOfficialPortraitUnlocked(p, op)).map(op => op.id));
     p.nobilityRank += 1;
     state.resources.reputation += 150 * p.nobilityRank;
     syncPlayerGenealogyTitle(p);
-    const princeRobe = PROTAGONIST_OFFICIAL_PORTRAITS.find(op => op.minNobility === p.nobilityRank);
-    const princeRobeNote = princeRobe ? `（同時解鎖主角專屬異瞳蟒袍立繪「${princeRobe.name}」，可於家主詳情一鍵換穿！）` : "";
+    const newNobRobes = PROTAGONIST_OFFICIAL_PORTRAITS.filter(op => !prevUnlockedNob.has(op.id) && isOfficialPortraitUnlocked(p, op));
+    const princeRobeNote = newNobRobes.length ? `（同時解鎖主角專屬異瞳威儀立繪「${newNobRobes.map(r => r.name).join("、")}」，可於家主詳情一鍵換穿！）` : "";
     addLog("player", `【裂土封爵】天子嘉獎平叛軍功，冊封 ${p.name} 為「${next.title}」，歲入封地租銀 ${next.fiefIncome} 兩/月、私兵編制增至 ${next.troopsCap} 人！${princeRobeNote}`);
     if (p.nobilityRank === 1 || p.nobilityRank === 6) {
       recordClanMilestone("封爵", `${p.name}裂土受封「${next.title}」`, `憑平叛軍功蒙天子冊封，封邑月入 ${next.fiefIncome} 兩、私兵編制 ${next.troopsCap} 人。`);
     }
-    emit("toast", { kind: "gold", title: `受封 ${next.title}`, body: `封地月入 ${next.fiefIncome} 兩 · 私兵上限 ${next.troopsCap}${princeRobe ? ` · 解鎖「${princeRobe.name}」` : ""}` });
+    emit("toast", { kind: "gold", title: `受封 ${next.title}`, body: `封地月入 ${next.fiefIncome} 兩 · 私兵上限 ${next.troopsCap}${newNobRobes.length ? ` · 解鎖「${newNobRobes.map(r => r.name).join("、")}」` : ""}` });
     checkAchievements();
     emit("update", state);
     return true;
@@ -6240,7 +6380,7 @@ const GameEngine = (() => {
 
   function designateHeir(childId) {
     if (!state) return;
-    const c = state.children.find(x => x.id === childId && x.alive);
+    const c = state.children.find(x => x.id === childId && x.alive && !x.expelled && !x.splitOut && !x.inPalace);
     if (!c) return;
     const prevHeir = state.children.find(x => x.id === state.heirId && x.alive);
     if (prevHeir && prevHeir.id === c.id) return;
@@ -6295,8 +6435,8 @@ const GameEngine = (() => {
       return false;
     }
     if (forceOnDeath) oldPlayer.pregnancy = null;
-    const c = state.children.find(x => x.id === childId && x.alive);
-    if (!c || c.age < 15) { emit("toast", { kind: "crimson", title: "尚未成年", body: "繼承人須年滿 15 歲方可接掌家主大印！" }); return false; }
+    const c = state.children.find(x => x.id === childId && x.alive && !x.expelled && !x.splitOut && !x.inPalace);
+    if (!c || c.age < 15) { emit("toast", { kind: "crimson", title: "無法傳位", body: "繼承人須為年滿 15 歲且在府承祧之子嗣（已分府、入宮或除名者不可繼位）！" }); return false; }
     const oldGene = state.genealogy.find(g => g.id === oldPlayer.id);
     syncPlayerGenealogyTitle(oldPlayer);
     if (!forceOnDeath) {
@@ -6344,7 +6484,9 @@ const GameEngine = (() => {
       health: 98, mood: 85, stamina: 100, stats: { ...c.stats },
       skills: [...(c.skills || [])], gifts: [...(c.gifts || [])], flaws: [...(c.flaws || [])], traits: [...(c.traits || [])],
       examRank: c.examRank || 0, examTitle: c.examTitle || "",
+      lastExamPassAbsMonth: c.lastExamPassAbsMonth || 0, examAttemptYear: c.examAttemptYear || 0, examAttemptRank: c.examAttemptRank ?? -1,
       martialExamRank: c.martialExamRank || 0, martialExamTitle: c.martialExamTitle || "",
+      lastMartialExamPassAbsMonth: c.lastMartialExamPassAbsMonth || 0, martialExamAttemptYear: c.martialExamAttemptYear || 0, martialExamAttemptRank: c.martialExamAttemptRank ?? -1,
       officialRank: Math.max(c.officialRank || 0, Math.floor(oldPlayer.officialRank * 0.3)), officialMerit: 0,
       nobilityRank: getImperialEdict().hereditaryFief ? oldPlayer.nobilityRank : Math.max(0, oldPlayer.nobilityRank - 1), militaryMerit: 0,
       gauges: { cleanRep: 40, influence: 25, allure: Math.round(c.stats.cha * 0.45), composure: 80, injury: 0, wanted: 0, lust: 10, harmony: 85 },
@@ -6922,8 +7064,14 @@ const GameEngine = (() => {
       traits: [...childBundle.skills, ...childBundle.gifts, ...childBundle.flaws],
       examRank: 0,
       examTitle: "",
+      lastExamPassAbsMonth: 0,
+      examAttemptYear: 0,
+      examAttemptRank: -1,
       martialExamRank: 0,
       martialExamTitle: "",
+      lastMartialExamPassAbsMonth: 0,
+      martialExamAttemptYear: 0,
+      martialExamAttemptRank: -1,
       officialRank: 0,
       examDoneYear: 0,
       schoolExp: 4,
@@ -7063,7 +7211,7 @@ const GameEngine = (() => {
   // Hold First-Birthday Zhuazhou ceremony for children age 1-5
   function holdZhuazhou(childId, itemId) {
     if (!state) return false;
-    const c = state.children.find(x => x.id === childId && x.alive);
+    const c = state.children.find(x => x.id === childId && x.alive && !x.expelled && !x.splitOut && !x.inPalace);
     const it = ZHUAZHOU_ITEMS.find(z => z.id === itemId);
     if (!c || !it) return false;
     if (c.zhuazhouDone) { emit("toast", { kind: "gold", title: "已行抓周", body: `${c.name} 已完成周歲抓周大禮。` }); return false; }
@@ -7087,7 +7235,7 @@ const GameEngine = (() => {
   // Directed Clan School tutoring for children age 5-17 (once per month per child)
   function educateChild(childId, trackId) {
     if (!state) return false;
-    const c = state.children.find(x => x.id === childId && x.alive);
+    const c = state.children.find(x => x.id === childId && x.alive && !x.expelled && !x.splitOut && !x.inPalace);
     const trk = CHILD_EDUCATE_TRACKS.find(t => t.id === trackId);
     if (!c || !trk) return false;
     if (c.age < 5 || c.age > 17) { emit("toast", { kind: "crimson", title: "年齡不符", body: "族學定向授課僅適用於 5 至 17 歲之小童與少年。" }); return false; }
@@ -7105,14 +7253,18 @@ const GameEngine = (() => {
     c.stats[trk.stat] = clamp((c.stats[trk.stat] || 20) + mainGain, 1, 100);
     c.stats[trk.secStat] = clamp((c.stats[trk.secStat] || 20) + secGain, 1, 100);
     c.schoolExp = (c.schoolExp || 0) + 1;
-    // Talented teenager can earn Xiucai scholar title before inheriting without overwriting martial or official titles
+    // Talented teenager can earn Xiucai scholar title during Spring Tongshi months (Feb-Mar) without breaking exam calendar
     let examNote = "";
-    if (c.age >= 12 && (c.examRank || 0) === 0 && c.stats.lit >= 65 && Math.random() < 0.35) {
+    if (c.age >= 12 && (c.examRank || 0) === 0 && c.stats.lit >= 65 && EXAM_RANKS[1].examMonths.includes(state.date.month) && Math.random() < 0.35) {
       c.examRank = 1;
       c.examTitle = "少年秀才";
+      c.lastExamPassAbsMonth = state.date.year * 12 + state.date.month;
+      c.examAttemptYear = state.date.year;
+      c.examAttemptRank = 0;
+      c.examDoneYear = state.date.year;
       state.resources.reputation += 50;
       syncGenealogyNode(c);
-      examNote = ` 更在郡試中脫穎而出高中「少年秀才」（聲望 +50）！`;
+      examNote = ` 適逢春季童試開考，更脫穎而出高中「少年秀才」（聲望 +50）！`;
     }
     addLog("player", `【族學課業】延師以「${trk.name}」悉心教導「${c.name}」，主修屬性 +${mainGain}、輔修 +${secGain}！${examNote}`);
     emit("toast", { kind: "jade", title: `${c.name} · ${trk.name}精進`, body: `主屬性 +${mainGain} · 輔屬性 +${secGain}${examNote}` });
@@ -7121,10 +7273,10 @@ const GameEngine = (() => {
     return true;
   }
 
-  // Send an eligible clan child (age >= 12) to sit the Imperial Examinations (once per year per child)
+  // Send an eligible clan child (age >= 12) to sit the Imperial Examinations following authentic lunar exam calendar
   function sendChildToExam(childId) {
     if (!state) return null;
-    const c = state.children.find(x => x.id === childId && x.alive);
+    const c = state.children.find(x => x.id === childId && x.alive && !x.expelled && !x.splitOut && !x.inPalace);
     if (!c) return null;
     if (c.age < 12) {
       emit("toast", { kind: "crimson", title: "年歲尚幼", body: "族中子嗣須年滿 12 歲方可報名赴科舉試場。" });
@@ -7135,8 +7287,9 @@ const GameEngine = (() => {
       emit("toast", { kind: "gold", title: "已登進士甲第", body: `${c.name} 已高中「${c.examTitle || "進士"}」，無須再赴科場！` });
       return null;
     }
-    if (c.examDoneYear === state.date.year) {
-      emit("toast", { kind: "gold", title: "本年已赴科場", body: `${c.name} 今年已應試完畢，請待來年再赴考場。` });
+    const sched = getExamScheduleStatus(c, "civil", state);
+    if (!sched.canTake) {
+      emit("toast", { kind: "gold", title: `${c.name} · 文科${sched.reason}`, body: sched.statusText });
       return null;
     }
     const nextExam = EXAM_RANKS[curRank + 1];
@@ -7153,6 +7306,8 @@ const GameEngine = (() => {
     state.resources.silver -= fee;
     p.stamina = clamp(p.stamina - 10, 0, 100);
     c.examDoneYear = state.date.year;
+    c.examAttemptYear = state.date.year;
+    c.examAttemptRank = curRank;
 
     const trend = getWorldTrend();
     const era = getDynastyEra();
@@ -7175,6 +7330,7 @@ const GameEngine = (() => {
 
     if (passed) {
       c.examRank = curRank + 1;
+      c.lastExamPassAbsMonth = state.date.year * 12 + state.date.month;
       let honor = nextExam.title;
       if (c.examRank === 1 && c.age <= 15) honor = "少年秀才";
       else if (c.examRank === 2 && (c.stats.lit + c.stats.luc) > 142) honor = "解元（鄉試第一）";
@@ -7213,10 +7369,10 @@ const GameEngine = (() => {
     }
   }
 
-  // Send an eligible clan child (age >= 12) to sit the Martial Imperial Exam (Wu Ke, once per year per child)
+  // Send an eligible clan child (age >= 12) to sit the Martial Imperial Exam (Wu Ke) following authentic lunar exam calendar
   function sendChildToMartialExam(childId) {
     if (!state) return null;
-    const c = state.children.find(x => x.id === childId && x.alive);
+    const c = state.children.find(x => x.id === childId && x.alive && !x.expelled && !x.splitOut && !x.inPalace);
     if (!c) return null;
     if (c.age < 12) {
       emit("toast", { kind: "crimson", title: "年歲尚幼", body: "族中子嗣須年滿 12 歲方可登台參加武科校場試煉。" });
@@ -7231,8 +7387,9 @@ const GameEngine = (() => {
       emit("toast", { kind: "gold", title: "已登武進士甲第", body: `${c.name} 已高中「${c.martialExamTitle || "武進士"}」，威震軍鎮！` });
       return null;
     }
-    if (c.martialExamDoneYear === state.date.year) {
-      emit("toast", { kind: "gold", title: "本年已赴武場", body: `${c.name} 今年已赴武科應試，請待來年再開校場。` });
+    const sched = getExamScheduleStatus(c, "martial", state);
+    if (!sched.canTake) {
+      emit("toast", { kind: "gold", title: `${c.name} · 武科${sched.reason}`, body: sched.statusText });
       return null;
     }
     const nextExam = MARTIAL_EXAM_RANKS[curRank + 1];
@@ -7249,6 +7406,8 @@ const GameEngine = (() => {
     state.resources.silver -= fee;
     p.stamina = clamp(p.stamina - 10, 0, 100);
     c.martialExamDoneYear = state.date.year;
+    c.martialExamAttemptYear = state.date.year;
+    c.martialExamAttemptRank = curRank;
 
     const wuBonus = (state.mansion.martial_yard || 0) * 3 + (state.mansion.wu_temple || 0) * 4
       + ((state.clanClassics || []).some(cl => cl.id === "cls_mar") ? 6 : 0)
@@ -7265,6 +7424,7 @@ const GameEngine = (() => {
 
     if (passed) {
       c.martialExamRank = curRank + 1;
+      c.lastMartialExamPassAbsMonth = state.date.year * 12 + state.date.month;
       let honor = nextExam.title;
       let meritGain = 25;
       if (c.martialExamRank === 1 && c.age <= 15) honor = "少年武秀才";
@@ -7376,7 +7536,7 @@ const GameEngine = (() => {
   // Ancestral Hall counseling, strict family discipline, or clan expulsion (inspired by House of Legacy clan discipline)
   function disciplineClanChild(childId, mode = "counsel") {
     if (!state) return false;
-    const c = state.children.find(x => x.id === childId && x.alive);
+    const c = state.children.find(x => x.id === childId && x.alive && !x.expelled && !x.splitOut && !x.inPalace);
     if (!c) return false;
     const p = state.player;
     if (mode === "expel") {
@@ -7607,6 +7767,10 @@ const GameEngine = (() => {
 
   function doWorkGig(gigId) {
     if (!state) return null;
+    if (state.pendingEvent) {
+      emit("toast", { kind: "gold", title: "尚有待辦事件", body: "請先處置當前事件再繼續上工。" });
+      return null;
+    }
     const gig = WORK_GIGS.find(g => g.id === gigId);
     if (!gig) return null;
     const p = state.player;
@@ -7629,6 +7793,9 @@ const GameEngine = (() => {
       pregWarn = "（身懷六甲仍作重體力活，胎象微動 -8，建議改擇抄經、碾藥或撫琴等輕活！）";
     }
 
+    const era = getDynastyEra();
+    const curPref = state.prefectures.find(pr => pr.id === state.currentPrefId);
+    const eraPayMult = clamp((era.shopMult || 1.0) * (curPref && curPref.disaster ? 0.85 : 1.0), 0.72, 1.25);
     const wageMult = getWorkWageMultiplier() * (hasTrait(p, "愛財如命") ? 1.12 : 1.0);
     const statVal = p.stats[gig.stat] || 35;
     const secVal = p.stats[gig.secStat] || 35;
@@ -7640,7 +7807,7 @@ const GameEngine = (() => {
       if (Math.random() * 100 >= winProb) {
         p.health = clamp(p.health - 12, 8, 100);
         p.gauges.injury = clamp(p.gauges.injury + 8, 0, 100);
-        const partial = Math.round(gig.basePay * 0.35 * wageMult);
+        const partial = Math.max(2, Math.round(gig.basePay * 0.35 * wageMult));
         state.resources.silver += partial;
         addLog("alert", `【押鏢遇伏】於「${gig.place}」護商途經亂世荒道時遭流寇伏擊，奮力殺出重圍卻受輕傷（健康 -12、傷病 +8），領得撫卹銀 ${partial} 兩。${pregWarn}`);
         emit("toast", { kind: "crimson", title: "走鏢遇伏擦傷", body: `健康 -12 · 仍領得撫卹銀 ${partial} 兩` });
@@ -7650,45 +7817,85 @@ const GameEngine = (() => {
       }
     }
 
-    const rawPay = gig.basePay + Math.round(statVal * 0.42 + secVal * 0.22) + randInt(-4, 10);
-    const earned = Math.max(15, Math.round(rawPay * wageMult));
+    const rawPay = gig.basePay + Math.round(statVal * 0.09 + secVal * 0.04) + randInt(-1, 2);
+    let earned = Math.max(3, Math.round(rawPay * wageMult * eraPayMult));
+    const extras = [];
+
+    // Trigger either a rich interactive workplace choice event (45%, guaranteed by shift #2) or a vivid grounded micro-incident
+    let triggeredWorkEvent = null;
+    const shouldTriggerModal = (state.workCountTotal >= 2 && (state.workEventsTriggered || 0) === 0) || Math.random() < 0.45;
+    let microNote = "";
+    if (shouldTriggerModal) {
+      triggeredWorkEvent = NarrativeEngine.generateWorkEvent(state, gig.id);
+      state.pendingEvent = triggeredWorkEvent;
+      state.workEventsTriggered = (state.workEventsTriggered || 0) + 1;
+      pauseTimer();
+    } else {
+      const mRoll = Math.random();
+      if (mRoll < 0.22) {
+        const tip = randInt(2, 4);
+        earned += tip;
+        p.mood = clamp(p.mood + 3, 0, 100);
+        microNote = `途中遇和氣主顧嘉許手腳俐落，另賞碎銀 +${tip} 兩`;
+        extras.push(`主顧打賞 +${tip} 兩`);
+      } else if (mRoll < 0.42) {
+        const trim = Math.min(earned - 2, randInt(1, 3));
+        earned = Math.max(2, earned - trim);
+        p.mood = clamp(p.mood - 3, 0, 100);
+        microNote = `亂世生意清淡，東家藉口市況不佳略扣工錢 -${trim} 兩`;
+        extras.push(`東家扣銀 -${trim} 兩`);
+      } else if (mRoll < 0.62) {
+        state.resources.grain += 1;
+        microNote = "收工時米價又漲，東家順手折給糙米 1 擔補貼家用";
+        extras.push("折米 +1 擔");
+      } else if (mRoll < 0.80) {
+        p.stamina = clamp(p.stamina + 4, 0, 100);
+        p.mood = clamp(p.mood + 2, 0, 100);
+        microNote = "同工老夥計見你清俊勤快，分贈一塊熱燒餅與溫茶（體力 +4）";
+        extras.push("同工贈食體力 +4");
+      } else {
+        p.health = clamp(p.health - 2, 8, 100);
+        microNote = "連番操勞兼天時寒燥，肩頸酸乏略耗氣血（健康 -2）";
+        extras.push("勞頓健康 -2");
+      }
+    }
+
     state.resources.silver += earned;
     if (gig.grainReward > 0) state.resources.grain += gig.grainReward;
     if (gig.allureGain) p.gauges.allure = clamp(p.gauges.allure + gig.allureGain, 0, 100);
     if (gig.cleanRepDelta) p.gauges.cleanRep = clamp(p.gauges.cleanRep + gig.cleanRepDelta, 0, 100);
 
     // Gig-specific growth & bonus drops
-    const extras = [];
     if (gig.id === "gig_scribe") { p.stats.lit = clamp(p.stats.lit + 1, 1, 100); extras.push("文才 +1"); }
     else if (gig.id === "gig_dock") { p.stats.mar = clamp(p.stats.mar + 1, 1, 100); extras.push(`粗糧 +${gig.grainReward} 擔 · 武藝 +1`); }
     else if (gig.id === "gig_tavern") { p.stats.art = clamp(p.stats.art + 1, 1, 100); extras.push(`餐飯餘糧 +${gig.grainReward} 擔 · 藝才 +1`); }
     else if (gig.id === "gig_apothecary") {
-      p.health = clamp(p.health + 4, 1, 100);
-      extras.push("健康 +4");
-      if (Math.random() < 0.20) {
+      p.health = clamp(p.health + 3, 1, 100);
+      extras.push("健康 +3");
+      if (Math.random() < 0.16) {
         const dropId = Math.random() < 0.65 ? "med_heal" : "med_fetus";
         state.inventory.items[dropId] = (state.inventory.items[dropId] || 0) + 1;
         extras.push(`獲贈「${ITEM_CATALOG.find(i => i.id === dropId)?.name}」`);
       }
     } else if (gig.id === "gig_pawn_clerk") {
-      p.stats.com = clamp(p.stats.com + 2, 1, 100);
-      extras.push("商才 +2");
-      if (Math.random() < 0.14) {
+      p.stats.com = clamp(p.stats.com + 1, 1, 100);
+      extras.push("商才 +1");
+      if (Math.random() < 0.12) {
         state.treasureFragments = (state.treasureFragments || 0) + 1;
         extras.push(`撿漏藏寶圖殘片 (${state.treasureFragments}/3)`);
       }
     } else if (gig.id === "gig_escort") {
       p.stats.mar = clamp(p.stats.mar + 2, 1, 100);
-      state.resources.reputation += 12;
-      extras.push(`武藝 +2 · 聲望 +12 · 乾糧 +${gig.grainReward} 擔`);
+      state.resources.reputation += 8;
+      extras.push(`武藝 +2 · 聲望 +8 · 乾糧 +${gig.grainReward} 擔`);
     } else if (gig.id === "gig_music_hall") {
       p.stats.art = clamp(p.stats.art + 1, 1, 100);
       p.stats.cha = clamp(p.stats.cha + 1, 1, 100);
-      extras.push("賣藝守身 · 藝才 +1 · 魅力 +1 · 艷名 +4");
+      extras.push("賣藝守身 · 藝才 +1 · 魅力 +1 · 艷名 +3");
     } else if (gig.id === "gig_yamen_clerk") {
-      p.officialMerit += 12;
+      p.officialMerit += 8;
       p.stats.sch = clamp(p.stats.sch + 1, 1, 100);
-      extras.push("政績 +12 · 計謀 +1 · 清譽 +3");
+      extras.push("政績 +8 · 計謀 +1 · 清譽 +2");
     }
 
     // Chance to uncover blood-feud clue while working in chaotic times
@@ -7697,9 +7904,9 @@ const GameEngine = (() => {
       extras.push("血仇線索 +1");
     }
 
-    // 36% chance to meet an NPC from a matching occupation during work
+    // 32% chance to meet an NPC from a matching occupation during work
     let metName = null;
-    if (Math.random() < 0.36) {
+    if (Math.random() < 0.32) {
       const isSafeMeet = n => n.alive && !n.met && !(n.clanId === "clan_bandit" && !state.revenge.resolved) && !n.marriedToChildId && !n.isPriorGenElder && n.relation !== "先代長輩";
       const cands = state.npcs.filter(n => isSafeMeet(n) && gig.occMatch.includes(n.occId));
       const pool = cands.length ? cands : state.npcs.filter(n => isSafeMeet(n) && n.clanId !== "clan_bandit");
@@ -7707,7 +7914,7 @@ const GameEngine = (() => {
         const m = pick(pool);
         m.met = true;
         if (m.relation === "陌生") m.relation = "初識";
-        m.affinity = clamp(m.affinity + (gig.id === "gig_music_hall" ? 14 : 9), -100, 100);
+        m.affinity = clamp(m.affinity + (gig.id === "gig_music_hall" ? 12 : 8), -100, 100);
         if (state.npcs.filter(x => x.followed && x.alive).length < state.settings.followCap) m.followed = true;
         metName = m.name;
         extras.push(`結識「${m.name}」`);
@@ -7715,11 +7922,14 @@ const GameEngine = (() => {
     }
 
     const extraStr = extras.length ? `（${extras.join(" · ")}）` : "";
-    addLog("player", `【市井打工 · ${gig.name}】於${gig.place}辛勤做工掙得銀兩 +${earned} 兩${extraStr}。${pregWarn}`, metName ? [metName] : []);
-    emit("toast", { kind: "jade", title: `${gig.name} · +${earned} 兩`, body: extras.join(" · ") || "腳踏實地積攢興家第一桶金！" });
+    const microClause = microNote ? ` ${microNote}。` : "";
+    const disasterNote = (curPref && curPref.disaster) ? "（本郡災荒市況緊俏，工價略薄）" : "";
+    addLog("player", `【市井打工 · ${gig.name}】於${gig.place}辛勤做工掙得工錢 +${earned} 兩${extraStr}。${microClause}${disasterNote}${pregWarn}`, metName ? [metName] : []);
+    emit("toast", { kind: "jade", title: `${gig.name} · +${earned} 兩`, body: triggeredWorkEvent ? `上工途中突發事件「${triggeredWorkEvent.title}」！` : (extras.join(" · ") || "亂世點滴積攢興家銀糧！") });
     checkAchievements();
     emit("update", state);
-    return { ok: true, earned, extras, metName };
+    if (triggeredWorkEvent) emit("event", triggeredWorkEvent);
+    return { ok: true, earned, extras, metName, eventId: triggeredWorkEvent ? triggeredWorkEvent.id : null };
   }
 
   // Active Street-Life Stroll: spend 10 stamina (0 silver) to trigger lively street-life events or vignettes
@@ -7746,11 +7956,11 @@ const GameEngine = (() => {
     const pref = state.prefectures.find(x => x.id === state.currentPrefId) || state.prefectures[1];
     const roll = Math.random();
     if (roll < 0.35) {
-      const found = randInt(18, 42);
+      const found = randInt(4, 10);
       state.resources.silver += found;
-      p.mood = clamp(p.mood + 8, 0, 100);
-      addLog("player", `【市井閒逛 · 街巷趣聞】漫步${pref.name}早市瓦肆，順手幫攤販看顧攤位片刻獲謝銀 ${found} 兩，滿目人間煙火令心情大好（心情 +8）。`);
-      emit("toast", { kind: "jade", title: "市井小確幸", body: `獲謝銀 +${found} 兩 · 心情 +8` });
+      p.mood = clamp(p.mood + 6, 0, 100);
+      addLog("player", `【市井閒逛 · 街巷趣聞】漫步${pref.name}早市瓦肆，順手幫攤販看顧攤位片刻獲謝茶錢 ${found} 兩，滿目人間煙火令心情舒暢（心情 +6）。`);
+      emit("toast", { kind: "jade", title: "市井小確幸", body: `獲謝茶錢 +${found} 兩 · 心情 +6` });
     } else if (roll < 0.70) {
       const localUnmet = state.npcs.filter(n => n.alive && !n.met && n.clanId !== "clan_bandit" && !n.marriedToChildId && !n.isPriorGenElder && n.relation !== "先代長輩");
       if (localUnmet.length) {
@@ -12634,6 +12844,349 @@ const GameEngine = (() => {
       p.gauges.composure = clamp((p.gauges.composure || 65) + 6, 0, 100);
       addLog("alert", "【鳴鏑棄獵保全人馬撤營】全員安然無恙（定力 +6），然棄置獵獲微損粗糧 -10 擔、聲望 -12。");
     }
+    // 12 Realistic Chaotic-Era Workplace Random Events (36 action handlers)
+    else if (a === "evt_work_sc_repay") {
+      p.gauges.cleanRep = clamp((p.gauges.cleanRep || 50) + 4, 0, 100);
+      p.stats.lit = clamp((p.stats.lit || 40) + 1, 1, 100);
+      state.resources.reputation += 10;
+      addLog("player", "【書肆重抄賠禮】自掏 5 兩買宣紙挑燈重抄，保住清流字攤信譽：清譽 +4、文才 +1、聲望 +10。");
+    }
+    else if (a === "evt_work_sc_paint") {
+      if (success) {
+        state.resources.silver += 10;
+        p.stats.art = clamp((p.stats.art || 40) + 2, 1, 100);
+        state.resources.reputation += 18;
+        addLog("player", "【墨漬點梅化瑕為瑜】妙筆就墨點補繪寒梅一枝，貴客驚艷另賞潤筆 +10 兩、藝才 +2、聲望 +18！");
+      } else {
+        const loss = Math.min(4, Math.floor(state.resources.silver));
+        state.resources.silver -= loss;
+        p.mood = clamp(p.mood - 6, 0, 100);
+        addLog("alert", `【補畫失手遭掌櫃扣銀】墨痕過濃反嫌畫蛇添足，被扣抵紙墨錢 -${loss} 兩、心情 -6。`);
+      }
+    }
+    else if (a === "evt_work_sc_argue") {
+      if (success) {
+        state.resources.silver += 3;
+        p.stats.sch = clamp((p.stats.sch || 40) + 1, 1, 100);
+        addLog("player", "【書肆據理分擔紙費】有理有據指出頑童闖肆之責，免賠且獲補貼工銀 +3 兩、計謀 +1。");
+      } else {
+        const loss = Math.min(3, Math.floor(state.resources.silver));
+        state.resources.silver -= loss;
+        p.mood = clamp(p.mood - 5, 0, 100);
+        addLog("alert", `【掌櫃不悅略扣工錢】東家嫌你多辯，扣去紙墨銀 -${loss} 兩、心情 -5。`);
+      }
+    }
+    else if (a === "evt_work_sp_gift") {
+      state.resources.silver += 8;
+      p.stats.lit = clamp((p.stats.lit || 40) + 1, 1, 100);
+      state.resources.reputation += 12;
+      const targetN = ch.targetNpcId ? state.npcs.find(n => n.id === ch.targetNpcId && n.alive) : meetByFilter(n => n.occId === "occ_noble" || n.occId === "occ_official", 14);
+      if (targetN) {
+        targetN.met = true;
+        if (targetN.relation === "陌生") targetN.relation = "初識";
+        targetN.affinity = clamp((targetN.affinity || 0) + 14, -100, 100);
+        if (state.npcs.filter(x => x.followed && x.alive).length < state.settings.followCap) targetN.followed = true;
+      }
+      addLog("player", `【書肆題扇結交雅士】揮毫留墨獲潤筆 +8 兩、文才 +1、聲望 +12${targetN ? `，並與「${targetN.name}」相談甚歡（好感 +14）` : ""}！`, targetN ? [targetN.name] : []);
+    }
+    else if (a === "evt_work_sp_humble") {
+      state.resources.silver += 4;
+      p.gauges.cleanRep = clamp((p.gauges.cleanRep || 50) + 5, 0, 100);
+      p.gauges.composure = clamp((p.gauges.composure || 65) + 3, 0, 100);
+      const targetN = ch.targetNpcId ? state.npcs.find(n => n.id === ch.targetNpcId && n.alive) : null;
+      if (targetN) {
+        targetN.met = true;
+        if (targetN.relation === "陌生") targetN.relation = "初識";
+        targetN.affinity = clamp((targetN.affinity || 0) + 10, -100, 100);
+      }
+      addLog("player", `【守禮只收潤筆常例】寒門不墜青雲志：收常例 +4 兩、清譽 +5、定力 +3${targetN ? `，「${targetN.name}」刮目相看（好感 +10）` : ""}。`, targetN ? [targetN.name] : []);
+    }
+    else if (a === "evt_work_sp_ask") {
+      state.resources.silver += 3;
+      p.stats.sch = clamp((p.stats.sch || 40) + 1, 1, 100);
+      if (!state.revenge.resolved) {
+        gainRevengeClue(1, "在書肆與雅士題扇閒談時意外問出舊案與黑風寨暗線");
+        addLog("player", "【題字閒談探得舊案線索】潤筆 +3 兩、計謀 +1、血仇線索 +1！");
+      } else {
+        state.resources.reputation += 12;
+        addLog("player", "【題字閒談洞悉郡中風向】潤筆 +3 兩、計謀 +1、聲望 +12。");
+      }
+    }
+    else if (a === "evt_work_db_endure") {
+      const loss = Math.min(4, Math.floor(state.resources.silver));
+      state.resources.silver -= loss;
+      p.mood = clamp(p.mood - 8, 0, 100);
+      p.gauges.composure = clamp((p.gauges.composure || 65) + 4, 0, 100);
+      addLog("alert", `【碼頭忍辱保身】亂世孤身免起血光，遭把頭剋扣 -${loss} 兩、心情 -8，暗記此辱定力 +4。`);
+    }
+    else if (a === "evt_work_db_stand") {
+      if (success) {
+        state.resources.silver += 8;
+        state.resources.grain += 2;
+        state.resources.reputation += 16;
+        p.stats.mar = clamp((p.stats.mar || 35) + 1, 1, 100);
+        addLog("player", "【當眾掰正鐵秤喝退把頭】追回足額工錢 +8 兩與粗糧 +2 擔、武藝 +1、聲望 +16！");
+      } else {
+        p.health = clamp(p.health - 8, 8, 100);
+        p.stamina = clamp(p.stamina - 6, 0, 100);
+        addLog("alert", "【碼頭爭執遭夥計推搡】雙拳難敵四手略受擦傷（健康 -8、體力 -6）。");
+      }
+    }
+    else if (a === "evt_work_db_rally") {
+      if (success) {
+        state.resources.silver += 6;
+        p.gauges.cleanRep = clamp((p.gauges.cleanRep || 50) + 4, 0, 100);
+        p.stats.com = clamp((p.stats.com || 35) + 1, 1, 100);
+        addLog("player", "【聯合腳夫停卸迫東家主持公道】補發工錢 +6 兩、清譽 +4、商才 +1！");
+      } else {
+        const loss = Math.min(2, Math.floor(state.resources.silver));
+        state.resources.silver -= loss;
+        p.mood = clamp(p.mood - 6, 0, 100);
+        addLog("alert", `【串聯未果遭把頭擠兌】反失工錢 -${loss} 兩、心情 -6。`);
+      }
+    }
+    else if (a === "evt_work_dr_rush") {
+      p.stamina = clamp(p.stamina - 8, 0, 100);
+      p.health = clamp(p.health - 4, 8, 100);
+      state.resources.silver += 9;
+      state.resources.grain += 3;
+      p.stats.mar = clamp((p.stats.mar || 35) + 1, 1, 100);
+      addLog("player", "【冒雨搶扛官糧換血汗賞】體力 -8、健康 -4，硬掙加賞銀 +9 兩、粗糧 +3 擔、武藝 +1！");
+    }
+    else if (a === "evt_work_dr_tarp") {
+      if (success) {
+        state.resources.silver += 7;
+        state.resources.grain += 2;
+        p.stats.sch = clamp((p.stats.sch || 35) + 1, 1, 100);
+        state.resources.reputation += 12;
+        addLog("player", "【急智搭棚護住百擔糧垛】滴水未沾免傷身且獲賞銀 +7 兩、粗糧 +2 擔、計謀 +1、聲望 +12！");
+      } else {
+        state.resources.silver += 2;
+        p.health = clamp(p.health - 4, 8, 100);
+        addLog("alert", "【雨夜棧橋滑倒沾泥】仍領薄賞 +2 兩，然淋雨受寒健康 -4。");
+      }
+    }
+    else if (a === "evt_work_dr_rest") {
+      p.health = clamp(p.health + 3, 1, 100);
+      p.stamina = clamp(p.stamina + 4, 0, 100);
+      addLog("player", "【護好本分糧袋避雨歇息】留得青山在不拚寒病：健康 +3、體力 +4。");
+    }
+    else if (a === "evt_work_td_dodge") {
+      if (success) {
+        state.resources.silver += 7;
+        p.stats.sch = clamp((p.stats.sch || 35) + 1, 1, 100);
+        p.gauges.composure = clamp((p.gauges.composure || 65) + 4, 0, 100);
+        addLog("player", "【巧傾溫茶逼退豪門惡奴】滿堂清客拍手叫好並打賞 +7 兩、計謀 +1、定力 +4！");
+      } else {
+        const loss = Math.min(5, Math.floor(state.resources.silver));
+        state.resources.silver -= loss;
+        p.mood = clamp(p.mood - 8, 0, 100);
+        addLog("alert", `【閃避時打翻茶盤】雖未失清白卻遭掌櫃扣賠茶具 -${loss} 兩、心情 -8。`);
+      }
+    }
+    else if (a === "evt_work_td_probe") {
+      p.gauges.allure = clamp((p.gauges.allure || 20) + 2, 0, 100);
+      p.mood = clamp(p.mood - 4, 0, 100);
+      p.stats.sch = clamp((p.stats.sch || 35) + 1, 1, 100);
+      if (!state.revenge.resolved) {
+        gainRevengeClue(1, "於茶肆隱忍周旋時辨出豪門惡奴家徽與黑風寨買家往來酒話");
+        addLog("player", "【隱忍記徽探得仇家隱秘】計謀 +1、血仇線索 +1（艷名 +2、心情 -4）。");
+      } else {
+        state.resources.reputation += 12;
+        addLog("player", "【冷靜記下豪門把柄】計謀 +1、聲望 +12（艷名 +2、心情 -4）。");
+      }
+    }
+    else if (a === "evt_work_td_scold") {
+      p.gauges.cleanRep = clamp((p.gauges.cleanRep || 50) + 4, 0, 100);
+      p.gauges.composure = clamp((p.gauges.composure || 65) + 4, 0, 100);
+      addLog("player", "【摔壺請清流茶客評理】賠付器費 4 兩卻守住元陽清白與風骨：清譽 +4、定力 +4！");
+    }
+    else if (a === "evt_work_tr_listen") {
+      if (success) {
+        state.resources.silver += 5;
+        if (!state.revenge.resolved) {
+          gainRevengeClue(1, "在清風茶肆隔屏聽見商賈暗談黑風寨銷贓路徑");
+          addLog("player", "【隔屏竊聽得關鍵暗語】獲茶資 +5 兩、血仇線索 +1！");
+        } else {
+          p.stats.com = clamp((p.stats.com || 35) + 2, 1, 100);
+          addLog("player", "【隔屏洞悉跨郡米鹽行市】商才 +2、順手多賺茶資 +5 兩！");
+        }
+      } else {
+        const loss = Math.min(3, Math.floor(state.resources.silver));
+        state.resources.silver -= loss;
+        p.mood = clamp(p.mood - 5, 0, 100);
+        addLog("alert", `【添炭逗留遭掌櫃喝斥】偷聽不成反扣工錢 -${loss} 兩、心情 -5。`);
+      }
+    }
+    else if (a === "evt_work_tr_note") {
+      p.stats.com = clamp((p.stats.com || 35) + 1, 1, 100);
+      state.resources.silver += 4;
+      addLog("player", "【見好即收記下行市風聲】平穩積累商才 +1、茶資 +4 兩。");
+    }
+    else if (a === "evt_work_tr_share") {
+      state.resources.silver += 6;
+      p.stats.art = clamp((p.stats.art || 35) + 1, 1, 100);
+      addLog("player", "【與茶博士互通市井消息】獲賞銀 +6 兩、藝才 +1。");
+    }
+    else if (a === "evt_work_ah_stop") {
+      state.resources.silver += 9;
+      state.inventory.items.med_heal = (state.inventory.items.med_heal || 0) + 1;
+      p.gauges.cleanRep = clamp((p.gauges.cleanRep || 50) + 5, 0, 100);
+      p.stats.lit = clamp((p.stats.lit || 35) + 1, 1, 100);
+      addLog("player", "【藥堂攔下虎狼錯藥救人】坐堂郎中感佩重謝 +9 兩並贈「傷寒金瘡藥」1 份、清譽 +5、文才 +1！");
+    }
+    else if (a === "evt_work_ah_quiet") {
+      state.resources.silver += 4;
+      p.gauges.cleanRep = clamp((p.gauges.cleanRep || 50) + 3, 0, 100);
+      p.gauges.harmony = clamp((p.gauges.harmony || 70) + 3, 0, 100);
+      p.health = clamp(p.health + 3, 1, 100);
+      addLog("player", "【暗換錯藥保全同工顏面】救人於無聲亦結善緣：賞銀 +4 兩、清譽 +3、和睦 +3、健康 +3。");
+    }
+    else if (a === "evt_work_ah_study") {
+      if (success) {
+        p.health = clamp(p.health + 6, 1, 100);
+        p.stats.lit = clamp((p.stats.lit || 35) + 2, 1, 100);
+        state.inventory.items.med_fetus = (state.inventory.items.med_fetus || 0) + 1;
+        addLog("player", "【虛心請益本草君臣藥理】郎中傾囊相授並贈「紫蘇安胎飲」1 份、健康 +6、文才 +2！");
+      } else {
+        p.stamina = clamp(p.stamina - 5, 0, 100);
+        p.stats.lit = clamp((p.stats.lit || 35) + 1, 1, 100);
+        addLog("player", "【藥櫃忙裡偷學略耗心神】體力 -5，略有所悟文才 +1。");
+      }
+    }
+    else if (a === "evt_work_pf_strict") {
+      state.resources.silver += 10;
+      p.stats.com = clamp((p.stats.com || 35) + 2, 1, 100);
+      p.gauges.cleanRep = clamp((p.gauges.cleanRep || 50) - 2, 0, 100);
+      addLog("player", "【當鋪照章拆穿拼玉壓價】掌櫃大喜分紅 +10 兩、商才 +2，唯見寒士落淚清譽微折 -2。");
+    }
+    else if (a === "evt_work_pf_help") {
+      p.gauges.cleanRep = clamp((p.gauges.cleanRep || 50) + 6, 0, 100);
+      state.resources.reputation += 15;
+      p.mood = clamp(p.mood + 8, 0, 100);
+      p.stats.luc = clamp((p.stats.luc || 40) + 1, 1, 100);
+      addLog("player", "【濟急指路寒門病父書生】自墊 4 兩結下陰德善緣：清譽 +6、聲望 +15、心情 +8、幸運 +1！");
+    }
+    else if (a === "evt_work_pf_trace") {
+      if (success) {
+        p.stats.com = clamp((p.stats.com || 35) + 2, 1, 100);
+        p.stats.sch = clamp((p.stats.sch || 35) + 1, 1, 100);
+        if (!state.revenge.resolved) {
+          gainRevengeClue(1, "自當鋪殘玉雲紋辨出前朝舊案與黑風寨涉事門閥線索");
+          addLog("player", "【殘玉紋飾牽出舊案秘辛】商才 +2、計謀 +1、血仇線索 +1！");
+        } else {
+          state.treasureFragments = (state.treasureFragments || 0) + 1;
+          addLog("player", `【殘玉暗藏前朝秘圖殘片】商才 +2、計謀 +1、藏寶圖殘片 +1 (${state.treasureFragments}/3)！`);
+        }
+      } else {
+        p.stats.com = clamp((p.stats.com || 35) + 1, 1, 100);
+        addLog("player", "【書生起戒心匆匆收玉離去】未探得底細，鑑寶眼力略長商才 +1。");
+      }
+    }
+    else if (a === "evt_work_et_bribe") {
+      state.resources.silver += 3;
+      p.stats.sch = clamp((p.stats.sch || 35) + 1, 1, 100);
+      addLog("player", "【碎銀打點關卡平安過境】破財消災保鏢貨無損，鏢頭另補銀 +3 兩、計謀 +1。");
+    }
+    else if (a === "evt_work_et_bluff") {
+      if (success) {
+        state.resources.silver += 12;
+        p.stats.mar = clamp((p.stats.mar || 35) + 2, 1, 100);
+        state.resources.reputation += 14;
+        addLog("player", "【寒刃官話喝退攔路散兵】省下過路錢更獲鏢頭重賞 +12 兩、武藝 +2、聲望 +14！");
+      } else {
+        const loss = Math.min(4, Math.floor(state.resources.silver));
+        state.resources.silver -= loss;
+        p.health = clamp(p.health - 8, 8, 100);
+        addLog("alert", `【關卡爭執爆發衝突】略受皮肉傷（健康 -8）並賠去過路銀 -${loss} 兩。`);
+      }
+    }
+    else if (a === "evt_work_et_detour") {
+      p.stamina = clamp(p.stamina - 8, 0, 100);
+      state.resources.silver += 8;
+      p.stats.mar = clamp((p.stats.mar || 35) + 1, 1, 100);
+      addLog("player", "【趁夜繞行荒嶺避開稅卡】雖勞累耗體力 -8，但安抵得險路津貼 +8 兩、武藝 +1。");
+    }
+    else if (a === "evt_work_mp_refuse") {
+      state.resources.silver += 6;
+      p.gauges.cleanRep = clamp((p.gauges.cleanRep || 50) + 4, 0, 100);
+      p.gauges.composure = clamp((p.gauges.composure || 65) + 5, 0, 100);
+      addLog("player", "【隔簾婉拒守住賣藝清規】元陽冰清不折腰，仍得清客敬賞 +6 兩、清譽 +4、定力 +5！");
+    }
+    else if (a === "evt_work_mp_song") {
+      if (success) {
+        state.resources.silver += 14;
+        p.stats.art = clamp((p.stats.art || 35) + 2, 1, 100);
+        p.stats.cha = clamp((p.stats.cha || 50) + 1, 1, 100);
+        const targetN = ch.targetNpcId ? state.npcs.find(n => n.id === ch.targetNpcId && n.alive) : meetByFilter(n => n.occId === "occ_noble" || n.occId === "occ_official", 12);
+        if (targetN) {
+          targetN.met = true;
+          if (targetN.relation === "陌生") targetN.relation = "初識";
+          targetN.affinity = clamp((targetN.affinity || 0) + 12, -100, 100);
+          if (state.npcs.filter(x => x.followed && x.alive).length < state.settings.followCap) targetN.followed = true;
+        }
+        addLog("player", `【一曲清商風骨折服雅座】獲擲金賞銀 +14 兩、藝才 +2、魅力 +1${targetN ? `，並與「${targetN.name}」以音律結交（好感 +12）` : ""}！`, targetN ? [targetN.name] : []);
+      } else {
+        state.resources.silver += 2;
+        p.gauges.cleanRep = clamp((p.gauges.cleanRep || 50) - 1, 0, 100);
+        addLog("alert", "【琴音清冷掃了權貴酒興】僅領薄酬 +2 兩、清譽微減 -1。");
+      }
+    }
+    else if (a === "evt_work_mp_snap") {
+      p.gauges.composure = clamp((p.gauges.composure || 65) + 3, 0, 100);
+      addLog("player", "【巧斷絲弦從容退入後廊】花 3 兩補換新弦，平安脫身不落人口實（定力 +3）。");
+    }
+    else if (a === "evt_work_yb_refuse") {
+      const loss = Math.min(3, Math.floor(state.resources.silver));
+      state.resources.silver -= loss;
+      p.gauges.cleanRep = clamp((p.gauges.cleanRep || 50) + 6, 0, 100);
+      p.officialMerit += 10;
+      p.stats.lit = clamp((p.stats.lit || 40) + 1, 1, 100);
+      addLog("player", `【退銀秉筆拒改稅冊】雖遭老吏刁難減銀 -${loss} 兩，然操守凜然得清譽 +6、政績 +10、文才 +1！`);
+    }
+    else if (a === "evt_work_yb_report") {
+      if (success) {
+        state.resources.silver += 12;
+        p.officialMerit += 18;
+        p.gauges.cleanRep = clamp((p.gauges.cleanRep || 50) + 8, 0, 100);
+        state.resources.reputation += 18;
+        addLog("player", "【密呈原稿揭發田賦積弊】佐貳上官大加激賞：賞銀 +12 兩、政績 +18、清譽 +8、聲望 +18！");
+      } else {
+        p.officialMerit = Math.max(0, (p.officialMerit || 0) - 6);
+        p.mood = clamp(p.mood - 8, 0, 100);
+        addLog("alert", "【老吏上下串通反咬一口】密報未果反受訓斥：政績 -6、心情 -8。");
+      }
+    }
+    else if (a === "evt_work_yb_smooth") {
+      state.resources.silver += 4;
+      p.stats.sch = clamp((p.stats.sch || 40) + 1, 1, 100);
+      addLog("player", "【圓滑推託不改帳亦不樹敵】保全自身領本分茶水銀 +4 兩、計謀 +1。");
+    }
+    else if (a === "evt_work_lp_grain") {
+      state.resources.grain += 4;
+      p.gauges.cleanRep = clamp((p.gauges.cleanRep || 50) + 4, 0, 100);
+      state.resources.reputation += 10;
+      addLog("player", "【折衷倡議「以糧抵銀」】荒年口糧勝過碎銀：實領粗糧 +4 擔、清譽 +4、聲望 +10！");
+    }
+    else if (a === "evt_work_lp_overtime") {
+      p.stamina = clamp(p.stamina - 8, 0, 100);
+      p.health = clamp(p.health - 4, 8, 100);
+      p.mood = clamp(p.mood - 4, 0, 100);
+      state.resources.silver += 8;
+      addLog("player", "【熬夜趕工硬掙足額工錢】體力 -8、健康 -4、心情 -4，換回足額現銀 +8 兩。");
+    }
+    else if (a === "evt_work_lp_trade") {
+      if (success) {
+        p.stats.com = clamp((p.stats.com || 35) + 2, 1, 100);
+        state.resources.silver += 11;
+        addLog("player", "【趁米價波動與攤販湊資倒賣微利】商才 +2、淨賺銀兩 +11 兩！");
+      } else {
+        const loss = Math.min(3, Math.floor(state.resources.silver));
+        state.resources.silver -= loss;
+        p.stamina = clamp(p.stamina - 5, 0, 100);
+        addLog("alert", `【遇市井差役驅散小攤】白忙一場失銀 -${loss} 兩、體力 -5。`);
+      }
+    }
     // 10 Balanced Sensual & Desire Events (30 unique action handlers)
     else if (a.startsWith("evt_des_")) {
       const eligibleRom = state.npcs.filter(n => n.alive && n.met && n.clanId !== "clan_bandit" && !n.marriedToChildId && !n.isPriorGenElder && n.relation !== "先代長輩").sort((x, y) => y.affinity - x.affinity);
@@ -15259,14 +15812,17 @@ ${annualHtml}
     return true;
   }
 
-  // Parallel Martial Imperial Exam (Wu Ke) inspired by House of Legacy martial exams
+  // Parallel Martial Imperial Exam (Wu Ke) inspired by House of Legacy martial exams (staggered lunar exam calendar)
   function takeMartialExam() {
     if (!state) return null;
     const p = state.player;
     const curRank = p.martialExamRank || 0;
     if (curRank >= 4) { emit("toast", { kind: "gold", title: "已登武進士甲第", body: "你早已高中武進士名震軍鎮，可專心沙場平叛與封侯！" }); return null; }
-    const monthStamp = state.date.year * 100 + state.date.month;
-    if (state.martialExamDoneMonth === monthStamp) { emit("toast", { kind: "gold", title: "本月已赴武試", body: "每月限赴武科校場一次，請勤練箭術馬戰待下月開考！" }); return null; }
+    const sched = getExamScheduleStatus(p, "martial", state);
+    if (!sched.canTake) {
+      emit("toast", { kind: "gold", title: `武科${sched.reason}`, body: sched.statusText });
+      return null;
+    }
     const nextExam = MARTIAL_EXAM_RANKS[curRank + 1];
     const fee = 45 + curRank * 55;
     if (state.resources.silver < fee) { emit("toast", { kind: "crimson", title: "盤纏不足", body: `赴武科「${nextExam.title}」需備弓馬盤纏 ${fee} 兩。` }); return null; }
@@ -15274,7 +15830,10 @@ ${annualHtml}
     if (p.pregnancy && p.pregnancy.days >= 180) { emit("toast", { kind: "plum", title: "身懷六甲忌赴武場", body: "孕期中後期不宜登台拉弓馬戰，請安胎待產後再赴武試！" }); return null; }
     state.resources.silver -= fee;
     p.stamina = clamp(p.stamina - 25, 0, 100);
+    const monthStamp = state.date.year * 100 + state.date.month;
     state.martialExamDoneMonth = monthStamp;
+    p.martialExamAttemptYear = state.date.year;
+    p.martialExamAttemptRank = curRank;
 
     const wuBonus = (state.mansion.wu_temple || 0) * 4 + (state.mansion.martial_yard || 0) * 2
       + (hasHeirloom("hl_blade") ? 6 : 0) + (hasTomb("tomb_guardian") ? 4 : 0) + (hasPlaque("plaque_martial") ? 4 : 0)
@@ -15288,8 +15847,9 @@ ${annualHtml}
     const passed = Math.random() * 100 < chance;
 
     if (passed) {
-      const prevOffRank = p.officialRank || 0;
+      const prevUnlockedMar = new Set(PROTAGONIST_OFFICIAL_PORTRAITS.filter(op => isOfficialPortraitUnlocked(p, op)).map(op => op.id));
       p.martialExamRank = curRank + 1;
+      p.lastMartialExamPassAbsMonth = state.date.year * 12 + state.date.month;
       state.statsTracker.examsPassed = (state.statsTracker.examsPassed || 0) + 1;
       let honor = nextExam.title;
       let meritGain = 20;
@@ -15314,19 +15874,22 @@ ${annualHtml}
       const repGain = Math.round(55 * p.martialExamRank * (state.modeId === "shura" ? 1.4 : 1.0));
       state.resources.reputation += repGain;
       p.mood = clamp(p.mood + 22, 0, 100);
-      const newRobes = PROTAGONIST_OFFICIAL_PORTRAITS.filter(op => op.minRank > prevOffRank && op.minRank <= p.officialRank);
-      const examRobeNote = newRobes.length ? `，並解鎖官服立繪「${newRobes.map(r => r.name).join("、")}」` : "";
+      const newRobes = PROTAGONIST_OFFICIAL_PORTRAITS.filter(op => !prevUnlockedMar.has(op.id) && isOfficialPortraitUnlocked(p, op));
+      const examRobeNote = newRobes.length ? `，並解鎖威儀立繪「${newRobes.map(r => r.name).join("、")}」` : "";
+      const nextSched = getExamScheduleStatus(p, "martial", state);
+      const nextHint = nextSched.nextExam ? `（下階「${nextSched.nextExam.title}」須待第 ${nextSched.nextOpenYear} 年 ${nextSched.nextOpenMonth} 月開考）` : "";
       syncPlayerGenealogyTitle(p);
-      addLog("player", `【武科金榜 · ${honor}】於武科校場力壓群雄高中「${honor}」（勝算 ${chance}%）！軍功 +${meritGain}、聲望 +${repGain}、沙場戰力永久提升${examRobeNote}！`);
-      emit("toast", { kind: "gold", title: `武科高中 · ${honor}`, body: `軍功 +${meritGain} · 聲望 +${repGain} · 戰力永久提升！` });
+      addLog("player", `【武科金榜 · ${honor}】於「${nextExam.seasonTag}」力壓群雄高中「${honor}」（勝算 ${chance}%）！軍功 +${meritGain}、聲望 +${repGain}、沙場戰力永久提升${examRobeNote}${nextHint}！`);
+      emit("toast", { kind: "gold", title: `武科高中 · ${honor}`, body: `軍功 +${meritGain} · 聲望 +${repGain}${examRobeNote}！` });
       checkAchievements();
       emit("update", state);
       return { passed: true, honor, chance };
     } else {
       p.stats.mar = clamp(p.stats.mar + 2, 1, 100);
       p.mood = clamp(p.mood - 8, 0, 100);
-      addLog("player", `【武試落第】本次「${nextExam.title}」差之毫釐（勝算 ${chance}%），實戰演練仍令武藝精進 +2，待下月再戰校場！`);
-      emit("toast", { kind: "crimson", title: `${nextExam.title}落第`, body: `勝算 ${chance}%，校場切磋令武藝 +2，下月再接再厲！` });
+      const retrySched = getExamScheduleStatus(p, "martial", state);
+      addLog("player", `【武試落第】本次「${nextExam.title}」差之毫釐（勝算 ${chance}%），實戰演練令武藝精進 +2，待第 ${retrySched.nextOpenYear} 年 ${retrySched.nextOpenMonth} 月再戰校場！`);
+      emit("toast", { kind: "crimson", title: `${nextExam.title}落第`, body: `勝算 ${chance}%，武藝 +2，待第 ${retrySched.nextOpenYear} 年 ${retrySched.nextOpenMonth} 月再考！` });
       emit("update", state);
       return { passed: false, honor: nextExam.title, chance };
     }
@@ -16342,9 +16905,13 @@ ${annualHtml}
       c.stats[trk.stat] = clamp((c.stats[trk.stat] || 20) + mainGain, 1, 100);
       c.stats[trk.secStat] = clamp((c.stats[trk.secStat] || 20) + secGain, 1, 100);
       c.schoolExp = (c.schoolExp || 0) + 1;
-      if (c.age >= 12 && (c.examRank || 0) === 0 && c.stats.lit >= 65 && Math.random() < 0.35) {
+      if (c.age >= 12 && (c.examRank || 0) === 0 && c.stats.lit >= 65 && EXAM_RANKS[1].examMonths.includes(state.date.month) && Math.random() < 0.35) {
         c.examRank = 1;
         c.examTitle = "少年秀才";
+        c.lastExamPassAbsMonth = state.date.year * 12 + state.date.month;
+        c.examAttemptYear = state.date.year;
+        c.examAttemptRank = 0;
+        c.examDoneYear = state.date.year;
         state.resources.reputation += 50;
         syncGenealogyNode(c);
         xiucaiNames.push(c.name);
@@ -17306,7 +17873,7 @@ ${annualHtml}
       return false;
     }
     if (childId === "all") {
-      const targets = state.children.filter(c => c.alive && c.age >= 5 && c.age <= 18);
+      const targets = state.children.filter(c => c.alive && !c.expelled && !c.splitOut && !c.inPalace && c.age >= 5 && c.age <= 18);
       if (!targets.length) {
         emit("toast", { kind: "gold", title: "尚無適齡在學子嗣", body: "目前府中尚無 5 至 18 歲適齡子嗣。" });
         return false;
@@ -17318,7 +17885,7 @@ ${annualHtml}
       emit("update", state);
       return true;
     }
-    const c = state.children.find(x => x.id === childId && x.alive);
+    const c = state.children.find(x => x.id === childId && x.alive && !x.expelled && !x.splitOut && !x.inPalace);
     if (!c) return false;
     if (c.age < 5 || c.age > 18) {
       emit("toast", { kind: "crimson", title: "年齡未合", body: "藏書閣自動借閱適用於 5 至 18 歲之修學子嗣。" });
@@ -18731,7 +19298,7 @@ ${annualHtml}
       emit("toast", { kind: "gold", title: "皇家選秀每三載一屆", body: `洛京皇家君侍大選每三年舉行一屆，尚須靜候 ${waitY} 年方可再薦俊彥入宮。` });
       return false;
     }
-    const c = state.children.find(x => x.id === childId && x.alive && !x.expelled && !x.splitOut);
+    const c = state.children.find(x => x.id === childId && x.alive && !x.expelled && !x.splitOut && !x.inPalace);
     if (!c) {
       emit("toast", { kind: "crimson", title: "請擇定參選子嗣", body: "請擇定一名年滿 16 歲之未婚、非世子成年子嗣赴京參選。" });
       return false;
@@ -20346,6 +20913,60 @@ ${annualHtml}
     return true;
   }
 
+  // Seasonal Grand Canal Hydrology & Chaotic-Era Warfare Modifier
+  function getCanalHydrologyStatus(routeId, stOverride = null) {
+    const s = stOverride || state;
+    const rt = CANAL_FLEET_ROUTES.find(r => r.id === routeId) || CANAL_FLEET_ROUTES[0];
+    if (!s || !rt) return { label: "常態水勢", tagClass: "pill-cyan", costMult: 1.0, profitMult: 1.0, safeDelta: 0, effectiveCostSilver: rt?.costSilver || 0, summary: "平水常航" };
+    const m = s.date.month;
+    const unpacified = (s.prefectures || []).filter(pr => !pr.pacified).length;
+    const hasWaterDisaster = (s.prefectures || []).some(pr => !!pr.disaster && (pr.id === s.homePrefId || pr.id === "pref_guangling" || pr.id === "pref_nanjun" || pr.id === "pref_chenliu"));
+    let costMult = 1.0;
+    let profitMult = 1.0;
+    let safeDelta = 0;
+    let label = "春秋平水";
+    let tagClass = "pill-jade";
+
+    if (m === 11 || m === 12 || m === 1) {
+      if (rt.id === "canal_grain") {
+        label = "冬運江暢 · 軍需+5%";
+        tagClass = "pill-cyan";
+        profitMult *= 1.05;
+      } else {
+        label = "冬河冰凌 · 費+15% · 利+15%";
+        tagClass = "pill-gold";
+        costMult *= 1.15;
+        profitMult *= 1.15;
+        safeDelta -= 5;
+      }
+    } else if (m >= 6 && m <= 8) {
+      if (hasWaterDisaster) {
+        label = "夏汛水患 · 險增-8% · 利+12%";
+        tagClass = "pill-crimson";
+        costMult *= 1.10;
+        profitMult *= 1.12;
+        safeDelta -= 8;
+      } else {
+        label = "夏汛順航 · 費-10% · 安+4%";
+        tagClass = "pill-jade";
+        costMult *= 0.90;
+        safeDelta += 4;
+      }
+    } else {
+      safeDelta += 3;
+    }
+
+    if (unpacified >= 6) {
+      safeDelta -= 4;
+      const warBoost = rt.id === "canal_grain" ? 1.18 : 1.12;
+      profitMult *= warBoost;
+      label += rt.id === "canal_grain" ? " · 戰時軍糧+18%" : " · 戰時奇貨+12%";
+    }
+
+    const effectiveCostSilver = Math.max(15, Math.round(rt.costSilver * costMult));
+    return { label, tagClass, costMult, profitMult, safeDelta, effectiveCostSilver, unpacified };
+  }
+
   // Seasonal Grand Canal Barge Fleet Charter (House of Legacy Waterway Salt, Silk & Grain Logistics)
   function dispatchCanalFleet(routeId = "canal_salt") {
     if (!state) return false;
@@ -20361,8 +20982,10 @@ ${annualHtml}
       emit("toast", { kind: "gold", title: "本季漕運船隊已發航", body: "大運河水運包船每季限發一幫，請待下季閘口水勢再啟航！" });
       return false;
     }
-    if (state.resources.silver < route.costSilver) {
-      emit("toast", { kind: "crimson", title: "船資貨款不足", body: `啟航「${route.name}」須先備白銀 ${route.costSilver} 兩。` });
+    const hydro = getCanalHydrologyStatus(route.id, state);
+    const actualCostSilver = hydro.effectiveCostSilver;
+    if (state.resources.silver < actualCostSilver) {
+      emit("toast", { kind: "crimson", title: "船資貨款不足", body: `當季水文（${hydro.label}）啟航「${route.name}」須備白銀 ${actualCostSilver} 兩。` });
       return false;
     }
     if (route.costGrain > 0 && state.resources.grain < route.costGrain) {
@@ -20375,7 +20998,7 @@ ${annualHtml}
       return false;
     }
 
-    state.resources.silver -= route.costSilver;
+    state.resources.silver -= actualCostSilver;
     if (route.costGrain > 0) state.resources.grain -= route.costGrain;
     p.stamina = clamp(p.stamina - route.stamina, 0, 100);
     state.canalFleetSeason = seasonStamp;
@@ -20387,12 +21010,13 @@ ${annualHtml}
       76 + Math.min(12, Math.floor((p.stats.com || 40) * 0.12))
       + ((state.guards || 0) >= 2 ? 6 : 0)
       + ((state.escortLevel || 0) >= 1 ? 6 : 0)
-      + (hasHeirloom("hl_blade") ? 4 : 0),
-      72, 98
+      + (hasHeirloom("hl_blade") ? 4 : 0)
+      + (hydro.safeDelta || 0),
+      64, 98
     );
     const smooth = Math.random() * 100 < safeChance;
     const rawGross = randInt(route.minReturn, route.maxReturn);
-    const gross = Math.round(rawGross * (hasSynergy ? 1.2 : 1.0) * (smooth ? 1.0 : 0.78));
+    const gross = Math.round(rawGross * (hasSynergy ? 1.2 : 1.0) * (hydro.profitMult || 1.0) * (smooth ? 1.0 : 0.78));
 
     state.resources.silver += gross;
     state.resources.reputation += smooth ? route.rep : Math.round(route.rep * 0.5);
@@ -20404,10 +21028,10 @@ ${annualHtml}
 
     const synNote = hasSynergy ? "（產銷聯動利潤 +20%！）" : "";
     if (smooth) {
-      addLog("player", `【大運河漕運 · ${route.name}凱旋】船隊順風滿載安抵碼頭（安航率 ${safeChance}%）${synNote}：實收回銀 +${gross} 兩、聲望 +${route.rep}${route.offMerit ? `、政績 +${route.offMerit}` : ""}${route.milMerit ? `、軍功 +${route.milMerit}` : ""}！`);
-      emit("toast", { kind: "gold", title: `${route.name} 滿載回航`, body: `實收回銀 +${gross} 兩${hasSynergy ? "（聯動+20%）" : ""} · 聲望 +${route.rep}！` });
+      addLog("player", `【大運河漕運 · ${route.name}凱旋】乘「${hydro.label}」水勢啟航（船資 ${actualCostSilver} 兩 · 安航率 ${safeChance}%）${synNote}：實收回銀 +${gross} 兩、聲望 +${route.rep}${route.offMerit ? `、政績 +${route.offMerit}` : ""}${route.milMerit ? `、軍功 +${route.milMerit}` : ""}！`);
+      emit("toast", { kind: "gold", title: `${route.name} 滿載回航`, body: `實收回銀 +${gross} 兩（${hydro.label}）· 聲望 +${route.rep}！` });
     } else {
-      addLog("alert", `【大運河漕運 · 風浪延誤】「${route.name}」於閘口遇風浪盤查略損貨色，仍保本收回 +${gross} 兩、聲望 +${Math.round(route.rep * 0.5)}。`);
+      addLog("alert", `【大運河漕運 · 風浪延誤】「${route.name}」於「${hydro.label}」水勢下遇風浪水匪盤查略損貨色，仍保本收回 +${gross} 兩、聲望 +${Math.round(route.rep * 0.5)}。`);
       emit("toast", { kind: "crimson", title: `${route.name} 風浪微損`, body: `平安保本回銀 +${gross} 兩（可增派護院與玄影暗衛提高安航率）！` });
     }
     checkAchievements();
@@ -20415,7 +21039,7 @@ ${annualHtml}
     return true;
   }
 
-  // Seasonal Aristocratic Antique Appraisal & Literary Tea Salons
+  // Seasonal Aristocratic Antique Appraisal & Literary Tea Salons (with Forgery Spotting & Rival Clan Bidding)
   function hostAntiqueAppraisal(salonId = "app_calligraphy") {
     if (!state) return false;
     const salon = APPRAISAL_SALONS.find(s => s.id === salonId);
@@ -20446,6 +21070,26 @@ ${annualHtml}
     state.appraisalSalonSeason = seasonStamp;
     state.appraisalSalonsDone = (state.appraisalSalonsDone || 0) + 1;
 
+    // Rival clan forgery / bidding intrigue check on calligraphy & auction salons
+    let intrigueNote = "";
+    const rivalPool = state.clans.filter(c => c.id !== "clan_bandit" && !c.allied);
+    const rivalClan = rivalPool.length ? pick(rivalPool) : null;
+    const spotProb = clamp(Math.round(48 + ((p.stats.lit || 40) + (p.stats.com || 40) + (p.stats.sch || 40)) * 0.16 + antCount * 4), 45, 95);
+    let auctionDelta = 0;
+    if ((salon.id === "app_calligraphy" || salon.id === "app_auction") && rivalClan && Math.random() < 0.45) {
+      if (Math.random() * 100 < spotProb) {
+        p.gauges.cleanRep = clamp((p.gauges.cleanRep || 50) + 5, 0, 100);
+        state.resources.reputation += 35;
+        rivalClan.power = Math.max(15, (rivalClan.power || 40) - 4);
+        intrigueNote = ` 更當場識破「${rivalClan.name}」暗夾之高仿贗品（眼力 ${spotProb}%），令敵族威勢受挫 -4、本宗清譽額外 +5、聲望 +35！`;
+      } else {
+        state.resources.reputation = Math.max(0, state.resources.reputation - 15);
+        p.gauges.cleanRep = clamp((p.gauges.cleanRep || 50) - 3, 0, 100);
+        if (salon.id === "app_auction") auctionDelta = -30;
+        intrigueNote = ` 席間竟被「${rivalClan.name}」暗派牙客以贗品擾亂估價（眼力 ${spotProb}% 未察），略折聲望 -15、清譽 -3${auctionDelta < 0 ? "、潤銀 -30 兩" : ""}。`;
+      }
+    }
+
     if (salon.id === "app_calligraphy") {
       const repGain = 55 + antCount * 12;
       p.stats.lit = clamp((p.stats.lit || 40) + 2, 1, 100);
@@ -20454,10 +21098,10 @@ ${annualHtml}
       state.resources.reputation += repGain;
       const clTarget = pick(state.clans.filter(c => c.id !== "clan_bandit"));
       if (clTarget) clTarget.relation = clamp((clTarget.relation || 0) + 12, -100, 100);
-      addLog("player", `【世家雅鑒 · ${salon.name}】展呈府中珍藏（${antCount} 件）共品法帖名畫：文才 +2、藝才 +2、清譽 +8、聲望 +${repGain}${clTarget ? `、「${clTarget.name}」友好 +12` : ""}！`);
-      emit("toast", { kind: "gold", title: `${salon.name} 雅譽九州`, body: `文藝各 +2 · 聲望 +${repGain} · 清譽 +8！` });
+      addLog("player", `【世家雅鑒 · ${salon.name}】展呈府中珍藏（${antCount} 件）共品法帖名畫：文才 +2、藝才 +2、清譽 +8、聲望 +${repGain}${clTarget ? `、「${clTarget.name}」友好 +12` : ""}！${intrigueNote}`);
+      emit("toast", { kind: "gold", title: `${salon.name} 雅譽九州`, body: `文藝各 +2 · 聲望 +${repGain}${intrigueNote ? "（席間起贗品鑑別交鋒！）" : " · 清譽 +8！"}` });
     } else if (salon.id === "app_auction") {
-      const feeGain = randInt(170, 225) + antCount * 18;
+      const feeGain = Math.max(80, randInt(170, 225) + antCount * 18 + auctionDelta);
       state.resources.silver += feeGain;
       p.stats.com = clamp((p.stats.com || 40) + 2, 1, 100);
       state.resources.reputation += 45;
@@ -20465,8 +21109,8 @@ ${annualHtml}
       const guests = pickUnique(pool, 2);
       guests.forEach(g => { g.met = true; if (g.relation === "陌生") g.relation = "初識"; g.affinity = clamp((g.affinity || 0) + 12, -100, 100); });
       const gNames = guests.map(g => g.name);
-      addLog("player", `【世家雅鑒 · ${salon.name}】九州藏家雲集舉牌競寶，抽取雅會潤銀 +${feeGain} 兩（淨賺 +${feeGain - salon.costSilver} 兩）、商才 +2、聲望 +45${gNames.length ? `，並與${gNames.join("、")}深談結交（好感 +12）` : ""}！`, gNames);
-      emit("toast", { kind: "gold", title: `珍玩鑑賣會入帳 +${feeGain} 兩`, body: `淨利 +${feeGain - salon.costSilver} 兩 · 商才 +2 · 結交藏家名流！` });
+      addLog("player", `【世家雅鑒 · ${salon.name}】九州藏家雲集舉牌競寶，抽取雅會潤銀 +${feeGain} 兩（淨賺 +${feeGain - salon.costSilver} 兩）、商才 +2、聲望 +45${gNames.length ? `，並與${gNames.join("、")}深談結交（好感 +12）` : ""}！${intrigueNote}`, gNames);
+      emit("toast", { kind: "gold", title: `珍玩鑑賣會入帳 +${feeGain} 兩`, body: `淨利 +${feeGain - salon.costSilver} 兩 · 商才 +2${intrigueNote ? " · 贗品競價交鋒！" : " · 結交藏家名流！"}` });
     } else {
       p.stats.sch = clamp((p.stats.sch || 40) + 2, 1, 100);
       p.mood = clamp(p.mood + 14, 0, 100);
@@ -20487,7 +21131,7 @@ ${annualHtml}
   }
 
   return {
-    subscribe, getState, getMeta, saveMeta, getAttributeTier, getClanTier, getChildPortrait, getNpcChildPortrait, getChildStageLabel, isOfficialPortraitUnlocked, getVirginitySummary, evaluateMarriageChastity, getWorldTrend, getDynastyEra, getImperialEdict, getClanOfficialsSummary, isRoyalKinStatus, getWorkWageMultiplier, getMansionStage, getMansionEnvironmentScore, getOfficialStage, getMonthlyRoomStatus, getMansionCaps, getFengshuiCost, getMaxRetainers, getStableCap, getFortuneStatus, getClanCohesionStatus, getBankLoanCap, getShopSynergies, getMonthlyFinanceProjection, getLocalCommodityPrice, getPrefectureArbitrageSummary, getQuarterlyGovernanceCase, getSpyIntelForecast, getEndingProgress, getTournamentScore, rollCharacterBundle, hasTrait, getGenerationChar, getAncestralTabletCap, getElderStatesmanBonus, getMerchantGuildStatus, getLibraryBookCap,
+    subscribe, getState, getMeta, saveMeta, getAttributeTier, getClanTier, getChildPortrait, getNpcChildPortrait, getChildStageLabel, isOfficialPortraitUnlocked, getVirginitySummary, evaluateMarriageChastity, getWorldTrend, getDynastyEra, getImperialEdict, getClanOfficialsSummary, isRoyalKinStatus, getWorkWageMultiplier, getMansionStage, getMansionEnvironmentScore, getOfficialStage, getExamScheduleStatus, getCanalHydrologyStatus, getMonthlyRoomStatus, getMansionCaps, getFengshuiCost, getMaxRetainers, getStableCap, getFortuneStatus, getClanCohesionStatus, getBankLoanCap, getShopSynergies, getMonthlyFinanceProjection, getLocalCommodityPrice, getPrefectureArbitrageSummary, getQuarterlyGovernanceCase, getSpyIntelForecast, getEndingProgress, getTournamentScore, rollCharacterBundle, hasTrait, getGenerationChar, getAncestralTabletCap, getElderStatesmanBonus, getMerchantGuildStatus, getLibraryBookCap,
     createNewGame, advanceDays, startTimer, pauseTimer, togglePause, setSpeed, updateGameSetting, dismissPrologue, setCustomPortrait,
     setPersonalAction, doWorkGig, strollMarket, depositTreasury, withdrawTreasury, setClanStipendPolicy, arrangeChildMarriage, hostMatchmakingContest, enterImperialSelection, romanticDate, exchangeLoveToken, marriedLifeAction, assignHouseholdKeeper, sendAffection, redeemRelicWithAffection, clanDiplomacy, recommendForOffice, grantHereditaryOffice, rallyClanDisciples, recallClanOfficial, recommendRetainerAdvisor, seekClanOfficialAid, executeMinistryDecree, royalCourtAction, petitionImperialChildMatch, claimGazetteAction, setFiefTaxRate, upgradeBuilding, batchUpgradeMansion, buildMansionGarden, hostSeasonalParty, worshipClanTemple, patrolCapturePrisoner, resolvePrisoner, toggleStewardAuto, buyShop, upgradeShop, batchUpgradeShops, buyFarm, expandFarm, batchExpandFarms, setFarmFocus, fertilizeAllFarms, fulfillFarmProcurement, buyHouse, setHouseRentPolicy, visitTeahouseSalon,
     tradeCommodity, remoteBranchTrade, dispatchClanCaravan, dispatchCanalFleet, signTradeContract, cancelTradeContract, appointGuildRepresentative, completeGuildTask, issueGuildPriceOrder, establishClanBranch, appointBranchLord, callBranchAid, dispatchBranchOrder, relievePrefectureDisaster, studyAtAcademy, depositBookToLibrary, setChildLibraryRead, produceClanCraft, brewClanWine, craftApothecaryMedicine, claimClanMine, takeBankLoan, repayBankLoan, buyItem, pawnInventoryItem, redeemPawnTicket, bidClanAntique, hostAntiqueAppraisal, useItem, performOccupationAction,

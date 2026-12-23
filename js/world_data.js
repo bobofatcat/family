@@ -496,20 +496,20 @@ const CLAN_TIERS = [
 ];
 
 const EXAM_RANKS = [
-  { level: 0, title: "白身", litReq: 0, bonus: "未取功名" },
-  { level: 1, title: "秀才", litReq: 32, bonus: "免除丁稅，可赴鄉試" },
-  { level: 2, title: "舉人", litReq: 52, bonus: "具入仕資格，第一名稱「解元」" },
-  { level: 3, title: "貢士", litReq: 70, bonus: "入京殿試資格，第一名稱「會元」" },
-  { level: 4, title: "進士", litReq: 84, bonus: "金榜題名，直授朝官，前三甲為狀元、榜眼、探花" }
+  { level: 0, title: "白身", litReq: 0, examMonths: [], minGapMonths: 0, scheduleLabel: "無", seasonTag: "白身", bonus: "未取功名" },
+  { level: 1, title: "秀才", litReq: 32, examMonths: [2, 3], minGapMonths: 0, scheduleLabel: "每年 2–3 月（春季童試）", seasonTag: "春季童試", bonus: "免除丁稅，可赴秋闈鄉試" },
+  { level: 2, title: "舉人", litReq: 52, examMonths: [8], minGapMonths: 5, scheduleLabel: "每年 8 月（仲秋秋闈 · 距前試滿 5 月）", seasonTag: "八月秋闈", bonus: "具入仕資格，第一名稱「解元」" },
+  { level: 3, title: "貢士", litReq: 70, examMonths: [2], minGapMonths: 5, scheduleLabel: "每年 2 月（京師春闈 · 距中舉滿 5 月）", seasonTag: "二月春闈", bonus: "入京殿試資格，第一名稱「會元」" },
+  { level: 4, title: "進士", litReq: 84, examMonths: [4], minGapMonths: 2, scheduleLabel: "每年 4 月（孟夏殿試 · 距會試滿 2 月）", seasonTag: "四月殿試", bonus: "金榜題名，直授朝官，前三甲為狀元、榜眼、探花" }
 ];
 
-// Parallel Martial Imperial Exam ladder inspired by House of Legacy Wu Ke exams
+// Parallel Martial Imperial Exam ladder inspired by House of Legacy Wu Ke exams (staggered lunar exam calendar)
 const MARTIAL_EXAM_RANKS = [
-  { level: 0, title: "白身", marReq: 0, bonus: "未取武科功名" },
-  { level: 1, title: "武秀才", marReq: 34, bonus: "校場揚名，沙場戰力 +2，可赴武鄉試" },
-  { level: 2, title: "武舉人", marReq: 54, bonus: "獲授武職入仕資格、軍功 +45，沙場戰力 +4" },
-  { level: 3, title: "武貢士", marReq: 72, bonus: "入京校場武殿試資格、軍功 +75，沙場戰力 +6" },
-  { level: 4, title: "武進士", marReq: 86, bonus: "金榜武魁直授郡尉／郡丞、軍功 +140，沙場戰力永久 +10" }
+  { level: 0, title: "白身", marReq: 0, examMonths: [], minGapMonths: 0, scheduleLabel: "無", seasonTag: "白身", bonus: "未取武科功名" },
+  { level: 1, title: "武秀才", marReq: 34, examMonths: [3, 4], minGapMonths: 0, scheduleLabel: "每年 3–4 月（春末武童試）", seasonTag: "春末武童", bonus: "校場揚名，沙場戰力 +2，可赴十月武鄉試" },
+  { level: 2, title: "武舉人", marReq: 54, examMonths: [10], minGapMonths: 5, scheduleLabel: "每年 10 月（孟冬武鄉試 · 距前試滿 5 月）", seasonTag: "十月武鄉", bonus: "獲授武職入仕資格、軍功 +45，沙場戰力 +4" },
+  { level: 3, title: "武貢士", marReq: 72, examMonths: [3], minGapMonths: 5, scheduleLabel: "每年 3 月（兵部武會試 · 距武舉滿 5 月）", seasonTag: "三月武會", bonus: "入京校場武殿試資格、軍功 +75，沙場戰力 +6" },
+  { level: 4, title: "武進士", marReq: 86, examMonths: [5], minGapMonths: 2, scheduleLabel: "每年 5 月（孟夏武殿試 · 距武會滿 2 月）", seasonTag: "五月武殿", bonus: "金榜武魁直授郡尉／郡丞、軍功 +140，沙場戰力永久 +10" }
 ];
 
 const OFFICIAL_RANKS = [
@@ -930,63 +930,63 @@ const MARRIED_LIFE_ACTIONS = [
   { id: "mact_family_meal", name: "合家小膳 · 闔府團圓", cost: 30, stamina: 8, aff: 12, syn: 6, harmony: 14, mood: 14, health: 5, familyKids: true, desc: "備家常溫馨小菜與伴侶及府中異瞳子嗣同敘天倫（好感+12、和睦+14、健康+5，全體子嗣好感+6、文藝+1）。" }
 ];
 
-// 8 Zero-Silver Workplaces for penniless protagonist survival & early accumulation in chaotic times
+// 8 Zero-Silver Workplaces calibrated to realistic ancient chaotic-era livelihood wages with interactive workplace events
 const WORK_GIGS = [
   {
     id: "gig_scribe", name: "書肆抄經代書", place: "翰墨書肆",
-    stat: "lit", secStat: "art", stamina: 15, basePay: 22, grainReward: 0,
+    stat: "lit", secStat: "art", stamina: 20, basePay: 5, grainReward: 0,
     risk: 0, heavyForPregnant: false, occMatch: ["occ_noble", "occ_official"],
-    clueChance: 0.08, allureGain: 0, cleanRepDelta: 2,
-    desc: "替書肆抄錄經史孤本、代鄉鄰寫家書訴狀。體面清淨、零風險，依文才結薪並增文才 +1。"
+    clueChance: 0.08, allureGain: 0, cleanRepDelta: 1,
+    desc: "替書肆抄錄經史、代街坊寫家書訴狀。亂世潤筆微薄但清淨穩當，依文才結薪並增文才 +1（易遇墨漬賠書或雅客賞字事件）。"
   },
   {
     id: "gig_dock", name: "碼頭糧行扛包", place: "漕運碼頭",
-    stat: "mar", secStat: "com", stamina: 22, basePay: 26, grainReward: 6,
+    stat: "mar", secStat: "com", stamina: 26, basePay: 4, grainReward: 3,
     risk: 0, heavyForPregnant: true, occMatch: ["occ_graincloth", "occ_peddler"],
-    clueChance: 0.06, allureGain: 1, cleanRepDelta: 1,
-    desc: "於亂世碼頭卸貨扛糧包，雖耗氣力卻管飽兼發粗糧 6 擔！極適合防斷糧並磨鍊武藝 +1（孕期忌行）。"
+    clueChance: 0.06, allureGain: 0, cleanRepDelta: 1,
+    desc: "於漕運碼頭卸船扛糧包，掙的是血汗腳錢但管飯並發粗糧 3 擔，可解燃眉斷糧之急並練武藝 +1（孕期忌行，偶遇把頭剋扣或驟雨搶糧）。"
   },
   {
     id: "gig_tavern", name: "酒樓茶肆跑堂說書", place: "清風茶肆",
-    stat: "art", secStat: "cha", stamina: 16, basePay: 24, grainReward: 2,
+    stat: "art", secStat: "cha", stamina: 20, basePay: 5, grainReward: 1,
     risk: 0, heavyForPregnant: false, occMatch: ["occ_storyteller", "occ_beggar"],
-    clueChance: 0.24, allureGain: 1, cleanRepDelta: 0,
-    desc: "端茶跑堂兼說段前朝逸聞，食客打賞豐厚，且最易偷聽藩鎮軍情與黑風寨血仇線索（24% 得線索）！"
+    clueChance: 0.22, allureGain: 1, cleanRepDelta: 0,
+    desc: "端茶遞水兼說段前朝逸聞，工錢雖薄但包餐餘糧 1 擔且最易探聽藩鎮軍情與血仇線索（22% 得線索，偶遇醉漢挑釁或隔牆密語）。"
   },
   {
     id: "gig_apothecary", name: "藥鋪碾藥學徒", place: "濟世藥堂",
-    stat: "lit", secStat: "sch", stamina: 16, basePay: 24, grainReward: 0,
+    stat: "lit", secStat: "sch", stamina: 20, basePay: 5, grainReward: 0,
     risk: 0, heavyForPregnant: false, occMatch: ["occ_healer", "occ_diviner"],
-    clueChance: 0.06, allureGain: 0, cleanRepDelta: 2,
-    desc: "替坐堂郎中炮製草藥、謄寫藥方。做工同時調理氣血（健康 +4），有機率獲贈傷藥或安胎藥！"
+    clueChance: 0.06, allureGain: 0, cleanRepDelta: 1,
+    desc: "替坐堂郎中炮製草藥、謄寫藥方。學徒月錢微薄但能順帶調理氣血（健康 +3），偶獲掌櫃贈藥或遇錯藥驚魂。"
   },
   {
     id: "gig_pawn_clerk", name: "牙行當鋪鑑寶幫工", place: "長街當鋪",
-    stat: "com", secStat: "sch", stamina: 18, basePay: 30, grainReward: 0,
+    stat: "com", secStat: "sch", stamina: 22, basePay: 7, grainReward: 0,
     risk: 0, heavyForPregnant: false, occMatch: ["occ_pawnbroker", "occ_broker"],
     clueChance: 0.10, allureGain: 0, cleanRepDelta: 0,
-    desc: "替當鋪與牙行估價典當器物、核對房田契紙。商才 +2，偶有機緣撿漏藏寶圖殘片！"
+    desc: "替當鋪與牙行估價典當器物、核對房田契紙。薪資略勝苦力、商才 +1，偶遇贗玉典當爭執或撿漏藏寶圖殘片。"
   },
   {
     id: "gig_escort", name: "亂世鏢局護商押運", place: "龍門鏢局",
-    stat: "mar", secStat: "sch", stamina: 24, basePay: 48, grainReward: 3,
+    stat: "mar", secStat: "sch", stamina: 28, basePay: 14, grainReward: 2,
     risk: 0.30, heavyForPregnant: true, occMatch: ["occ_general", "occ_thug", "occ_bandit"],
-    clueChance: 0.22, allureGain: 0, cleanRepDelta: 2,
-    desc: "五代亂世官道多匪，押鏢高薪厚賞！勝算依武藝與計謀檢定，成功得重酬＋武藝 +2＋聲望 +12；遇伏敗退將受傷（孕期忌行）。"
+    clueChance: 0.20, allureGain: 0, cleanRepDelta: 1,
+    desc: "五代官道多匪，走鏢拿命換錢故酬銀最高！勝算依武藝與計謀檢定，安抵得酬＋武藝 +2＋聲望 +8；遇伏敗退將受傷並僅得微薄撫卹（孕期忌行）。"
   },
   {
     id: "gig_music_hall", name: "松竹館清音伴奏獻藝", place: "松竹風月閣",
-    stat: "art", secStat: "cha", stamina: 18, basePay: 42, grainReward: 0,
+    stat: "art", secStat: "cha", stamina: 22, basePay: 11, grainReward: 0,
     risk: 0, heavyForPregnant: false, occMatch: ["occ_courtesan", "occ_noble", "occ_gambler"],
-    clueChance: 0.14, allureGain: 4, cleanRepDelta: -2,
-    desc: "憑異瞳絕色與琴藝戴紗伴奏清唱（賣藝不賣身、堅守元陽處子！）。纏頭賞銀最豐厚，艷名大漲且極易引權貴與花魁重金結交，唯清譽微降 -2。"
+    clueChance: 0.14, allureGain: 3, cleanRepDelta: -2,
+    desc: "憑異瞳姿色與琴藝戴紗伴奏清唱（賣藝守身、堅守元陽處子）。纏頭賞銀較尋常工坊優渥且艷名漸起，唯易引權貴滋擾並微損清譽 -2。"
   },
   {
     id: "gig_yamen_clerk", name: "藩鎮幕府刀筆書吏", place: "郡守衙門",
-    stat: "lit", secStat: "sch", stamina: 20, basePay: 38, grainReward: 0,
+    stat: "lit", secStat: "sch", stamina: 24, basePay: 10, grainReward: 0,
     risk: 0, heavyForPregnant: false, reqLit: 40, occMatch: ["occ_official", "occ_general"],
-    clueChance: 0.16, allureGain: 0, cleanRepDelta: 3,
-    desc: "須文才達 40 或具秀才功名方可應聘。替節度使與郡衙起草公文軍報，工錢優渥兼得政績 +12、清譽 +3！"
+    clueChance: 0.16, allureGain: 0, cleanRepDelta: 2,
+    desc: "須文才達 40 或具秀才功名方可應聘。替節度使與郡衙起草公文軍報，工薪體面兼得政績 +8、清譽 +2，偶遇胥吏徇私誘惑。"
   }
 ];
 

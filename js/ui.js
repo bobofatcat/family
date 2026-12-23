@@ -1652,8 +1652,8 @@ const GameUI = (() => {
                   <button class="btn btn-sm btn-gold" ${c.rewardedYear === st.date.year ? "disabled" : ""} onclick="GameEngine.rewardClanMember('child','${c.id}')">${c.rewardedYear === st.date.year ? "本年已頒賞" : "家主頒賞 (40兩 · 親情+14 · 才學+2)"}</button>
                   ${!isHeir ? `<button class="btn btn-sm" onclick="GameEngine.designateHeir('${c.id}')">立為世子</button>` : ""}
                   ${canLegitimize ? `<button class="btn btn-sm btn-gold" ${!hasHall ? "disabled" : ""} onclick="GameEngine.legitimizeChild('${c.id}')">${hasHall ? "宗祠記嫡歸宗 (120兩 · 10體力)" : "宗祠記嫡 (需宗祠Lv.1)"}</button>` : ""}
-                  ${c.age >= 12 && (c.examRank || 0) < 4 ? `<button class="btn btn-sm btn-gold" ${c.examDoneYear === st.date.year ? "disabled" : ""} onclick="GameEngine.sendChildToExam('${c.id}')">${c.examDoneYear === st.date.year ? "本年已赴文試" : `送赴文試 (${EXAM_RANKS[(c.examRank || 0) + 1].title} · ${45 + (c.examRank || 0) * 45}兩)`}</button>` : ""}
-                  ${c.age >= 12 && (c.martialExamRank || 0) < 4 ? `<button class="btn btn-sm btn-crimson" ${c.martialExamDoneYear === st.date.year || c.pregnancy ? "disabled" : ""} onclick="GameEngine.sendChildToMartialExam('${c.id}')">${c.pregnancy ? "孕期忌赴武場" : (c.martialExamDoneYear === st.date.year ? "本年已赴武試" : `送赴武試 (${MARTIAL_EXAM_RANKS[(c.martialExamRank || 0) + 1].title} · ${50 + (c.martialExamRank || 0) * 45}兩)`)}</button>` : ""}
+                  ${c.age >= 12 && (c.examRank || 0) < 4 ? (() => { const cs = GameEngine.getExamScheduleStatus(c, "civil", st); return `<button class="btn btn-sm btn-gold" ${!cs.canTake ? "disabled" : ""} onclick="GameEngine.sendChildToExam('${c.id}')">${cs.canTake ? `送赴文試 (${EXAM_RANKS[(c.examRank || 0) + 1].title} · ${45 + (c.examRank || 0) * 45}兩)` : `文試${cs.reason} (${cs.nextOpenMonth}月開考·尚${cs.monthsUntil}月)`}</button>`; })() : ""}
+                  ${c.age >= 12 && (c.martialExamRank || 0) < 4 ? (() => { const ms = GameEngine.getExamScheduleStatus(c, "martial", st); return `<button class="btn btn-sm btn-crimson" ${!ms.canTake || c.pregnancy ? "disabled" : ""} onclick="GameEngine.sendChildToMartialExam('${c.id}')">${c.pregnancy ? "孕期忌赴武場" : (ms.canTake ? `送赴武試 (${MARTIAL_EXAM_RANKS[(c.martialExamRank || 0) + 1].title} · ${50 + (c.martialExamRank || 0) * 45}兩)` : `武試${ms.reason} (${ms.nextOpenMonth}月開考·尚${ms.monthsUntil}月)`)}</button>`; })() : ""}
                   ${c.age >= 15 ? `<button class="btn btn-sm btn-crimson" ${c.campaignDoneYear === st.date.year || c.pregnancy ? "disabled" : ""} onclick="GameEngine.sendChildToCampaign('${c.id}')">${c.pregnancy ? "孕期忌從軍" : (c.campaignDoneYear === st.date.year ? "本年已赴軍陣" : "派遣從軍征戰 (65兩 · 10體力)")}</button>` : ""}
                   ${c.age >= 15 && !c.recommendedOffice && Math.max(st.player.officialRank || 0, st.player.retiredOfficial?.rank || 0) >= 6 ? `<button class="btn btn-sm btn-jade" ${c.pregnancy ? "disabled" : ""} onclick="GameEngine.recommendForOffice('child','${c.id}')">${c.pregnancy ? "孕期暫不出仕" : "保舉出仕 (100兩 · 官脈月紅+47+·逐年升遷)"}</button>` : ""}
                   ${c.recommendedOffice ? `<button class="btn btn-sm btn-crimson" onclick="GameEngine.recallClanOfficial('child','${c.id}')">辭官歸家 (俸餘回府 · 可任商會代表)</button>` : ""}
@@ -2399,21 +2399,24 @@ const GameUI = (() => {
                 <h4 style="margin:0; color:var(--cyan);">大運河漕運包船 · 水陸聯運商隊（源自《吾今有世家》水運鹽茶 · 凱旋 ${st.canalFleetsDone || 0} 航）</h4>
                 <span class="pill ${!hasCanalBase ? "pill-crimson" : (canalDone ? "pill-jade" : "pill-cyan")}">${!hasCanalBase ? "須至少 1 鋪／別院／礦脈" : (canalDone ? "本季漕運船隊已發航" : "每季可發漕運包船 1 幫")}</span>
               </div>
-              <p style="margin:0 0 10px; font-size:13px; color:var(--text-sub);">依託運河碼頭籌組官鹽、蘇杭錦緞或荊襄軍糧水運船隊：擁有對口礦脈、商會理事／綢緞莊或外郡別院接應更可獲 +20% 聯動暴利！增派護院與玄影暗衛可拉高安航率至 98%。</p>
+              <p style="margin:0 0 10px; font-size:13px; color:var(--text-sub);">依託運河碼頭籌組官鹽、蘇杭錦緞或荊襄軍糧水運船隊：擁有對口礦脈、商會理事／綢緞莊或外郡別院接應更可獲 +20% 聯動暴利！船資與利潤隨冬河冰封、夏汛水勢及九州叛郡戰局即時浮動。</p>
               <div class="grid-3">
                 ${CANAL_FLEET_ROUTES.map(rt => {
+                  const hydro = GameEngine.getCanalHydrologyStatus(rt.id, st);
+                  const effCost = hydro.effectiveCostSilver;
                   const hasSyn = (rt.id === "canal_salt" && (st.clanMines || []).includes("mine_salt"))
                     || (rt.id === "canal_silk" && ((st.merchantGuild?.contribution || 0) >= 35 || st.shops.some(s => s.typeId === "shop_cloth")))
                     || (rt.id === "canal_grain" && (st.clanBranches || []).length >= 1);
-                  const lack = !hasCanalBase || canalDone || st.resources.silver < rt.costSilver || (rt.costGrain > 0 && st.resources.grain < rt.costGrain) || st.player.stamina < rt.stamina;
+                  const lack = !hasCanalBase || canalDone || st.resources.silver < effCost || (rt.costGrain > 0 && st.resources.grain < rt.costGrain) || st.player.stamina < rt.stamina;
                   return `
                     <div class="sub-card" style="margin:0; padding:9px 10px; ${hasSyn ? "border-color:var(--gold-bright); background:rgba(229,193,123,0.09);" : ""}">
                       <div style="display:flex; justify-content:space-between; align-items:center; gap:5px; margin-bottom:4px; flex-wrap:wrap;">
                         <h4 style="font-size:14px; margin:0;">${esc(rt.name)}</h4>
-                        ${hasSyn ? '<span class="pill pill-gold">聯動 +20%</span>' : `<span class="pill">${rt.costSilver}兩${rt.costGrain ? `·${rt.costGrain}糧` : ""}</span>`}
+                        ${hasSyn ? '<span class="pill pill-gold">聯動 +20%</span>' : `<span class="pill">${effCost}兩${rt.costGrain ? `·${rt.costGrain}糧` : ""}</span>`}
                       </div>
+                      <div style="margin-bottom:5px;"><span class="pill ${hydro.tagClass}" style="font-size:11px;">${esc(hydro.label)}</span></div>
                       <p style="font-size:12px; margin:0 0 4px;">${esc(rt.desc)}</p>
-                      <div style="font-size:11.5px; color:${hasSyn ? "var(--jade)" : "var(--text-sub)"}; margin-bottom:8px;">${esc(rt.bonusDesc)}</div>
+                      <div style="font-size:11.5px; color:${hasSyn ? "var(--jade)" : "var(--text-sub)"}; margin-bottom:8px;">${esc(rt.bonusDesc)}（當季船資 ${effCost} 兩）</div>
                       <button class="btn btn-sm ${hasSyn ? "btn-gold" : "btn-cyan"}" ${lack ? "disabled" : ""} onclick="GameEngine.dispatchCanalFleet('${rt.id}')">${!hasCanalBase ? "缺商脈根基" : (canalDone ? "本季已發航" : `啟航包船 (${rt.stamina}體力)`)}</button>
                     </div>
                   `;
@@ -2696,21 +2699,32 @@ const GameUI = (() => {
       const marChance = nextMarExam ? Math.min(96, Math.max(12, Math.round(32 + ((p.stats.mar || 30) - nextMarExam.marReq) * 1.45 + (p.stats.luc || 50) * 0.25 + wuBonus))) : 100;
       const marFee = 45 + curMarRank * 55;
       const marCombatBonus = [0, 2, 4, 6, 10][curMarRank] || 0;
-      const marDone = st.martialExamDoneMonth === (st.date.year * 100 + st.date.month);
+      const civilSched = GameEngine.getExamScheduleStatus(p, "civil", st);
+      const martialSched = GameEngine.getExamScheduleStatus(p, "martial", st);
       return `
-        <div class="cg-banner"><img src="${CG_BANNERS.study}" alt="書齋科舉"><div class="cg-caption"><span>文科功名：${p.examTitle || curExam.title} ｜ 武科功名：${p.martialExamTitle || curMarExam.title}</span><span>文才 ${p.stats.lit} · 武藝 ${p.stats.mar} · 幸運 ${p.stats.luc}${elderExamBonus ? ` · 元老遺澤 +${elderExamBonus}%` : ""}${tombExamBonus ? " · 牌位閣 +3%" : ""}${plaqueExamBonus ? " · 御匾 +3%" : ""}${st.clanStance === "stance_strict" ? " · 嚴明家法 +6%" : ""}</span></div></div>
+        <div class="cg-banner"><img src="${CG_BANNERS.study}" alt="書齋科舉"><div class="cg-caption"><span>文科功名：${p.examTitle || curExam.title} ｜ 武科功名：${p.martialExamTitle || curMarExam.title}</span><span>現時第 ${st.date.year} 年 ${st.date.month} 月 · 文才 ${p.stats.lit} · 武藝 ${p.stats.mar} · 幸運 ${p.stats.luc}${elderExamBonus ? ` · 元老遺澤 +${elderExamBonus}%` : ""}${tombExamBonus ? " · 牌位閣 +3%" : ""}${plaqueExamBonus ? " · 御匾 +3%" : ""}${st.clanStance === "stance_strict" ? " · 嚴明家法 +6%" : ""}</span></div></div>
+        <div class="sub-card" style="margin-bottom:14px; padding:10px 14px; border-color:rgba(229,193,123,0.42); background:rgba(20,17,12,0.85);">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:4px;">
+            <strong style="color:var(--gold-bright);">古代科舉正科曆制（按月定試 · 各階相隔備試）</strong>
+            <span class="pill pill-cyan">當月：第 ${st.date.year} 年 ${st.date.month} 月</span>
+          </div>
+          <div style="font-size:12.5px; color:var(--text-sub); line-height:1.6;">
+            文舉：2–3月春季童試（秀才）→ 隔滿5月赴 8月秋闈鄉試（舉人）→ 隔滿5月赴次年 2月春闈會試（貢士）→ 隔滿2月赴 4月金鑾殿試（進士）。<br>
+            武舉：3–4月武童試（武秀才）→ 隔滿5月赴 10月孟冬武鄉試（武舉人）→ 隔滿5月赴次年 3月兵部武會試（武貢士）→ 隔滿2月赴 5月武殿試（武進士）。
+          </div>
+        </div>
         <h4 style="color:var(--gold-bright); margin:0 0 8px;">文科科舉 · 經史策論取仕</h4>
-        <div class="choice-grid-4" style="margin-bottom:14px;">${EXAM_RANKS.slice(1).map(ex => `<div class="sub-card" style="${p.examRank >= ex.level ? "border-color:var(--jade); background:rgba(46,134,98,0.12);" : ""}"><h4>${ex.title} ${p.examRank >= ex.level ? '<span class="pill pill-jade">已中</span>' : ""}</h4><p>建議文才 ≥ ${ex.litReq}</p><p>${ex.bonus}</p></div>`).join("")}</div>
-        ${nextExam ? `<div class="sub-card" style="margin-bottom:18px;"><h4>文科試煉：應考「${nextExam.title}」</h4><p>依當前文才、幸運、風水、牌位閣、大勢與才能天賦加成核算，本次高中勝算約 <strong style="color:var(--gold-bright); font-size:17px;">${chance}%</strong>（需盤纏 ${fee} 兩、體力 25；每月限赴文試一次，高中並結交科場同年／座師！）。</p><button class="btn btn-primary btn-lg" ${st.examDoneMonth === (st.date.year * 100 + st.date.month) ? "disabled" : ""} onclick="GameEngine.takeImperialExam()">${st.examDoneMonth === (st.date.year * 100 + st.date.month) ? "本月已赴文試（待下月開考）" : `整冠入場 · 應考${nextExam.title}`}</button></div>` : `<div class="sub-card" style="margin-bottom:18px;"><p style="color:var(--jade);">你已文科金榜題名高中「${p.examTitle}」，可專心於官場升遷與主政郡縣！</p></div>`}
+        <div class="choice-grid-4" style="margin-bottom:14px;">${EXAM_RANKS.slice(1).map(ex => `<div class="sub-card" style="${p.examRank >= ex.level ? "border-color:var(--jade); background:rgba(46,134,98,0.12);" : (nextExam && nextExam.level === ex.level && civilSched.canTake ? "border-color:var(--gold-bright); background:rgba(229,193,123,0.10);" : "")}"><h4>${ex.title} ${p.examRank >= ex.level ? '<span class="pill pill-jade">已中</span>' : (nextExam && nextExam.level === ex.level && civilSched.canTake ? '<span class="pill pill-gold">本月開考</span>' : "")}</h4><p style="color:var(--cyan); font-size:12px;">${esc(ex.scheduleLabel)}</p><p>建議文才 ≥ ${ex.litReq} · ${ex.bonus}</p></div>`).join("")}</div>
+        ${nextExam ? `<div class="sub-card" style="margin-bottom:18px;"><div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;"><h4 style="margin:0;">文科試煉：應考「${nextExam.title}」</h4><span class="pill ${civilSched.canTake ? "pill-jade" : "pill-gold"}">${esc(civilSched.statusText)}</span></div><p>依當前文才、幸運、風水、牌位閣、大勢與才能天賦加成核算，本次高中勝算約 <strong style="color:var(--gold-bright); font-size:17px;">${chance}%</strong>（需盤纏 ${fee} 兩、體力 25；嚴格遵循正科考期與階間相隔月數，高中並結交科場同年／座師！）。</p><button class="btn btn-primary btn-lg" ${!civilSched.canTake ? "disabled" : ""} onclick="GameEngine.takeImperialExam()">${civilSched.canTake ? `整冠入場 · 應考${nextExam.title}（${nextExam.seasonTag}）` : `${civilSched.reason}（第 ${civilSched.nextOpenYear} 年 ${civilSched.nextOpenMonth} 月開考 · 尚須 ${civilSched.monthsUntil} 個月）`}</button></div>` : `<div class="sub-card" style="margin-bottom:18px;"><p style="color:var(--jade);">你已文科金榜題名高中「${p.examTitle}」，可專心於官場升遷與主政郡縣！</p></div>`}
         <div class="sub-card" style="border-color:rgba(218,92,108,0.42); background:rgba(26,16,18,0.82);">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
             <h4 style="margin:0; color:var(--gold-bright);">武科科舉 · 弓馬校場取仕（源自《吾今有世家》文武雙科並舉）</h4>
             <span class="pill ${curMarRank > 0 ? "pill-jade" : "pill-gold"}">當前：${esc(p.martialExamTitle || curMarExam.title)}${marCombatBonus > 0 ? ` · 沙場戰力 +${marCombatBonus}` : ""}</span>
           </div>
-          <div class="choice-grid-4" style="margin-bottom:12px;">${MARTIAL_EXAM_RANKS.slice(1).map(mx => `<div class="sub-card" style="margin:0; ${curMarRank >= mx.level ? "border-color:var(--jade); background:rgba(46,134,98,0.12);" : ""}"><h4>${mx.title} ${curMarRank >= mx.level ? '<span class="pill pill-jade">已中</span>' : ""}</h4><p>建議武藝 ≥ ${mx.marReq}</p><p>${mx.bonus}</p></div>`).join("")}</div>
+          <div class="choice-grid-4" style="margin-bottom:12px;">${MARTIAL_EXAM_RANKS.slice(1).map(mx => `<div class="sub-card" style="margin:0; ${curMarRank >= mx.level ? "border-color:var(--jade); background:rgba(46,134,98,0.12);" : (nextMarExam && nextMarExam.level === mx.level && martialSched.canTake ? "border-color:var(--crimson); background:rgba(218,92,108,0.14);" : "")}"><h4>${mx.title} ${curMarRank >= mx.level ? '<span class="pill pill-jade">已中</span>' : (nextMarExam && nextMarExam.level === mx.level && martialSched.canTake ? '<span class="pill pill-crimson">本月開考</span>' : "")}</h4><p style="color:var(--cyan); font-size:12px;">${esc(mx.scheduleLabel)}</p><p>建議武藝 ≥ ${mx.marReq} · ${mx.bonus}</p></div>`).join("")}</div>
           ${nextMarExam
-            ? `<p style="margin:0 0 10px; font-size:13.5px;">依當前武藝（${p.stats.mar}）、幸運、武聖祠、演武場、傳家寶刀與守陵義廬核算，應考「${nextMarExam.title}」勝算約 <strong style="color:var(--gold-bright); font-size:17px;">${marChance}%</strong>（需盤纏 ${marFee} 兩、體力 25；與文試分開計次，高中直獲軍功與永久沙場戰力加成！）。</p>
-               <button class="btn btn-crimson btn-lg" ${marDone ? "disabled" : ""} onclick="GameEngine.takeMartialExam()">${marDone ? "本月已赴武試（待下月開考）" : `披甲登台 · 應考${nextMarExam.title}`}</button>`
+            ? `<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;"><span style="font-size:13.5px;">應考「${nextMarExam.title}」預估勝算 <strong style="color:var(--gold-bright); font-size:17px;">${marChance}%</strong>（盤纏 ${marFee} 兩、體力 25）</span><span class="pill ${martialSched.canTake ? "pill-jade" : "pill-gold"}">${esc(martialSched.statusText)}</span></div>
+               <button class="btn btn-crimson btn-lg" ${!martialSched.canTake ? "disabled" : ""} onclick="GameEngine.takeMartialExam()">${martialSched.canTake ? `披甲登台 · 應考${nextMarExam.title}（${nextMarExam.seasonTag}）` : `${martialSched.reason}（第 ${martialSched.nextOpenYear} 年 ${martialSched.nextOpenMonth} 月開考 · 尚須 ${martialSched.monthsUntil} 個月）`}</button>`
             : `<p style="color:var(--jade); margin:0;">你已武科登頂高中「${esc(p.martialExamTitle)}」，沙場戰力永久 +10，威震九州軍鎮！</p>`}
         </div>
       `;
@@ -3632,7 +3646,7 @@ const GameUI = (() => {
           <h4 style="margin:0; color:var(--gold-bright);">世家古玩書畫雅鑒品茗會（每季限開一席 · 累計 ${st.appraisalSalonsDone || 0} 場 · 藏品加成生效中）</h4>
           <span class="pill ${!hasAppVenue ? "pill-crimson" : (appDone ? "pill-jade" : "pill-plum")}">${!hasAppVenue ? "須藏品≥1或藏書閣/戲台" : (appDone ? "本季雅鑒會已畢" : `藏品 ${ownedAntiques.length} 件加成`)}</span>
         </div>
-        <p style="margin:0 0 10px; font-size:13px; color:var(--text-sub);">依託府中書畫珍玩與藏書閣舉辦蘭亭雅集、珍玩名流鑑賣或名山清茗論道：收藏古玩愈多，每場雅鑒之聲望與拍賣抽佣愈加豐厚！</p>
+        <p style="margin:0 0 10px; font-size:13px; color:var(--text-sub);">依託府中書畫珍玩與藏書閣舉辦蘭亭雅集、珍玩名流鑑賣或名山清茗論道：收藏古玩愈多收益愈豐，席間更有敵族牙客暗夾贗品試探眼力，識破可大振清譽並挫敵威！</p>
         <div class="grid-3">
           ${APPRAISAL_SALONS.map(sl => `
             <div class="sub-card" style="margin:0; padding:9px 10px;">
@@ -4708,15 +4722,17 @@ const GameUI = (() => {
   function renderWorkModalBody(st) {
     const p = st.player;
     const era = GameEngine.getDynastyEra();
-    const wageMult = GameEngine.getWorkWageMultiplier();
+    const curPref = (st.prefectures || []).find(pr => pr.id === st.currentPrefId);
+    const eraPayMult = Math.min(1.25, Math.max(0.72, (era.shopMult || 1.0) * (curPref && curPref.disaster ? 0.85 : 1.0)));
+    const wageMult = GameEngine.getWorkWageMultiplier() * (GameEngine.hasTrait(p, "愛財如命") ? 1.12 : 1.0);
     const statLabels = { lit: "文才", mar: "武藝", com: "商才", art: "藝才", sch: "計謀", cha: "魅力" };
     return `
-      <div class="cg-banner"><img src="${CG_BANNERS.market}" alt="亂世打工"><div class="cg-caption"><span>${esc(era.name)} · 市井百業零本錢謀生</span><span>當前體力 ${Math.round(p.stamina)}/100 · 現銀 ${Math.floor(st.resources.silver)} 兩 · 存糧 ${Math.floor(st.resources.grain)} 擔</span></div></div>
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px; font-size:14.5px; color:var(--text-sub);">
-        <span>身無分文起步，可任擇下列八處工坊消耗體力掙銀與粗糧（36% 結識行當名士），亦可隨時上街體驗古風市井奇遇！${wageMult > 1 ? `（底蘊工錢加成 ×${wageMult.toFixed(1)}）` : ""}</span>
+      <div class="cg-banner"><img src="${CG_BANNERS.market}" alt="亂世打工"><div class="cg-caption"><span>${esc(era.name)} · 市井百業貼近民生營生</span><span>當前體力 ${Math.round(p.stamina)}/100 · 現銀 ${Math.floor(st.resources.silver)} 兩 · 存糧 ${Math.floor(st.resources.grain)} 擔</span></div></div>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px; font-size:14px; color:var(--text-sub);">
+        <span>亂世討生活工錢微薄（尋常短工約 7–14 兩、走鏢伴奏略高），每次上工皆伴隨市井奇遇或職場突發抉擇（45% 觸發 12 種專屬打工事件、其餘亦附主顧打賞／扣薪／折糧插曲）！${curPref && curPref.disaster ? "（本郡災荒工價 -15%）" : ""}${wageMult > 1.01 ? `（薪資加成 ×${wageMult.toFixed(2)}）` : ""}</span>
         <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
           <button class="btn btn-sm btn-gold" ${p.stamina < 10 ? "disabled" : ""} onclick="GameUI.closeModal(); GameEngine.strollMarket();">市井閒逛 · 街巷奇遇 (-10體力 · 14種市井事件)</button>
-          <span class="pill pill-gold">累計做工 ${st.workCountTotal || 0} 次</span>
+          <span class="pill pill-gold">累計做工 ${st.workCountTotal || 0} 次 · 職場事件 ${st.workEventsTriggered || 0} 宗</span>
         </div>
       </div>
       ${p.pregnancy ? `<div style="padding:10px 14px; border-radius:9px; background:rgba(185,68,118,0.2); border:1px solid var(--plum); color:#ffe0ed; margin-bottom:12px; font-size:14px;"><strong>孕期勞作提醒：</strong>你正懷有身孕，建議選擇書肆抄經、藥鋪碾藥、松竹館伴奏或幕府書吏等輕活；若強行前往碼頭扛包或鏢局走鏢將損及胎象 -8！</div>` : ""}
@@ -4724,7 +4740,7 @@ const GameUI = (() => {
         ${WORK_GIGS.map(g => {
           const statVal = p.stats[g.stat] || 35;
           const secVal = p.stats[g.secStat] || 35;
-          const estPay = Math.round((g.basePay + statVal * 0.42 + secVal * 0.22) * wageMult);
+          const estPay = Math.max(3, Math.round((g.basePay + statVal * 0.09 + secVal * 0.04) * wageMult * eraPayMult));
           const lockedLit = g.reqLit && p.stats.lit < g.reqLit && p.examRank < 1;
           const lowStam = p.stamina < g.stamina;
           return `
@@ -4739,6 +4755,7 @@ const GameUI = (() => {
                 ${g.grainReward > 0 ? `<span class="pill pill-jade">附粗糧 +${g.grainReward} 擔</span>` : ""}
                 <span class="pill">耗體力 ${g.stamina}</span>
                 <span class="pill">主看 ${statLabels[g.stat] || g.stat}</span>
+                <span class="pill pill-plum">含打工隨機事件</span>
                 ${g.heavyForPregnant ? `<span class="pill pill-crimson">孕期忌重勞</span>` : ""}
                 ${g.risk > 0 ? `<span class="pill pill-crimson">亂世遇匪風險</span>` : ""}
               </div>

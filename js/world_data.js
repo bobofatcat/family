@@ -1,8 +1,8 @@
 // World data catalog inspired by House of Legacy (Wu Jin You Shi Jia)
 // Adapted for an all-male ancient Chinese aristocratic clan legacy RPG.
-// Includes 4 casual + 4 official/princely-robe heterochromatic beauty protagonists, 6 heterochromatic child growth portraits,
-// 7 non-heterochromatic NPC-descendant child portraits, 94 distinct multi-age / multi-hairstyle /
-// multi-temperament adult NPC portraits, 24 painterly scene CG banners (incl. 4-stage mansion, officialdom, farm, banquet, tomb & canal),
+// Includes 4 casual + 5 official/marshal/princely-robe heterochromatic beauty protagonists, 6 heterochromatic child growth portraits,
+// 7 non-heterochromatic NPC-descendant child portraits, 97 distinct multi-age / multi-hairstyle /
+// multi-temperament adult NPC portraits, 28 painterly scene CG banners (incl. mansion, officialdom, farm, banquet, tomb, canal, academy, hunt, teahouse & fief),
 // and 16 interactive occupations.
 
 const ATTRIBUTE_TIERS = {
@@ -24,11 +24,12 @@ const FOUNDER_PORTRAITS = [
   { id: "founder_4", name: "穠麗桃華·赤紫異瞳美人", subtitle: "赤琥珀×薰紫異瞳 · 胭脂眼影 · 絳紅織金錦袍", src: "assets/portrait_founder_4.jpg" }
 ];
 
-// 4 Heterochromatic Male Beauty Protagonist Portraits in Official & Princely Robes (unlocked by officialRank / nobilityRank / Royal Kin)
+// 5 Heterochromatic Male Beauty Protagonist Portraits in Official, Marshal & Princely Robes
 const PROTAGONIST_OFFICIAL_PORTRAITS = [
   { id: "off_county", minRank: 1, name: "青綠縣令 · 金藍異瞳官服", subtitle: "正九品至正七品 · 青綠雲紋官袍 · 銀玉髮簪", src: "assets/portrait_founder_official_county.jpg" },
   { id: "off_prefect", minRank: 4, name: "緋金郡守 · 紫翠異瞳官袍", subtitle: "正六品至正五品 · 緋紅織金官服 · 白玉玲瓏冠", src: "assets/portrait_founder_official_prefect.jpg" },
   { id: "off_chancellor", minRank: 7, name: "紫金宰相 · 銀金異瞳朝服", subtitle: "從四品至正一品 · 紫金仙鶴朝服 · 金玉冠冕", src: "assets/portrait_founder_official_chancellor.jpg" },
+  { id: "off_general", minMartialExam: 4, minMilitaryMerit: 1000, minNobility: 2, name: "驃騎元帥 · 藍金異瞳戎裝", subtitle: "武進士／開國子以上／軍功滿千 · 銀龍玄甲 · 緋紅戰袍", src: "assets/portrait_founder_general.jpg" },
   { id: "off_prince", minRank: 11, minNobility: 4, allowRoyalKin: true, name: "王公蟒袍 · 金紫異瞳華服", subtitle: "忠武侯以上／皇親／從一品 · 緋金蟒袍玉冠 · 執白玉如意", src: "assets/portrait_founder_prince.jpg" }
 ];
 
@@ -104,7 +105,7 @@ const TEMPERAMENT_GROUPS = [
   }
 ];
 
-// 94 Distinct NPC Portrait entries spanning all 13 hairstyles, diverse ages (19-52), bone structures & all 15 temperaments
+// 97 Distinct NPC Portrait entries spanning all 13 hairstyles, diverse ages (19-52), bone structures & all 15 temperaments
 const NPC_PORTRAIT_CATALOG = [
   { id: "npc_01", src: "assets/npc_01.jpg", hairstyle: "束髮", group: "溫潤與書卷氣", temperament: "溫文爾雅、儒雅大方", beauty: "俊秀公子" },
   { id: "npc_02", src: "assets/npc_02.jpg", hairstyle: "幞頭", group: "溫潤與書卷氣", temperament: "溫文爾雅、儒雅大方", beauty: "端方官員" },
@@ -202,7 +203,10 @@ const NPC_PORTRAIT_CATALOG = [
   { id: "npc_91", src: "assets/npc_91.jpg", hairstyle: "馬尾束髮", group: "剛毅與威武感", temperament: "器宇軒昂、雄姿英發", beauty: "樞密院英武副使" },
   { id: "npc_92", src: "assets/npc_92.jpg", hairstyle: "平髻", group: "溫潤與書卷氣", temperament: "風度翩翩、從容不迫", beauty: "九州商會大掌櫃" },
   { id: "npc_93", src: "assets/npc_93.jpg", hairstyle: "後髻清冷風", group: "清冷與出塵系", temperament: "仙風道骨、超凡脫俗", beauty: "書院銀鬢大山長" },
-  { id: "npc_94", src: "assets/npc_94.jpg", hairstyle: "辮束髮", group: "剛毅與威武感", temperament: "不怒自威、殺伐果斷", beauty: "邊鎮玄甲驃騎將" }
+  { id: "npc_94", src: "assets/npc_94.jpg", hairstyle: "辮束髮", group: "剛毅與威武感", temperament: "不怒自威、殺伐果斷", beauty: "邊鎮玄甲驃騎將" },
+  { id: "npc_95", src: "assets/npc_95.jpg", hairstyle: "半束垂髮", group: "清冷與出塵系", temperament: "仙風道骨、超凡脫俗", beauty: "藥王谷出塵醫聖" },
+  { id: "npc_96", src: "assets/npc_96.jpg", hairstyle: "披髮", group: "溫潤與書卷氣", temperament: "芝蘭玉樹、面如冠玉", beauty: "金陵書畫鑑藏雅士" },
+  { id: "npc_97", src: "assets/npc_97.jpg", hairstyle: "短髮長辮", group: "剛毅與威武感", temperament: "器宇軒昂、雄姿英發", beauty: "塞外馬場鹽商東家" }
 ];
 
 const NPC_PORTRAIT_MAP = Object.fromEntries(NPC_PORTRAIT_CATALOG.map(p => [p.id, p.src]));
@@ -311,7 +315,11 @@ const CG_BANNERS = {
   farm_harvest: "assets/cg_farm_harvest.jpg",
   garden_banquet: "assets/cg_garden_banquet.jpg",
   ancestral_tomb: "assets/cg_ancestral_tomb.jpg",
-  canal_caravan: "assets/cg_canal_caravan.jpg"
+  canal_caravan: "assets/cg_canal_caravan.jpg",
+  academy_courtyard: "assets/cg_academy_courtyard.jpg",
+  hunting_ground: "assets/cg_hunting_ground.jpg",
+  teahouse_salon: "assets/cg_teahouse_salon.jpg",
+  fief_stronghold: "assets/cg_fief_stronghold.jpg"
 };
 
 // Chaotic-era clan household stances switchable once per month
@@ -808,6 +816,8 @@ const ACHIEVEMENTS = [
   { id: "ach_seasonal_banquets", name: "四季雅集", desc: "於府邸宴會閣舉辦賞花宴、賞荷詩會、重陽賞菊雅集或闔府團圓家宴累計滿三次，風雅名震九州" },
   { id: "ach_farm_procurement", name: "農政巨擘", desc: "憑名下郊外農莊承辦朝廷軍糧與江南織造等直供採辦大單累計滿二次，倉廩雄厚聞名朝野" },
   { id: "ach_shadow_intel", name: "耳目通天", desc: "依託暗探情報總司掌握九州動向並執行季節暗樁反制密令累計滿二次，運籌帷幄決勝千里" },
+  { id: "ach_canal_tycoon", name: "漕運巨擘", desc: "於九州大運河籌組官鹽、綢緞或軍糧包船水運船隊並順利回航累計滿二次，水陸貨殖冠絕天下" },
+  { id: "ach_cultural_patron", name: "風雅宗師", desc: "主持世家古玩書畫雅鑒、珍玩拍賣或名山清茗論道會累計滿二次，雅望清名傳誦九州士林" },
   { id: "ach_child_jinshi", name: "一門進士", desc: "族中子嗣考取進士金榜題名，成就世家一門簪纓盛景" },
   { id: "ach_branch_out", name: "開枝散葉", desc: "為族中成年子嗣操辦外娶聯姻，廣開世家支脈" },
   { id: "ach_branch_adopt", name: "過繼承祧", desc: "於宗祠過繼旁系支脈俊彥子弟承續世家香火" },
@@ -1725,4 +1735,18 @@ const SPY_COUNTER_OPS = [
   { id: "sop_intercept_trade", name: "截胡敵族商機", cost: 40, stamina: 10, desc: "依暗樁情報搶先截獲鄰郡特產大單（40兩 · 10體力）：實收回銀 +150–195 兩、商才 +2、計謀 +1、聲望 +30！" },
   { id: "sop_guard_estates", name: "暗護族產預警", cost: 45, stamina: 10, desc: "提前佈防阻斷宵小與政敵羅織暗算（45兩 · 10體力）：朝廷忌憚 -10、家主定力 +8、清譽 +6、私兵士氣 +6、聲望 +35！" },
   { id: "sop_counter_rival", name: "反制強閥謀算", cost: 55, stamina: 12, desc: "針對預警榜首非同盟強閥拆招反擊（55兩 · 12體力）：削弱其威勢 -10（若九州盡盟則改清剿黑市獲銀 +120）、政績 +40、計謀 +2、聲望 +45！" }
+];
+
+// Three Seasonal Grand Canal Barge Fleet Charters (House of Legacy Waterway Salt/Silk/Grain Logistics)
+const CANAL_FLEET_ROUTES = [
+  { id: "canal_salt", name: "淮揚官鹽漕運船隊", costSilver: 140, costGrain: 0, stamina: 12, minReturn: 235, maxReturn: 295, rep: 40, comGain: 2, bonusDesc: "持有「淮揚官鹽池」礦脈時水運利潤再 +20%", desc: "籌銀 140 兩包船直運淮揚官鹽北上：安抵實收 235–295 兩（淨利 95–155 兩+）、商才 +2、聲望 +40！" },
+  { id: "canal_silk", name: "江南綢緞北上貢船", costSilver: 180, costGrain: 0, stamina: 12, minReturn: 300, maxReturn: 365, rep: 50, offMerit: 35, bonusDesc: "商會達理事以上或擁有綢緞錦繡莊時利潤再 +20%", desc: "籌銀 180 兩滿載蘇杭錦緞沿大運河北上進京：實收 300–365 兩（淨利 120–185 兩+）、政績 +35、聲望 +50！" },
+  { id: "canal_grain", name: "荊襄軍糧水運總幫", costSilver: 40, costGrain: 25, stamina: 12, minReturn: 195, maxReturn: 245, rep: 55, milMerit: 45, cleanRep: 8, bonusDesc: "坐擁至少 1 處外郡別院接應時利潤再 +20%", desc: "撥糧 25 擔並備船費 40 兩沿江直運軍鎮大倉：實收回銀 195–245 兩+、軍功 +45、清譽 +8、聲望 +55！" }
+];
+
+// Three Seasonal Aristocratic Antique Appraisal & Literary Tea Salons
+const APPRAISAL_SALONS = [
+  { id: "app_calligraphy", name: "蘭亭古畫鑑藏雅集", costSilver: 55, stamina: 10, desc: "設案品評歷代法帖名畫（55兩 · 10體力）：文才 +2、藝才 +2、清譽 +8、聲望 +55（每多 1 件藏品再 +12）、隨機望族友好 +12！" },
+  { id: "app_auction", name: "九州珍玩名流鑑賣會", costSilver: 75, stamina: 12, desc: "邀九州藏家赴府鑑寶拍賣抽佣（75兩 · 12體力）：實收潤銀 +170–225 兩（每多 1 件藏品再 +18 兩）、商才 +2、聲望 +45，並結識兩位名流好感 +12！" },
+  { id: "app_tea_debate", name: "名山清茗論道茶會", costSilver: 50, stamina: 10, desc: "煮雪烹茶與清流大儒論道（50兩 · 10體力）：計謀 +2、心情 +14、忌憚 -8、政績 +40，且全體在府學齡子嗣文才與藝才各 +1！" }
 ];

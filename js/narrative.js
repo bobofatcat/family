@@ -1696,7 +1696,7 @@ const NarrativeEngine = (() => {
       {
         id: "evt_hol_academy_tour", category: "hol", tone: "blessing",
         title: "名儒書院游學 · 鴻儒講經契機",
-        cg: CG_BANNERS.court,
+        cg: CG_BANNERS.academy_courtyard,
         desc: `鄰郡百年名門書院特邀當世大儒開壇講學三日，廣發英雄帖邀約天下士子與世家子弟前來游學切磋，正是打破學業瓶頸、結交當世名流的大好良機！`,
         choices: [
           { title: "【親赴書院問道】攜筆墨親赴講壇研習經史並結識賢才", meta: "100% 免費 · 文才 +4、計謀 +2，並結識一位溫潤書生名士（好感 +16）", prob: 100, action: "evt_hol_acad_self" },
@@ -2265,7 +2265,7 @@ const NarrativeEngine = (() => {
       {
         id: "evt_hol_academy_endow", category: "hol", tone: "tradeoff",
         title: "義學書院募捐 · 寒門舉子求學",
-        cg: CG_BANNERS.mansion,
+        cg: CG_BANNERS.academy_courtyard,
         desc: `${pref.name}城東一座專收亂世寒門孤兒的義學因經費斷絕瀕臨停辦，老先生手捧勸捐簿登門求助，盼${state.clanName}能伸援手延續一城文脈。`,
         choices: [
           { title: "【慨捐 85 兩重振義學書院】獨力補足筆墨炭火與先生束脩", meta: "耗銀 85 · 100% 聲望 +65、清譽 +12、政績 +25，並結識敬佩你的清流名士（好感 +18）", prob: 100, costSilver: 85, action: "evt_hol_acd_fund" },
@@ -2793,7 +2793,7 @@ const NarrativeEngine = (() => {
         id: "evt_hol_fief_harvest", category: "hol", tone: "blessing",
         reqCond: () => (p.nobilityRank || 0) >= 1,
         title: "封邑秋收報捷 · 義倉榷場盈餘進京",
-        cg: CG_BANNERS.mansion_palace,
+        cg: CG_BANNERS.fief_stronghold,
         desc: `百輛懸掛爵府徽旗的大車魚貫駛入大門——受封食邑的長史押送本季封地秋稅與榷場羨餘回府報帳，並呈上封邑百姓聯名敬獻的清德萬民傘！`,
         choices: [
           { title: "【將封邑羨餘全數納入義莊族庫生息】厚積萬世門閥銀底，穩固百年傳承", meta: "100% 免費 · 族庫義莊 +220 兩、聲望 +50、商才 +2", prob: 100, action: "evt_hol_fh_treasury" },
@@ -2901,7 +2901,7 @@ const NarrativeEngine = (() => {
         id: "evt_hol_academy_lecture", category: "hol", tone: "blessing",
         reqCond: () => p.stats.lit >= 50 || (state.mansion.school || 0) >= 1,
         title: "名山書院大儒過境 · 登門講學論道",
-        cg: CG_BANNERS.study,
+        cg: CG_BANNERS.academy_courtyard,
         desc: `白鹿與岳麓書院一位德高望重的白髮山長遊歷途經${pref.name}，耳聞${state.clanName}書香傳家、禮賢下士，特遞上名刺願於府中客座論學半日，滿城讀書人聞風爭相求見！`,
         choices: [
           { title: "【撥銀 55 兩設講壇延請大儒開講經義】廣邀族中子嗣與城中士子共聽聖賢微言", meta: "耗銀 55 · 100% 聲望 +80、文才 +2、清譽 +10、全體在世子嗣文才各 +2", prob: 100, costSilver: 55, action: "evt_hol_al_host" },
@@ -2913,7 +2913,7 @@ const NarrativeEngine = (() => {
         id: "evt_hol_opera_patron", category: "hol", tone: "tradeoff",
         reqCond: () => (state.mansion.stage_hall || 0) >= 1,
         title: "藩鎮權貴點戲祝壽 · 借調府中梨園名角",
-        cg: CG_BANNERS.mansion_courtyard,
+        cg: CG_BANNERS.teahouse_salon,
         desc: `鄰郡一位位高權重的節度使幕僚親攜重禮登門，盛讚${state.clanName}戲台花廳絲竹雅韻冠絕一時，懇請借調府中樂師戲班赴大壽雅集演戲三齣，出手闊綽卻也暗藏結交試探！`,
         choices: [
           { title: "【欣然應允赴壽宴獻藝 · 廣結權貴商脈】盛裝排演拿手好戲，滿堂喝彩賞金如雨", meta: "100% 免費 · 獲厚賞白銀 +165 兩、友好世家關係 +16、聲望 +45、藝才 +2", prob: 100, action: "evt_hol_op_accept" },
@@ -3080,7 +3080,7 @@ const NarrativeEngine = (() => {
         id: "evt_hol_autumn_hunt_stag", category: "hol", tone: "blessing",
         reqCond: () => state.date.season === "秋" || (state.huntsCompleted || 0) >= 1,
         title: "圍場偶遇白鹿 · 祥瑞吉兆驚動全軍",
-        cg: CG_BANNERS.war,
+        cg: CG_BANNERS.hunting_ground,
         desc: `秋霜初降，${state.clanName}獵隊策馬穿林時忽見一頭通體雪白、角生金紋的靈鹿踏霧而出！隨行護院與族親屏息凝神，紛紛請示家主如何處置這罕見祥瑞。`,
         choices: [
           { title: "【收弓放生白鹿並立碑祈福獻瑞】仁德格天博取海內盛譽，感召清流與宗室", meta: "100% 免費 · 聲望 +85、清譽 +12、幸運 +2、洛京宗室關係 +10", prob: 100, action: "evt_hol_ahs_spare" },
@@ -3224,7 +3224,7 @@ const NarrativeEngine = (() => {
         id: "evt_hol_teahouse_retainer_offer", category: "hol", tone: "blessing",
         reqCond: () => (state.teahouseVisitsDone || 0) >= 1 || state.shops.some(s => s.typeId === "shop_tea"),
         title: "茶肆知音 · 寒門英才免費自薦入幕",
-        cg: CG_BANNERS.market,
+        cg: CG_BANNERS.teahouse_salon,
         desc: `於城中清風茶肆品茗論道之際，鄰座一名氣度不凡的寒門名士聽聞${state.clanName}仁厚雅量與家主談吐，竟離席拱手長揖：願分文不取拜入府中充當門客，助你整飭商鋪或輔佐朝務！`,
         choices: [
           { title: "【欣然延請入府為門客（滿員則改以厚禮結交）】免費納賢壯大府中幕僚班底", meta: "100% 免費 · 免費收得一名在世未仕名士為門客（滿員改獲謝銀 +95 兩）、好感 +22、聲望 +45", prob: 100, action: "evt_hol_tro_recruit" },
@@ -3614,6 +3614,42 @@ const NarrativeEngine = (() => {
           { title: "【具疏密呈御前揭發強閥不法，立功邀賞】以鐵面忠貞贏得天子與清流盛讚", meta: `勝算 ${lawProb}% · 免費 · 成功政績 +75、清譽 +10、聲望 +80、最強敵族威勢 -10；遭反咬忌憚 +6`, prob: lawProb, action: "evt_hol_si_expose" },
           { title: "【暗遣心腹持抄本秘會對方家主，以把柄換取商路讓利】不動聲色榨取實惠銀兩", meta: `勝算 ${witProb}% · 免費 · 成功獲封口讓利銀 +195 兩、計謀 +2、權勢 +6（清譽 -3）；談崩對方關係 -12`, prob: witProb, action: "evt_hol_si_leverage" },
           { title: "【當場焚毀密信不涉朝堂黨爭漩渦】深諳亂世明哲保身之道，守正養晦", meta: "100% 免費 · 朝廷忌憚 -8、定力 +8、清譽 +6、心情 +6", prob: 100, action: "evt_hol_si_burn" }
+        ]
+      },
+      {
+        id: "evt_hol_canal_salt_windfall", category: "hol", tone: "blessing",
+        reqCond: () => state.shops.length >= 1 || (state.canalFleetsDone || 0) >= 1 || (state.clanMines || []).length >= 1,
+        title: "運河官鹽引票開閘 · 淮揚水運暴利商機",
+        cg: CG_BANNERS.canal_caravan,
+        desc: `兩淮轉運衙門臨時釋出一批官鹽水運引票，南來北往的巨賈聞風雲集運河碼頭！憑${state.clanName}如今的商望與船路人脈，正可搶佔頭籌！`,
+        choices: [
+          { title: "【籌銀 95 兩獨包頭批官鹽引票沿河疾運】趁市高北銷，賺取驚人漕運厚利", meta: "耗銀 95 · 100% 實收銀 +255 兩（淨賺 +160）、商才 +2、商會貢獻 +16、聲望 +50", prob: 100, costSilver: 95, action: "evt_hol_csw_charter" },
+          { title: "【邀友好望族合股分運鹽引，共享水運之利】有錢同賺鞏固九州商盟根基", meta: "100% 免費 · 分紅實收 +145 兩、隨機望族友好 +18、聲望 +55、清譽 +4", prob: 100, action: "evt_hol_csw_share" },
+          { title: "【購下平價官鹽轉撥本郡義倉平價惠民】不逐私利而收民心，清流齊聲讚譽", meta: "100% 免費 · 清譽 +12、政績 +55、朝廷忌憚 -8、聲望 +75", prob: 100, action: "evt_hol_csw_donate" }
+        ]
+      },
+      {
+        id: "evt_hol_academy_debate_clash", category: "hol", tone: "tradeoff",
+        reqCond: () => (state.mansion.school || 0) >= 1 || (state.mansion.library || 0) >= 1 || (state.academyStudiesDone || 0) >= 1,
+        title: "白鹿書院南北學派論戰 · 邀家主登壇折衝",
+        cg: CG_BANNERS.academy_courtyard,
+        desc: `春風拂過白鹿講壇，中原理學大儒與江南經世才子因賦稅與科舉策論激辯不下，書院山長素仰${state.clanName}書香清望，特請你登壇主持公論！`,
+        choices: [
+          { title: "【親登講壇融貫南北兩派立言折衝】憑真才實學定鼎士林輿論，名動天下書院", meta: `勝算 ${litProb}% · 免費 · 成功文才 +3、清譽 +12、聲望 +95、在府子嗣文才 +2；平局仍得文才 +1、聲望 +35`, prob: litProb, action: "evt_hol_adc_lead" },
+          { title: "【出資 65 兩刻板印行雙方論著以廣文脈】慷慨捐資化解紛爭，兼收兩派好感", meta: "耗銀 65 · 100% 聲望 +85、清譽 +10、政績 +45、出師文生 +1（若已建書院）", prob: 100, costSilver: 65, action: "evt_hol_adc_patron" },
+          { title: "【謙稱後學旁聽觀摩，不輕捲學派門戶之爭】靜觀其變反得計謀與清靜定力", meta: "100% 免費 · 計謀 +2、定力 +6、心情 +8、聲望 +25", prob: 100, action: "evt_hol_adc_neutral" }
+        ]
+      },
+      {
+        id: "evt_hol_hunting_ambush", category: "hol", tone: "crisis",
+        reqCond: () => (state.huntsCompleted || 0) >= 1 || (state.fief.troops || 0) >= 30 || (state.guards || 0) >= 2,
+        title: "秋獮深山驚遇流寇伏兵 · 獵場血戰突圍",
+        cg: CG_BANNERS.hunting_ground,
+        desc: `楓林深處忽聞尖銳哨響！一夥潛伏於深山圍場外圍的潰兵流寇見${state.clanName}獵隊人馬鮮衣怒馬，竟拉弓圍攏妄圖劫馬擄人！`,
+        choices: [
+          { title: "【親率親衛與獵手策馬反衝，一舉擊潰伏寇】血戰揚威奪回賊馬與軍資", meta: `勝算 ${marProb}% · 免費 · 成功繳獲銀 +175 兩、軍功 +70、武藝 +2、聲望 +80；負傷健康 -12、軍功 +20`, prob: marProb, action: "evt_hol_ha_charge" },
+          { title: "【借楓林地形布設連弩誘敵，以奇計破陣】兵不血刃重創悍匪並顯統兵智略", meta: `勝算 ${witProb}% · 免費 · 成功計謀 +2、軍功 +60、私兵士氣 +10、聲望 +70；失算折銀 -60 兩`, prob: witProb, action: "evt_hol_ha_ambush" },
+          { title: "【鳴響求援鏑箭棄置獵獲全速退回營盤】保全人馬性命為先，不與亡命之徒硬拚", meta: "100% 免費 · 全員平安、定力 +6，微損粗糧 -10 擔、聲望 -12", prob: 100, action: "evt_hol_ha_retreat" }
         ]
       }
     ];

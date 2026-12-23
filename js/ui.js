@@ -1984,7 +1984,7 @@ const GameUI = (() => {
         }
       </div>
       ${(() => {
-        const advRetainers = retainers.filter(r => r.clanId !== "clan_bandit" && (r.stats?.sch || 0) >= 55);
+        const advRetainers = retainers.filter(r => r.clanId !== "clan_bandit" && !r.pregnancy && (r.stats?.sch || 0) >= 55);
         const advClans = st.clans.filter(c => c.id !== "clan_bandit");
         const advDoneYr = st.advisorRecYear === st.date.year;
         return `
@@ -2184,6 +2184,7 @@ const GameUI = (() => {
                   </div>
                 </div>
                 <div class="sub-card" style="margin-bottom:16px; border-color:rgba(229,193,123,0.48); background:rgba(26,22,16,0.84);">
+                  <div class="cg-banner" style="margin-bottom:10px;"><img src="${CG_BANNERS.teahouse_salon}" alt="城中水畔茶肆與戲台" onclick="GameUI.openLightbox('${CG_BANNERS.teahouse_salon}')" style="cursor:pointer;"><div class="cg-caption"><span>江南水畔茶肆雅座 · 聽戲品茗結九州名流</span><span>累計雅聚 ${st.teahouseVisitsDone || 0} 次</span></div></div>
                   <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
                     <h4 style="margin:0; color:var(--gold-bright);">城中茶肆雅座 · 品茗聽曲結交九州名流（源自《吾今有世家》茶肆社交 · 累計 ${st.teahouseVisitsDone || 0} 次）</h4>
                     <div style="display:flex; gap:6px; flex-wrap:wrap;">
@@ -2389,6 +2390,38 @@ const GameUI = (() => {
             ` : `<span class="pill">會長限定</span>`}
           </div>
         </div>
+        ${(() => {
+          const canalDone = st.canalFleetSeason === seasonStampG;
+          const hasCanalBase = st.shops.length >= 1 || (st.clanBranches || []).length >= 1 || (st.clanMines || []).length >= 1;
+          return `
+            <div class="sub-card" style="margin-bottom:14px; border-color:rgba(124,198,235,0.52); background:rgba(12,20,30,0.88);">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+                <h4 style="margin:0; color:var(--cyan);">大運河漕運包船 · 水陸聯運商隊（源自《吾今有世家》水運鹽茶 · 凱旋 ${st.canalFleetsDone || 0} 航）</h4>
+                <span class="pill ${!hasCanalBase ? "pill-crimson" : (canalDone ? "pill-jade" : "pill-cyan")}">${!hasCanalBase ? "須至少 1 鋪／別院／礦脈" : (canalDone ? "本季漕運船隊已發航" : "每季可發漕運包船 1 幫")}</span>
+              </div>
+              <p style="margin:0 0 10px; font-size:13px; color:var(--text-sub);">依託運河碼頭籌組官鹽、蘇杭錦緞或荊襄軍糧水運船隊：擁有對口礦脈、商會理事／綢緞莊或外郡別院接應更可獲 +20% 聯動暴利！增派護院與玄影暗衛可拉高安航率至 98%。</p>
+              <div class="grid-3">
+                ${CANAL_FLEET_ROUTES.map(rt => {
+                  const hasSyn = (rt.id === "canal_salt" && (st.clanMines || []).includes("mine_salt"))
+                    || (rt.id === "canal_silk" && ((st.merchantGuild?.contribution || 0) >= 35 || st.shops.some(s => s.typeId === "shop_cloth")))
+                    || (rt.id === "canal_grain" && (st.clanBranches || []).length >= 1);
+                  const lack = !hasCanalBase || canalDone || st.resources.silver < rt.costSilver || (rt.costGrain > 0 && st.resources.grain < rt.costGrain) || st.player.stamina < rt.stamina;
+                  return `
+                    <div class="sub-card" style="margin:0; padding:9px 10px; ${hasSyn ? "border-color:var(--gold-bright); background:rgba(229,193,123,0.09);" : ""}">
+                      <div style="display:flex; justify-content:space-between; align-items:center; gap:5px; margin-bottom:4px; flex-wrap:wrap;">
+                        <h4 style="font-size:14px; margin:0;">${esc(rt.name)}</h4>
+                        ${hasSyn ? '<span class="pill pill-gold">聯動 +20%</span>' : `<span class="pill">${rt.costSilver}兩${rt.costGrain ? `·${rt.costGrain}糧` : ""}</span>`}
+                      </div>
+                      <p style="font-size:12px; margin:0 0 4px;">${esc(rt.desc)}</p>
+                      <div style="font-size:11.5px; color:${hasSyn ? "var(--jade)" : "var(--text-sub)"}; margin-bottom:8px;">${esc(rt.bonusDesc)}</div>
+                      <button class="btn btn-sm ${hasSyn ? "btn-gold" : "btn-cyan"}" ${lack ? "disabled" : ""} onclick="GameEngine.dispatchCanalFleet('${rt.id}')">${!hasCanalBase ? "缺商脈根基" : (canalDone ? "本季已發航" : `啟航包船 (${rt.stamina}體力)`)}</button>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+          `;
+        })()}
         ${(() => {
           const arb = GameEngine.getPrefectureArbitrageSummary(st);
           const selNetPrefId = (arb.networkPrefs.find(np => !np.isCurrent) || arb.networkPrefs[0])?.id || st.homePrefId;
@@ -3324,6 +3357,7 @@ const GameUI = (() => {
       else if (fiefCands[0].baseCost <= st.resources.silver) { fiefBatchCnt = 1; fiefBatchCost = fiefCands[0].baseCost; }
     }
     return `
+      <div class="cg-banner"><img src="${CG_BANNERS.fief_stronghold}" alt="世家封邑大營與城防" onclick="GameUI.openLightbox('${CG_BANNERS.fief_stronghold}')" style="cursor:pointer;"><div class="cg-caption"><span>${esc(st.clanName)} · 爵位封邑要塞與私兵大營</span><span>當前爵位：${esc(curNob.title)} · 私兵 ${st.fief.troops}/${cap} 人</span></div></div>
       <div class="grid-2" style="margin-bottom:16px;">
         <div class="sub-card">
           <h4>當前爵位：${curNob.title}</h4>
@@ -3397,6 +3431,7 @@ const GameUI = (() => {
         const huntRets = st.npcs.filter(n => n.alive && n.isRetainer && !n.pregnancy);
         return `
           <div class="sub-card" style="margin-bottom:16px; border-color:rgba(218,92,108,0.48); background:rgba(26,16,18,0.84);">
+            <div class="cg-banner" style="margin-bottom:10px;"><img src="${CG_BANNERS.hunting_ground}" alt="金秋皇家與深山圍場" onclick="GameUI.openLightbox('${CG_BANNERS.hunting_ground}')" style="cursor:pointer;"><div class="cg-caption"><span>皇家南苑與深山圍場 · 騎射校獵</span><span>時令：${esc(st.date.season)}季 · 累計圍獵 ${st.huntsCompleted || 0} 次</span></div></div>
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
               <h4 style="margin:0; color:var(--gold-bright);">世家圍場秋獮狩獵 · 族親騎射與山珍入庫（源自《吾今有世家》狩獵 · 累計 ${st.huntsCompleted || 0} 次）</h4>
               <div style="display:flex; gap:6px; flex-wrap:wrap;">
@@ -3587,7 +3622,27 @@ const GameUI = (() => {
     const monthStamp = st.date.year * 100 + st.date.month;
     const bidLocked = st.antiqueBidMonth === monthStamp;
     const hasHall = (st.mansion.main_hall || 0) >= 1;
+    const curSeasonApp = st.date.year * 10 + Math.ceil(st.date.month / 3);
+    const appDone = st.appraisalSalonSeason === curSeasonApp;
+    const hasAppVenue = ownedAntiques.length >= 1 || (st.mansion.library || 0) >= 1 || (st.mansion.stage_hall || 0) >= 1;
     return `
+      <div class="cg-banner"><img src="${CG_BANNERS.teahouse_salon}" alt="世家書畫古玩雅鑒水榭" onclick="GameUI.openLightbox('${CG_BANNERS.teahouse_salon}')" style="cursor:pointer;"><div class="cg-caption"><span>${esc(st.clanName)} · 九州古玩拍賣與書畫雅鑒</span><span>珍藏 ${ownedAntiques.length}/${CLAN_ANTIQUES.length} 件 · 雅鑒 ${st.appraisalSalonsDone || 0} 場</span></div></div>
+      <div class="sub-card" style="margin-bottom:14px; border-color:rgba(216,133,172,0.52); background:rgba(26,16,24,0.86);">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+          <h4 style="margin:0; color:var(--gold-bright);">世家古玩書畫雅鑒品茗會（每季限開一席 · 累計 ${st.appraisalSalonsDone || 0} 場 · 藏品加成生效中）</h4>
+          <span class="pill ${!hasAppVenue ? "pill-crimson" : (appDone ? "pill-jade" : "pill-plum")}">${!hasAppVenue ? "須藏品≥1或藏書閣/戲台" : (appDone ? "本季雅鑒會已畢" : `藏品 ${ownedAntiques.length} 件加成`)}</span>
+        </div>
+        <p style="margin:0 0 10px; font-size:13px; color:var(--text-sub);">依託府中書畫珍玩與藏書閣舉辦蘭亭雅集、珍玩名流鑑賣或名山清茗論道：收藏古玩愈多，每場雅鑒之聲望與拍賣抽佣愈加豐厚！</p>
+        <div class="grid-3">
+          ${APPRAISAL_SALONS.map(sl => `
+            <div class="sub-card" style="margin:0; padding:9px 10px;">
+              <h4 style="font-size:14px; margin:0 0 4px;">${esc(sl.name)} <span class="pill pill-gold">${sl.costSilver}兩</span></h4>
+              <p style="font-size:12px; margin:0 0 8px;">${esc(sl.desc)}</p>
+              <button class="btn btn-sm btn-plum" ${!hasAppVenue || appDone || st.resources.silver < sl.costSilver || st.player.stamina < sl.stamina ? "disabled" : ""} onclick="GameEngine.hostAntiqueAppraisal('${sl.id}')">${!hasAppVenue ? "須藏品或雅室" : (appDone ? "本季已辦雅鑒" : `開席主持 (${sl.stamina}體力)`)}</button>
+            </div>
+          `).join("")}
+        </div>
+      </div>
       <div class="sub-card" style="margin-bottom:14px; border-color:rgba(229,193,123,0.45); background:rgba(26,22,16,0.82);">
         <h4>九州古玩雅集拍賣會 · 傳世書畫珍藏（已入藏 ${ownedAntiques.length} / ${CLAN_ANTIQUES.length} 件 · 每月限拍一件）${bidLocked ? ' <span class="pill pill-jade">本月已拍得珍品</span>' : ""}</h4>
         <p style="margin:0;">拍得之古玩書畫世代永傳不因傳位散失，除即時增聲望 +45、清譽 +4、藝才 +2 外，更長享專屬月度與修煉加成！${ownedAntiques.length >= CLAN_ANTIQUES.length ? ` <span class="pill pill-gold">六珍齊聚共鳴已啟：每月額外聲望 +12</span>` : ` 收齊全部 6 件再啟全集共鳴（每月額外聲望 +12）。`}${!hasHall ? ` <span style="color:var(--crimson);">（須先修復祖宅「正房主宅 Lv.1」方有雅室陳設）</span>` : ""}</p>
@@ -3973,20 +4028,22 @@ const GameUI = (() => {
       </div>
       ${(st.generation === 1 || p.age >= 18) ? `
         <div class="sub-card" style="margin-bottom:14px; border-color:rgba(229,193,123,0.45); background:rgba(24,20,16,0.82);">
-          <h4>家主衣冠換裝 · 主角四階官爵華服與常服異瞳立繪（當前品爵：${p.retiredOfficial ? `${esc(p.retiredOfficial.honorTitle)} · 原${esc(p.retiredOfficial.pin)} ${esc(p.retiredOfficial.title)}` : `${OFFICIAL_RANKS[p.officialRank || 0]?.pin} ${OFFICIAL_RANKS[p.officialRank || 0]?.title}`}${(p.nobilityRank || 0) > 0 ? ` · ${NOBILITY_TITLES[p.nobilityRank]?.title}` : ""}${st.isRoyalKin ? " · 御封皇親" : ""}）</h4>
-          <p style="margin:0 0 10px; font-size:13.5px; color:var(--text-sub);">主角入仕升遷達正九品（縣令）、正六品（郡守）、從四品（宰相），或受封忠武侯以上／獲冊封皇親／官至從一品（王公蟒袍），將依序解鎖四套專屬異瞳華服立繪，隨時可與四套常服自由換穿！</p>
-          <div style="font-size:13.5px; color:var(--gold-bright); font-weight:700; margin-bottom:6px;">朝堂官服與王公蟒袍異瞳立繪（四階品爵解鎖）：</div>
-          <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:10px; margin-bottom:12px;">
+          <h4>家主衣冠換裝 · 主角五階官武爵華服與常服異瞳立繪（當前品爵：${p.retiredOfficial ? `${esc(p.retiredOfficial.honorTitle)} · 原${esc(p.retiredOfficial.pin)} ${esc(p.retiredOfficial.title)}` : `${OFFICIAL_RANKS[p.officialRank || 0]?.pin} ${OFFICIAL_RANKS[p.officialRank || 0]?.title}`}${(p.nobilityRank || 0) > 0 ? ` · ${NOBILITY_TITLES[p.nobilityRank]?.title}` : ""}${st.isRoyalKin ? " · 御封皇親" : ""}）</h4>
+          <p style="margin:0 0 10px; font-size:13.5px; color:var(--text-sub);">主角入仕升遷達正九品（縣令）、正六品（郡守）、從四品（宰相），或武試進士／開國子／軍功滿千（驃騎戎裝），或受封忠武侯以上／獲冊封皇親／官至從一品（王公蟒袍），將依序解鎖五套專屬異瞳華服立繪，隨時可與四套常服自由換穿！</p>
+          <div style="font-size:13.5px; color:var(--gold-bright); font-weight:700; margin-bottom:6px;">朝堂文武官服與王公蟒袍異瞳立繪（五階品爵解鎖）：</div>
+          <div style="display:grid; grid-template-columns:repeat(5, 1fr); gap:8px; margin-bottom:12px;">
             ${PROTAGONIST_OFFICIAL_PORTRAITS.map(op => {
               const unlocked = GameEngine.isOfficialPortraitUnlocked(p, op, st);
               const isCur = p.portraitSrc === op.src && !p.customPortrait;
-              const reqObj = OFFICIAL_RANKS[op.minRank];
-              const lockText = op.minNobility ? "需忠武侯／皇親／從一品" : `需 ${reqObj ? `${reqObj.pin} ${reqObj.title}` : `官階${op.minRank}`}`;
+              const reqObj = typeof op.minRank === "number" ? OFFICIAL_RANKS[op.minRank] : null;
+              const lockText = op.id === "off_general"
+                ? "需武進士／子爵／軍功千"
+                : (op.minNobility ? "需忠武侯／皇親／從一品" : `需 ${reqObj ? `${reqObj.pin} ${reqObj.title}` : `官階${op.minRank}`}`);
               return `
-                <div style="text-align:center; padding:8px; border-radius:9px; border:1px solid ${isCur ? "var(--gold-bright)" : (unlocked ? "rgba(79,168,130,0.48)" : "rgba(255,255,255,0.12)")}; background:${isCur ? "rgba(229,193,123,0.14)" : "rgba(10,12,18,0.55)"}; opacity:${unlocked ? 1 : 0.52};">
+                <div style="text-align:center; padding:7px; border-radius:9px; border:1px solid ${isCur ? "var(--gold-bright)" : (unlocked ? "rgba(79,168,130,0.48)" : "rgba(255,255,255,0.12)")}; background:${isCur ? "rgba(229,193,123,0.14)" : "rgba(10,12,18,0.55)"}; opacity:${unlocked ? 1 : 0.52};">
                   <img src="${op.src}" alt="${esc(op.name)}" style="width:100%; aspect-ratio:3/4; object-fit:cover; object-position:top center; background:#fff; border-radius:7px; cursor:pointer;" onclick="GameUI.openLightbox('${op.src}')">
-                  <div style="font-size:13px; font-weight:700; color:${isCur ? "var(--gold-bright)" : "var(--text-main)"}; margin-top:6px;">${esc(op.name)}</div>
-                  <div style="font-size:11.5px; color:var(--text-sub); margin-bottom:6px;">${esc(op.subtitle)}</div>
+                  <div style="font-size:12.5px; font-weight:700; color:${isCur ? "var(--gold-bright)" : "var(--text-main)"}; margin-top:6px;">${esc(op.name)}</div>
+                  <div style="font-size:11px; color:var(--text-sub); margin-bottom:6px;">${esc(op.subtitle)}</div>
                   <button class="btn btn-sm ${isCur ? "btn-gold active" : (unlocked ? "btn-primary" : "")}" ${!unlocked || isCur ? "disabled" : ""} onclick="GameEngine.switchPlayerPortrait('${op.src}')">${isCur ? "當前著裝" : (unlocked ? "換穿華服" : lockText)}</button>
                 </div>
               `;
@@ -4238,6 +4295,7 @@ const GameUI = (() => {
         const acadKids = st.children.filter(c => c.alive && !c.expelled && !c.splitOut && !c.inPalace && c.age >= 10);
         return `
           <div class="sub-card" style="margin-top:12px; border-color:rgba(124,198,235,0.48); background:rgba(14,20,32,0.86);">
+            <div class="cg-banner" style="margin-bottom:10px;"><img src="${CG_BANNERS.academy_courtyard}" alt="九州名山書院講壇" onclick="GameUI.openLightbox('${CG_BANNERS.academy_courtyard}')" style="cursor:pointer;"><div class="cg-caption"><span>白鹿、岳麓、浣花等九州六大名山書院</span><span>累計求學進修 ${st.academyStudiesDone || 0} 次</span></div></div>
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
               <h4 style="margin:0;">九州六大名山書院 · 拜師求學進修（源自《吾今有世家》 · 每年限赴 1 次 · 累計 ${st.academyStudiesDone || 0} 次）</h4>
               <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
@@ -4453,7 +4511,7 @@ const GameUI = (() => {
         "開基": "pill-gold", "金榜": "pill-cyan", "登相": "pill-gold", "致仕": "pill-jade",
         "封爵": "pill-gold", "雪仇": "pill-crimson", "皇親": "pill-plum", "賜婚": "pill-plum",
         "分家": "pill-jade", "商魁": "pill-gold", "傳位": "pill-cyan", "秋獮": "pill-crimson", "巡按": "pill-cyan",
-        "星殞": "pill-crimson", "同寅": "pill-gold", "園林": "pill-jade", "招親": "pill-plum", "佳釀": "pill-gold", "收復": "pill-crimson", "彈劾": "pill-cyan", "茶客": "pill-jade", "駿馬": "pill-gold", "闢土": "pill-jade", "選秀": "pill-plum", "祈福": "pill-cyan", "興城": "pill-jade", "鐵牢": "pill-crimson", "杏壇": "pill-cyan", "強軍": "pill-crimson", "斷案": "pill-cyan", "貨通": "pill-gold", "勤王": "pill-crimson", "丹房": "pill-jade", "禮典": "pill-gold", "親衛": "pill-crimson", "治喪": "pill-gold", "聯軍": "pill-crimson", "恩蔭": "pill-gold", "雅集": "pill-plum", "農政": "pill-jade", "暗樁": "pill-cyan"
+        "星殞": "pill-crimson", "同寅": "pill-gold", "園林": "pill-jade", "招親": "pill-plum", "佳釀": "pill-gold", "收復": "pill-crimson", "彈劾": "pill-cyan", "茶客": "pill-jade", "駿馬": "pill-gold", "闢土": "pill-jade", "選秀": "pill-plum", "祈福": "pill-cyan", "興城": "pill-jade", "鐵牢": "pill-crimson", "杏壇": "pill-cyan", "強軍": "pill-crimson", "斷案": "pill-cyan", "貨通": "pill-gold", "勤王": "pill-crimson", "丹房": "pill-jade", "禮典": "pill-gold", "親衛": "pill-crimson", "治喪": "pill-gold", "聯軍": "pill-crimson", "恩蔭": "pill-gold", "雅集": "pill-plum", "農政": "pill-jade", "暗樁": "pill-cyan", "漕運": "pill-cyan", "鑑藏": "pill-plum"
       }[tag] || "pill-gold");
       const totalClanWealth = Math.floor(st.resources.silver + (st.clanTreasury || 0));
       const livingLineageCnt = st.children.filter(c => c.alive || ((c.splitOut || c.inPalace) && !c.expelled)).length;
@@ -4803,7 +4861,7 @@ const GameUI = (() => {
         `鎮族家學典籍：${classicsStr}`, `宗祠傳家重器：${heirloomsStr}`, `朝廷勅賜御匾：${plaquesStr}`,
         `祖陵墓園：${tombsStr}`, `宗祠供奉靈位：${enshrinedStr}`, `山場礦脈：${minesStr}`,
         `傳世古玩書畫：${antiquesStr}`, `九州外郡別院：${branchesStr}`, `爵位封邑基業：${fiefStr}`,
-        `出師門生故吏：文生 ${st.graduatedLitDisciples || 0} 人 · 武徒 ${st.graduatedMarDisciples || 0} 人 ｜ 府邸園林雅景：${(st.clanGardens || []).length}/${MANSION_GARDENS.length} 處（環境值 ${GameEngine.getMansionEnvironmentScore(st)}） ｜ 藏書閣珍藏：${(st.libraryBooks || []).length}/6 冊（自動借閱 ${st.libraryAutoReadsDone || 0} 次） ｜ 舉薦幕僚：${st.advisorsRecommended || 0} 次 ｜ 同姓分家別房：${(st.cadetHouses || []).length} 房 ｜ 當鋪周轉：${st.pawnOpsDone || 0} 次 ｜ 鏢局押運凱旋：${st.escortCaravansDone || 0} 次 ｜ 御旨子嗣賜婚：${st.imperialChildMatchesDone || 0} 樁 ｜ 圍場秋獮狩獵：${st.huntsCompleted || 0} 次 ｜ 御史巡按察吏：${st.censorInspectsDone || 0} 次 ｜ 農莊肥田豐收：${st.farmFertilizesDone || 0} 季 ｜ 朝堂同僚雅宴：${st.colleagueBanquetsDone || 0} 席（醉夜秘情 ${st.homeBanquetAffairs || 0} 段） ｜ 致仕元老遺澤：${elderTxt.count} 世（文科+${elderTxt.examBonus}%/升官+${elderTxt.promoBonus}%） ｜ 九州商會：${guildTxt.rank.title}（貢獻 ${guildTxt.contribution}） ｜ 六部親批：${st.ministryDecreesDone || 0} 次 ｜ 救災活民：${st.disastersRelieved || 0} 次 ｜ 暗探密令：${st.spyMissionsDone || 0} 次 ｜ 名山求學：${st.academyStudiesDone || 0} 次 ｜ 戲班開戲：${st.clanTroupe?.playsDone || 0} 場 ｜ 良緣自薦：${st.selfMatchApproved || 0} 樁 ｜ 盛會奪魁：${st.tournamentsWon || 0} 次 ｜ 秘坊名品：${st.craftsProduced || 0} 批 ｜ 擂台招親大會：${st.matchContestsDone || 0} 場 ｜ 私家釀酒坊：${st.winesBrewedDone || 0} 壇 ｜ 御前奏疏：${st.memorialsDone || 0} 封 ｜ 茶肆雅聚：${st.teahouseVisitsDone || 0} 次 ｜ 馬廄名駒：${st.clanHorsesOwned || 0} 匹 ｜ 封邑營建闢土：${st.fiefProjectsDone || 0} 次 ｜ 入宮君侍：${(st.palaceConsorts || []).length} 人 ｜ 祠廟上香：${st.templeWorshipsDone || 0} 次 ｜ 主政郡城營建：${st.civicBuildsDone || 0} 次 ｜ 私獄緝捕結案：${st.prisonersHandled || 0} 人 ｜ 私塾名師講席：${st.masterLecturesDone || 0} 場 ｜ 私兵軍械強化：${Object.values(st.troopArmaments || {}).reduce((a, v) => a + (v || 0), 0)}/12 階 ｜ 州郡吏治斷案：${st.casesJudgedDone || 0} 宗 ｜ 別院遠程貨殖：${st.branchTradesDone || 0} 次 ｜ 勤王軍糧協防：${st.warSupportsDone || 0} 次 ｜ 藥廬自煉成藥：${st.medicinesCraftedDone || 0} 批 ｜ 冠禮壽典：${st.grandRitesDone || 0} 次 ｜ 貼身親衛：${st.bodyguard ? st.bodyguard.name : "未委任"} ｜ 宗族治喪歸葬：${st.funeralsHeldDone || 0} 次 ｜ 同盟虎符借兵：${st.allyTroopsDone || 0} 次 ｜ 恩蔭補官：${st.hereditaryOfficesDone || 0} 次 ｜ 門生故吏奧援：${st.discipleRalliesDone || 0} 次 ｜ 宴會閣四季雅集：${st.seasonalPartiesDone || 0} 場 ｜ 農莊朝廷採辦：${st.farmProcurementsDone || 0} 單 ｜ 暗探情報反制：${st.spyCounterOpsDone || 0} 次`,
+        `出師門生故吏：文生 ${st.graduatedLitDisciples || 0} 人 · 武徒 ${st.graduatedMarDisciples || 0} 人 ｜ 府邸園林雅景：${(st.clanGardens || []).length}/${MANSION_GARDENS.length} 處（環境值 ${GameEngine.getMansionEnvironmentScore(st)}） ｜ 藏書閣珍藏：${(st.libraryBooks || []).length}/6 冊（自動借閱 ${st.libraryAutoReadsDone || 0} 次） ｜ 舉薦幕僚：${st.advisorsRecommended || 0} 次 ｜ 同姓分家別房：${(st.cadetHouses || []).length} 房 ｜ 當鋪周轉：${st.pawnOpsDone || 0} 次 ｜ 鏢局押運凱旋：${st.escortCaravansDone || 0} 次 ｜ 御旨子嗣賜婚：${st.imperialChildMatchesDone || 0} 樁 ｜ 圍場秋獮狩獵：${st.huntsCompleted || 0} 次 ｜ 御史巡按察吏：${st.censorInspectsDone || 0} 次 ｜ 農莊肥田豐收：${st.farmFertilizesDone || 0} 季 ｜ 朝堂同僚雅宴：${st.colleagueBanquetsDone || 0} 席（醉夜秘情 ${st.homeBanquetAffairs || 0} 段） ｜ 致仕元老遺澤：${elderTxt.count} 世（文科+${elderTxt.examBonus}%/升官+${elderTxt.promoBonus}%） ｜ 九州商會：${guildTxt.rank.title}（貢獻 ${guildTxt.contribution}） ｜ 六部親批：${st.ministryDecreesDone || 0} 次 ｜ 救災活民：${st.disastersRelieved || 0} 次 ｜ 暗探密令：${st.spyMissionsDone || 0} 次 ｜ 名山求學：${st.academyStudiesDone || 0} 次 ｜ 戲班開戲：${st.clanTroupe?.playsDone || 0} 場 ｜ 良緣自薦：${st.selfMatchApproved || 0} 樁 ｜ 盛會奪魁：${st.tournamentsWon || 0} 次 ｜ 秘坊名品：${st.craftsProduced || 0} 批 ｜ 擂台招親大會：${st.matchContestsDone || 0} 場 ｜ 私家釀酒坊：${st.winesBrewedDone || 0} 壇 ｜ 御前奏疏：${st.memorialsDone || 0} 封 ｜ 茶肆雅聚：${st.teahouseVisitsDone || 0} 次 ｜ 馬廄名駒：${st.clanHorsesOwned || 0} 匹 ｜ 封邑營建闢土：${st.fiefProjectsDone || 0} 次 ｜ 入宮君侍：${(st.palaceConsorts || []).length} 人 ｜ 祠廟上香：${st.templeWorshipsDone || 0} 次 ｜ 主政郡城營建：${st.civicBuildsDone || 0} 次 ｜ 私獄緝捕結案：${st.prisonersHandled || 0} 人 ｜ 私塾名師講席：${st.masterLecturesDone || 0} 場 ｜ 私兵軍械強化：${Object.values(st.troopArmaments || {}).reduce((a, v) => a + (v || 0), 0)}/12 階 ｜ 州郡吏治斷案：${st.casesJudgedDone || 0} 宗 ｜ 別院遠程貨殖：${st.branchTradesDone || 0} 次 ｜ 勤王軍糧協防：${st.warSupportsDone || 0} 次 ｜ 藥廬自煉成藥：${st.medicinesCraftedDone || 0} 批 ｜ 冠禮壽典：${st.grandRitesDone || 0} 次 ｜ 貼身親衛：${st.bodyguard ? st.bodyguard.name : "未委任"} ｜ 宗族治喪歸葬：${st.funeralsHeldDone || 0} 次 ｜ 同盟虎符借兵：${st.allyTroopsDone || 0} 次 ｜ 恩蔭補官：${st.hereditaryOfficesDone || 0} 次 ｜ 門生故吏奧援：${st.discipleRalliesDone || 0} 次 ｜ 宴會閣四季雅集：${st.seasonalPartiesDone || 0} 場 ｜ 農莊朝廷採辦：${st.farmProcurementsDone || 0} 單 ｜ 暗探情報反制：${st.spyCounterOpsDone || 0} 次 ｜ 大運河漕運包船：${st.canalFleetsDone || 0} 航 ｜ 書畫古玩雅鑒：${st.appraisalSalonsDone || 0} 場`,
         ...milestonesTxt,
         ...annualTxt,
         "", "=== 紅塵溫存記憶 ===", ...st.memories.slice().reverse().flatMap(m => [`\n【${m.dateStr} · ${m.title}】`, ...m.paragraphs]),

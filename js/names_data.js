@@ -1,4 +1,4 @@
-// Complete character name whitelist and curated 91-portrait signature profiles.
+// Complete character name whitelist and curated 97-portrait signature profiles.
 // Every NPC and newborn child name in the game is strictly drawn from ALLOWED_CHARACTER_NAMES.
 
 const ALLOWED_CHARACTER_NAMES = [
@@ -45,7 +45,7 @@ const ALLOWED_CHARACTER_NAMES = [
   "成步堂龍一", "御劍怜侍", "矢張政志", "王泥喜法介", "牙琉霧人", "牙琉響也", "成步堂龍之介", "亞雙義一真", "夏洛克", "巴洛克"
 ];
 
-// 91 Signature NPC profiles mapped 1-to-1 to npc_01..npc_91 across all 13 hairstyles,
+// 97 Signature NPC profiles mapped 1-to-1 to npc_01..npc_97 across all 13 hairstyles,
 // diverse ages (19-52) & facial bone structures, all 15 temperaments, and all 16 occupations.
 const FEATURED_NPC_PROFILES = [
   { name: "景元", role: "攻", personality: "溫潤腹黑", occId: "occ_official", clanId: "clan_crown", rank: 10, prefId: "pref_capital", portraitKey: "npc_44", age: 27, stats: { lit: 88, mar: 82, com: 76, art: 84, sch: 94, cha: 92, luc: 85 }, traits: ["奇骨貫頂", "神機妙算"], bio: "掌兵權而不顯山露水的京城重臣，笑意溫煦而深不可測。" },
@@ -147,5 +147,9 @@ const FEATURED_NPC_PROFILES = [
   // 3 Newly Painted High-Prestige Guild, Academy & Frontier Archetypes (npc_92..npc_94)
   { name: "封陽君", role: "攻", personality: "溫潤腹黑", occId: "occ_graincloth", clanId: "clan_guangling", rank: 6, prefId: "pref_guangling", portraitKey: "npc_92", age: 35, stats: { lit: 86, mar: 62, com: 98, art: 84, sch: 94, cha: 91, luc: 92 }, traits: ["商聖轉世", "神機妙算"], bio: "戴玳瑁金簪平髻、身著墨綠織金商袍的九州商會大掌櫃，笑意從容而籌算通天，執掌大江南北漕運與糧布行市。" },
   { name: "弈", role: "受", personality: "清冷克制", occId: "occ_noble", clanId: "clan_kuaiji", rank: 7, prefId: "pref_kuaiji", portraitKey: "npc_93", age: 46, stats: { lit: 98, mar: 58, com: 74, art: 96, sch: 95, cha: 90, luc: 88 }, traits: ["文魁轉世", "龜年鶴壽"], bio: "兩鬢微雪、竹玉低髻的會稽白鹿名院大山長，月白水墨竹袍不染塵俗，半生桃李遍布朝野清流。" },
-  { name: "貊澤", role: "攻", personality: "冷峻權貴", occId: "occ_general", clanId: "clan_taiyuan", rank: 9, prefId: "pref_taiyuan", portraitKey: "npc_94", age: 30, stats: { lit: 72, mar: 97, com: 68, art: 62, sch: 90, cha: 89, luc: 82 }, traits: ["武聖轉世", "奇骨貫頂"], bio: "左頰帶舊戰疤、辮束鐵繩披玄甲緋領袍的太原邊鎮驃騎都督，不怒自威、殺伐果斷，護衛朔邊商道與關津多年。" }
+  { name: "貊澤", role: "攻", personality: "冷峻權貴", occId: "occ_general", clanId: "clan_taiyuan", rank: 9, prefId: "pref_taiyuan", portraitKey: "npc_94", age: 30, stats: { lit: 72, mar: 97, com: 68, art: 62, sch: 90, cha: 89, luc: 82 }, traits: ["武聖轉世", "奇骨貫頂"], bio: "左頰帶舊戰疤、辮束鐵繩披玄甲緋領袍的太原邊鎮驃騎都督，不怒自威、殺伐果斷，護衛朔邊商道與關津多年。" },
+  // 3 Newly Painted Medicine Valley, Calligraphy Connoisseur & Northern Ranch Specialists (npc_95..npc_97)
+  { name: "羅剎", role: "受", personality: "清冷克制", occId: "occ_healer", clanId: "clan_shu", rank: 6, prefId: "pref_shu", portraitKey: "npc_95", age: 34, stats: { lit: 95, mar: 66, com: 80, art: 90, sch: 92, cha: 94, luc: 86 }, traits: ["龜年鶴壽", "體有異香"], bio: "金褐半束垂髮配青玉藥枝簪的蜀中藥王谷醫聖，眉眼溫潤如玉、衣帶藥香，通曉起死回生與安胎秘術。" },
+  { name: "銀枝", role: "互攻", personality: "朗潤赤誠", occId: "occ_noble", clanId: "clan_danyang", rank: 7, prefId: "pref_danyang", portraitKey: "npc_96", age: 26, stats: { lit: 94, mar: 74, com: 82, art: 98, sch: 85, cha: 97, luc: 88 }, traits: ["琴仙轉世", "玉樹臨風"], bio: "緋褐長披髮綴白玉薔薇飾的金陵書畫鑑藏雅士，碧眸赤誠高華，每逢雅集品評古玩書畫皆傾倒滿座。" },
+  { name: "法爾伽", role: "攻", personality: "桀驁剛烈", occId: "occ_graincloth", clanId: "clan_taiyuan", rank: 8, prefId: "pref_taiyuan", portraitKey: "npc_97", age: 33, stats: { lit: 70, mar: 96, com: 93, art: 68, sch: 86, cha: 91, luc: 89 }, traits: ["武聖轉世", "商聖轉世"], bio: "短髮長辮綴銀環、披貂領靛紅錦袍的塞外馬場與官鹽大東家，豪爽闊氣，統率北疆駿馬與水陸大幫。" }
 ];

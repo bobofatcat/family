@@ -658,7 +658,7 @@ const CLAN_DOCTRINES = [
 const CLAN_STIPEND_POLICIES = [
   { id: "stipend_frugal", name: "節儉積蓄 · 閉門生息", reqTreasury: 0, keepInterest: 1.0, desc: "族庫義莊月息 100% 留存滾存，穩積萬世銀底。" },
   { id: "stipend_scholars", name: "義莊資學 · 科舉膏火", reqTreasury: 300, keepInterest: 0.65, desc: "需族庫≥300兩 · 撥三成半月息資助族學膏火：在世子嗣每月文才+1/計謀+1，全族科舉勝算 +5%。" },
-  { id: "stipend_relief", name: "宗族義賑 · 仁德廣布", reqTreasury: 300, keepInterest: 0.60, desc: "需族庫≥300兩 · 撥四成月息施糧濟貧：每月聲望+22/清譽+3/和睦+4，亂匪夜劫風險再降 25%。" },
+  { id: "stipend_relief", name: "宗族義賑 · 仁德廣布", reqTreasury: 300, keepInterest: 0.60, desc: "需族庫≥300兩 · 撥四成月息施糧濟貧：每月聲望+12/清譽+3/和睦+4，亂匪夜劫風險再降 25%。" },
   { id: "stipend_war", name: "塢堡練軍 · 義勇賞格", reqTreasury: 300, keepInterest: 0.60, desc: "需族庫≥300兩 · 撥四成月息犒賞義勇：每月私兵士氣+5/軍功+15，沙場戰力永久 +8。" }
 ];
 
@@ -1026,7 +1026,7 @@ const CLAN_HEIRLOOMS = [
     name: "傳世玄玉家主印",
     cost: 450,
     reqText: "家族聲望達 500 以上",
-    desc: "墨玉精雕盤龍族印，永鎮宗祠：每月固定聲望 +15、清譽 +2，且與九州各世家外交修好與會盟成效 +20%。"
+    desc: "墨玉精雕盤龍族印，永鎮宗祠：每月固定聲望 +8、清譽 +2，且與九州各世家外交修好與會盟成效 +20%。"
   },
   {
     id: "hl_inkstone",
@@ -1129,11 +1129,11 @@ const IMPERIAL_TRIBUTES = [
 const CLAN_ANTIQUES = [
   {
     id: "ant_lanting", name: "《蘭亭序唐摹本》", cost: 280, category: "法帖",
-    desc: "貞觀御府雙鉤廓填墨寶，懸於書齋：家主攻讀經史進度 +10%、每月聲望 +6。"
+    desc: "貞觀御府雙鉤廓填墨寶，懸於書齋：家主攻讀經史進度 +10%、每月聲望 +3。"
   },
   {
     id: "ant_bronze", name: "《商周青銅四羊方尊》", cost: 320, category: "禮器",
-    desc: "古樸厚重之三代禮器，陳設宗祠正廳：每月聲望 +8、清譽 +1。"
+    desc: "古樸厚重之三代禮器，陳設宗祠正廳：每月聲望 +4、清譽 +1。"
   },
   {
     id: "ant_qin", name: "《焦尾古琴 · 冰絃》", cost: 260, category: "名琴",
@@ -1141,7 +1141,7 @@ const CLAN_ANTIQUES = [
   },
   {
     id: "ant_scroll", name: "《江山千里青綠圖》", cost: 340, category: "名畫",
-    desc: "石青石綠設色長卷，觀之忘憂：每月心情 +2、後宅和睦 +2、聲望 +6。"
+    desc: "石青石綠設色長卷，觀之忘憂：每月心情 +2、後宅和睦 +2、聲望 +3。"
   },
   {
     id: "ant_sword", name: "《前朝錯金越王古劍》", cost: 360, category: "古兵",
@@ -1149,7 +1149,7 @@ const CLAN_ANTIQUES = [
   },
   {
     id: "ant_jade", name: "《漢代雙龍白玉璧》", cost: 380, category: "古玉",
-    desc: "和田羊脂玉雕穀紋雙龍璧，鎮宅生財：全體商鋪與農莊月利 +4%、每月聲望 +6。"
+    desc: "和田羊脂玉雕穀紋雙龍璧，鎮宅生財：全體商鋪與農莊月利 +4%、每月聲望 +3。"
   }
 ];
 
@@ -1274,7 +1274,7 @@ const IMPERIAL_PLAQUES = [
   {
     id: "plaque_virtue", name: "「仁德傳家」御匾", cost: 180,
     reqText: "家主清譽 ≥ 75 且完成至少 1 次朝廷捐輸",
-    desc: "天子嘉許仁善門風：每月永久聲望 +12、清譽 +2、朝廷忌憚額外 -1。"
+    desc: "天子嘉許仁善門風：每月永久聲望 +6、清譽 +2、朝廷忌憚額外 -1。"
   },
   {
     id: "plaque_scholar", name: "「書香簪纓」御匾", cost: 220,
@@ -1289,7 +1289,7 @@ const IMPERIAL_PLAQUES = [
   {
     id: "plaque_commerce", name: "「陶朱遺風」御匾", cost: 220,
     reqText: "名下商鋪 ≥ 4 間或跨郡商隊凱旋 ≥ 2 次",
-    desc: "金字勅匾譽滿商途：全體商鋪與農莊月利永久 +5%、每月聲望 +10。"
+    desc: "金字勅匾譽滿商途：全體商鋪與農莊月利永久 +5%、每月聲望 +5。"
   },
   {
     id: "plaque_harmony", name: "「芝蘭玉樹」御匾", cost: 180,
@@ -1299,7 +1299,7 @@ const IMPERIAL_PLAQUES = [
   {
     id: "plaque_legacy", name: "「萬世門閥」御匾", cost: 300,
     reqText: "家族位階達 6 階（名門望族）或已傳承至第 2 代以上",
-    desc: "金龍御匾鎮守門庭百代：每月聲望 +22、權勢 +2，光耀天下九州！"
+    desc: "金龍御匾鎮守門庭百代：每月聲望 +12、權勢 +2，光耀天下九州！"
   }
 ];
 
@@ -1326,7 +1326,7 @@ const BETROTHAL_RITES = [
 const ANCESTRAL_TOMBS = [
   {
     id: "tomb_stele", name: "先祖神道碑林", cost: 160, stamina: 10,
-    desc: "刻石銘記罹難先祖與歷代族人功業：每月永久聲望 +10、清譽 +2，且每多一座宗祠故去牌位額外月增聲望 +2（上限 +16）！"
+    desc: "刻石銘記罹難先祖與歷代族人功業：每月永久聲望 +5、清譽 +2，且每多一座宗祠故去牌位額外月增聲望 +1（上限 +8）！"
   },
   {
     id: "tomb_cypress", name: "千歲松柏祖陵", cost: 220, stamina: 10,
@@ -1633,7 +1633,7 @@ const MANSION_GARDENS = [
 
 // Clan Private Brewery Vintages & Western Merchant Haggle Trade (House of Legacy Brewery & Haggle)
 const CLAN_BREWS = [
-  { id: "brew_yellow", name: "會稽陳年黃酒", grainCost: 12, silverCost: 30, baseValue: 115, stamina: 10, desc: "以糯稻曲水慢釀，外銷議價可衝 155–180 兩，或留窖備佳釀令下回同僚宴請好感+6、政績+15並回體力 +20！" },
+  { id: "brew_yellow", name: "會稽陳年黃酒", grainCost: 12, silverCost: 30, baseValue: 115, stamina: 10, desc: "以糯稻曲水慢釀，外銷議價可衝 155–180 兩，或留窖備佳釀令下回同僚宴請好感+4、政績+10並回體力 +20！" },
   { id: "brew_red", name: "丹陽琥珀紅曲酒", grainCost: 18, silverCost: 55, baseValue: 185, stamina: 12, desc: "紅曲入釀色如琥珀，外銷議價可衝 250–285 兩，或留窖溫補健康 +12、體力 +18、正側室好感各 +6！" },
   { id: "brew_chrysanthemum", name: "重陽延壽菊花酒", grainCost: 24, silverCost: 85, baseValue: 265, stamina: 14, desc: "秋菊配陳糟古法精釀，外銷議價可衝 355–410 兩，或留窖自飲增聲望 +20、清譽 +6、家主壽元 +1（每代限 3 次）！" }
 ];
@@ -1745,9 +1745,9 @@ const FUNERAL_TIERS = [
 
 // Four Seasonal Mansion Parties & Clan Family Feasts (House of Legacy Banquet Pavilion)
 const SEASONAL_PARTIES = [
-  { id: "party_blossom", name: "春園賞花宴", season: "春", cost: 75, stamina: 10, rep: 22, desc: "曲水流觴賞海棠桃花：藝才 +1、情意 +12、心情 +16、和睦 +10、聲望 +22，並結交兩位名士（春季應景額外聲望 +8、好感 +4）！" },
+  { id: "party_blossom", name: "春園賞花宴", season: "春", cost: 75, stamina: 10, rep: 22, desc: "曲水流觴賞海棠桃花：藝才 +1、情意 +16、心情 +16、和睦 +10、聲望 +22，並結交兩位名士（春季應景額外聲望 +8、好感 +4）！" },
   { id: "party_lotus", name: "夏夜賞荷詩會", season: "夏", cost: 75, stamina: 10, rep: 25, desc: "碧水荷風吟詩論道：文才 +1、清譽 +8、心情 +14、聲望 +25，全體在府子嗣文才 +1（夏季應景額外聲望 +8、清譽 +4）！" },
-  { id: "party_chrysanthemum", name: "重陽賞菊雅集", season: "秋", cost: 85, stamina: 10, rep: 28, desc: "登高飲菊花酒聯宗會友：健康 +10、和睦 +10、聲望 +28、隨機友好世家關係 +14（秋季應景額外聲望 +10、世家關係 +6）！" },
+  { id: "party_chrysanthemum", name: "重陽賞菊雅集", season: "秋", cost: 85, stamina: 10, rep: 28, desc: "登高飲菊花酒聯宗會友：健康 +10、和睦 +10、聲望 +28、隨機友好世家關係 +14（秋季應景額外聲望 +8、世家關係 +6）！" },
   { id: "party_family_feast", name: "闔府團圓家宴", season: "冬", cost: 90, stamina: 10, rep: 24, desc: "暖鍋紅爐犒賞闔府：全體正側室、金蘭義兄弟、門客與在府子嗣好感親情 +10、和睦 +12、心情 +16、聲望 +24（冬季應景額外健康 +8、聲望 +8）！" }
 ];
 

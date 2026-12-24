@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>世家手札 · 古風門閥傳承（全男離線版）</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
@@ -140,7 +140,7 @@
         </div>
         <div class="nav-cluster">
           <button class="nav-btn" data-modal="map">九州圖</button>
-          <button class="nav-btn" data-modal="gazette">邸報</button>
+          <button class="nav-btn" data-modal="gazette">京報</button>
           <button class="nav-btn" data-modal="rankings">榜單</button>
         </div>
         <div class="nav-cluster">
@@ -151,16 +151,16 @@
       </nav>
     </header>
 
-    <div class="main-grid">
+    <div class="main-grid" id="main-grid" data-active-pane="hero">
       <!-- Left Column: Protagonist & Personal Progression -->
-      <aside class="col-panel" id="left-col"></aside>
+      <aside class="col-panel" id="left-col" data-pane="hero"></aside>
 
       <!-- Center Column: Followed NPCs & Relationships -->
-      <section class="center-col">
+      <section class="center-col" id="center-col" data-pane="people">
         <div class="panel-top-bar">
           <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
             <span class="card-title" id="follow-title">關注人物</span>
-            <div style="display:flex; gap:8px;">
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
               <button id="btn-greet-all" class="btn btn-sm" type="button">一鍵問候</button>
               <button id="btn-open-people" class="btn btn-sm btn-primary" type="button">結識九州群英</button>
             </div>
@@ -171,9 +171,9 @@
       </section>
 
       <!-- Right Column: Live World & Personal Log -->
-      <section class="log-col">
+      <section class="log-col" id="log-col" data-pane="log">
         <div class="panel-top-bar">
-          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
             <span class="card-title">世家履歷</span>
             <button id="btn-open-full-log" class="btn btn-sm" type="button">全部履歷</button>
           </div>
@@ -182,6 +182,14 @@
         <div class="log-list" id="log-list"></div>
       </section>
     </div>
+
+    <!-- Mobile Portrait Bottom Workspace & Full Feature Switcher -->
+    <nav id="mobile-bottom-nav" class="mobile-bottom-nav" aria-label="手機主頁與全功能導覽">
+      <button type="button" class="mobile-tab-btn active" data-pane="hero">家主</button>
+      <button type="button" class="mobile-tab-btn" data-pane="people">人物<span id="mb-follow-count" class="mb-count"></span></button>
+      <button type="button" class="mobile-tab-btn" data-pane="log">履歷</button>
+      <button type="button" class="mobile-tab-btn mobile-tab-menu" id="btn-mobile-menu">全部功能<span id="badge-mobile-menu" class="nav-badge" style="display:none;"></span></button>
+    </nav>
   </main>
 
   <!-- Modal Layer -->

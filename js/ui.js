@@ -36,6 +36,17 @@ const GameUI = (() => {
     chronicleAchFilter: "all",
     childFilter: "all",
     geneFilter: "all",
+    subTabs: {
+      clan0: 0,
+      clan1: 0,
+      clan2: 0,
+      mansion0: 0,
+      mansion1: 0,
+      industry0: 0,
+      industry1: 0,
+      industry2: 0,
+      industry3: 0
+    },
     customPortraitTarget: null,
     monthlyRoomRole: "auto",
     intimacyConfig: {
@@ -67,6 +78,11 @@ const GameUI = (() => {
 
   function getPlayerPortrait(p) {
     return p.customPortrait || p.portraitSrc || FOUNDER_PORTRAITS[0].src;
+  }
+
+  function renderSubTabBar(key, items) {
+    const active = (uiState.subTabs && typeof uiState.subTabs[key] === "number") ? uiState.subTabs[key] : 0;
+    return `<div class="subtab-bar">${items.map((it, i) => `<button type="button" class="subtab-btn ${active === i ? "active" : ""}" onclick="GameUI.setSubTab('${key}', ${i})">${esc(it.label)}${it.badge ? ` <span class="subtab-tag">${esc(it.badge)}</span>` : ""}</button>`).join("")}</div>`;
   }
 
   function renderCategorizedTraits(charObj, maxPerCat = 3) {
@@ -118,7 +134,7 @@ const GameUI = (() => {
       `;
     } else if (npc.occId === "occ_storyteller") {
       buttons = `
-        <button class="btn btn-sm btn-primary" ${npc.occUsedThisMonth ? "disabled" : ""} onclick="GameEngine.performOccupationAction('${id}','story_gossip')">${npc.occUsedThisMonth ? "本月已探訪評書" : "打賞茶資探秘辛與血仇線索 (35兩 · 10體力)"}</button>
+        <button class="btn btn-sm btn-primary" ${npc.occUsedThisMonth ? "disabled" : ""} onclick="GameEngine.performOccupationAction('${id}','story_gossip')">${npc.occUsedThisMonth ? "本月已探訪評書" : (st.revenge?.resolved ? "打賞茶資探朝野秘辛與名士行蹤 (35兩 · 10體力)" : "打賞茶資探秘辛與血仇線索 (35兩 · 10體力)")}</button>
       `;
     } else if (npc.occId === "occ_matchmaker") {
       const pureMarried = st.modeId === "pure_love" && st.npcs.some(n => n.alive && n.isSpouse);
@@ -175,7 +191,7 @@ const GameUI = (() => {
       const thugPreg = !!st.player.pregnancy;
       buttons = `
         <button class="btn btn-sm btn-crimson" ${npc.occUsedThisMonth || thugIsKin || thugPreg ? "disabled" : ""} onclick="GameEngine.performOccupationAction('${id}','thug_intimidate')">${thugIsKin ? "已成自家至親無須震懾" : (thugPreg ? "懷胎期間忌動武震懾" : (npc.occUsedThisMonth ? "本月已交涉此地痞" : "武力震懾街頭地痞 (-12體力 · 贏聲望銀兩線索)"))}</button>
-        <button class="btn btn-sm btn-gold" ${npc.occUsedThisMonth ? "disabled" : ""} onclick="GameEngine.performOccupationAction('${id}','thug_bribe')">${npc.occUsedThisMonth ? "本月已交涉此眼線" : "暗中收買山賊眼線 (70兩 · 必得線索+1)"}</button>
+        <button class="btn btn-sm btn-gold" ${npc.occUsedThisMonth ? "disabled" : ""} onclick="GameEngine.performOccupationAction('${id}','thug_bribe')">${npc.occUsedThisMonth ? "本月已交涉此眼線" : (st.revenge?.resolved ? "暗中收買暗市眼線 (70兩 · 計謀+2 · 好感+12)" : "暗中收買山賊眼線 (70兩 · 計謀+2 · 30%暗報線索)")}</button>
       `;
     } else if (npc.occId === "occ_official") {
       buttons = `
@@ -577,17 +593,21 @@ const GameUI = (() => {
 
     const act = st.currentAction;
     const bondNpc = act.type === "bond" ? st.npcs.find(n => n.id === act.targetNpcId) : null;
-    const actionDefs = [
-      { id: "work_casual", title: "市井打零工", sub: "零本錢掙血汗銀與粗糧" },
-      { id: "socialize", title: "外出結交", sub: "茶肆長街偶遇市井名士" },
-      { id: "repair", title: "修繕祖宅", sub: "清理廢墟拾遺銀線索" },
-      { id: "study", title: "攻讀經史", sub: "提升文才計謀備科舉" },
-      { id: "martial", title: "演武強身", sub: "提升武藝健康備剿匪" },
-      { id: "commerce", title: "市井貨殖", sub: "提升商才兼賺碎銀" },
-      { id: "arts", title: "琴棋書畫", sub: "提升藝才魅力與心情" },
-      { id: "investigate", title: "暗查血仇", sub: "追尋黑風寨滅門鐵證" },
-      { id: "rest", title: p.pregnancy ? "靜心安胎" : "休養生息", sub: p.pregnancy ? "穩固胎象恢復氣血" : "恢復體力健康心情" }
+    const workStatus = GameEngine.getMonthlyWorkStatus(st);
+    const clueStatus = GameEngine.getRevengeClueStatus(st);
+    const isActiveOfficial = (p.officialRank || 0) >= 1 && !p.retiredOfficial;
+    const cultActions = [
+      { id: "study", title: "攻讀經史", sub: "文才 +2 · 計謀 +1" },
+      { id: "martial", title: "演武強身", sub: "武藝 +2 · 健康 +3" },
+      { id: "commerce", title: "籌算商道", sub: "商才 +2 · 計謀 +1" },
+      { id: "arts", title: "琴棋書畫", sub: "藝才 +2 · 魅力 +1 · 心情 +6" }
     ];
+    const workBtnTitle = workStatus.gig
+      ? `市井打工 · ${esc(workStatus.gig.name)}`
+      : "市井打工 · 待擇本月方向";
+    const workBtnSub = workStatus.gig
+      ? `${esc(workStatus.gig.place)} · ${esc(workStatus.masteryTitle)}（已歷 ${workStatus.exp} 次）`
+      : "請於下方選定本月打工門路，日常將循該方向精進";
 
     const leftHtml = `
       <div class="card">
@@ -636,42 +656,33 @@ const GameUI = (() => {
           <div class="gauge-chip"><span>僕/衛</span><b>${st.servants || 0}/${st.guards || 0}</b></div>
           <div class="gauge-chip"><span>情動</span><b style="color:var(--plum)">${Math.round(p.gauges.lust)}</b></div>
           <div class="gauge-chip"><span>和睦</span><b>${Math.round(p.gauges.harmony)}</b></div>
-        </div>
-        <div style="margin-top:8px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; font-size:12.5px; color:var(--text-sub); padding:6px 9px; border-radius:7px; background:rgba(12,16,26,0.72); border:1px solid ${(p.gauges.wanted || 0) >= 40 ? "rgba(218,74,90,0.55)" : "rgba(229,193,123,0.2)"};">
-          <span title="每 15 點增朝堂策論戰力 +1；≥80 減緩賭癮增速；≥85 每月自然穩心情 +3">定力 <strong style="color:var(--cyan);">${Math.round(p.gauges.composure || 50)}</strong></span>
-          <span>傳家寶 <strong style="color:var(--gold-bright);">${(st.clanHeirlooms || []).length}/4</strong></span>
-          ${(p.gauges.wanted || 0) > 0
-            ? `<span style="color:${(p.gauges.wanted || 0) >= 40 ? "var(--crimson)" : "var(--gold)"}; font-weight:700;" title="忌憚≥50吏部將暫緩升遷；≥60每月遭御史彈劾罰銀扣望；可透過朝官消忌、暗探闢謠或維持清譽≥50逐月化解">朝廷忌憚 ${Math.round(p.gauges.wanted)}${(p.gauges.wanted || 0) >= 50 ? "（升遷暫緩）" : ""}</span>`
-            : `<span style="color:var(--jade);">朝廷無忌</span>`}
+          <div class="gauge-chip" title="每 15 點增朝堂策論戰力 +1；≥80 減緩賭癮增速；≥85 每月穩心情 +3"><span>定力</span><b style="color:var(--cyan)">${Math.round(p.gauges.composure || 50)}</b></div>
+          <div class="gauge-chip" title="忌憚≥50吏部暫緩升遷；≥60月遭彈劾罰銀扣望"><span>忌憚</span><b style="color:${(p.gauges.wanted || 0) >= 40 ? "var(--crimson)" : ((p.gauges.wanted || 0) > 0 ? "var(--gold)" : "var(--jade)")}">${(p.gauges.wanted || 0) > 0 ? Math.round(p.gauges.wanted) : "無"}</b></div>
+          <div class="gauge-chip" title="已鑄造鎮族傳家寶數量（宗祠 Lv.2+ 可鑄）"><span>傳家</span><b style="color:var(--gold-bright)">${(st.clanHeirlooms || []).length}/4</b></div>
+          <div class="gauge-chip" title="集滿 3 片藏寶圖殘片可向丐客出山掘寶"><span>藏寶</span><b style="color:var(--gold)">${st.treasureFragments || 0}/3</b></div>
         </div>
       </div>
 
       <div class="card">
         <div class="card-header">
-          <span class="card-title">世家血仇與門庭進程</span>
+          <span class="card-title">世家血仇與門庭大勢</span>
           <button class="btn btn-sm" onclick="GameUI.openModal('clan', 3)">血仇卷宗</button>
         </div>
-        <div style="font-size:14px; color:var(--text-sub); margin-bottom:7px; display:flex; justify-content:space-between;">
+        <div style="font-size:13.8px; color:var(--text-sub); margin-bottom:6px; display:flex; justify-content:space-between; gap:6px; flex-wrap:wrap;">
           <span>${st.revenge.resolved ? "滅門沉冤已徹底昭雪" : `黑風寨滅門線索（第 ${st.revenge.act}/5 卷）`}</span>
           <strong style="color:${st.revenge.resolved ? "var(--jade)" : "var(--crimson)"}">${st.revenge.clues}/15</strong>
         </div>
-        <div class="progress-track" style="margin-bottom:10px;"><div class="progress-fill ${st.revenge.resolved ? "fill-jade" : "fill-crimson"}" style="width:${Math.min(100, Math.round(st.revenge.clues / 15 * 100))}%"></div></div>
-        <div style="font-size:13.5px; color:var(--text-sub); margin-bottom:5px;">
-          本年大勢：<strong style="color:var(--gold-bright);">${esc(trend.name)}</strong>
+        <div class="progress-track" style="margin-bottom:7px;"><div class="progress-fill ${st.revenge.resolved ? "fill-jade" : "fill-crimson"}" style="width:${Math.min(100, Math.round(st.revenge.clues / 15 * 100))}%"></div></div>
+        ${!st.revenge.resolved ? `<div style="font-size:12.3px; color:var(--text-sub); margin-bottom:7px;">當前層級：${esc(clueStatus.nextTierLabel)}</div>` : ""}
+        <div style="font-size:13px; color:var(--text-sub); margin-bottom:5px; line-height:1.55;">
+          大勢 <strong style="color:var(--gold-bright);">${esc(trend.name)}</strong> ｜ 政局 <strong style="color:var(--cyan);">${esc(era.name)}</strong>（${esc(era.effectText)}）
         </div>
-        <div style="font-size:13px; color:var(--cyan); margin-bottom:7px;">
-          亂世政局：<strong>${esc(era.name)}</strong>（${esc(era.effectText)}）
-        </div>
-        <div style="font-size:13.5px; color:var(--text-sub); margin-bottom:9px;">
-          子嗣：${st.children.filter(c => c.alive && !c.expelled && !c.splitOut && !c.inPalace).length} 人 · 商鋪 ${st.shops.length}/${tier.maxShops} · 農莊 ${st.farms.length}/${tier.maxFarms} · 藏寶片 ${st.treasureFragments || 0}/3${(st.gambleAddiction || 0) > 0 ? ` · <span style="color:var(--crimson);">賭癮 ${st.gambleAddiction}%</span>` : ""}
+        <div style="font-size:13px; color:var(--text-sub); margin-bottom:9px;">
+          子嗣 ${st.children.filter(c => c.alive && !c.expelled && !c.splitOut && !c.inPalace).length} 人 · 商鋪 ${st.shops.length}/${tier.maxShops} · 農莊 ${st.farms.length}/${tier.maxFarms}${(st.gambleAddiction || 0) > 0 ? ` · <span style="color:var(--crimson);">賭癮 ${st.gambleAddiction}%</span>` : ""}
         </div>
         <div style="display:flex; gap:7px; flex-wrap:wrap;">
-          <button class="btn btn-sm ${st.resources.silver < 100 ? "btn-primary" : "btn-jade"}" onclick="GameUI.openModal('work', 0)">市井打工掙銀</button>
           <button class="btn btn-sm btn-gold" onclick="GameEngine.strollMarket()">市井閒逛 (-10體力)</button>
-          <button class="btn btn-sm" onclick="GameUI.openModal('mansion', 0)">修築塢堡</button>
-          <button class="btn btn-sm" onclick="GameUI.openModal('career', 0)">科舉入仕</button>
-          <button class="btn btn-sm btn-crimson" onclick="GameUI.openModal('military', 0)">剿匪平叛</button>
-          ${festReady ? `<button class="btn btn-sm btn-gold" onclick="GameEngine.celebrateFestival()">慶賀${esc(curFest.name)} (${curFest.cost}兩)</button>` : ""}
+          ${festReady ? `<button class="btn btn-sm btn-primary" onclick="GameEngine.celebrateFestival()">慶賀${esc(curFest.name)} (${curFest.cost}兩)</button>` : ""}
         </div>
       </div>
 
@@ -706,10 +717,54 @@ const GameUI = (() => {
           <span class="card-title">個人日常行動</span>
           <span style="font-size:13.5px; color:var(--gold-bright);">進度 ${Math.min(100, Math.round(act.progress))}%</span>
         </div>
-        <div class="progress-track" style="margin-bottom:11px;"><div class="progress-fill fill-gold" style="width:${Math.min(100, Math.round(act.progress))}%"></div></div>
-        ${bondNpc ? `<div style="margin-bottom:9px; padding:8px 11px; border-radius:8px; background:rgba(165,56,102,0.22); border:1px solid var(--border-plum); font-size:14px; color:#f8c4d8;">當前專注與「${esc(bondNpc.name)}」朝夕相處增進感情</div>` : ""}
+        <div class="progress-track" style="margin-bottom:10px;"><div class="progress-fill fill-gold" style="width:${Math.min(100, Math.round(act.progress))}%"></div></div>
+        ${bondNpc ? `<div style="margin-bottom:9px; padding:8px 11px; border-radius:8px; background:rgba(165,56,102,0.22); border:1px solid var(--border-plum); font-size:13.5px; color:#f8c4d8;">當前專注與「${esc(bondNpc.name)}」朝夕相處增進感情</div>` : ""}
+
+        <div class="action-group-label">生計與起居</div>
+        ${isActiveOfficial ? `
+          <div class="action-grid" style="margin-bottom:8px;">
+            <button type="button" class="action-btn ${act.type === "gov_duty" ? "active" : ""}" onclick="GameEngine.setPersonalAction('gov_duty')">
+              <span class="ab-title">公署理政</span>
+              <span class="ab-sub">政績 +8 · 計謀 +1 · 清譽 +1</span>
+            </button>
+            <button type="button" class="action-btn ${act.type === "work_casual" ? "active" : ""}" onclick="GameEngine.setPersonalAction('work_casual')">
+              <span class="ab-title">${workStatus.gig ? esc(workStatus.gig.name) : "市井打工"}</span>
+              <span class="ab-sub">${workStatus.gig ? `${esc(workStatus.gig.place)} · ${esc(workStatus.masteryTitle)}` : "擇定本月門路後營生"}</span>
+            </button>
+          </div>
+        ` : `
+          <button type="button" class="action-btn action-primary-card ${act.type === "work_casual" ? "active" : ""}" onclick="GameEngine.setPersonalAction('work_casual')">
+            <span class="ab-title">${workBtnTitle}</span>
+            <span class="ab-sub">${workBtnSub}</span>
+          </button>
+        `}
+        ${(!isActiveOfficial || act.type === "work_casual") ? `
+          <div class="work-dir-bar">
+            <label for="sel-monthly-work-dir">本月打工方向</label>
+            <select id="sel-monthly-work-dir" class="work-dir-select" ${!workStatus.canChangeThisMonth ? "disabled" : ""} onchange="if(this.value) GameEngine.setMonthlyWorkDirection(this.value, true)">
+              <option value="">${workStatus.gig ? `目前：${esc(workStatus.gig.name)}` : "— 請擇定本月打工方向 —"}</option>
+              ${WORK_GIGS.map(g => {
+                const lockLit = g.reqLit && p.stats.lit < g.reqLit && p.examRank < 1;
+                return `<option value="${g.id}" ${workStatus.gigId === g.id ? "selected" : ""} ${lockLit ? "disabled" : ""}>${esc(g.name)}（${esc(g.place)}${lockLit ? ` · 需文才${g.reqLit}` : ""}）</option>`;
+              }).join("")}
+            </select>
+            ${!workStatus.canChangeThisMonth ? `<span class="work-dir-lock">本月已定 · 下月可改選</span>` : ""}
+          </div>
+        ` : ""}
+        <div class="action-grid" style="margin-bottom:10px;">
+          <button type="button" class="action-btn ${act.type === "socialize" ? "active" : ""}" onclick="GameEngine.setPersonalAction('socialize')">
+            <span class="ab-title">外出走訪</span>
+            <span class="ab-sub">依門第結交相稱名士</span>
+          </button>
+          <button type="button" class="action-btn ${act.type === "rest" ? "active" : ""}" onclick="GameEngine.setPersonalAction('rest')">
+            <span class="ab-title">${p.pregnancy ? "靜心安胎" : "休養生息"}</span>
+            <span class="ab-sub">${p.pregnancy ? "穩固胎象恢復氣血" : "恢復體力健康心情"}</span>
+          </button>
+        </div>
+
+        <div class="action-group-label">修身進業</div>
         <div class="action-grid">
-          ${actionDefs.map(a => `
+          ${cultActions.map(a => `
             <button type="button" class="action-btn ${act.type === a.id ? "active" : ""}" onclick="GameEngine.setPersonalAction('${a.id}')">
               <span class="ab-title">${a.title}</span>
               <span class="ab-sub">${a.sub}</span>
@@ -759,13 +814,11 @@ const GameUI = (() => {
           <h3 style="color:var(--gold-bright); margin:0 0 12px; font-size:20px;">${zeroMet ? "孤身初返殘宅 · 尚未結識任何人" : "此分類暫無關注人物"}</h3>
           <p style="font-size:15px; line-height:1.8; margin:0 0 18px;">
             ${zeroMet
-              ? "劫後餘生歸返祖宅，眼下你尚不識九州任何名士。可選擇日常行動「外出結交」推進時日偶遇各界奇人，或前往「九州人物」按職業、氣質篩選並投帖結識（含貨郎、當鋪、牙人、媒官、郎中、風水師、花魁與世家權貴）。"
-              : "可前往「九州人物」將已結識或感興趣的人物加入關注清單。"}
+              ? "劫後餘生歸返祖宅，眼下你尚不識九州任何名士。可選擇日常行動「外出走訪」推進時日偶遇各界奇人，或點選上方「結識九州群英」按行當氣質遞帖結交。"
+              : "可點選上方「結識九州群英」將已結識或感興趣的人物加入關注清單。"}
           </p>
           <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
-            <button class="btn btn-jade" onclick="GameUI.openModal('work', 0)">前往「市井打工」掙第一桶金</button>
-            <button class="btn btn-primary" onclick="GameEngine.setPersonalAction('socialize'); GameEngine.advanceDays(10);">外出結交並推進 10 日</button>
-            <button class="btn btn-plum" onclick="GameUI.openModal('people', 0)">前往「九州人物」瀏覽百業群英</button>
+            <button class="btn btn-primary" onclick="GameEngine.setPersonalAction('socialize'); GameEngine.advanceDays(10);">外出走訪並推進 10 日</button>
           </div>
         </div>
       `;
@@ -782,8 +835,8 @@ const GameUI = (() => {
       const pregTag = n.pregnancy ? `<span class="pill pill-plum">有孕 ${Math.floor(n.pregnancy.days / 30) + 1} 月 · 胎象 ${Math.round(n.pregnancy.fetalHealth)}%</span>` : "";
       const rsCard = GameEngine.getRomanceStage(n);
       const fsCard = GameEngine.getFriendshipStage(n);
-      const frdEvtTag = (!fsCard.isHostileBandit && fsCard.nextEventStage) ? `<span class="pill pill-cyan" style="cursor:pointer;" onclick="GameEngine.triggerFriendshipStageEvent('${n.id}')">交誼劇情·${esc(fsCard.nextEventStage.title)}</span>` : "";
-      const romEvtTag = (!isTabooCard && !isPureLocked && rsCard.nextEventStage) ? `<span class="pill pill-crimson" style="cursor:pointer;" onclick="GameEngine.triggerRomanceStageEvent('${n.id}')">心動劇情·${esc(rsCard.nextEventStage.title)}</span>` : "";
+      const frdEvtTag = (!fsCard.isHostileBandit && fsCard.stage >= 1) ? `<span class="pill ${fsCard.nextEventStage ? "pill-cyan" : ""}">交誼·${esc(fsCard.title)}${fsCard.nextEventStage ? "（將觸發）" : ""}</span>` : "";
+      const romEvtTag = (!isTabooCard && !isPureLocked && rsCard.stage >= 1) ? `<span class="pill ${rsCard.nextEventStage ? "pill-crimson" : "pill-plum"}">愛戀·${esc(rsCard.title)}${rsCard.nextEventStage ? "（將觸發）" : ""}</span>` : "";
       return `
         <article class="npc-card ${n.pregnancy ? "pregnant-card" : ""}">
           <div class="npc-head">
@@ -868,9 +921,16 @@ const GameUI = (() => {
   function closeModal() {
     const st = GameEngine.getState();
     if (st && (st.pendingEvent || st.activeDuel)) return;
+    const postIntimacyNpcId = (uiState.activeModal === "intimacy" && uiState.intimacyConfig && uiState.intimacyConfig.lastResult)
+      ? uiState.intimacyConfig.npcId
+      : null;
     uiState.activeModal = null;
     $("modal-backdrop").classList.add("hidden");
     syncActiveNavButtons();
+    if (postIntimacyNpcId) {
+      uiState.intimacyConfig.lastResult = null;
+      GameEngine.checkAutoBondMilestoneEvents(postIntimacyNpcId);
+    }
   }
 
   function openLightbox(src) { $("lightbox-img").src = src; $("lightbox").classList.remove("hidden"); }
@@ -1003,11 +1063,11 @@ const GameUI = (() => {
     };
 
     if (m === "work") { $("modal-title").textContent = "亂世市井營生 · 打工掙銀與謀糧"; setTabs([]); bodyEl.innerHTML = renderWorkModalBody(st); }
-    else if (m === "clan") { $("modal-title").textContent = `${st.clanName} · 宗族殿堂`; setTabs(["宗族總覽與家訓", "全世代血脈族譜樹", "異瞳子嗣與傳位", "血海深仇卷宗"]); bodyEl.innerHTML = renderClanTab(st, uiState.activeTab); }
-    else if (m === "mansion") { $("modal-title").textContent = "祖宅府邸 · 修繕與營造"; setTabs(["十二處府邸建築", "自動管事與宅院人手"]); bodyEl.innerHTML = renderMansionTab(st, uiState.activeTab); }
-    else if (m === "industry") { $("modal-title").textContent = "家族產業 · 農莊商鋪與行市"; setTabs(["城中商鋪與民居", "郊外農莊田產", "九州貨殖行市", "世家秘坊 (4)"]); bodyEl.innerHTML = renderIndustryTab(st, uiState.activeTab); }
+    else if (m === "clan") { $("modal-title").textContent = `${st.clanName} · 宗族殿堂`; setTabs(["宗族總覽", "血脈族譜", "子嗣與育才", "血海深仇"]); bodyEl.innerHTML = renderClanTab(st, uiState.activeTab); }
+    else if (m === "mansion") { $("modal-title").textContent = "祖宅府邸 · 營造與總管"; setTabs(["府邸營造與雅苑", "總管、門客與暗網"]); bodyEl.innerHTML = renderMansionTab(st, uiState.activeTab); }
+    else if (m === "industry") { $("modal-title").textContent = "家族產業 · 商鋪農莊與行市"; setTabs(["商鋪、民居與錢莊", "郊外農莊與礦脈", "貨殖、商會與漕運", "秘坊、酒坊與藥廬"]); bodyEl.innerHTML = renderIndustryTab(st, uiState.activeTab); }
     else if (m === "career") { $("modal-title").textContent = "科舉仕途與朝堂政務"; setTabs(["科舉功名試場", "本月衙門庶務", "十二階官職與郡政令"]); bodyEl.innerHTML = renderCareerTab(st, uiState.activeTab); }
-    else if (m === "military") { $("modal-title").textContent = "軍政封地 · 平叛剿匪"; setTabs(["十三郡平叛與黑風寨", "爵位封地與私兵"]); bodyEl.innerHTML = renderMilitaryTab(st, uiState.activeTab); }
+    else if (m === "military") { $("modal-title").textContent = "軍政封地 · 平叛剿匪"; setTabs([st.revenge?.resolved ? "十三郡平叛與邊防" : "十三郡平叛與黑風寨", "爵位封地與私兵"]); bodyEl.innerHTML = renderMilitaryTab(st, uiState.activeTab); }
     else if (m === "items") { $("modal-title").textContent = "行囊庫房與九州坊市"; setTabs(["行囊庫房", "坊市採買", "紅塵秘閣 (12)", "商隊貨物", "古玩雅集 (6)"]); bodyEl.innerHTML = renderItemsTab(st, uiState.activeTab); }
     else if (m === "people") { $("modal-title").textContent = `九州百業人物志（共 ${st.npcs.filter(n => n.alive).length} 位名流男兒 · ${NPC_PORTRAIT_CATALOG.length} 款立繪）`; setTabs([]); bodyEl.innerHTML = renderPeopleDirectory(st); bindPeopleFilters(); }
     else if (m === "npc_detail") { const npc = st.npcs.find(n => n.id === uiState.inspectNpcId); if (!npc) { closeModal(); return; } $("modal-title").textContent = `人物詳情 · ${npc.name}`; setTabs([]); bodyEl.innerHTML = renderNpcDetailBody(st, npc); }
@@ -1028,260 +1088,334 @@ const GameUI = (() => {
   function renderClanTab(st, tab) {
     const tier = GameEngine.getClanTier(st.resources.reputation);
     const nextTier = CLAN_TIERS.find(t => t.rank === tier.rank + 1);
+
+    // Tab 0: Clan Overview (segmented into 3 clean sub-tabs)
     if (tab === 0) {
+      const sub = uiState.subTabs?.clan0 || 0;
       const trend = GameEngine.getWorldTrend();
       const fStat = GameEngine.getFortuneStatus();
       const coh = GameEngine.getClanCohesionStatus(st);
       const fest = SEASONAL_FESTIVALS[st.date.month];
       const festDone = fest && st.festivalDoneMonth === (st.date.year * 100 + st.date.month);
-      return `
-        <div class="cg-banner"><img src="${CG_BANNERS.ancestral}" alt="世家宗祠大殿"><div class="cg-caption"><span>${esc(st.clanName)} · 第 ${tier.rank}/9 階「${tier.title}」</span><span>聲望 ${Math.floor(st.resources.reputation)}${nextTier ? ` / ${nextTier.repReq}` : "（已登絕頂）"}</span></div></div>
-        <div class="sub-card" style="margin-bottom:14px; border-color:${coh.tier === "solid" ? "rgba(79,168,130,0.52)" : (coh.tier === "watch" ? "rgba(229,193,123,0.45)" : "rgba(218,92,108,0.55)")}; background:${coh.tier === "solid" ? "rgba(14,26,22,0.84)" : (coh.tier === "watch" ? "rgba(26,22,16,0.84)" : "rgba(30,14,18,0.84)")};">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
-            <h4 style="margin:0;">家風凝聚與內宅秩序 · 家族內鬥視數值而定</h4>
-            <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <span class="pill ${coh.pillClass}">${esc(coh.label)}（凝聚 ${coh.score}/100）</span>
-              ${coh.infightBlocked ? '<span class="pill pill-jade">內鬥鎖閉 · 闔府零內耗</span>' : (coh.tier === "solid" ? '<span class="pill pill-jade">嚴重內鬥已鎖閉</span>' : '<span class="pill pill-crimson">內耗風險浮現</span>')}
+      const eligibleTablets = (st.genealogy || []).filter(g => !g.alive && !g.expelled);
+      const enshrinedList = eligibleTablets.filter(g => !!g.enshrined);
+      const buriedList = eligibleTablets.filter(g => !!g.buried);
+      const tabCap = GameEngine.getAncestralTabletCap(st);
+      const tombs = st.clanTombs || [];
+      const hasHallT = (st.mansion.ancestral_hall || 0) >= 1;
+      const tr = st.clanTroupe || { formed: false, playsDone: 0, lastPlayStamp: 0 };
+      const hasStage = (st.mansion.stage_hall || 0) >= 1;
+      const stageLv2 = (st.mansion.stage_hall || 0) >= 2;
+      const curSeasonStamp = st.date.year * 10 + Math.ceil(st.date.month / 3);
+      const playDone = tr.lastPlayStamp === curSeasonStamp;
+      const asmDone = st.clanAssemblyYear === st.date.year;
+      const noHall = (st.mansion.main_hall || 0) < 1 && !hasHallT;
+      const curStance = st.clanStance || "stance_open";
+      const stanceLocked = st.stanceChangedMonth === (st.date.year * 100 + st.date.month);
+      const p = st.player;
+      const pAge = p.age || 18;
+      const curDec = Math.floor(pAge / 10);
+      const doneDec = p.lastLongevityBanquetDecade || 0;
+      const canLongevity = pAge >= 30 && curDec > doneDec;
+      const nextAge = pAge < 30 ? 30 : (canLongevity ? curDec * 10 : (curDec + 1) * 10);
+      const friendlyCnt = st.clans.filter(cl => cl.id !== "clan_bandit" && (cl.relation || 0) >= 20).length;
+      const estGift = Math.min(360, 180 + friendlyCnt * 25);
+      const pendingTablets = eligibleTablets.length - enshrinedList.length;
+
+      const headerBlock = `
+        <div class="cg-banner cg-compact"><img src="${CG_BANNERS.ancestral}" alt="世家宗祠大殿" onclick="GameUI.openLightbox('${CG_BANNERS.ancestral}')" style="cursor:zoom-in;"><div class="cg-caption"><span>${esc(st.clanName)} · 第 ${tier.rank}/9 階「${tier.title}」</span><span>聲望 ${Math.floor(st.resources.reputation)}${nextTier ? ` / ${nextTier.repReq}` : "（已登絕頂）"}</span></div></div>
+        <div class="kpi-strip">
+          <div class="kpi-tile">
+            <div class="kpi-label">家風凝聚</div>
+            <div class="kpi-val ${coh.tier === "solid" ? "val-jade" : (coh.tier === "watch" ? "" : "val-crimson")}">${coh.score} / 100</div>
+            <div class="kpi-sub">${esc(coh.label)}</div>
+          </div>
+          <div class="kpi-tile">
+            <div class="kpi-label">義莊族庫</div>
+            <div class="kpi-val">${Math.floor(st.clanTreasury || 0)} 兩</div>
+            <div class="kpi-sub">滿2階／錢莊月息 3%</div>
+          </div>
+          <div class="kpi-tile">
+            <div class="kpi-label">宗祠靈位與祖陵</div>
+            <div class="kpi-val val-cyan">${enshrinedList.length}/${tabCap} 位 · ${tombs.length}/${ANCESTRAL_TOMBS.length} 陵</div>
+            <div class="kpi-sub">歸葬立碑 ${buriedList.length} 位</div>
+          </div>
+          <div class="kpi-tile">
+            <div class="kpi-label">傳世典籍與重器</div>
+            <div class="kpi-val val-jade">${(st.clanClassics || []).length}/${CLAN_CLASSICS.length} 典 · ${(st.clanHeirlooms || []).length}/4 寶</div>
+            <div class="kpi-sub">風水 Lv.${st.fengshui || 0}（月聲望 +${(st.fengshui || 0) * 2}）</div>
+          </div>
+        </div>
+        ${renderSubTabBar("clan0", [
+          { label: "治家與族庫", badge: fest && !festDone ? "佳節" : "" },
+          { label: "宗祠與先靈", badge: pendingTablets > 0 ? `待奉${pendingTablets}` : "" },
+          { label: "家訓、傳家與雅宴", badge: canLongevity ? "整壽" : "" }
+        ])}
+      `;
+
+      if (sub === 0) {
+        const ed = GameEngine.getImperialEdict(st);
+        const curStipend = CLAN_STIPEND_POLICIES.find(x => x.id === (st.clanStipendPolicy || "stipend_frugal")) || CLAN_STIPEND_POLICIES[0];
+        return `
+          ${headerBlock}
+          <div class="section-band ${coh.tier === "solid" ? "band-jade" : (coh.tier === "watch" ? "band-gold" : "band-crimson")}">
+            <div class="section-band-head">
+              <h4 class="section-band-title">家風凝聚與內宅秩序</h4>
+              <div class="section-band-meta">
+                <span class="pill ${coh.pillClass}">${esc(coh.label)}（${coh.score}/100）</span>
+                ${coh.infightBlocked ? '<span class="pill pill-jade">內鬥鎖閉 · 闔府零內耗</span>' : (coh.tier === "solid" ? '<span class="pill pill-jade">嚴重內鬥已鎖閉</span>' : '<span class="pill pill-crimson">內耗風險浮現</span>')}
+              </div>
+            </div>
+            <p class="section-desc" style="margin-bottom:6px;">${esc(coh.desc)}</p>
+            <div style="font-size:12.5px; color:var(--text-sub);">核心指標：後宅和睦 ${Math.round(p.gauges.harmony || 0)} · 家主定力 ${Math.round(p.gauges.composure || 0)} · 清譽 ${Math.round(p.gauges.cleanRep || 0)}${coh.factors.length ? ` ｜ 影響因子：${coh.factors.map(f => esc(f)).join(" · ")}` : ""}</div>
+          </div>
+
+          <div class="grid-2" style="margin-bottom:14px;">
+            <div class="section-band band-gold" style="margin-bottom:0;">
+              <div class="section-band-head"><h4 class="section-band-title">宗族階級特權</h4><span class="pill pill-gold">第 ${tier.rank}/9 階</span></div>
+              <p class="section-desc" style="margin-bottom:6px;">${tier.perk}</p>
+              <p class="section-desc" style="margin-bottom:6px;">商鋪上限 ${tier.maxShops} · 農莊上限 ${tier.maxFarms} · 門客席位 ${GameEngine.getMaxRetainers()} · 風水 Lv.${st.fengshui || 0}</p>
+              ${nextTier ? `<p style="margin:0; font-size:13px; color:var(--gold);">下一階「${nextTier.title}」需聲望 ${nextTier.repReq}：${nextTier.perk}</p>` : `<p style="margin:0; font-size:13px; color:var(--jade);">已達九階萬世帝族！</p>`}
+              ${(st.gambleAddiction || 0) > 0 ? `<div style="margin-top:8px;"><button class="btn btn-sm btn-jade" onclick="GameEngine.cureGambleAddiction()">宗祠跪香戒賭 (體力20 · 賭癮-35% · 現行 ${st.gambleAddiction}%)</button></div>` : ""}
+            </div>
+            <div class="section-band band-cyan" style="margin-bottom:0;">
+              <div class="section-band-head"><h4 class="section-band-title">天道氣數、大勢與歲時佳節</h4><span class="pill ${fStat.pillClass}">${esc(fStat.label)} (${fStat.meter >= 0 ? "+" : ""}${fStat.meter})</span></div>
+              <p class="section-desc" style="margin-bottom:5px;"><strong style="color:var(--gold-bright);">第 ${st.date.year} 年大勢 · ${esc(trend.name)}</strong>：${esc(trend.desc)}</p>
+              <p class="section-desc" style="margin-bottom:8px;"><strong style="color:var(--cyan);">天子詔書 · ${esc(ed.name)}</strong> <span class="pill pill-gold" style="font-size:11px; padding:1px 6px;">${esc(ed.shortEffect)}</span></p>
+              ${fest
+                ? `<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; padding-top:6px; border-top:1px solid rgba(229,193,123,0.14);">
+                     <span style="font-size:13px; color:var(--plum);">本月佳節：<strong>${esc(fest.name)}</strong></span>
+                     <button class="btn btn-sm btn-gold" ${festDone ? "disabled" : ""} onclick="GameEngine.celebrateFestival()">${festDone ? `今年已慶賀` : `舉辦 (${fest.cost}兩 · 聲望+${fest.rep})`}</button>
+                   </div>`
+                : `<div style="font-size:12.5px; color:var(--text-sub);">歲時佳節於正月上元、三月清明、五月端午、八月中秋與十二月除夕開啟。</div>`}
             </div>
           </div>
-          <p style="margin:0 0 6px; font-size:13.5px;">${esc(coh.desc)}</p>
-          <div style="font-size:12.5px; color:var(--text-sub);">核心指標：後宅和睦 ${Math.round(st.player.gauges.harmony || 0)} · 家主定力 ${Math.round(st.player.gauges.composure || 0)} · 清譽 ${Math.round(st.player.gauges.cleanRep || 0)}${coh.factors.length ? ` ｜ 影響因子：${coh.factors.map(f => esc(f)).join(" · ")}` : ""}</div>
-        </div>
-        <div class="grid-2" style="margin-bottom:14px;">
-          <div class="sub-card">
-            <h4>宗族階級特權與風水</h4>
-            <p>${tier.perk}</p>
-            <p>商鋪上限 ${tier.maxShops} · 農莊上限 ${tier.maxFarms} · 門客席位 ${GameEngine.getMaxRetainers()} · 祖墳宅邸風水 Lv.${st.fengshui || 0}</p>
-            ${nextTier ? `<p style="color:var(--gold);">下一階「${nextTier.title}」需聲望 ${nextTier.repReq}：${nextTier.perk}</p>` : `<p style="color:var(--jade);">已達九階萬世帝族！</p>`}
-            ${(st.gambleAddiction || 0) > 0 ? `<div style="margin-top:8px;"><button class="btn btn-sm btn-jade" onclick="GameEngine.cureGambleAddiction()">宗祠跪香戒賭 (體力20 · 賭癮-35% · 現行 ${st.gambleAddiction}%)</button></div>` : ""}
-          </div>
-          <div class="sub-card">
-            <h4>天道盈虧、天下大勢與歲時節慶</h4>
-            <p style="margin-bottom:6px;">族運氣數：<span class="pill ${fStat.pillClass}">${esc(fStat.label)}（${fStat.meter >= 0 ? "+" : ""}${fStat.meter}）</span> — <span style="font-size:13px; color:var(--text-sub);">${esc(fStat.desc)}</span></p>
-            <p style="color:var(--gold-bright); margin-bottom:6px;"><strong>第 ${st.date.year} 年大勢：${esc(trend.name)}</strong> — ${esc(trend.desc)}</p>
-            ${(() => { const ed = GameEngine.getImperialEdict(st); return `<p style="color:var(--cyan); margin-bottom:6px;"><strong>天子詔書：${esc(ed.name)}</strong> <span class="pill pill-gold" style="font-size:11.5px; padding:1px 6px;">${esc(ed.shortEffect)}</span></p>`; })()}
-            ${fest
-              ? `<p style="color:var(--plum);">本月佳節：<strong>${esc(fest.name)}</strong> — ${esc(fest.desc)}</p>
-                 <button class="btn btn-sm btn-gold" ${festDone ? "disabled" : ""} onclick="GameEngine.celebrateFestival()">${festDone ? `今年「${fest.name}」已慶賀` : `舉辦${fest.name} (${fest.cost}兩 · 聲望+${fest.rep} · 關注好感+${fest.aff})`}</button>`
-              : `<p style="color:var(--text-sub);">歲時佳節將於正月上元、三月清明、五月端午、八月中秋及十二月除夕開啟。</p>`
-            }
-          </div>
-        </div>
-        <div class="grid-2" style="margin-bottom:16px;">
-          <div class="sub-card">
-            <h4>宗族族庫 · 義莊積蓄（現存 ${Math.floor(st.clanTreasury || 0)} 兩）</h4>
-            <p>存入義莊族庫之銀錢可避過亂世「亂匪夜劫」；家族達 2 階「寒門立戶」或擁有「通匯錢莊」後，每月自動生息 3%（上限 600～1000 兩/月）！</p>
+
+          <div class="section-band band-gold">
+            <div class="section-band-head">
+              <h4 class="section-band-title">宗族義莊族庫與分紅章程</h4>
+              <span class="pill pill-gold">現存 ${Math.floor(st.clanTreasury || 0)} 兩</span>
+            </div>
+            <p class="section-desc">存入義莊族庫可避過亂世夜劫；達 2 階「寒門立戶」或自營「通匯錢莊」後，每月自動孳息 3%（上限 600～1000 兩/月）。</p>
             <div style="display:flex; gap:7px; flex-wrap:wrap; margin-bottom:10px;">
               <button class="btn btn-sm btn-primary" ${st.resources.silver < 100 ? "disabled" : ""} onclick="GameEngine.depositTreasury(100)">存入 100</button>
               <button class="btn btn-sm btn-primary" ${st.resources.silver < 500 ? "disabled" : ""} onclick="GameEngine.depositTreasury(500)">存入 500</button>
               <button class="btn btn-sm btn-jade" ${(st.clanTreasury || 0) < 100 ? "disabled" : ""} onclick="GameEngine.withdrawTreasury(100)">支取 100</button>
               <button class="btn btn-sm btn-jade" ${(st.clanTreasury || 0) < 1 ? "disabled" : ""} onclick="GameEngine.withdrawTreasury(${Math.floor(st.clanTreasury || 0)})">全額支取</button>
             </div>
-            <div style="padding-top:8px; border-top:1px solid rgba(229,193,123,0.2);">
-              <div style="font-size:13px; color:var(--gold-bright); font-weight:700; margin-bottom:6px;">義莊族規章程（本銀 ≥ 300 兩可啟用分紅惠族）：</div>
-              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <div style="padding-top:9px; border-top:1px solid rgba(229,193,123,0.16);">
+              <div style="font-size:12.5px; color:var(--gold); font-weight:700; margin-bottom:6px;">義莊章程（本銀 ≥ 300 兩可啟用分紅惠族）：</div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:6px;">
                 ${CLAN_STIPEND_POLICIES.map(sp => {
                   const isAct = (st.clanStipendPolicy || "stipend_frugal") === sp.id;
                   const canAfford = (st.clanTreasury || 0) >= sp.reqTreasury;
                   return `<button class="btn btn-sm ${isAct ? "btn-gold active" : ""}" ${isAct || !canAfford ? "disabled" : ""} title="${esc(sp.desc)}" onclick="GameEngine.setClanStipendPolicy('${sp.id}')">${esc(sp.name.split(" · ")[0])}${isAct ? " (現行)" : ""}</button>`;
                 }).join("")}
               </div>
-              <div style="font-size:12.5px; color:var(--text-sub); margin-top:5px;">${esc((CLAN_STIPEND_POLICIES.find(x => x.id === (st.clanStipendPolicy || "stipend_frugal")) || CLAN_STIPEND_POLICIES[0]).desc)}</div>
+              <div style="font-size:12.5px; color:var(--text-sub);">${esc(curStipend.desc)}</div>
             </div>
           </div>
-          <div class="sub-card">
-            <h4>舉辦世家雅宴（需戲台花廳 Lv.1 · 耗銀 ${st.clanTroupe?.formed ? "150 · 私家梨園省30兩" : "180"}）</h4>
-            <p>每月限辦一次，邀請各郡名士公子赴府賞戲品茗，擴展人脈並大幅提升家族聲望與後宅和睦度${st.clanTroupe?.formed ? "（私家梨園登台：聲望額外 +8、和睦 +4）" : ""}。</p>
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+
+          <div class="section-band band-jade">
+            <div class="section-band-head">
+              <h4 class="section-band-title">年度宗族大議 · 家主親批族務</h4>
+              <span class="pill ${asmDone ? "pill-jade" : "pill-gold"}">${asmDone ? "本年族會已畢" : "每年限一次 · 50兩 · 12體力"}</span>
+            </div>
+            <p class="section-desc">每年親自主持合族大會，擇一議題統籌興學、查帳、聯歡或備荒${noHall ? ` <span style="color:var(--crimson);">（須先修復正房主宅或世家宗祠 Lv.1）</span>` : ""}。</p>
+            <div class="grid-2">
+              ${CLAN_ASSEMBLY_AGENDAS.map(ag => `
+                <div class="sub-card" style="margin:0;">
+                  <h4 style="font-size:14px; margin:0 0 4px;">${esc(ag.name)}</h4>
+                  <p style="font-size:12.5px; margin:0 0 8px;">${esc(ag.desc)}</p>
+                  <button class="btn btn-sm btn-jade" ${asmDone || noHall ? "disabled" : ""} onclick="GameEngine.holdAnnualClanAssembly('${ag.id}')">${noHall ? "需正房或宗祠 Lv.1" : (asmDone ? "本年已召開" : "召開族會 (50兩 · 12體力)")}</button>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+
+          <div class="section-band band-gold">
+            <div class="section-band-head">
+              <h4 class="section-band-title">亂世門庭戒備方略</h4>
+              <span class="pill ${stanceLocked ? "pill-jade" : "pill-cyan"}">${stanceLocked ? "本月已調整" : "每月限更易一次"}</span>
+            </div>
+            <div class="grid-3">
+              ${CLAN_STANCES.map(sc => {
+                const isAct = curStance === sc.id;
+                return `<div class="sub-card" style="margin:0; ${isAct ? "border-color:var(--gold-bright);" : ""}"><h4>${esc(sc.name)} ${isAct ? '<span class="pill pill-gold">現行</span>' : ""}</h4><p style="font-size:12.5px;">${esc(sc.desc)}</p>${!isAct ? `<button class="btn btn-sm btn-primary" ${stanceLocked ? "disabled" : ""} onclick="GameEngine.setClanStance('${sc.id}')">${stanceLocked ? "本月已更動" : "改行此方略"}</button>` : ""}</div>`;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      if (sub === 1) {
+        const tabMonthRep = Math.min(15, enshrinedList.length);
+        const buryMonthRep = Math.min(12, buriedList.length);
+        return `
+          ${headerBlock}
+          <div class="section-band band-gold">
+            <div class="section-band-head">
+              <h4 class="section-band-title">宗祠歲祭 · 告慰先靈</h4>
+              <span class="pill ${st.sacrificeDoneYear === st.date.year ? "pill-jade" : "pill-gold"}">${st.sacrificeDoneYear === st.date.year ? "本年祭禮已畢" : "每年限一次 · 需宗祠 Lv.1"}</span>
+            </div>
+            <p class="section-desc">每年於世家宗祠備辦祭品告慰先靈，凝聚全族向心力與氣運；「三牲花雕宗祠大祭」更能庇蔭全體在世子嗣才學進益並調和天道氣數。</p>
+            <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+              <button class="btn btn-sm btn-jade" ${!hasHallT || st.sacrificeDoneYear === st.date.year ? "disabled" : ""} onclick="GameEngine.holdAncestralSacrifice('simple')">簡樸香燭祭祖 (35兩 · 體力10 · 聲望+10起 · 和睦+6)</button>
+              <button class="btn btn-sm btn-gold" ${!hasHallT || st.sacrificeDoneYear === st.date.year ? "disabled" : ""} onclick="GameEngine.holdAncestralSacrifice('grand')">三牲花雕宗祠大祭 (120兩 · 體力15 · 聲望+20起 · 幸運+2 · 庇蔭子嗣)</button>
+              ${!hasHallT ? `<span style="font-size:13px; color:var(--crimson);">須先於「府邸」修復世家宗祠 Lv.1</span>` : ""}
+            </div>
+          </div>
+
+          <div class="section-band band-gold">
+            <div class="section-band-head">
+              <h4 class="section-band-title">宗祠靈位閣與先人治喪歸葬</h4>
+              <div class="section-band-meta">
+                <span class="pill ${enshrinedList.length > 0 ? "pill-gold" : ""}">靈位 ${enshrinedList.length}/${tabCap} · 月聲望 +${tabMonthRep}</span>
+                <span class="pill ${buriedList.length > 0 ? "pill-jade" : ""}">立碑 ${buriedList.length} 位 · 月聲望 +${buryMonthRep}</span>
+              </div>
+            </div>
+            <p class="section-desc">為故去先祖與辭世族人精刻檀木靈位入祠供奉（前 15 座每座永增月聲望 +1），並可操辦治喪歸葬與墓誌刻碑大典（收賻儀、增清譽，前 12 座每座永享月聲望 +1 與歲祭庇蔭）。</p>
+            ${eligibleTablets.length
+              ? `<div class="grid-2" style="max-height:460px; overflow-y:auto; padding-right:4px;">${eligibleTablets.slice().reverse().map(g => `
+                  <div class="sub-card" style="margin:0; padding:10px 12px; ${g.enshrined && g.buried ? "border-color:var(--gold-bright);" : ""}">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px;">
+                      <strong style="font-size:14.5px;">${esc(g.name)}</strong>
+                      <div style="display:flex; gap:4px;">
+                        <span class="pill ${g.enshrined ? "pill-gold" : "pill-crimson"}">${g.enshrined ? "靈位入祠" : `第${g.generation}代`}</span>
+                        ${g.buried ? '<span class="pill pill-jade">已歸葬立碑</span>' : ""}
+                      </div>
+                    </div>
+                    <div style="font-size:12px; color:var(--text-sub); margin-bottom:8px;">${esc(g.status)}</div>
+                    <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-bottom:${g.buried ? "4px" : "8px"};">
+                      ${g.enshrined
+                        ? `<span style="font-size:12px; color:var(--jade);">香火長明 · 月聲望 +1 · 歲祭 +1</span>`
+                        : `<button class="btn btn-sm btn-gold" ${!hasHallT || enshrinedList.length >= tabCap ? "disabled" : ""} onclick="GameEngine.enshrineAncestralTablet('${g.id}')">${!hasHallT ? "需世家宗祠 Lv.1" : (enshrinedList.length >= tabCap ? "龕位已滿" : "製牌供奉 (30兩 · 5體力)")}</button>`}
+                    </div>
+                    ${g.buried
+                      ? `<div style="font-size:12px; color:var(--gold-bright);">已依「${esc(FUNERAL_TIERS.find(t => t.id === g.funeralTier)?.name || "宗族禮制")}」扶柩歸塋刻碑 · 月聲望 +1</div>`
+                      : `<div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center; padding-top:6px; border-top:1px solid rgba(255,255,255,0.08);">
+                          <select id="funeral-tier-${g.id}" class="ledger-select" style="flex:1; min-width:155px; font-size:12px;">
+                            ${FUNERAL_TIERS.map(ft => `<option value="${ft.id}" ${ft.id === "fun_grand" ? "selected" : ""}>${esc(ft.name)}（${ft.cost}兩 · 賻儀${ft.condolenceMin}-${ft.condolenceMax}兩）</option>`).join("")}
+                          </select>
+                          <button class="btn btn-sm btn-primary" onclick="GameEngine.holdAncestralFuneral('${g.id}', document.getElementById('funeral-tier-${g.id}')?.value || 'fun_grand')">操辦治喪歸葬</button>
+                        </div>`}
+                  </div>
+                `).join("")}</div>`
+              : `<p style="margin:0; font-size:13px; color:var(--text-sub);">目前尚無待供奉或待歸葬之先人。</p>`}
+          </div>
+
+          <div class="section-band band-jade">
+            <div class="section-band-head">
+              <h4 class="section-band-title">松柏祖陵與神道碑林</h4>
+              <span class="pill pill-gold">已修竣 ${tombs.length}/${ANCESTRAL_TOMBS.length} · 跨代永存</span>
+            </div>
+            <div class="cg-banner cg-compact"><img src="${CG_BANNERS.ancestral_tomb}" alt="世家松柏祖陵墓園" onclick="GameUI.openLightbox('${CG_BANNERS.ancestral_tomb}')" style="cursor:zoom-in;"><div class="cg-caption"><span>${esc(st.clanName)} · 松柏祖陵與神道碑林</span><span>歸葬先人 ${buriedList.length} 位</span></div></div>
+            <p class="section-desc">修築神道碑林、松柏祖陵與功德牌位閣，世代庇蔭全族聲望、科舉、孕脈安胎與沙場軍心${!hasHallT ? ` <span style="color:var(--crimson);">（須先修復世家宗祠 Lv.1）</span>` : ""}。</p>
+            <div class="grid-2">
+              ${ANCESTRAL_TOMBS.map(tb => {
+                const built = tombs.includes(tb.id);
+                return `
+                  <div class="sub-card" style="margin:0; ${built ? "border-color:var(--gold-bright);" : ""}">
+                    <h4 style="font-size:14.5px; margin:0 0 5px;">${esc(tb.name)} ${built ? '<span class="pill pill-jade">已修竣承蔭</span>' : ""}</h4>
+                    <p style="font-size:12.5px; margin:0 0 8px;">${esc(tb.desc)}</p>
+                    ${built ? `<span style="font-size:12.5px; color:var(--gold-bright);">世代永鎮祖塋，庇蔭已生效</span>` : `<button class="btn btn-sm btn-gold" ${!hasHallT ? "disabled" : ""} onclick="GameEngine.buildAncestralTomb('${tb.id}')">${hasHallT ? `修繕興建 (${tb.cost}兩 · ${tb.stamina}體力)` : "需世家宗祠 Lv.1"}</button>`}
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      // Sub 2: Doctrines, Heirlooms, Banquets & Opera Troupe
+      return `
+        ${headerBlock}
+        <div class="grid-2" style="margin-bottom:14px;">
+          <div class="section-band band-plum" style="margin-bottom:0;">
+            <div class="section-band-head">
+              <h4 class="section-band-title">舉辦世家雅宴</h4>
+              <span class="pill ${st.banquetDoneThisMonth ? "pill-jade" : "pill-gold"}">${st.clanTroupe?.formed ? "150兩 · 梨園省30兩" : "180兩 · 需戲台Lv.1"}</span>
+            </div>
+            <p class="section-desc">每月限辦一次，邀請各郡名士公子赴府賞戲品茗，擴展人脈並提升聲望與後宅和睦${st.clanTroupe?.formed ? "（私家梨園登台：聲望額外 +8、和睦 +4）" : ""}。</p>
+            <div style="display:flex; gap:7px; flex-wrap:wrap;">
               <button class="btn btn-sm btn-primary" ${st.banquetDoneThisMonth ? "disabled" : ""} onclick="GameEngine.hostClanBanquet('春宵賞燈宴')">辦賞燈宴</button>
               <button class="btn btn-sm btn-jade" ${st.banquetDoneThisMonth ? "disabled" : ""} onclick="GameEngine.hostClanBanquet('竹林吟詩宴')">辦竹林詩宴</button>
               <button class="btn btn-sm btn-plum" ${st.banquetDoneThisMonth ? "disabled" : ""} onclick="GameEngine.hostClanBanquet('秋日賞菊宴')">辦賞菊雅宴</button>
             </div>
           </div>
-        </div>
-        ${(() => {
-          const tr = st.clanTroupe || { formed: false, playsDone: 0, lastPlayStamp: 0 };
-          const hasStage = (st.mansion.stage_hall || 0) >= 1;
-          const stageLv2 = (st.mansion.stage_hall || 0) >= 2;
-          const curSeasonStamp = st.date.year * 10 + Math.ceil(st.date.month / 3);
-          const playDone = tr.lastPlayStamp === curSeasonStamp;
-          return `
-            <div class="sub-card" style="margin-bottom:16px; border-color:rgba(216,133,172,0.52); background:rgba(30,16,24,0.84);">
-              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-                <h4 style="margin:0;">世家私家梨園戲班 · 四大傳世話本開戲（源自《吾今有世家》 · 累計開戲 ${tr.playsDone || 0} 場）</h4>
-                <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                  ${tr.formed ? `<span class="pill pill-gold">私家戲班已立${stageLv2 ? " · 戲台Lv.2加成 +20%" : ""}</span>` : '<span class="pill">需戲台花廳 Lv.1</span>'}
-                  ${tr.formed ? `<span class="pill ${playDone ? "pill-jade" : "pill-plum"}">${playDone ? "本季已開戲" : "本季可排演 1 場大戲"}</span>` : ""}
-                </div>
-              </div>
-              <div class="cg-banner" style="margin-bottom:10px;"><img src="${CG_BANNERS.opera_playhouse}" alt="城中戲園與私家梨園戲台" onclick="GameUI.openLightbox('${CG_BANNERS.opera_playhouse}')" style="cursor:zoom-in;"><div class="cg-caption"><span>丹桂戲樓 · 世家梨園大戲台</span><span>水袖絲竹 · 雅俗共賞</span></div></div>
-              ${!tr.formed
-                ? `<p style="margin:0 0 10px; font-size:13.5px; color:var(--text-sub);">於戲台花廳招募名角樂師組建專屬私家戲班：除每季可擇四大經典話本開戲賺銀博望外，舉辦世家雅宴更永久省費 30 兩並獲額外聲望 +8！</p>
-                   <button class="btn btn-sm btn-plum" ${!hasStage ? "disabled" : ""} onclick="GameEngine.foundClanTroupe()">${hasStage ? "組建世家私家梨園戲班 (240兩 · 12體力 · 聲望+16 · 藝才+2)" : "須先修復府邸「戲台花廳 Lv.1」"}</button>`
-                : `<div class="grid-2">${CLAN_OPERA_SCRIPTS.map(sc => `
-                    <div class="sub-card" style="margin:0; padding:9px 11px;">
-                      <h4 style="font-size:14px; margin:0 0 4px;">${esc(sc.name)} <span class="pill pill-gold">${sc.cost}兩 · 10體力</span></h4>
-                      <p style="font-size:12.5px; margin:0 0 8px;">${esc(sc.desc)}</p>
-                      <button class="btn btn-sm btn-plum" ${!hasStage || playDone ? "disabled" : ""} onclick="GameEngine.performClanOpera('${sc.id}')">${playDone ? "本季戲台已畢" : "登台開戲演出"}</button>
-                    </div>
-                  `).join("")}</div>`}
+          <div class="section-band band-gold" style="margin-bottom:0;">
+            <div class="section-band-head">
+              <h4 class="section-band-title">宗族整壽賀壽大典</h4>
+              <span class="pill ${canLongevity ? "pill-gold" : "pill-cyan"}">${canLongevity ? `可設 ${curDec * 10} 歲整壽` : `下屆：${nextAge} 歲（現 ${pAge} 歲）`}</span>
             </div>
-          `;
-        })()}
-        <div class="sub-card" style="margin-bottom:16px; border-color:rgba(229,193,123,0.42); background:rgba(26,22,16,0.78);">
-          <h4>宗祠祭祖 · 先靈庇蔭（需世家宗祠 Lv.1 · 每年限一次）${st.sacrificeDoneYear === st.date.year ? ' <span class="pill pill-jade">本年祭禮已畢</span>' : ""}</h4>
-          <p>每年於世家宗祠備辦祭品告慰先靈，凝聚全族向心力與氣運；舉辦「三牲花雕宗祠大祭」更能庇蔭全體在世子嗣才學進益並調和天道氣數。</p>
-          <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
-            <button class="btn btn-sm btn-jade" ${(st.mansion.ancestral_hall || 0) < 1 || st.sacrificeDoneYear === st.date.year ? "disabled" : ""} onclick="GameEngine.holdAncestralSacrifice('simple')">簡樸香燭祭祖 (35兩 · 體力10 · 聲望+10起 · 和睦+6)</button>
-            <button class="btn btn-sm btn-gold" ${(st.mansion.ancestral_hall || 0) < 1 || st.sacrificeDoneYear === st.date.year ? "disabled" : ""} onclick="GameEngine.holdAncestralSacrifice('grand')">三牲花雕宗祠大祭 (120兩 · 體力15 · 聲望+20起 · 幸運+2 · 庇蔭子嗣)</button>
-            ${(st.mansion.ancestral_hall || 0) < 1 ? `<span style="font-size:13px; color:var(--crimson);">須先於「府邸」修復世家宗祠 Lv.1</span>` : ""}
+            <p class="section-desc">每逢十載整壽於宗祠大開中門設宴受賀（120 兩 · 15 體力）：實收壽禮約 <strong>+${estGift} 兩</strong>，闔府好感與友好世家關係 +10、聲望 +18、和睦 +12（累計大禮 ${st.grandRitesDone || 0} 次）。</p>
+            <button class="btn btn-sm btn-gold" ${!canLongevity || st.resources.silver < 120 || p.stamina < 15 ? "disabled" : ""} onclick="GameEngine.holdLongevityBanquet()">${canLongevity ? `大開 ${curDec * 10} 歲整壽賀典 (120兩 · 15體力)` : (pAge < 30 ? `尚須年滿 30 歲（差 ${30 - pAge} 年）` : `已賀 ${curDec * 10} 歲大壽 · 待 ${nextAge} 歲再啟`)}</button>
           </div>
         </div>
-        ${(() => {
-          const tombs = st.clanTombs || [];
-          const eligibleTablets = (st.genealogy || []).filter(g => !g.alive && !g.expelled);
-          const enshrinedList = eligibleTablets.filter(g => !!g.enshrined);
-          const buriedList = eligibleTablets.filter(g => !!g.buried);
-          const tabCap = GameEngine.getAncestralTabletCap(st);
-          const hasHallT = (st.mansion.ancestral_hall || 0) >= 1;
-          const tabMonthRep = Math.min(15, enshrinedList.length);
-          const buryMonthRep = Math.min(12, buriedList.length);
-          return `
-            <div class="sub-card" style="margin-bottom:16px; border-color:rgba(229,193,123,0.52); background:rgba(28,22,14,0.86);">
-              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-                <h4 style="margin:0;">宗祠供奉靈位閣與先人治喪歸葬（源自《吾今有世家》 · 靈位 ${enshrinedList.length}/${tabCap} · 立碑歸葬 ${buriedList.length} 位）</h4>
-                <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                  <span class="pill ${enshrinedList.length > 0 ? "pill-gold" : ""}">靈位陰德：月聲望 +${tabMonthRep}${enshrinedList.length > 15 ? " (已達上限)" : ""}</span>
-                  <span class="pill ${buriedList.length > 0 ? "pill-jade" : ""}">祖塋立碑：月聲望 +${buryMonthRep}${buriedList.length > 12 ? " (已達上限)" : ""} · 歲祭 +${Math.min(10, buriedList.length)}</span>
+
+        <div class="section-band band-plum">
+          <div class="section-band-head">
+            <h4 class="section-band-title">世家私家梨園戲班 · 四大傳世話本</h4>
+            <div class="section-band-meta">
+              ${tr.formed ? `<span class="pill pill-gold">戲班已立${stageLv2 ? " · 戲台Lv.2+20%" : ""} · 累計 ${tr.playsDone || 0} 場</span>` : '<span class="pill">需戲台花廳 Lv.1</span>'}
+              ${tr.formed ? `<span class="pill ${playDone ? "pill-jade" : "pill-plum"}">${playDone ? "本季已開戲" : "本季可演 1 場"}</span>` : ""}
+            </div>
+          </div>
+          <div class="cg-banner cg-compact"><img src="${CG_BANNERS.opera_playhouse}" alt="城中戲園與私家梨園戲台" onclick="GameUI.openLightbox('${CG_BANNERS.opera_playhouse}')" style="cursor:zoom-in;"><div class="cg-caption"><span>丹桂戲樓 · 世家梨園大戲台</span><span>水袖絲竹 · 雅俗共賞</span></div></div>
+          ${!tr.formed
+            ? `<p class="section-desc">招募名角樂師組建私家戲班：每季可擇四大經典話本開戲賺銀博望，舉辦世家雅宴永久省費 30 兩並獲額外聲望 +8。</p>
+               <button class="btn btn-sm btn-plum" ${!hasStage ? "disabled" : ""} onclick="GameEngine.foundClanTroupe()">${hasStage ? "組建私家梨園戲班 (240兩 · 12體力 · 聲望+16 · 藝才+2)" : "須先修復府邸「戲台花廳 Lv.1」"}</button>`
+            : `<div class="grid-2">${CLAN_OPERA_SCRIPTS.map(sc => `
+                <div class="sub-card" style="margin:0; padding:10px 12px;">
+                  <h4 style="font-size:14px; margin:0 0 4px;">${esc(sc.name)} <span class="pill pill-gold">${sc.cost}兩 · 10體力</span></h4>
+                  <p style="font-size:12.5px; margin:0 0 8px;">${esc(sc.desc)}</p>
+                  <button class="btn btn-sm btn-plum" ${!hasStage || playDone ? "disabled" : ""} onclick="GameEngine.performClanOpera('${sc.id}')">${playDone ? "本季戲台已畢" : "登台開戲演出"}</button>
                 </div>
-              </div>
-              <p style="margin:0 0 10px; font-size:13.2px; color:var(--text-sub);">修復「世家宗祠」後可為故去先祖與辭世族人精刻檀木靈位入祠供奉（龕位隨宗祠等級與傳承代數自動擴充至最多 60 座，前 15 座每座永增月聲望 +1），亦可操辦「宗族治喪歸葬與墓誌刻碑大典」（收親朋賻儀、大增清譽與世家好感，前 12 座每座永享月聲望 +1 與歲祭庇蔭）！</p>
-              ${eligibleTablets.length
-                ? `<div class="grid-2" style="max-height:460px; overflow-y:auto; padding-right:4px;">${eligibleTablets.slice().reverse().map(g => `
-                    <div class="sub-card" style="margin:0; padding:10px 12px; ${g.enshrined && g.buried ? "border-color:var(--gold-bright); background:rgba(229,193,123,0.12);" : ""}">
-                      <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px;">
-                        <strong style="font-size:14.5px;">${esc(g.name)}</strong>
-                        <div style="display:flex; gap:4px;">
-                          <span class="pill ${g.enshrined ? "pill-gold" : "pill-crimson"}">${g.enshrined ? "靈位入祠" : `第${g.generation}代`}</span>
-                          ${g.buried ? '<span class="pill pill-jade">已歸葬立碑</span>' : ""}
-                        </div>
-                      </div>
-                      <div style="font-size:12px; color:var(--text-sub); margin-bottom:8px;">${esc(g.status)}</div>
-                      <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-bottom:${g.buried ? "4px" : "8px"};">
-                        ${g.enshrined
-                          ? `<span style="font-size:12px; color:var(--jade);">香火長明 · 月聲望 +1 · 歲祭 +1</span>`
-                          : `<button class="btn btn-sm btn-gold" ${!hasHallT || enshrinedList.length >= tabCap ? "disabled" : ""} onclick="GameEngine.enshrineAncestralTablet('${g.id}')">${!hasHallT ? "需世家宗祠 Lv.1" : (enshrinedList.length >= tabCap ? "龕位已滿" : "製牌供奉 (30兩 · 5體力)")}</button>`}
-                      </div>
-                      ${g.buried
-                        ? `<div style="font-size:12px; color:var(--gold-bright);">已依「${esc(FUNERAL_TIERS.find(t => t.id === g.funeralTier)?.name || "宗族禮制")}」扶柩歸塋刻碑 · 月聲望 +1</div>`
-                        : `<div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center; padding-top:6px; border-top:1px solid rgba(255,255,255,0.08);">
-                            <select id="funeral-tier-${g.id}" style="background:#090c14; color:var(--text-main); border:1px solid var(--border-gold); padding:4px 7px; border-radius:6px; font-size:12px; flex:1; min-width:155px;">
-                              ${FUNERAL_TIERS.map(ft => `<option value="${ft.id}" ${ft.id === "fun_grand" ? "selected" : ""}>${esc(ft.name)}（${ft.cost}兩 · 賻儀${ft.condolenceMin}-${ft.condolenceMax}兩）</option>`).join("")}
-                            </select>
-                            <button class="btn btn-sm btn-primary" onclick="GameEngine.holdAncestralFuneral('${g.id}', document.getElementById('funeral-tier-${g.id}')?.value || 'fun_grand')">操辦治喪歸葬</button>
-                          </div>`}
-                    </div>
-                  `).join("")}</div>`
-                : `<p style="margin:0; font-size:13px; color:var(--text-sub);">目前尚無待供奉或待歸葬之先人。</p>`}
-            </div>
-            <div class="sub-card" style="margin-bottom:16px; border-color:rgba(229,193,123,0.46); background:rgba(24,20,16,0.82);">
-              <div class="cg-banner" style="margin-bottom:12px;"><img src="${CG_BANNERS.ancestral_tomb}" alt="世家松柏祖陵墓園" onclick="GameUI.openLightbox('${CG_BANNERS.ancestral_tomb}')" style="cursor:pointer;"><div class="cg-caption"><span>${esc(st.clanName)} · 松柏祖陵與神道碑林</span><span>已修竣 ${tombs.length}/${ANCESTRAL_TOMBS.length} · 歸葬先人 ${buriedList.length} 位</span></div></div>
-              <h4>祖陵墓園與功德牌位閣 · 慎終追遠（已修竣 ${tombs.length}/${ANCESTRAL_TOMBS.length} · 宗祠先人 ${eligibleTablets.length} 位 · 跨代永存）</h4>
-              <p style="margin:0 0 10px; font-size:13.5px;">仿古世家修築神道碑林、松柏祖陵與功德牌位閣，世代庇蔭全族聲望、科舉、孕脈安胎與沙場軍心${!hasHallT ? ` <span style="color:var(--crimson);">（須先修復世家宗祠 Lv.1）</span>` : ""}。</p>
-              <div class="grid-2">
-                ${ANCESTRAL_TOMBS.map(tb => {
-                  const built = tombs.includes(tb.id);
-                  return `
-                    <div class="sub-card" style="margin:0; ${built ? "border-color:var(--gold-bright); background:rgba(229,193,123,0.12);" : ""}">
-                      <h4 style="font-size:14.5px; margin:0 0 5px;">${esc(tb.name)} ${built ? '<span class="pill pill-jade">已修竣承蔭</span>' : ""}</h4>
-                      <p style="font-size:12.5px; margin:0 0 8px;">${esc(tb.desc)}</p>
-                      ${built ? `<span style="font-size:12.5px; color:var(--gold-bright);">世代永鎮祖塋，庇蔭已生效</span>` : `<button class="btn btn-sm btn-gold" ${!hasHallT ? "disabled" : ""} onclick="GameEngine.buildAncestralTomb('${tb.id}')">${hasHallT ? `修繕興建 (${tb.cost}兩 · ${tb.stamina}體力)` : "需世家宗祠 Lv.1"}</button>`}
-                    </div>
-                  `;
-                }).join("")}
-              </div>
-            </div>
-          `;
-        })()}
-        ${(() => {
-          const asmDone = st.clanAssemblyYear === st.date.year;
-          const noHall = (st.mansion.main_hall || 0) < 1 && (st.mansion.ancestral_hall || 0) < 1;
-          return `
-            <div class="sub-card" style="margin-bottom:16px; border-color:rgba(95,180,152,0.45); background:rgba(16,24,22,0.82);">
-              <h4>年度宗族大議 · 家主親批族務（需正房或宗祠 Lv.1 · 每年限一次 · 50兩 · 12體力）${asmDone ? ' <span class="pill pill-jade">本年族會已畢</span>' : ""}</h4>
-              <p style="margin:0 0 10px;">每年親自主持合族大會，擇一核心議題統籌興學、查帳、聯歡或備荒，將世家內外基業擰成一股繩！${noHall ? ` <span style="color:var(--crimson);">（須先於「府邸」修復正房主宅或世家宗祠 Lv.1）</span>` : ""}</p>
-              <div class="grid-2">
-                ${CLAN_ASSEMBLY_AGENDAS.map(ag => `
-                  <div class="sub-card" style="margin:0;">
-                    <h4 style="font-size:14.5px; margin:0 0 5px;">${esc(ag.name)}</h4>
-                    <p style="font-size:12.5px; margin:0 0 8px;">${esc(ag.desc)}</p>
-                    <button class="btn btn-sm btn-jade" ${asmDone || noHall ? "disabled" : ""} onclick="GameEngine.holdAnnualClanAssembly('${ag.id}')">${noHall ? "需正房或宗祠 Lv.1" : (asmDone ? "本年已召開" : "召開此項族會 (50兩 · 12體力)")}</button>
-                  </div>
-                `).join("")}
-              </div>
-            </div>
-          `;
-        })()}
-        ${(() => {
-          const p = st.player;
-          const pAge = p.age || 18;
-          const curDec = Math.floor(pAge / 10);
-          const doneDec = p.lastLongevityBanquetDecade || 0;
-          const canLongevity = pAge >= 30 && curDec > doneDec;
-          const nextAge = pAge < 30 ? 30 : (canLongevity ? curDec * 10 : (curDec + 1) * 10);
-          const friendlyCnt = st.clans.filter(cl => cl.id !== "clan_bandit" && (cl.relation || 0) >= 20).length;
-          const estGift = Math.min(360, 180 + friendlyCnt * 25);
-          return `
-            <div class="sub-card" style="margin-bottom:16px; border-color:rgba(229,193,123,0.52); background:rgba(28,22,14,0.84);">
-              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
-                <h4 style="margin:0; color:var(--gold-bright);">宗族整壽賀壽大典 · 冠禮壽典傳家（源自《吾今有世家》壽宴 · 累計大禮 ${st.grandRitesDone || 0} 次）</h4>
-                <span class="pill ${canLongevity ? "pill-gold" : "pill-cyan"}">${canLongevity ? `可設 ${curDec * 10} 歲整壽賀典` : `下屆整壽：${nextAge} 歲（現年 ${pAge} 歲）`}</span>
-              </div>
-              <p style="margin:0 0 10px; font-size:13.5px; color:var(--text-sub);">家主每逢三十、四十、五十、六十等十載整壽大關，皆可於宗祠大開中門設宴受賀（耗銀 120 兩 · 15 體力）：實收壽禮折銀約 <strong>+${estGift} 兩</strong>（友好世家 ${friendlyCnt} 家每家 +25 兩，上限 360 兩），闔府正側室與子嗣好感全 +10、友好世家關係 +10、聲望 +18、和睦 +12、心情 +20、健康 +10！（成年子弟加冠定字禮請見「異瞳子嗣與傳位」分頁）</p>
-              <button class="btn btn-sm btn-gold" ${!canLongevity || st.resources.silver < 120 || p.stamina < 15 ? "disabled" : ""} onclick="GameEngine.holdLongevityBanquet()">${canLongevity ? `大開 ${curDec * 10} 歲整壽賀壽大典 (120兩 · 15體力)` : (pAge < 30 ? `尚須年滿 30 歲（還差 ${30 - pAge} 年）` : `已賀 ${curDec * 10} 歲大壽 · 待 ${nextAge} 歲再啟`)}</button>
-            </div>
-          `;
-        })()}
-        ${(() => {
-          const curStance = st.clanStance || "stance_open";
-          const stanceLocked = st.stanceChangedMonth === (st.date.year * 100 + st.date.month);
-          return `
-            <h4 style="color:var(--gold); margin:0 0 10px; font-size:16.5px;">亂世門庭戒備方略（每月限更易一次 · 因應五季亂世情勢隨時切換）${stanceLocked ? ' <span class="pill pill-jade">本月已調整</span>' : ""}</h4>
-            <div class="grid-3" style="margin-bottom:18px;">
-              ${CLAN_STANCES.map(sc => {
-                const isAct = curStance === sc.id;
-                return `<div class="sub-card" style="${isAct ? "border-color:var(--gold-bright); background:rgba(229,193,123,0.12);" : ""}"><h4>${esc(sc.name)} ${isAct ? '<span class="pill pill-gold">現行方略</span>' : ""}</h4><p>${esc(sc.desc)}</p>${!isAct ? `<button class="btn btn-sm btn-primary" ${stanceLocked ? "disabled" : ""} onclick="GameEngine.setClanStance('${sc.id}')">${stanceLocked ? "本月已更動" : "改行此方略"}</button>` : ""}</div>`;
-              }).join("")}
-            </div>
-          `;
-        })()}
-        <h4 style="color:var(--gold); margin:0 0 10px; font-size:16.5px;">祖祠開山家訓（擇一立碑，世代永享加成）</h4>
-        <div class="grid-3" style="margin-bottom:18px;">
-          ${CLAN_DOCTRINES.map(d => `<div class="sub-card" style="${st.doctrineId === d.id ? "border-color:var(--gold-bright); background:rgba(229,193,123,0.12);" : ""}"><h4>${d.name} ${st.doctrineId === d.id ? '<span class="pill pill-gold">已立碑</span>' : ""}</h4><p>${d.desc}</p>${!st.doctrineId ? `<button class="btn btn-sm btn-primary" onclick="GameEngine.setClanDoctrine('${d.id}')">刻碑立訓</button>` : ""}</div>`).join("")}
+              `).join("")}</div>`}
         </div>
-        <h4 style="color:var(--gold); margin:0 0 10px; font-size:16.5px;">世家藏書閣 · 鎮族家學典籍（家主對應才學達 80 可著書立說，世代永傳）</h4>
-        <div class="grid-3" style="margin-bottom:18px;">
-          ${CLAN_CLASSICS.map(cl => {
-            const done = (st.clanClassics || []).find(x => x.id === cl.id);
-            const curVal = st.player.stats[cl.stat] || 0;
-            return `<div class="sub-card" style="${done ? "border-color:var(--jade); background:rgba(79,168,130,0.12);" : ""}"><h4>${cl.name} ${done ? '<span class="pill pill-jade">永鎮藏書閣</span>' : `<span class="pill">需${cl.statLabel}≥80</span>`}</h4><p>${cl.desc}</p>${done ? `<p style="font-size:13px; color:var(--gold-bright); margin:0;">第 ${done.authorGen} 代家主「${esc(done.authorName)}」著（第 ${done.year} 年）</p>` : `<button class="btn btn-sm btn-primary" ${curVal < 80 ? "disabled" : ""} onclick="GameEngine.composeClanClassic('${cl.id}')">${curVal < 80 ? `${cl.statLabel}尚差 ${80 - curVal}` : `著書立說 (${cl.cost}兩 · 30體力)`}</button>`}</div>`;
-          }).join("")}
+
+        <div class="section-band band-gold">
+          <div class="section-band-head">
+            <h4 class="section-band-title">祖祠開山家訓</h4>
+            <span class="pill pill-gold">${st.doctrineId ? "已刻碑立訓" : "擇一立碑 · 世代永享"}</span>
+          </div>
+          <div class="grid-3">
+            ${CLAN_DOCTRINES.map(d => `<div class="sub-card" style="margin:0; ${st.doctrineId === d.id ? "border-color:var(--gold-bright);" : ""}"><h4>${d.name} ${st.doctrineId === d.id ? '<span class="pill pill-gold">已立碑</span>' : ""}</h4><p style="font-size:12.5px;">${d.desc}</p>${!st.doctrineId ? `<button class="btn btn-sm btn-primary" onclick="GameEngine.setClanDoctrine('${d.id}')">刻碑立訓</button>` : ""}</div>`).join("")}
+          </div>
         </div>
-        <h4 style="color:var(--gold); margin:0 0 10px; font-size:16.5px;">鎮族傳家寶庫 · 世代傳承重器（需世家宗祠 Lv.2 · 傳位世代永繼 · 已收錄 ${(st.clanHeirlooms || []).length}/4）</h4>
-        <div class="grid-2">
-          ${CLAN_HEIRLOOMS.map(hl => {
-            const owned = (st.clanHeirlooms || []).includes(hl.id);
-            const hallOk = (st.mansion.ancestral_hall || 0) >= 2;
-            const reqMet = (hl.id === "hl_jade_seal" && st.resources.reputation >= 500)
-              || (hl.id === "hl_inkstone" && (st.player.stats.lit >= 70 || (st.mansion.library || 0) >= 2))
-              || (hl.id === "hl_abacus" && (st.player.stats.com >= 70 || st.shops.length >= 2))
-              || (hl.id === "hl_blade" && (st.player.stats.mar >= 70 || (st.fief.troops || 0) >= 100));
-            return `<div class="sub-card" style="${owned ? "border-color:var(--gold-bright); background:rgba(229,193,123,0.13);" : ""}"><h4>${esc(hl.name)} ${owned ? '<span class="pill pill-gold">永鎮宗祠</span>' : `<span class="pill ${reqMet ? "pill-jade" : ""}">${esc(hl.reqText)}</span>`}</h4><p>${esc(hl.desc)}</p>${owned ? `<p style="font-size:13px; color:var(--jade); margin:0;">鎮族重器已供奉於宗祠寶庫，歷代家主皆永久蒙受庇蔭。</p>` : `<button class="btn btn-sm btn-gold" ${!hallOk || !reqMet ? "disabled" : ""} onclick="GameEngine.forgeClanHeirloom('${hl.id}')">${!hallOk ? "須先擴建世家宗祠至 Lv.2" : (!reqMet ? `尚未達成：${esc(hl.reqText)}` : `鍛造收錄 (${hl.cost}兩 · 20體力)`)}</button>`}</div>`;
-          }).join("")}
+
+        <div class="section-band band-jade">
+          <div class="section-band-head">
+            <h4 class="section-band-title">鎮族家學典籍與傳家寶庫</h4>
+            <span class="pill pill-jade">典籍 ${(st.clanClassics || []).length}/${CLAN_CLASSICS.length} · 重器 ${(st.clanHeirlooms || []).length}/4</span>
+          </div>
+          <div class="section-group-label">鎮族家學典籍（家主對應才學達 80 可著書立說，世代永傳）</div>
+          <div class="grid-3" style="margin-bottom:12px;">
+            ${CLAN_CLASSICS.map(cl => {
+              const done = (st.clanClassics || []).find(x => x.id === cl.id);
+              const curVal = st.player.stats[cl.stat] || 0;
+              return `<div class="sub-card" style="margin:0; ${done ? "border-color:var(--jade);" : ""}"><h4>${cl.name} ${done ? '<span class="pill pill-jade">永鎮書閣</span>' : `<span class="pill">需${cl.statLabel}≥80</span>`}</h4><p style="font-size:12.5px;">${cl.desc}</p>${done ? `<p style="font-size:12.5px; color:var(--gold-bright); margin:0;">第 ${done.authorGen} 代家主「${esc(done.authorName)}」著（第 ${done.year} 年）</p>` : `<button class="btn btn-sm btn-primary" ${curVal < 80 ? "disabled" : ""} onclick="GameEngine.composeClanClassic('${cl.id}')">${curVal < 80 ? `${cl.statLabel}尚差 ${80 - curVal}` : `著書立說 (${cl.cost}兩 · 30體力)`}</button>`}</div>`;
+            }).join("")}
+          </div>
+          <div class="section-group-label">鎮族傳家寶庫（需世家宗祠 Lv.2 · 傳位世代永繼）</div>
+          <div class="grid-2">
+            ${CLAN_HEIRLOOMS.map(hl => {
+              const owned = (st.clanHeirlooms || []).includes(hl.id);
+              const hallOk = (st.mansion.ancestral_hall || 0) >= 2;
+              const reqMet = (hl.id === "hl_jade_seal" && st.resources.reputation >= 500)
+                || (hl.id === "hl_inkstone" && (st.player.stats.lit >= 70 || (st.mansion.library || 0) >= 2))
+                || (hl.id === "hl_abacus" && (st.player.stats.com >= 70 || st.shops.length >= 2))
+                || (hl.id === "hl_blade" && (st.player.stats.mar >= 70 || (st.fief.troops || 0) >= 100));
+              return `<div class="sub-card" style="margin:0; ${owned ? "border-color:var(--gold-bright);" : ""}"><h4>${esc(hl.name)} ${owned ? '<span class="pill pill-gold">永鎮宗祠</span>' : `<span class="pill ${reqMet ? "pill-jade" : ""}">${esc(hl.reqText)}</span>`}</h4><p style="font-size:12.5px;">${esc(hl.desc)}</p>${owned ? `<p style="font-size:12.5px; color:var(--jade); margin:0;">鎮族重器已供奉於宗祠寶庫，歷代家主永久蒙蔭。</p>` : `<button class="btn btn-sm btn-gold" ${!hallOk || !reqMet ? "disabled" : ""} onclick="GameEngine.forgeClanHeirloom('${hl.id}')">${!hallOk ? "須先擴建宗祠至 Lv.2" : (!reqMet ? `尚待：${esc(hl.reqText)}` : `鍛造收錄 (${hl.cost}兩 · 20體力)`)}</button>`}</div>`;
+            }).join("")}
+          </div>
         </div>
       `;
     }
+
+    // Tab 1: Genealogy Tree & Epitaphs / Cadet Houses (2 clean sub-tabs)
     if (tab === 1) {
+      const sub1 = uiState.subTabs?.clan1 || 0;
       const gens = [...new Set(st.genealogy.map(g => g.generation))].sort((a, b) => a - b);
       const p = st.player;
       const pastHeads = Array.isArray(st.pastHeads) ? st.pastHeads : [];
@@ -1291,183 +1425,466 @@ const GameUI = (() => {
       const enshrinedGeneCount = st.genealogy.filter(g => !g.alive && !g.expelled && !!g.enshrined).length;
       const legitCount = st.children.filter(c => c.alive && !c.expelled && ["嫡子", "記名嫡子", "過繼嫡嗣"].includes(c.birthStatus || "嫡子")).length;
       const branchOutCount = st.children.filter(c => c.alive && !c.expelled && !!c.spouseName).length;
-      return `
-        <div class="sub-card" style="margin-bottom:14px; border-color:rgba(124,198,235,0.4); background:rgba(14,20,30,0.82);">
-          <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; font-size:13.5px;">
-            <strong style="color:var(--gold-bright);">宗譜總紀：</strong>
-            <span class="pill pill-gold">載譜總數 ${st.genealogy.length} 人 · 歷經 ${Math.max(1, st.generation || 1)} 代</span>
-            ${st.generation >= 10 ? '<span class="pill pill-gold">百年十代門閥</span>' : ""}
-            <span class="pill pill-jade">在世族人 ${aliveGeneCount} 人</span>
-            <span class="pill pill-gold">在世嫡脈 ${legitCount} 人</span>
-            <span class="pill pill-plum">開枝聯姻 ${branchOutCount} 房</span>
-            <span class="pill pill-crimson">先人靈位 ${enshrinedGeneCount}/${tabletCount} 已入祠</span>
-            <span class="pill pill-cyan">御匾 ${(st.clanPlaques || []).length}/6 · 祖陵 ${(st.clanTombs || []).length}/4</span>
-          </div>
+      const cadets = st.cadetHouses || [];
+      const curPoem = st.clanGenerationPoem || "";
+      const poemChars = curPoem ? Array.from(curPoem) : [];
+
+      const topBar1 = `
+        <div class="kpi-strip">
+          <div class="kpi-tile"><div class="kpi-label">載譜世代</div><div class="kpi-val">第 ${Math.max(1, st.generation || 1)} 代 · ${st.genealogy.length} 人</div><div class="kpi-sub">${st.generation >= 10 ? "百年十代門閥" : "在世 " + aliveGeneCount + " 人"}</div></div>
+          <div class="kpi-tile"><div class="kpi-label">嫡脈與聯姻</div><div class="kpi-val val-jade">嫡脈 ${legitCount} · 聯姻 ${branchOutCount} 房</div><div class="kpi-sub">同姓別房 ${cadets.length}/${CADET_HOUSE_CONFIG.maxHouses}</div></div>
+          <div class="kpi-tile"><div class="kpi-label">先人靈位</div><div class="kpi-val val-crimson">${enshrinedGeneCount} / ${tabletCount} 入祠</div><div class="kpi-sub">御匾 ${(st.clanPlaques || []).length}/6 · 祖陵 ${(st.clanTombs || []).length}/4</div></div>
+          <div class="kpi-tile"><div class="kpi-label">玉牒字輩詩</div><div class="kpi-val val-cyan">${curPoem ? `${poemChars.length} 代已刻定` : "尚未刻定"}</div><div class="kpi-sub">${curPoem ? esc(poemChars.slice(0, 6).join("·")) + (poemChars.length > 6 ? "…" : "") : "首度刻定免費"}</div></div>
         </div>
-        <div class="sub-card" style="margin-bottom:16px; border-color:rgba(229,193,123,0.48); background:rgba(26,22,16,0.82);">
-          <h4>歷代家主功績碑 · 世家堂號銘誌（第 ${st.generation} 代現任家主：${esc(p.name)}${p.epitaph ? ` · 銘誌「${esc(p.epitaph)}」` : ""}）</h4>
-          <p style="margin:0 0 8px;">現任家主在位：第 ${st.reignStartYear || 1}–${st.date.year} 年 ｜ 官階：${p.retiredOfficial ? `${esc(p.retiredOfficial.honorTitle)}（原${esc(p.retiredOfficial.title)}）` : OFFICIAL_RANKS[p.officialRank || 0]?.title} ｜ 爵位：${NOBILITY_TITLES[p.nobilityRank || 0]?.title} ｜ 族階：${tier.title} ｜ 血仇：${st.revenge.resolved ? "已雪昭告天下" : `查案 ${st.revenge.clues}/15`}${curSpouses.length ? ` ｜ 正側室：${esc(curSpouses.join("、"))}` : ""}</p>
+        ${renderSubTabBar("clan1", [
+          { label: "全世代族譜樹", badge: `${gens.length}代` },
+          { label: "功績碑、字輩與別房", badge: cadets.length ? `${cadets.length}房` : "" }
+        ])}
+      `;
+
+      if (sub1 === 0) {
+        const gf = uiState.geneFilter || "all";
+        const maxGen = gens.length ? gens[gens.length - 1] : 1;
+        const headIdSet = new Set([p.id, ...(st.pastHeads || []).map(h => (st.genealogy.find(g => g.generation === h.generation && g.name === h.name) || {}).id)].filter(Boolean));
+        const displayGens = gf === "recent5" ? gens.filter(g => g === 0 || g >= maxGen - 4) : gens;
+        return `
+          ${topBar1}
+          <div class="action-strip">
+            <span style="font-size:13px; color:var(--text-sub);">金框：家主／嫡脈 ｜ 青框：庶出 ｜ 藍框：分家別房 ｜ 紫框：外室 ｜ 赤框：牌位</span>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="btn btn-sm ${gf === "all" ? "btn-gold active" : ""}" onclick="GameUI.setGeneFilter('all')">全部世代 (${gens.length}代)</button>
+              <button class="btn btn-sm ${gf === "recent5" ? "btn-gold active" : ""}" onclick="GameUI.setGeneFilter('recent5')">近五代焦點</button>
+              <button class="btn btn-sm ${gf === "heads" ? "btn-gold active" : ""}" onclick="GameUI.setGeneFilter('heads')">歷代家主主軸</button>
+            </div>
+          </div>
+          ${displayGens.map((gen, gIdx) => {
+            const rawMembers = st.genealogy.filter(g => g.generation === gen);
+            const members = gf === "heads" ? rawMembers.filter(m => gen === 0 || headIdSet.has(m.id) || m.id === st.heirId || (m.status || "").includes("家主")) : rawMembers;
+            if (!members.length) return "";
+            const gChar = gen >= 1 ? GameEngine.getGenerationChar(gen, st) : "";
+            const connector = gIdx > 0 ? `<div style="text-align:center; color:var(--gold); font-size:12.5px; letter-spacing:3px; margin:4px 0 8px; opacity:0.85;">│<br>▼ 血脈承續 · 第 ${gen} 代${gChar ? `「${esc(gChar)}」字輩` : ""} ▼</div>` : "";
+            return `${connector}<div class="gene-gen-row" style="padding:10px 12px; border-radius:10px; border:1px solid rgba(229,193,123,0.22); background:rgba(12,15,24,0.55); margin-bottom:8px;"><div class="gene-gen-title" style="margin-bottom:8px;">${gen === 0 ? "第 0 代 · 罹難先祖（宗祠牌位）" : `第 ${gen} 代血脈族人${gChar ? ` · 「${esc(gChar)}」字輩` : ""}（共 ${members.length} 人）`}</div><div class="grid-3">${members.map(m => {
+              const isCurHead = m.id === p.id;
+              const isHeirNode = m.id === st.heirId && m.alive;
+              const isCadet = !!m.splitOut;
+              const bs = m.birthStatus || (m.generation > 0 ? "嫡子" : "");
+              const isLegitNode = ["嫡子", "記名嫡子", "過繼嫡嗣"].includes(bs);
+              const cardStyle = !m.alive
+                ? "border-color:rgba(210,85,95,0.45); background:rgba(32,15,20,0.55);"
+                : (isCadet
+                  ? "border-color:rgba(124,198,235,0.55); background:rgba(14,22,34,0.72);"
+                  : (isCurHead || isHeirNode || isLegitNode
+                    ? "border-color:rgba(229,193,123,0.48); background:rgba(24,20,15,0.68);"
+                    : (bs === "庶子"
+                      ? "border-color:rgba(79,168,130,0.45); background:rgba(15,24,22,0.68);"
+                      : "border-color:rgba(216,133,172,0.48); background:rgba(24,16,24,0.68);")));
+              const bsPillCls = isLegitNode ? "pill-gold" : (bs === "庶子" ? "pill-jade" : "pill-plum");
+              return `<div class="sub-card" style="${cardStyle}"><h4>${esc(m.name)} <span class="pill ${m.alive ? "pill-jade" : "pill-crimson"}">${m.role}</span>${!m.alive ? (m.expelled ? ' <span class="pill">除名除籍</span>' : (m.enshrined ? ' <span class="pill pill-gold">已供奉靈位</span>' : ' <span class="pill pill-crimson">待製靈位</span>')) : ""}${isCurHead ? ' <span class="pill pill-gold">現任家主</span>' : (isHeirNode ? ' <span class="pill pill-gold">世子</span>' : "")}${isCadet ? ' <span class="pill pill-cyan">分家別房主</span>' : ""}${m.alive && bs && !isCurHead && !isCadet ? ` <span class="pill ${bsPillCls}">${esc(bs)}</span>` : ""}</h4><p style="margin:4px 0;">${esc(m.status)}</p><p style="font-size:13px; margin:4px 0;">功名官職：${esc(m.officialTitle || "無")}</p>${m.fatherName ? `<p style="font-size:13px; color:var(--plum); margin:4px 0 0;">生父：${esc(m.fatherName)} · 懷胎孕育：${esc(m.carrierName)}</p>` : ""}</div>`;
+            }).join("")}</div></div>`;
+          }).join("")}
+        `;
+      }
+
+      return `
+        ${topBar1}
+        <div class="section-band band-gold">
+          <div class="section-band-head">
+            <h4 class="section-band-title">歷代家主功績碑 · 世家堂號銘誌</h4>
+            <span class="pill pill-gold">第 ${st.generation} 代：${esc(p.name)}${p.epitaph ? ` · ${esc(p.epitaph)}` : ""}</span>
+          </div>
+          <p class="section-desc">在位第 ${st.reignStartYear || 1}–${st.date.year} 年 ｜ 官階：${p.retiredOfficial ? `${esc(p.retiredOfficial.honorTitle)}（原${esc(p.retiredOfficial.title)}）` : OFFICIAL_RANKS[p.officialRank || 0]?.title} ｜ 爵位：${NOBILITY_TITLES[p.nobilityRank || 0]?.title} ｜ 血仇：${st.revenge.resolved ? "已雪" : `查案 ${st.revenge.clues}/15`}${curSpouses.length ? ` ｜ 正側室：${esc(curSpouses.join("、"))}` : ""}</p>
           ${!p.epitaph
             ? `<div style="display:flex; gap:7px; flex-wrap:wrap; align-items:center;">
-                <span style="font-size:13px; color:var(--text-sub);">擇定本代宗祠銘誌（需宗祠 Lv.1 · 30兩 · 5體力 · 聲望+18）：</span>
+                <span style="font-size:13px; color:var(--text-sub);">擇定本代銘誌（需宗祠 Lv.1 · 30兩 · 5體力）：</span>
                 ${HEAD_EPITHETS.map(ep => `<button class="btn btn-sm btn-gold" ${(st.mansion.ancestral_hall || 0) < 1 ? "disabled" : ""} title="${esc(ep.desc)}" onclick="GameEngine.inscribeHeadEpitaph('${ep.id}')">刻銘「${ep.name}」</button>`).join("")}
                </div>`
-            : `<p style="margin:0; font-size:13.5px; color:var(--jade);">本代功績銘誌「${esc(p.epitaph)}」已鐫刻宗祠石碑，待傳位後將永載歷代家主功績錄。</p>`
-          }
+            : `<p style="margin:0; font-size:13px; color:var(--jade);">本代功績銘誌「${esc(p.epitaph)}」已鐫刻宗祠石碑，待傳位後永載歷代功績錄。</p>`}
           ${pastHeads.length ? `
             <div class="grid-2" style="margin-top:10px; max-height:280px; overflow-y:auto; padding-right:4px;">
               ${pastHeads.map(h => `
-                <div class="sub-card" style="margin:0; border-color:rgba(229,193,123,0.35);">
+                <div class="sub-card" style="margin:0;">
                   <h4>第 ${h.generation} 代 · ${esc(h.name)} <span class="pill pill-gold">${esc(h.epitaph)}</span></h4>
-                  <p style="margin:0; font-size:13px;">在位第 ${h.reignStart}–${h.reignEnd} 年（退位／享壽 ${h.ageAtEnd} 歲） · 官至${esc(h.officialTitle)} · ${esc(h.nobilityTitle)} · 族至「${esc(h.clanTierTitle)}」${h.spouseNames && h.spouseNames.length ? ` · 配偶：${esc(h.spouseNames.join("、"))}` : ""}${h.revengeDone ? " · 昭雪滅門血仇" : ""}</p>
+                  <p style="margin:0; font-size:12.5px;">在位第 ${h.reignStart}–${h.reignEnd} 年（${h.ageAtEnd}歲） · 官至${esc(h.officialTitle)} · ${esc(h.nobilityTitle)} · 「${esc(h.clanTierTitle)}」${h.spouseNames && h.spouseNames.length ? ` · 配偶：${esc(h.spouseNames.join("、"))}` : ""}${h.revengeDone ? " · 昭雪滅門血仇" : ""}</p>
                 </div>
               `).join("")}
-            </div>
-          ` : ""}
+            </div>` : ""}
         </div>
-        ${(() => {
-          const curPoem = st.clanGenerationPoem || "";
-          const poemChars = curPoem ? Array.from(curPoem) : [];
-          return `
-            <div class="sub-card" style="margin-bottom:16px; border-color:rgba(229,193,123,0.52); background:rgba(26,20,14,0.86);">
-              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-                <h4 style="margin:0;">宗族玉牒字輩詩 · 昭明世代長幼（支援十六至二十代長遠傳承 · 永久凝聚 +4）</h4>
-                ${curPoem ? `<span class="pill pill-gold">現行字輩（${poemChars.length}代）：${esc(poemChars.join(" · "))}</span>` : '<span class="pill pill-jade">首度刻定免費 · 聲望 +20 · 清譽 +6</span>'}
-              </div>
-              <p style="margin:0 0 8px; font-size:13px; color:var(--text-sub);">依古制訂立 4 至 20 字不重複宗族字輩詩（重刻改訂需 60 兩），滿十代以上亦能輩分分明不紊，族譜樹與傳記電子書皆自動標註「某字輩」尊序！</p>
-              <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
-                ${CLAN_GENERATION_POEMS.map(pm => `<button class="btn btn-sm ${curPoem === pm.chars ? "btn-gold active" : "btn-primary"}" ${curPoem === pm.chars ? "disabled" : ""} title="${esc(pm.desc)}" onclick="GameEngine.setClanGenerationPoem('${pm.chars}')">${esc(pm.name)}（16字）</button>`).join("")}
-              </div>
-              <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-                <input id="clan-poem-input" type="text" maxlength="20" placeholder="自訂 4–20 字不重複字輩詩（如：承景宣明德澤昭遠崇禮興仁萬世昌榮）" value="${esc(curPoem)}" style="flex:1; min-width:220px; background:rgba(8,11,18,0.88); border:1px solid var(--border-gold); color:var(--text-main); padding:6px 10px; border-radius:7px; font-size:13.5px;">
-                <button class="btn btn-sm btn-gold" onclick="GameEngine.setClanGenerationPoem(document.getElementById('clan-poem-input')?.value)">${curPoem ? "重刻玉牒字輩 (60兩)" : "刻定字輩入玉牒 (免費)"}</button>
-              </div>
+
+        <div class="section-band band-gold">
+          <div class="section-band-head">
+            <h4 class="section-band-title">宗族玉牒字輩詩（支援十六至二十代長遠傳承 · 永久凝聚 +4）</h4>
+            ${curPoem ? `<span class="pill pill-gold">現行（${poemChars.length}代）：${esc(poemChars.join(" · "))}</span>` : '<span class="pill pill-jade">首度刻定免費 · 聲望 +20 · 清譽 +6</span>'}
+          </div>
+          <p class="section-desc">訂立 4 至 20 字不重複宗族字輩詩（重刻改訂需 60 兩），滿十代以上亦能輩分分明不紊，族譜樹與傳記電子書皆自動標註「某字輩」尊序。</p>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
+            ${CLAN_GENERATION_POEMS.map(pm => `<button class="btn btn-sm ${curPoem === pm.chars ? "btn-gold active" : "btn-primary"}" ${curPoem === pm.chars ? "disabled" : ""} title="${esc(pm.desc)}" onclick="GameEngine.setClanGenerationPoem('${pm.chars}')">${esc(pm.name)}（16字）</button>`).join("")}
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <input id="clan-poem-input" type="text" maxlength="20" placeholder="自訂 4–20 字不重複字輩詩（如：承景宣明德澤昭遠崇禮興仁萬世昌榮）" value="${esc(curPoem)}" style="flex:1; min-width:220px; background:rgba(8,11,18,0.88); border:1px solid var(--border-gold); color:var(--text-main); padding:6px 10px; border-radius:7px; font-size:13.5px;">
+            <button class="btn btn-sm btn-gold" onclick="GameEngine.setClanGenerationPoem(document.getElementById('clan-poem-input')?.value)">${curPoem ? "重刻玉牒字輩 (60兩)" : "刻定字輩入玉牒 (免費)"}</button>
+          </div>
+        </div>
+
+        <div class="section-band band-cyan">
+          <div class="section-band-head">
+            <h4 class="section-band-title">同姓聯宗別房 · 分家析產外援</h4>
+            <span class="pill ${cadets.length ? "pill-jade" : "pill-cyan"}">已立 ${cadets.length}/${CADET_HOUSE_CONFIG.maxHouses} 房 · 月聲望 +${cadets.length * CADET_HOUSE_CONFIG.monthlyRepPerHouse}</span>
+          </div>
+          ${cadets.length ? `
+            <div class="grid-2">
+              ${cadets.map(h => {
+                const aidDone = h.lastAidYear === st.date.year;
+                const curBrGen = h.currentGen || h.generation || 1;
+                const curBrHead = h.currentHeadName || h.founderName;
+                return `<div class="sub-card" style="margin:0;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:5px; flex-wrap:wrap;">
+                    <strong>${esc(h.houseName)}</strong>
+                    <span class="pill pill-cyan">實力 ${h.power} · 情誼 ${h.affinity}</span>
+                  </div>
+                  <p style="font-size:12.5px; margin:0 0 8px;">始祖：第 ${h.generation} 代 ${esc(h.founderName)}${h.founderAlive === false ? "（已歸道）" : ""} ｜ 現任第 ${curBrGen} 代房主：${esc(curBrHead)}（坐鎮${esc(h.prefName)}）</p>
+                  <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                    <button class="btn btn-sm btn-gold" ${aidDone ? "disabled" : ""} onclick="GameEngine.callCadetHouseAid('${h.id}','silver')">${aidDone ? "本年已援" : "召請歲敬 (+115+兩)"}</button>
+                    <button class="btn btn-sm btn-jade" ${aidDone ? "disabled" : ""} onclick="GameEngine.callCadetHouseAid('${h.id}','grain')">${aidDone ? "本年已援" : "別房運糧 (+28+擔)"}</button>
+                    <button class="btn btn-sm btn-primary" ${aidDone ? "disabled" : ""} onclick="GameEngine.callCadetHouseAid('${h.id}','court')">${aidDone ? "本年已援" : "朝野聲援 (政績+28/消忌-6)"}</button>
+                  </div>
+                </div>`;
+              }).join("")}
             </div>
-          `;
-        })()}
-        ${(() => {
-          const cadets = st.cadetHouses || [];
-          return `
-            <div class="sub-card" style="margin-bottom:16px; border-color:rgba(124,198,235,0.48); background:rgba(14,22,32,0.84);">
-              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-                <h4 style="margin:0; color:var(--gold-bright);">同姓聯宗別房 · 分家析產外援（已立 ${cadets.length}/${CADET_HOUSE_CONFIG.maxHouses} 房 · 月永增聲望 +${cadets.length * CADET_HOUSE_CONFIG.monthlyRepPerHouse}）</h4>
-                <span class="pill ${cadets.length ? "pill-jade" : "pill-cyan"}">${cadets.length ? "同姓聯宗互助生效中 · 大宗無嗣可入繼承祧" : "可於「異瞳子嗣」為 18 歲非世子析產立戶"}</span>
-              </div>
-              ${cadets.length ? `
-                <div class="grid-2">
-                  ${cadets.map(h => {
-                    const aidDone = h.lastAidYear === st.date.year;
-                    const curBrGen = h.currentGen || h.generation || 1;
-                    const curBrHead = h.currentHeadName || h.founderName;
-                    return `<div class="sub-card" style="margin:0; border-color:rgba(124,198,235,0.38);">
-                      <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:5px; flex-wrap:wrap;">
-                        <strong>${esc(h.houseName)}</strong>
-                        <span class="pill pill-cyan">實力 ${h.power} · 情誼 ${h.affinity}</span>
-                      </div>
-                      <p style="font-size:12.5px; margin:0 0 8px;">始祖：第 ${h.generation} 代 ${esc(h.founderName)}${h.founderAlive === false ? "（已歸道）" : ""} ｜ 現任第 ${curBrGen} 代房主：${esc(curBrHead)}（第 ${h.foundedYear} 年立戶 · 坐鎮${esc(h.prefName)}）</p>
-                      <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                        <button class="btn btn-sm btn-gold" ${aidDone ? "disabled" : ""} onclick="GameEngine.callCadetHouseAid('${h.id}','silver')">${aidDone ? "本年已援" : "召請歲敬 (+115+兩)"}</button>
-                        <button class="btn btn-sm btn-jade" ${aidDone ? "disabled" : ""} onclick="GameEngine.callCadetHouseAid('${h.id}','grain')">${aidDone ? "本年已援" : "別房運糧 (+28+擔)"}</button>
-                        <button class="btn btn-sm btn-primary" ${aidDone ? "disabled" : ""} onclick="GameEngine.callCadetHouseAid('${h.id}','court')">${aidDone ? "本年已援" : "朝野聲援 (政績+28/消忌-6)"}</button>
-                      </div>
-                    </div>`;
-                  }).join("")}
-                </div>
-              ` : `<p style="margin:0; font-size:13.5px; color:var(--text-sub);">非世子成年子嗣年滿 ${CADET_HOUSE_CONFIG.minAge} 歲後，可撥銀 ${CADET_HOUSE_CONFIG.endowmentSilver} 兩析產立戶開創同姓別房（永載宗譜），既消弭日後爭產隱患，更可每歲召請銀潤、運糧與朝野聯宗外援！</p>`}
-            </div>
-          `;
-        })()}
-        ${(() => {
-          const gf = uiState.geneFilter || "all";
-          const maxGen = gens.length ? gens[gens.length - 1] : 1;
-          const headIdSet = new Set([p.id, ...(st.pastHeads || []).map(h => (st.genealogy.find(g => g.generation === h.generation && g.name === h.name) || {}).id)].filter(Boolean));
-          const displayGens = gf === "recent5" ? gens.filter(g => g === 0 || g >= maxGen - 4) : gens;
-          return `
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-              <p style="color:var(--text-sub); margin:0;">世系血脈圖譜：自第 0 代先祖以降逐代承續（金框：家主／嫡脈；青框：庶出支脈；藍框：分家別房主；紫框：外室支脈；赤框：宗祠牌位）。</p>
-              <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                <button class="btn btn-sm ${gf === "all" ? "btn-gold active" : ""}" onclick="GameUI.setGeneFilter('all')">全部世代 (${gens.length}代)</button>
-                <button class="btn btn-sm ${gf === "recent5" ? "btn-gold active" : ""}" onclick="GameUI.setGeneFilter('recent5')">近五代焦點</button>
-                <button class="btn btn-sm ${gf === "heads" ? "btn-gold active" : ""}" onclick="GameUI.setGeneFilter('heads')">歷代家主主軸</button>
-              </div>
-            </div>
-            ${displayGens.map((gen, gIdx) => {
-              const rawMembers = st.genealogy.filter(g => g.generation === gen);
-              const members = gf === "heads" ? rawMembers.filter(m => gen === 0 || headIdSet.has(m.id) || m.id === st.heirId || (m.status || "").includes("家主")) : rawMembers;
-              if (!members.length) return "";
-              const gChar = gen >= 1 ? GameEngine.getGenerationChar(gen, st) : "";
-              const connector = gIdx > 0 ? `<div style="text-align:center; color:var(--gold); font-size:12.5px; letter-spacing:3px; margin:4px 0 8px; opacity:0.85;">│<br>▼ 血脈承續 · 第 ${gen} 代${gChar ? `「${esc(gChar)}」字輩` : ""} ▼</div>` : "";
-              return `${connector}<div class="gene-gen-row" style="padding:10px 12px; border-radius:10px; border:1px solid rgba(229,193,123,0.22); background:rgba(12,15,24,0.55); margin-bottom:8px;"><div class="gene-gen-title" style="margin-bottom:8px;">${gen === 0 ? "第 0 代 · 罹難先祖（宗祠牌位）" : `第 ${gen} 代血脈族人${gChar ? ` · 「${esc(gChar)}」字輩` : ""}（共 ${members.length} 人）`}</div><div class="grid-3">${members.map(m => {
-                const isCurHead = m.id === p.id;
-                const isHeirNode = m.id === st.heirId && m.alive;
-                const isCadet = !!m.splitOut;
-                const bs = m.birthStatus || (m.generation > 0 ? "嫡子" : "");
-                const isLegitNode = ["嫡子", "記名嫡子", "過繼嫡嗣"].includes(bs);
-                const cardStyle = !m.alive
-                  ? "border-color:rgba(210,85,95,0.45); background:rgba(38,16,20,0.55);"
-                  : (isCadet
-                    ? "border-color:rgba(124,198,235,0.58); background:rgba(14,24,36,0.78);"
-                    : (isCurHead || isHeirNode || isLegitNode
-                      ? "border-color:rgba(229,193,123,0.52); background:rgba(28,22,14,0.72);"
-                      : (bs === "庶子"
-                        ? "border-color:rgba(79,168,130,0.48); background:rgba(16,28,24,0.7);"
-                        : "border-color:rgba(216,133,172,0.5); background:rgba(28,16,26,0.72);")));
-                const bsPillCls = isLegitNode ? "pill-gold" : (bs === "庶子" ? "pill-jade" : "pill-plum");
-                return `<div class="sub-card" style="${cardStyle}"><h4>${esc(m.name)} <span class="pill ${m.alive ? "pill-jade" : "pill-crimson"}">${m.role}</span>${!m.alive ? (m.expelled ? ' <span class="pill">除名除籍</span>' : (m.enshrined ? ' <span class="pill pill-gold">已供奉靈位</span>' : ' <span class="pill pill-crimson">待製靈位</span>')) : ""}${isCurHead ? ' <span class="pill pill-gold">現任家主</span>' : (isHeirNode ? ' <span class="pill pill-gold">世子</span>' : "")}${isCadet ? ' <span class="pill pill-cyan">分家別房主</span>' : ""}${m.alive && bs && !isCurHead && !isCadet ? ` <span class="pill ${bsPillCls}">${esc(bs)}</span>` : ""}</h4><p style="margin:4px 0;">${esc(m.status)}</p><p style="font-size:13.5px; margin:4px 0;">功名官職：${esc(m.officialTitle || "無")}</p>${m.fatherName ? `<p style="font-size:13.5px; color:var(--plum); margin:4px 0 0;">生父：${esc(m.fatherName)} · 懷胎孕育：${esc(m.carrierName)}</p>` : ""}</div>`;
-              }).join("")}</div></div>`;
-            }).join("")}
-          `;
-        })()}
+          ` : `<p class="section-desc" style="margin:0;">非世子成年子嗣年滿 ${CADET_HOUSE_CONFIG.minAge} 歲後，可於「子嗣與育才」撥銀 ${CADET_HOUSE_CONFIG.endowmentSilver} 兩析產立戶開創同姓別房（大宗無嗣時亦可入繼承祧），每歲召請銀潤、運糧與朝野聲援。</p>`}
+        </div>
       `;
     }
+
+    // Tab 2: Heirs, Children, Clan Academy, Trials, Disciples & Study Companions (3 clean sub-tabs)
     if (tab === 2) {
+      const sub2 = uiState.subTabs?.clan2 || 0;
       const aliveKids = st.children.filter(c => c.alive);
       const homeAliveKids = aliveKids.filter(c => !c.expelled && !c.splitOut && !c.inPalace);
+      const nextGenHomeKids = homeAliveKids.filter(c => (c.generation || 1) > (st.generation || 1));
+      const heirObj = homeAliveKids.find(c => c.id === st.heirId) || null;
+      const curMaster = st.clanSchoolMaster || null;
+      const discList = Array.isArray(st.clanDisciples) ? st.clanDisciples : [];
+      const discCap = Math.min(6, (st.mansion.school || 0) + (st.mansion.martial_yard || 0));
+      const litGrad = st.graduatedLitDisciples || 0;
+      const marGrad = st.graduatedMarDisciples || 0;
       const trialDone = st.clanTrialDoneYear === st.date.year;
       const adoptWait = st.adoptDoneYear ? Math.max(0, 3 - (st.date.year - st.adoptDoneYear)) : 0;
       const canAdoptRank = tier.rank >= 2 || st.date.year >= 3;
-      const trialCard = `
-        <div class="grid-2" style="margin-bottom:14px;">
-          <div class="sub-card" style="border-color:rgba(229,193,123,0.45); background:rgba(229,193,123,0.06);">
-            <h4>年度宗族大比 · 世家家學考核（第 ${st.date.year} 年${trialDone ? " · 已舉辦" : " · 可開考"}）</h4>
-            <p style="margin:0 0 8px;">每歲可親自主持一次文會或演武族比（耗銀 60 · 15體力），考校 6 歲以上族人與門客，奪魁者屬性大漲並凝聚全族聲望與和睦。</p>
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button class="btn btn-sm btn-primary" ${trialDone || (st.mansion.school || 0) < 1 ? "disabled" : ""} onclick="GameEngine.holdClanTrial('literary')">文會詩策大比 (${(st.mansion.school || 0) < 1 ? "需私塾 Lv.1" : (trialDone ? "本年已辦" : "60兩 · 文才/計謀")})</button>
-              <button class="btn btn-sm btn-jade" ${trialDone || (st.mansion.martial_yard || 0) < 1 ? "disabled" : ""} onclick="GameEngine.holdClanTrial('martial')">演武校場大比 (${(st.mansion.martial_yard || 0) < 1 ? "需演武場 Lv.1" : (trialDone ? "本年已辦" : "60兩 · 武藝/士氣")})</button>
-            </div>
-          </div>
-          <div class="sub-card" style="border-color:rgba(130,200,220,0.42); background:rgba(15,22,30,0.72);">
-            <h4>宗祠過繼旁支子弟 · 承祧續嗣（每三年限一次）</h4>
-            <p style="margin:0 0 8px;">若本支尚缺子嗣或欲壯大宗族人手，可於宗祠備禮 180 兩過繼一名 6–10 歲異瞳旁支俊彥入譜培養（上限 8 名在世子嗣）。</p>
-            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-              <button class="btn btn-sm btn-gold" ${(st.mansion.ancestral_hall || 0) < 1 || !canAdoptRank || adoptWait > 0 || homeAliveKids.length >= 8 ? "disabled" : ""} onclick="GameEngine.adoptBranchChild()">${(st.mansion.ancestral_hall || 0) < 1 ? "需世家宗祠 Lv.1" : (!canAdoptRank ? "需寒門立戶或滿三年" : (adoptWait > 0 ? `宗法間隔（尚須 ${adoptWait} 年）` : (homeAliveKids.length >= 8 ? "本支在府子嗣已滿 8 人" : "過繼旁支俊彥 (180兩 · 15體力)")))}</button>
-            </div>
-          </div>
-        </div>
-      `;
+      const contestDone = st.contestMatchYear === st.date.year;
+      const contestKids = homeAliveKids.filter(c => !c.pregnancy && c.age >= 16 && (!c.spouseName || c.spouseWidowed));
+      const playerPureLocked = st.modeId === "pure_love" && st.npcs.some(n => n.alive && n.isSpouse);
+      const contestTargets = [];
+      if (!playerPureLocked) {
+        contestTargets.push({ value: "player:", label: `家主本人「${st.player.name}」（擇九州魁首 · 友誼+12·愛戀+12 · 媒官七折）` });
+      }
+      contestKids.forEach(c => {
+        contestTargets.push({ value: `child:${c.id}`, label: `第 ${c.generation} 代子弟「${c.name}」（${c.age}歲 · 免聘禮收彩禮 +120 兩）` });
+      });
+      const schoolLvM = st.mansion.school || 0;
+      const curSeasonML = st.date.year * 10 + Math.ceil(st.date.month / 3);
+      const lectureDone = st.masterLectureSeason === curSeasonML;
+      const npcMasters = st.npcs.filter(n => n.alive && n.clanId !== "clan_bandit" && (n.isRetainer || n.isSpouse || n.isSideConsort || (n.met && (n.affinity || 0) >= 50)));
       const aliveNpcKids = (st.npcChildren || []).filter(nc => nc.alive && !nc.graduated);
       const compStamp = st.date.year * 100 + st.date.month;
       const compDone = st.studyCompanionMonth === compStamp;
-      const discList = Array.isArray(st.clanDisciples) ? st.clanDisciples : [];
-      const discCap = Math.min(6, (st.mansion.school || 0) + (st.mansion.martial_yard || 0));
       const lectDone = st.discipleLectureMonth === compStamp;
-      const litGrad = st.graduatedLitDisciples || 0;
-      const marGrad = st.graduatedMarDisciples || 0;
-      const disciplesSection = `
-        <div class="sub-card" style="margin-top:16px; border-color:rgba(229,193,123,0.44); background:rgba(24,20,14,0.8);">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-            <h4 style="margin:0;">宗族書院與武館 · 招收門生故吏（在學 ${discList.length}/${discCap} 名 · 已出師文生 ${litGrad} / 武徒 ${marGrad}）</h4>
+      const batchSchoolKids = homeAliveKids.filter(c => c.age >= 5 && c.age <= 17 && !c.educatedThisMonth);
+      const baseTrackCost = CHILD_EDUCATE_TRACKS[0]?.cost || 60;
+      const discUnitCost = Math.round(baseTrackCost * 0.9);
+
+      const topBar2 = `
+        <div class="kpi-strip">
+          <div class="kpi-tile"><div class="kpi-label">本支在世子嗣</div><div class="kpi-val">${aliveKids.length} 人</div><div class="kpi-sub">在府 ${homeAliveKids.length} · 待督課 ${batchSchoolKids.length}</div></div>
+          <div class="kpi-tile"><div class="kpi-label">世子儲君</div><div class="kpi-val val-gold">${heirObj ? esc(heirObj.name) : "尚未立儲"}</div><div class="kpi-sub">${heirObj ? `${heirObj.age}歲 · ${heirObj.age >= 15 ? "可傳位" : "尚差" + (15 - heirObj.age) + "年"}` : "子嗣年滿15歲可繼承"}</div></div>
+          <div class="kpi-tile"><div class="kpi-label">私塾主講先生</div><div class="kpi-val val-cyan">${curMaster ? esc(curMaster.name) : "未延聘"}</div><div class="kpi-sub">${curMaster ? `科舉勝算 +${curMaster.examBonus}%` : (schoolLvM >= 1 ? "可赴「私塾與族比」禮聘" : "需私塾 Lv.1")}</div></div>
+          <div class="kpi-tile"><div class="kpi-label">門生故吏</div><div class="kpi-val val-jade">在學 ${discList.length}/${discCap}</div><div class="kpi-sub">出師 文${litGrad} / 武${marGrad}</div></div>
+        </div>
+        ${renderSubTabBar("clan2", [
+          { label: "本支異瞳子嗣", badge: `${aliveKids.length}` },
+          { label: "私塾、族比與招親", badge: !trialDone ? "可大比" : "" },
+          { label: "門生故吏與伴讀", badge: `${discList.length}/${discCap}` }
+        ])}
+      `;
+
+      if (sub2 === 0) {
+        if (!aliveKids.length) {
+          return `
+            ${topBar2}
+            <div class="section-band band-gold">
+              <div class="section-band-head"><h4 class="section-band-title">異瞳子嗣成長立繪預覽（幼兒 → 小童 → 少年）</h4><span class="pill pill-plum">尚無在世血脈</span></div>
+              <p class="section-desc">結識心儀人物並於愛戀達 25 後共赴暖閣歡好，全男世界中被內射方有 15% 基礎機率懷孕，十月懷胎即可誕下承襲雙色異瞳與冰清元陽之身的新一代麟兒；亦可在「私塾、族比與招親」於宗祠過繼旁支俊彥。</p>
+              <div class="ui-grid-3">
+                ${[...CHILD_PORTRAITS.toddler, ...CHILD_PORTRAITS.young, ...CHILD_PORTRAITS.teen].map(cp => `
+                  <div style="text-align:center;">
+                    <img src="${cp.src}" alt="${esc(cp.label)}" style="width:100%; aspect-ratio:3/4; object-fit:cover; object-position:top center; background:#fff; border-radius:8px; border:1px solid var(--border-gold); cursor:zoom-in;" onclick="GameUI.openLightbox('${cp.src}')">
+                    <div style="font-size:12.5px; color:var(--gold-bright); margin-top:4px;">${esc(cp.label)}</div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          `;
+        }
+        const cf = uiState.childFilter || "all";
+        const filterDefs = [
+          { id: "all", label: `全部 (${aliveKids.length})` },
+          { id: "school", label: `待督課 (${aliveKids.filter(c => c.age >= 5 && c.age <= 17 && !c.educatedThisMonth).length})` },
+          { id: "unmarried", label: `適婚未娶 (${aliveKids.filter(c => c.age >= 16 && (!c.spouseName || c.spouseWidowed)).length})` },
+          { id: "official", label: `在官舉薦 (${aliveKids.filter(c => !!c.recommendedOffice).length})` },
+          { id: "heir_cand", label: `成年可傳位 (${aliveKids.filter(c => c.age >= 15 && c.generation >= st.generation).length})` }
+        ];
+        const filteredKids = aliveKids.filter(c => {
+          if (cf === "school") return c.age >= 5 && c.age <= 17 && !c.educatedThisMonth;
+          if (cf === "unmarried") return c.age >= 16 && (!c.spouseName || c.spouseWidowed);
+          if (cf === "official") return !!c.recommendedOffice;
+          if (cf === "heir_cand") return c.age >= 15 && c.generation >= st.generation;
+          return true;
+        });
+        return `
+          ${topBar2}
+          ${batchSchoolKids.length >= 2 ? `
+            <div class="section-band band-jade">
+              <div class="section-band-head">
+                <h4 class="section-band-title">家族私塾 · 一鍵集體督課（待授課 ${batchSchoolKids.length} 人 · 聯課九折${curMaster ? " · 名師+2" : ""}）</h4>
+                <span class="pill pill-jade">每人 ${discUnitCost} 兩 · 共 ${discUnitCost * batchSchoolKids.length} 兩 · 12體力</span>
+              </div>
+              <div style="display:flex; gap:7px; flex-wrap:wrap;">
+                ${CHILD_EDUCATE_TRACKS.map(t => `<button class="btn btn-sm btn-jade" onclick="GameEngine.batchEducateChildren('${t.id}')" title="${esc(t.desc)}">全體修習 · ${t.name}</button>`).join("")}
+              </div>
+            </div>
+          ` : ""}
+          <div class="action-strip">
+            <span style="font-size:13px; color:var(--gold);">快速篩選子嗣：</span>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button class="btn btn-sm btn-primary" ${(st.mansion.school || 0) < 1 || discList.length >= discCap ? "disabled" : ""} onclick="GameEngine.recruitClanDisciple('lit')">招收文脈門生 (65兩)</button>
-              <button class="btn btn-sm btn-jade" ${(st.mansion.martial_yard || 0) < 1 || discList.length >= discCap ? "disabled" : ""} onclick="GameEngine.recruitClanDisciple('mar')">招收武門弟子 (65兩)</button>
-              <button class="btn btn-sm btn-gold" ${!discList.length || lectDone ? "disabled" : ""} onclick="GameEngine.lectureDisciples()">${lectDone ? "本月已講學" : "家主親授講學 (-12體力 · 全員+2課)"}</button>
+              ${filterDefs.map(fd => `<button class="btn btn-sm ${cf === fd.id ? "btn-gold active" : ""}" onclick="GameUI.setChildFilter('${fd.id}')">${fd.label}</button>`).join("")}
             </div>
           </div>
-          <p style="margin:0 0 8px; font-size:13.5px;">世家欲成百年閥閱須廣育桃李（需先修復私塾或演武場 Lv.1，名額隨兩者等級提升至多 6 名）。在學門生每月自動進修 +1 課（有西席門客或端溪傳家硯則 +2 課），滿 12 課出師即享終身門生回報：已出師文門生月獻聲望 +${Math.min(24, litGrad * 4)}／政績 +${Math.min(18, litGrad * 3)}，武門生月獻軍功 +${Math.min(18, marGrad * 3)}、沙場戰力 +${Math.min(12, marGrad * 2)}！</p>
+          <div class="grid-2">
+            ${!filteredKids.length
+              ? `<div class="sub-card" style="grid-column:1/-1;"><p style="margin:0; color:var(--text-sub);">此篩選條件下暫無符合之族嗣，請切換上方篩選檢視全部在世血脈。</p></div>`
+              : filteredKids.map(c => {
+                const isHeir = st.heirId === c.id;
+                const cSrc = GameEngine.getChildPortrait(c);
+                const stage = GameEngine.getChildStageLabel(c.age);
+                const relTag = c.generation < st.generation
+                  ? `第 ${c.generation} 代族叔長輩`
+                  : (c.generation === st.generation
+                    ? "同輩兄弟"
+                    : (c.generation === st.generation + 1
+                      ? `第 ${c.generation} 代直系子嗣`
+                      : (c.generation === st.generation + 2 ? `第 ${c.generation} 代直系孫輩` : `第 ${c.generation} 代曾玄後輩`)));
+                const vChild = GameEngine.getVirginitySummary(c);
+                const bStatus = c.birthStatus || "嫡子";
+                const bPill = (bStatus === "嫡子" || bStatus === "記名嫡子" || bStatus === "過繼嫡嗣") ? "pill-gold" : (bStatus === "庶子" ? "pill-jade" : "pill-plum");
+                const canLegitimize = (bStatus === "庶子" || bStatus === "外室子");
+                const hasHall = (st.mansion.ancestral_hall || 0) >= 1;
+                const reformableFlaws = (c.flaws || []).filter(f => REFORMABLE_FLAWS.includes(f));
+                const childMarryAllowCrown = GameEngine.getSocialStatus(st).tier >= 3 || !!st.isRoyalKin;
+                const marryClans = st.clans.filter(cl => cl.id !== "clan_bandit" && (cl.relation || 0) >= -15 && (cl.id !== "clan_crown" || childMarryAllowCrown));
+                return `
+                  <div class="sub-card" style="${isHeir ? "border-color:var(--gold-bright);" : ""}">
+                    <div style="display:flex; gap:12px; align-items:flex-start; margin-bottom:10px;">
+                      <img src="${cSrc}" class="npc-avatar" alt="${esc(c.name)}" onclick="GameUI.openLightbox('${cSrc}')">
+                      <div style="min-width:0; flex:1;">
+                        <h4 style="margin:0 0 4px;">${esc(c.name)}${c.courtesyName ? ` <span class="pill pill-gold">字·${esc(c.courtesyName)}</span>` : ""} <span class="pill ${bPill}">${esc(bStatus)}</span> <span class="pill pill-plum">${c.role}</span> <span class="pill pill-cyan">${stage} · ${c.age}歲</span> ${isHeir ? '<span class="pill pill-gold">世子</span>' : ""}${c.pregnancy ? ` <span class="pill pill-plum">有孕 ${Math.min(10, Math.max(1, Math.ceil((c.pregnancy.days || 1) / 28)))}月</span>` : ""}</h4>
+                        <div style="font-size:12.5px; color:var(--text-sub); margin-bottom:3px;">${relTag} · <span class="pill ${vChild.pillClass}" style="padding:1px 6px; font-size:11px;">${vChild.shortLabel}</span>${c.examTitle ? ` <span class="pill pill-gold" style="padding:1px 6px; font-size:11px;">${esc(c.examTitle)}</span>` : ""}${c.martialExamTitle ? ` <span class="pill pill-crimson" style="padding:1px 6px; font-size:11px;">${esc(c.martialExamTitle)}</span>` : ""}${c.campaignMerits ? ` <span class="pill pill-jade" style="padding:1px 6px; font-size:11px;">從軍×${c.campaignMerits}</span>` : ""}${c.zhuazhouItem ? ` <span class="pill pill-cyan" style="padding:1px 6px; font-size:11px;">抓周·${esc(c.zhuazhouItem)}</span>` : ""}${c.spouseName ? ` <span class="pill ${c.spouseWidowed ? "pill-crimson" : "pill-plum"}" style="padding:1px 6px; font-size:11px;">${c.spouseWidowed ? `喪偶·${esc(c.spouseName)}` : `已娶·${esc(c.spouseName)}`}</span>` : ""}${c.recommendedOffice ? ` <span class="pill pill-jade" style="padding:1px 6px; font-size:11px;">在官</span>` : ""}${c.horseName ? ` <span class="pill pill-gold" style="padding:1px 6px; font-size:11px;">${esc(c.horseName)}</span>` : ""}</div>
+                        <div style="font-size:12.5px; color:var(--plum);">生父：${esc(c.fatherName)} · 孕育：${esc(c.carrierName)} · 親情 ${Math.round(c.affinity || 80)}</div>
+                        <div class="trait-row" style="margin-top:5px;">${renderCategorizedTraits(c, 2)}</div>
+                      </div>
+                    </div>
+                    <div class="stats-7-grid" style="margin-bottom:6px;">
+                      <div class="stat-mini"><span>文</span><strong>${c.stats.lit}</strong></div>
+                      <div class="stat-mini"><span>武</span><strong>${c.stats.mar}</strong></div>
+                      <div class="stat-mini"><span>商</span><strong>${c.stats.com}</strong></div>
+                      <div class="stat-mini"><span>藝</span><strong>${c.stats.art}</strong></div>
+                      <div class="stat-mini"><span>計</span><strong>${c.stats.sch}</strong></div>
+                      <div class="stat-mini"><span>魅</span><strong>${c.stats.cha}</strong></div>
+                      <div class="stat-mini"><span>運</span><strong>${c.stats.luc}</strong></div>
+                    </div>
+                    ${!c.zhuazhouDone && c.age >= 1 && c.age <= 5 ? `
+                      <div class="child-row-group">
+                        <div class="child-row-label"><span>周歲抓周大禮（50兩 · 擇吉物啟迪）</span></div>
+                        <div style="display:flex; gap:5px; flex-wrap:wrap;">
+                          ${ZHUAZHOU_ITEMS.map(z => `<button class="btn btn-sm" onclick="GameEngine.holdZhuazhou('${c.id}','${z.id}')" title="${esc(z.desc)}">${z.name}</button>`).join("")}
+                        </div>
+                      </div>
+                    ` : ""}
+                    ${c.age >= 5 && c.age <= 17 ? `
+                      <div class="child-row-group">
+                        <div class="child-row-label lbl-jade"><span>私塾定向培養（60兩 · 10體力）</span><span>${c.educatedThisMonth ? "本月已授課" : "本月可教"}</span></div>
+                        <div style="display:flex; gap:5px; flex-wrap:wrap;">
+                          ${CHILD_EDUCATE_TRACKS.map(t => `<button class="btn btn-sm" ${c.educatedThisMonth ? "disabled" : ""} onclick="GameEngine.educateChild('${c.id}','${t.id}')" title="${esc(t.desc)}">${t.name}</button>`).join("")}
+                        </div>
+                      </div>
+                    ` : ""}
+                    ${c.age >= 5 && c.age <= 18 ? `
+                      <div class="child-row-group">
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+                          <span style="font-size:12.5px; color:var(--cyan);"><strong>藏書閣借閱：</strong>${(st.mansion.library || 0) < 1 ? "須藏書閣 Lv.1" : (c.autoLibraryRead ? `自動研讀 (+${(st.mansion.library || 1) >= 4 ? 3 : 2}/月)` : "未開啟")}</span>
+                          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                            ${(st.libraryBooks || []).length > 0 && c.autoLibraryRead ? `
+                              <select onchange="GameEngine.setChildLibraryRead('${c.id}', true, this.value)" class="ledger-select" style="padding:3px 6px; font-size:12px;">
+                                <option value="">自動補最弱項</option>
+                                ${(st.libraryBooks || []).map(bid => { const bk = ITEM_CATALOG.find(i => i.id === bid); return bk ? `<option value="${bk.id}" ${c.libraryFocusBookId === bk.id ? "selected" : ""}>專讀 ${esc(bk.name)}</option>` : ""; }).join("")}
+                              </select>
+                            ` : ""}
+                            <button class="btn btn-sm ${c.autoLibraryRead ? "btn-jade" : ""}" ${(st.mansion.library || 0) < 1 ? "disabled" : ""} onclick="GameEngine.setChildLibraryRead('${c.id}', ${!c.autoLibraryRead})">${c.autoLibraryRead ? "借閱中" : "開啟借閱"}</button>
+                          </div>
+                        </div>
+                      </div>
+                    ` : ""}
+                    ${c.age >= 12 ? `
+                      <div class="child-row-group">
+                        <div class="child-row-label lbl-cyan"><span>萬里游學歷練（70兩 · 10體力 · 年限一次）</span><span>${c.pregnancy ? "安胎中" : (c.tourDoneYear === st.date.year ? "本年已歸" : "可啟程")}</span></div>
+                        <div style="display:flex; gap:5px; flex-wrap:wrap;">
+                          ${CHILD_GRAND_TOURS.map(tr => `<button class="btn btn-sm" ${c.tourDoneYear === st.date.year || c.pregnancy ? "disabled" : ""} onclick="GameEngine.sendChildGrandTour('${c.id}','${tr.id}')" title="${esc(tr.desc)}">${tr.name}</button>`).join("")}
+                        </div>
+                      </div>
+                    ` : ""}
+                    ${c.age >= 10 ? `
+                      <div class="child-row-group">
+                        <div class="child-row-label"><span>宗祠家法管束（年限一次${reformableFlaws.length ? ` · 可革除：${reformableFlaws.join("、")}` : ""}）</span><span>${c.disciplinedYear === st.date.year ? "本年已教" : "可行"}</span></div>
+                        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                          <button class="btn btn-sm btn-jade" ${c.disciplinedYear === st.date.year ? "disabled" : ""} onclick="GameEngine.disciplineClanChild('${c.id}','counsel')">溫言訓誡 (10體力)</button>
+                          <button class="btn btn-sm btn-gold" ${c.disciplinedYear === st.date.year || c.pregnancy ? "disabled" : ""} onclick="GameEngine.disciplineClanChild('${c.id}','strict')">${c.pregnancy ? "孕期忌動戒尺" : "家法戒尺 (革除惡習)"}</button>
+                          ${c.age >= 16 && !isHeir ? `<button class="btn btn-sm btn-crimson" ${c.pregnancy ? "disabled" : ""} onclick="if(confirm('確定於宗祠除名並將「${esc(c.name)}」逐出宗族？此舉不可逆！')) GameEngine.disciplineClanChild('${c.id}','expel')">${c.pregnancy ? "孕期不可除名" : "逐出宗族"}</button>` : ""}
+                        </div>
+                      </div>
+                    ` : ""}
+                    ${c.age >= 16 && !c.courtesyName ? (() => {
+                      const usedCN = new Set([st.player.courtesyName, ...st.children.map(x => x.courtesyName)].filter(Boolean));
+                      const defCN = COURTESY_NAMES.find(cn => !usedCN.has(cn)) || COURTESY_NAMES[0];
+                      return `
+                      <div class="child-row-group">
+                        <div class="child-row-label"><span>宗祠加冠定字禮</span></div>
+                        <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                          <select id="capping-name-${c.id}" class="ledger-select" style="font-size:12.5px;">
+                            ${COURTESY_NAMES.map(cn => `<option value="${esc(cn)}" ${cn === defCN ? "selected" : ""}>賜表字「${esc(cn)}」${usedCN.has(cn) ? "（已用）" : ""}</option>`).join("")}
+                          </select>
+                          <button class="btn btn-sm btn-gold" ${st.resources.silver < 65 || st.player.stamina < 10 ? "disabled" : ""} onclick="GameEngine.holdCappingCeremony('${c.id}', document.getElementById('capping-name-${c.id}')?.value || null)">行加冠定字禮 (65兩 · 10體力)</button>
+                        </div>
+                      </div>`;
+                    })() : ""}
+                    ${c.age >= 16 && (!c.spouseName || c.spouseWidowed) ? `
+                      <div class="child-row-group">
+                        <div class="child-row-label lbl-plum"><span>擇族聯姻開枝散葉</span></div>
+                        <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                          <select id="marry-clan-${c.id}" class="ledger-select" style="flex:1; min-width:160px; font-size:12.5px;">
+                            <option value="">不限望族（自動擇吉聯姻）</option>
+                            ${marryClans.map(cl => `<option value="${cl.id}">${esc(cl.name)}（威勢${cl.power} · 關係${cl.relation}）</option>`).join("")}
+                          </select>
+                          <button class="btn btn-sm btn-plum" ${c.pregnancy ? "disabled" : ""} onclick="GameEngine.arrangeChildMarriage('${c.id}', document.getElementById('marry-clan-${c.id}')?.value || null)">${c.pregnancy ? "孕期暫不議親" : (c.spouseWidowed ? "擇族續弦 (150兩)" : "擇族聯姻 (150兩)")}</button>
+                        </div>
+                      </div>
+                    ` : ""}
+                    <div class="child-row-group">
+                      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                        ${c.pregnancy ? `<button class="btn btn-sm btn-jade" ${(st.inventory.items.med_fetus || 0) <= 0 ? "disabled" : ""} onclick="GameEngine.useItem('med_fetus','${c.id}')">贈安胎飲 (庫存${st.inventory.items.med_fetus || 0} · 胎象${Math.round(c.pregnancy.fetalHealth || 82)}%)</button>` : ""}
+                        <button class="btn btn-sm btn-gold" ${c.rewardedYear === st.date.year ? "disabled" : ""} onclick="GameEngine.rewardClanMember('child','${c.id}')">${c.rewardedYear === st.date.year ? "本年已賞" : "家主頒賞 (40兩)"}</button>
+                        ${!isHeir && c.generation >= st.generation ? `<button class="btn btn-sm" onclick="GameEngine.designateHeir('${c.id}')">立為世子</button>` : ""}
+                        ${canLegitimize ? `<button class="btn btn-sm btn-gold" ${!hasHall ? "disabled" : ""} onclick="GameEngine.legitimizeChild('${c.id}')">${hasHall ? "宗祠記嫡 (120兩)" : "記嫡需宗祠Lv.1"}</button>` : ""}
+                        ${c.age >= 12 && (c.examRank || 0) < 4 ? (() => { const cs = GameEngine.getExamScheduleStatus(c, "civil", st); return `<button class="btn btn-sm btn-gold" ${!cs.canTake ? "disabled" : ""} onclick="GameEngine.sendChildToExam('${c.id}')">${cs.canTake ? `赴文試 (${EXAM_RANKS[(c.examRank || 0) + 1].title} · ${45 + (c.examRank || 0) * 45}兩)` : `文試待${cs.nextOpenMonth}月`}</button>`; })() : ""}
+                        ${c.age >= 12 && (c.martialExamRank || 0) < 4 ? (() => { const ms = GameEngine.getExamScheduleStatus(c, "martial", st); return `<button class="btn btn-sm btn-crimson" ${!ms.canTake || c.pregnancy ? "disabled" : ""} onclick="GameEngine.sendChildToMartialExam('${c.id}')">${c.pregnancy ? "孕期忌武試" : (ms.canTake ? `赴武試 (${MARTIAL_EXAM_RANKS[(c.martialExamRank || 0) + 1].title} · ${50 + (c.martialExamRank || 0) * 45}兩)` : `武試待${ms.nextOpenMonth}月`)}</button>`; })() : ""}
+                        ${c.age >= 15 ? `<button class="btn btn-sm btn-crimson" ${c.campaignDoneYear === st.date.year || c.pregnancy ? "disabled" : ""} onclick="GameEngine.sendChildToCampaign('${c.id}')">${c.pregnancy ? "孕期忌從軍" : (c.campaignDoneYear === st.date.year ? "本年已從軍" : "派遣從軍 (65兩)")}</button>` : ""}
+                        ${c.age >= 15 && !c.recommendedOffice && Math.max(st.player.officialRank || 0, st.player.retiredOfficial?.rank || 0) >= 6 ? `<button class="btn btn-sm btn-jade" ${c.pregnancy ? "disabled" : ""} onclick="GameEngine.recommendForOffice('child','${c.id}')">${c.pregnancy ? "孕期暫不出仕" : "保舉出仕 (100兩)"}</button>` : ""}
+                        ${c.recommendedOffice ? `<button class="btn btn-sm btn-crimson" onclick="GameEngine.recallClanOfficial('child','${c.id}')">辭官歸家</button>` : ""}
+                        ${c.age >= CADET_HOUSE_CONFIG.minAge && !isHeir && (st.cadetHouses || []).length < CADET_HOUSE_CONFIG.maxHouses ? `<button class="btn btn-sm btn-gold" ${c.pregnancy ? "disabled" : ""} onclick="if(confirm('確定撥銀 ${CADET_HOUSE_CONFIG.endowmentSilver} 兩為「${esc(c.name)}」分家析產立戶？立戶後該子將開立同姓聯宗別房並按歲提供外援！')) GameEngine.establishCadetHouse('${c.id}')">${c.pregnancy ? "孕期暫不分家" : `分家立戶 (${CADET_HOUSE_CONFIG.endowmentSilver}兩)`}</button>` : ""}
+                        <button class="btn btn-sm btn-primary" ${c.age < 15 || c.generation < st.generation || st.player.pregnancy || st.pendingEvent || st.activeDuel ? "disabled" : ""} onclick="GameEngine.abdicateToHeir('${c.id}')">${st.pendingEvent || st.activeDuel ? "請先處置當前事件" : (st.player.pregnancy ? "孕期不可傳位" : (c.generation < st.generation ? "長輩不可逆傳" : (c.age < 15 ? `差 ${15 - c.age} 歲傳位` : "主動傳位繼承")))}</button>
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+          </div>
+        `;
+      }
+
+      if (sub2 === 1) {
+        return `
+          ${topBar2}
+          <div class="section-band band-cyan">
+            <div class="section-band-head">
+              <h4 class="section-band-title">家族私塾名師延聘與杏壇講席</h4>
+              <div class="section-band-meta">
+                <span class="pill ${curMaster ? "pill-cyan" : "pill-crimson"}">${curMaster ? `現任：${esc(curMaster.name)}（科舉+${curMaster.examBonus}%）` : (schoolLvM >= 1 ? "尚無主講先生" : "需家族私塾 Lv.1")}</span>
+                ${curMaster ? `<button class="btn btn-sm btn-cyan" ${lectureDone || st.resources.silver < 45 || st.player.stamina < 10 ? "disabled" : ""} onclick="GameEngine.holdMasterLecture()">${lectureDone ? "本季已講席" : `杏壇講席 (45兩 · 累計${st.masterLecturesDone || 0})`}</button>` : ""}
+              </div>
+            </div>
+            <p class="section-desc">${schoolLvM >= 1 ? "延聘大儒名師或禮請高才門客／熟識名士出任主講先生：全體 5–17 歲在學子嗣每月受教精進、督課額外 +2，文武科舉獲臨考指點加乘。" : "請先於「祖宅府邸」修築「家族私塾」至 Lv.1，方可開壇延聘主講名師督學。"}</p>
+            <div class="grid-3" style="margin-bottom:10px;">
+              ${CLAN_SCHOOL_MASTERS.map(m => {
+                const isCurM = curMaster && curMaster.type === "hired" && curMaster.id === m.id;
+                return `
+                  <div class="sub-card" style="margin:0; ${isCurM ? "border-color:var(--cyan);" : ""}">
+                    <h4 style="font-size:14px; margin:0 0 4px;">${esc(m.name)} ${isCurM ? '<span class="pill pill-cyan">在任</span>' : `<span class="pill pill-gold">${m.cost}兩</span>`}</h4>
+                    <p style="font-size:12px; margin:0 0 8px;">${esc(m.desc)}</p>
+                    <button class="btn btn-sm btn-jade" ${schoolLvM < 1 || isCurM || st.resources.silver < m.cost || st.player.stamina < 8 ? "disabled" : ""} onclick="GameEngine.appointSchoolMaster('hired:${m.id}')">${isCurM ? "已聘任主講" : `禮聘掌塾 (${m.cost}兩)`}</button>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+            ${npcMasters.length ? `
+              <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; padding-top:8px; border-top:1px solid rgba(255,255,255,0.08);">
+                <strong style="font-size:13px; color:var(--gold);">或禮請門客／熟識名士親任西席（45兩 · 好感+12）：</strong>
+                <select id="school-master-npc-select" class="ledger-select" style="flex:1; min-width:200px;">
+                  ${npcMasters.map(n => `<option value="${n.id}">${esc(n.name)}（${esc(n.relation)} · 文${n.stats.lit}/武${n.stats.mar}）</option>`).join("")}
+                </select>
+                <button class="btn btn-sm btn-gold" ${schoolLvM < 1 || st.resources.silver < 45 || st.player.stamina < 8 ? "disabled" : ""} onclick="GameEngine.appointSchoolMaster('npc:' + document.getElementById('school-master-npc-select')?.value)">禮請掌塾 (45兩)</button>
+              </div>
+            ` : ""}
+          </div>
+
+          <div class="grid-2" style="margin-bottom:14px;">
+            <div class="section-band band-gold" style="margin-bottom:0;">
+              <div class="section-band-head"><h4 class="section-band-title">年度宗族大比</h4><span class="pill ${trialDone ? "pill-jade" : "pill-gold"}">${trialDone ? "本年已辦" : "第 " + st.date.year + " 年可開考"}</span></div>
+              <p class="section-desc">每歲親自主持一次文會或演武族比（60兩 · 15體力），考校 6 歲以上族人與門客，奪魁者屬性精進並凝聚全族聲望與和睦。</p>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="btn btn-sm btn-primary" ${trialDone || (st.mansion.school || 0) < 1 ? "disabled" : ""} onclick="GameEngine.holdClanTrial('literary')">文會詩策大比 (${(st.mansion.school || 0) < 1 ? "需私塾Lv.1" : (trialDone ? "已辦" : "60兩")})</button>
+                <button class="btn btn-sm btn-jade" ${trialDone || (st.mansion.martial_yard || 0) < 1 ? "disabled" : ""} onclick="GameEngine.holdClanTrial('martial')">演武校場大比 (${(st.mansion.martial_yard || 0) < 1 ? "需演武場Lv.1" : (trialDone ? "已辦" : "60兩")})</button>
+              </div>
+            </div>
+            <div class="section-band band-cyan" style="margin-bottom:0;">
+              <div class="section-band-head"><h4 class="section-band-title">宗祠過繼旁支子弟</h4><span class="pill pill-cyan">每三年限一次</span></div>
+              <p class="section-desc">若本支尚缺子嗣或欲壯大人手，可於宗祠備禮 180 兩過繼一名 6–10 歲異瞳旁支俊彥入譜培養（上限 8 名在府子嗣）。</p>
+              <button class="btn btn-sm btn-gold" ${(st.mansion.ancestral_hall || 0) < 1 || !canAdoptRank || adoptWait > 0 || nextGenHomeKids.length >= 8 ? "disabled" : ""} onclick="GameEngine.adoptBranchChild()">${(st.mansion.ancestral_hall || 0) < 1 ? "需世家宗祠 Lv.1" : (!canAdoptRank ? "需寒門立戶或滿三年" : (adoptWait > 0 ? `宗法間隔（尚須 ${adoptWait} 年）` : (nextGenHomeKids.length >= 8 ? "本支在府後輩子嗣已滿 8 人" : "過繼旁支俊彥 (180兩 · 15體力)")))}</button>
+            </div>
+          </div>
+
+          <div class="section-band band-plum">
+            <div class="section-band-head">
+              <h4 class="section-band-title">世家比文／比武招親大會</h4>
+              <span class="pill ${contestDone ? "pill-jade" : "pill-plum"}">${contestDone ? `第 ${st.date.year} 年已舉辦` : `每年一場 · 累計 ${st.matchContestsDone || 0} 場`}</span>
+            </div>
+            <p class="section-desc">於郡城搭設高臺廣發英雄帖遴選九州未婚英傑：為成年未婚子嗣設擂免聘禮並收親家彩禮 +120 兩；為家主設擂則由奪魁名士拜見並獲媒官紅線七折契書。</p>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <select id="match-contest-target" class="ledger-select" style="flex:1; min-width:220px;">
+                ${contestTargets.length
+                  ? contestTargets.map(opt => `<option value="${esc(opt.value)}">${esc(opt.label)}</option>`).join("")
+                  : `<option value="">純愛模式已有正室且暫無 16 歲以上未婚子嗣</option>`}
+              </select>
+              <button class="btn btn-sm btn-plum" ${contestDone || !contestTargets.length ? "disabled" : ""} onclick="const v=(document.getElementById('match-contest-target')?.value||'').split(':'); GameEngine.hostMatchmakingContest(v[0]||'player', v[1]||null, 'literary')">${contestDone ? "本年已辦" : "比文招親 (80兩 · 15體力)"}</button>
+              <button class="btn btn-sm btn-gold" ${contestDone || !contestTargets.length ? "disabled" : ""} onclick="const v=(document.getElementById('match-contest-target')?.value||'').split(':'); GameEngine.hostMatchmakingContest(v[0]||'player', v[1]||null, 'martial')">${contestDone ? "本年已辦" : "比武招親 (80兩 · 15體力)"}</button>
+            </div>
+          </div>
+        `;
+      }
+
+      // Sub 2: Disciples & Study Companions
+      return `
+        ${topBar2}
+        <div class="section-band band-gold">
+          <div class="section-band-head">
+            <h4 class="section-band-title">宗族書院與武館 · 招收門生故吏（在學 ${discList.length}/${discCap}）</h4>
+            <div class="section-band-meta">
+              <button class="btn btn-sm btn-primary" ${(st.mansion.school || 0) < 1 || discList.length >= discCap ? "disabled" : ""} onclick="GameEngine.recruitClanDisciple('lit')">招收文門生 (65兩)</button>
+              <button class="btn btn-sm btn-jade" ${(st.mansion.martial_yard || 0) < 1 || discList.length >= discCap ? "disabled" : ""} onclick="GameEngine.recruitClanDisciple('mar')">招收武弟子 (65兩)</button>
+              <button class="btn btn-sm btn-gold" ${!discList.length || lectDone ? "disabled" : ""} onclick="GameEngine.lectureDisciples()">${lectDone ? "本月已講學" : "親授講學 (-12體力 · +2課)"}</button>
+            </div>
+          </div>
+          <p class="section-desc">修復私塾或演武場 Lv.1 後可廣育桃李（上限 6 名）。在學門生每月自動進修 +1 課（有西席或端溪硯 +2 課），滿 12 課出師即享終身門生回報：已出師文門生月獻聲望 +${Math.min(8, litGrad)}／政績 +${Math.min(18, litGrad * 3)}，武門生月獻軍功 +${Math.min(18, marGrad * 3)}、沙場戰力 +${Math.min(12, marGrad * 2)}。</p>
           ${discList.length ? `
             <div class="grid-3">
               ${discList.map(d => `
-                <div class="sub-card" style="margin:0; border-color:${d.track === "lit" ? "rgba(124,198,235,0.35)" : "rgba(79,168,130,0.35)"};">
+                <div class="sub-card" style="margin:0;">
                   <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
                     <strong>${esc(d.name)}</strong>
                     <span class="pill ${d.track === "lit" ? "pill-cyan" : "pill-jade"}">${d.track === "lit" ? "文脈門生" : "武門弟子"}</span>
@@ -1479,12 +1896,13 @@ const GameUI = (() => {
             </div>
           ` : `<p style="margin:0; font-size:13px; color:var(--text-sub);">書院尚無在學門生，修復「家族私塾」或「演武場」後即可招收俊秀子弟入門培植桃李。</p>`}
         </div>
-      `;
-      const npcKidsSection = `
-        ${disciplesSection}
-        <div class="sub-card" style="margin-top:16px; border-color:rgba(130,200,220,0.42); background:rgba(14,20,28,0.78);">
-          <h4>九州名門與市井幼裔 · 他族非異瞳子弟（世家伴讀名冊 · 共 ${aliveNpcKids.length} 人）${compDone ? ' <span class="pill pill-jade">本月伴讀已邀</span>' : ""}</h4>
-          <p style="margin:0 0 10px;">天下他族名門與市井行當亦有自家非異瞳幼童與少年成長（隨歲月於 16 歲加冠步入九州名流）。每月可備茶果筆墨 35 兩邀約一名幼裔入府伴讀，促進彼此才學並增進兩族香火情誼！</p>
+
+        <div class="section-band band-cyan">
+          <div class="section-band-head">
+            <h4 class="section-band-title">九州他族幼裔 · 世家伴讀名冊（共 ${aliveNpcKids.length} 人）</h4>
+            <span class="pill ${compDone ? "pill-jade" : "pill-cyan"}">${compDone ? "本月伴讀已邀" : "每月可邀 1 人 · 35兩"}</span>
+          </div>
+          <p class="section-desc">天下他族名門與市井行當亦有自家非異瞳幼童與少年成長（16 歲加冠步入九州名流）。每月可備茶果筆墨 35 兩邀約一名幼裔入府伴讀，促進才學並增進兩族香火情誼。</p>
           <div class="grid-3">
             ${aliveNpcKids.map(nc => {
               const ncSrc = GameEngine.getNpcChildPortrait(nc);
@@ -1493,299 +1911,55 @@ const GameUI = (() => {
               return `
                 <div class="sub-card" style="margin:0;">
                   <div style="display:flex; gap:10px; align-items:flex-start; margin-bottom:8px;">
-                    <img src="${ncSrc}" class="npc-avatar" style="width:62px; height:82px;" alt="${esc(nc.name)}" onclick="GameUI.openLightbox('${ncSrc}')">
+                    <img src="${ncSrc}" class="npc-avatar" style="width:58px; height:76px;" alt="${esc(nc.name)}" onclick="GameUI.openLightbox('${ncSrc}')">
                     <div style="min-width:0; flex:1;">
-                      <h4 style="margin:0 0 4px; font-size:15px;">${esc(nc.name)} <span class="pill pill-cyan">${stage} · ${nc.age}歲</span></h4>
-                      <div style="font-size:12.5px; color:var(--gold-bright);">${esc(cl ? cl.name : "市井人家")} · ${esc(nc.background || "名門幼裔")}</div>
-                      <div style="font-size:12.5px; color:var(--text-sub);">親長：${esc(nc.fatherName)} · ${esc(nc.carrierName)}</div>
-                      <div style="font-size:12px; color:var(--jade); margin-top:3px;">文 ${nc.stats.lit} · 武 ${nc.stats.mar} · 藝 ${nc.stats.art} · 計 ${nc.stats.sch}${nc.studiedCount ? ` · 伴讀 ${nc.studiedCount} 次` : ""}</div>
+                      <h4 style="margin:0 0 3px; font-size:14.5px;">${esc(nc.name)} <span class="pill pill-cyan">${stage} · ${nc.age}歲</span></h4>
+                      <div style="font-size:12px; color:var(--gold-bright);">${esc(cl ? cl.name : "市井人家")} · ${esc(nc.background || "名門幼裔")}</div>
+                      <div style="font-size:12px; color:var(--text-sub);">親長：${esc(nc.fatherName)} · ${esc(nc.carrierName)}</div>
+                      <div style="font-size:12px; color:var(--jade); margin-top:2px;">文${nc.stats.lit} · 武${nc.stats.mar} · 藝${nc.stats.art} · 計${nc.stats.sch}${nc.studiedCount ? ` · 伴讀${nc.studiedCount}` : ""}</div>
                     </div>
                   </div>
-                  <button class="btn btn-sm btn-primary" ${compDone ? "disabled" : ""} onclick="GameEngine.inviteStudyCompanion('${nc.id}')">${compDone ? "本月伴讀已畢" : "邀為世家伴讀 (35兩 · 10體力)"}</button>
+                  <button class="btn btn-sm btn-primary" ${compDone ? "disabled" : ""} onclick="GameEngine.inviteStudyCompanion('${nc.id}')">${compDone ? "本月伴讀已畢" : "邀為伴讀 (35兩 · 10體力)"}</button>
                 </div>
               `;
             }).join("")}
           </div>
         </div>
-      `;
-      const contestDone = st.contestMatchYear === st.date.year;
-      const contestKids = aliveKids.filter(c => !c.pregnancy && c.age >= 16 && (!c.spouseName || c.spouseWidowed));
-      const playerPureLocked = st.modeId === "pure_love" && st.npcs.some(n => n.alive && n.isSpouse);
-      const contestTargets = [];
-      if (!playerPureLocked) {
-        contestTargets.push({ value: "player:", label: `家主本人「${st.player.name}」（擇九州魁首 · 友誼+12·愛戀+12 · 媒官七折）` });
-      }
-      contestKids.forEach(c => {
-        contestTargets.push({ value: `child:${c.id}`, label: `第 ${c.generation} 代子弟「${c.name}」（${c.age}歲 · 免聘禮收彩禮 +120 兩）` });
-      });
-      const matchContestCard = `
-        <div class="sub-card" style="margin-bottom:14px; border-color:rgba(216,133,172,0.52); background:rgba(28,15,24,0.82);">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
-            <h4 style="margin:0; color:var(--gold-bright);">世家比文／比武招親大會（源自《吾今有世家》擂台擇緣 · 累計 ${st.matchContestsDone || 0} 場）</h4>
-            <span class="pill ${contestDone ? "pill-jade" : "pill-plum"}">${contestDone ? `第 ${st.date.year} 年已舉辦` : "每年限辦一場 · 耗銀 80 · 15體力"}</span>
-          </div>
-          <p style="margin:0 0 10px; font-size:13.5px;">於郡城搭設高臺廣發英雄帖，依「比文才藝」或「比武弓馬」遴選九州未婚英傑！為成年未婚子嗣設擂可免除聘禮並收親家彩禮 +120 兩、親家關係 +16；為家主設擂則由奪魁名士登臺拜見，友誼 +12、愛戀 +12 並獲媒官紅線七折契書！</p>
-          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-            <select id="match-contest-target" style="flex:1; min-width:240px; background:#090c14; color:var(--text-main); border:1px solid var(--border-gold); padding:6px 10px; border-radius:7px; font-size:13.5px;">
-              ${contestTargets.length
-                ? contestTargets.map(opt => `<option value="${esc(opt.value)}">${esc(opt.label)}</option>`).join("")
-                : `<option value="">純愛模式已有正室且暫無 16 歲以上未婚子嗣</option>`}
-            </select>
-            <button class="btn btn-sm btn-plum" ${contestDone || !contestTargets.length ? "disabled" : ""} onclick="const v=(document.getElementById('match-contest-target')?.value||'').split(':'); GameEngine.hostMatchmakingContest(v[0]||'player', v[1]||null, 'literary')">${contestDone ? "本年已辦" : "舉辦比文招親 (80兩 · 15體力)"}</button>
-            <button class="btn btn-sm btn-gold" ${contestDone || !contestTargets.length ? "disabled" : ""} onclick="const v=(document.getElementById('match-contest-target')?.value||'').split(':'); GameEngine.hostMatchmakingContest(v[0]||'player', v[1]||null, 'martial')">${contestDone ? "本年已辦" : "舉辦比武招親 (80兩 · 15體力)"}</button>
-          </div>
-        </div>
-      `;
-      if (!aliveKids.length) {
-        return `
-          ${trialCard}
-          ${matchContestCard}
-          <div class="sub-card" style="margin-bottom:14px;">
-            <h4>異瞳子嗣成長立繪預覽（幼兒 → 小童 → 少年 · 共 6 款）</h4>
-            <p>孩子將承襲主角的雙色異瞳美貌與冰清元陽處子之身，隨年齡自動更換幼兒（0–5歲）、小童（6–11歲）與少年（12歲以上兩款）立繪，並可舉辦周歲抓周與家族私塾定向培養！</p>
-            <div class="ui-grid-3" style="margin-top:10px;">
-              ${[...CHILD_PORTRAITS.toddler, ...CHILD_PORTRAITS.young, ...CHILD_PORTRAITS.teen].map(cp => `
-                <div style="text-align:center;">
-                  <img src="${cp.src}" alt="${esc(cp.label)}" style="width:100%; aspect-ratio:3/4; object-fit:cover; object-position:top center; background:#fff; border-radius:8px; border:1px solid var(--border-gold); cursor:pointer;" onclick="GameUI.openLightbox('${cp.src}')">
-                  <div style="font-size:12.5px; color:var(--gold-bright); margin-top:4px;">${esc(cp.label)}</div>
-                </div>
-              `).join("")}
-            </div>
-          </div>
-          <div class="sub-card"><p>目前尚無血脈子嗣。請先外出結交或投帖結識心儀人物，待好感達 35 後前往暖閣歡好——全男世界中被內射方有 15% 基礎機率懷孕，十月懷胎即可誕下新一代異瞳麟兒！</p></div>
-          ${npcKidsSection}
-        `;
-      }
-      const batchSchoolKids = homeAliveKids.filter(c => c.age >= 5 && c.age <= 17 && !c.educatedThisMonth);
-      const schoolLvM = st.mansion.school || 0;
-      const curMaster = st.clanSchoolMaster || null;
-      const curSeasonML = st.date.year * 10 + Math.ceil(st.date.month / 3);
-      const lectureDone = st.masterLectureSeason === curSeasonML;
-      const npcMasters = st.npcs.filter(n => n.alive && n.clanId !== "clan_bandit" && (n.isRetainer || n.isSpouse || n.isSideConsort || (n.met && (n.affinity || 0) >= 50)));
-      const masterCard = `
-        <div class="sub-card" style="margin-bottom:14px; border-color:rgba(124,198,235,0.48); background:rgba(14,20,30,0.86);">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-            <h4 style="margin:0; color:var(--gold-bright);">家族私塾名師延聘 · 主講先生與杏壇講席（源自《吾今有世家》私塾先生 · 講席 ${st.masterLecturesDone || 0} 場）</h4>
-            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-              <span class="pill ${curMaster ? "pill-cyan" : "pill-crimson"}">${curMaster ? `現任先生：${esc(curMaster.name)}（${curMaster.focus === "lit" ? "文脈" : (curMaster.focus === "mar" ? "武脈" : "全才")} · 科舉+${curMaster.examBonus}%）` : (schoolLvM >= 1 ? "尚無主講先生" : "須先修築家族私塾 Lv.1")}</span>
-              ${curMaster ? `<button class="btn btn-sm btn-cyan" ${lectureDone || st.resources.silver < 45 || st.player.stamina < 10 ? "disabled" : ""} onclick="GameEngine.holdMasterLecture()">${lectureDone ? "本季已開講席" : "舉辦杏壇講席 (45兩 · 10體力)"}</button>` : ""}
-            </div>
-          </div>
-          <p style="margin:0 0 10px; font-size:13px; color:var(--text-sub);">${schoolLvM >= 1
-            ? "延聘大儒名師或禮請高才門客／正側室／熟識名士出任主講先生：全體 5–17 歲在學子嗣每月自動受教精進、家族督課額外 +2，且文武科舉應試獲臨考指點勝算加乘！"
-            : "請先於「祖宅府邸」修築「家族私塾」至 Lv.1，方可開壇延聘主講名師督學！"}</p>
-          <div class="grid-3" style="margin-bottom:10px;">
-            ${CLAN_SCHOOL_MASTERS.map(m => {
-              const isCurM = curMaster && curMaster.type === "hired" && curMaster.id === m.id;
-              return `
-                <div class="sub-card" style="margin:0; ${isCurM ? "border-color:var(--cyan); background:rgba(124,198,235,0.12);" : ""}">
-                  <h4 style="font-size:14px; margin:0 0 4px;">${esc(m.name)} ${isCurM ? '<span class="pill pill-cyan">在任</span>' : `<span class="pill pill-gold">${m.cost}兩</span>`}</h4>
-                  <p style="font-size:12px; margin:0 0 8px;">${esc(m.desc)}</p>
-                  <button class="btn btn-sm btn-jade" ${schoolLvM < 1 || isCurM || st.resources.silver < m.cost || st.player.stamina < 8 ? "disabled" : ""} onclick="GameEngine.appointSchoolMaster('hired:${m.id}')">${isCurM ? "已聘任主講" : `禮聘掌塾 (${m.cost}兩)`}</button>
-                </div>
-              `;
-            }).join("")}
-          </div>
-          ${npcMasters.length ? `
-            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; padding-top:8px; border-top:1px solid rgba(255,255,255,0.08);">
-              <strong style="font-size:13px; color:var(--gold);">或禮請族中門客／名士親任西席（45兩 · 好感+12）：</strong>
-              <select id="school-master-npc-select" style="background:#090c14; color:var(--text-main); border:1px solid var(--border-gold); padding:5px 8px; border-radius:6px; font-size:12.5px; flex:1; min-width:220px;">
-                ${npcMasters.map(n => `<option value="${n.id}">${esc(n.name)}（${esc(n.relation)} · 文${n.stats.lit}/武${n.stats.mar}）</option>`).join("")}
-              </select>
-              <button class="btn btn-sm btn-gold" ${schoolLvM < 1 || st.resources.silver < 45 || st.player.stamina < 8 ? "disabled" : ""} onclick="GameEngine.appointSchoolMaster('npc:' + document.getElementById('school-master-npc-select')?.value)">禮請掌塾 (45兩)</button>
-            </div>
-          ` : ""}
-        </div>
-      `;
-      const baseTrackCost = CHILD_EDUCATE_TRACKS[0]?.cost || 60;
-      const discUnitCost = Math.round(baseTrackCost * 0.9);
-      return `
-        ${trialCard}
-        ${matchContestCard}
-        ${masterCard}
-        ${batchSchoolKids.length >= 2 ? `
-          <div class="sub-card" style="margin-bottom:14px; border-color:rgba(79,168,130,0.48); background:rgba(14,24,22,0.84);">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:7px;">
-              <h4 style="margin:0;">家族私塾 · 一鍵集體督課（待授課適齡子嗣 ${batchSchoolKids.length} 人 · 僅耗 12 體力 · 聯課享九折束脩${curMaster ? " · 名師加成+2" : ""}）</h4>
-              <span class="pill pill-jade">每人 ${discUnitCost} 兩 · 共約 ${discUnitCost * batchSchoolKids.length} 兩</span>
-            </div>
-            <div style="display:flex; gap:7px; flex-wrap:wrap;">
-              ${CHILD_EDUCATE_TRACKS.map(t => `<button class="btn btn-sm btn-jade" onclick="GameEngine.batchEducateChildren('${t.id}')" title="${esc(t.desc)}">全體修習 · ${t.name}</button>`).join("")}
-            </div>
-          </div>
-        ` : ""}
-        <p style="color:var(--text-sub); margin-top:0;">子嗣皆承襲雙色異瞳並隨年齡自動成長換裝（幼兒 → 小童 → 少年）。1–5 歲可舉辦「周歲抓周禮」，5–17 歲可每月於「家族私塾」定向培養（12 歲以上文才達 65 更有機會高中少年秀才），年滿 15 歲即可主動傳位！</p>
-        ${(() => {
-          const cf = uiState.childFilter || "all";
-          const filterDefs = [
-            { id: "all", label: `全部在世 (${aliveKids.length})` },
-            { id: "school", label: `待督課適齡 (${aliveKids.filter(c => c.age >= 5 && c.age <= 17 && !c.educatedThisMonth).length})` },
-            { id: "unmarried", label: `適婚未娶 (${aliveKids.filter(c => c.age >= 16 && (!c.spouseName || c.spouseWidowed)).length})` },
-            { id: "official", label: `在官舉薦 (${aliveKids.filter(c => !!c.recommendedOffice).length})` },
-            { id: "heir_cand", label: `成年可傳位 (${aliveKids.filter(c => c.age >= 15).length})` }
-          ];
-          return `<div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-bottom:12px;">
-            <span style="font-size:13px; color:var(--gold);">快速篩選子嗣：</span>
-            ${filterDefs.map(fd => `<button class="btn btn-sm ${cf === fd.id ? "btn-gold active" : ""}" onclick="GameUI.setChildFilter('${fd.id}')">${fd.label}</button>`).join("")}
-          </div>`;
-        })()}
-        <div class="grid-2">
-          ${(() => {
-            const cf = uiState.childFilter || "all";
-            const filteredKids = aliveKids.filter(c => {
-              if (cf === "school") return c.age >= 5 && c.age <= 17 && !c.educatedThisMonth;
-              if (cf === "unmarried") return c.age >= 16 && (!c.spouseName || c.spouseWidowed);
-              if (cf === "official") return !!c.recommendedOffice;
-              if (cf === "heir_cand") return c.age >= 15;
-              return true;
-            });
-            if (!filteredKids.length) return `<div class="sub-card" style="grid-column:1/-1;"><p style="margin:0; color:var(--text-sub);">此篩選條件下暫無符合之族嗣，請切換上方篩選按鈕檢視全部在世血脈。</p></div>`;
-            return filteredKids.map(c => {
-            const isHeir = st.heirId === c.id;
-            const cSrc = GameEngine.getChildPortrait(c);
-            const stage = GameEngine.getChildStageLabel(c.age);
-            const relTag = c.generation < st.generation
-              ? `第 ${c.generation} 代族叔長輩`
-              : (c.generation === st.generation
-                ? "同輩兄弟"
-                : (c.generation === st.generation + 1
-                  ? `第 ${c.generation} 代直系子嗣`
-                  : (c.generation === st.generation + 2 ? `第 ${c.generation} 代直系孫輩` : `第 ${c.generation} 代曾玄後輩`)));
-            const vChild = GameEngine.getVirginitySummary(c);
-            const bStatus = c.birthStatus || "嫡子";
-            const bPill = (bStatus === "嫡子" || bStatus === "記名嫡子" || bStatus === "過繼嫡嗣") ? "pill-gold" : (bStatus === "庶子" ? "pill-jade" : "pill-plum");
-            const canLegitimize = (bStatus === "庶子" || bStatus === "外室子");
-            const hasHall = (st.mansion.ancestral_hall || 0) >= 1;
-            const reformableFlaws = (c.flaws || []).filter(f => REFORMABLE_FLAWS.includes(f));
-            const marryClans = st.clans.filter(cl => cl.id !== "clan_bandit" && (cl.relation || 0) >= -15);
-            return `
-              <div class="sub-card" style="${isHeir ? "border-color:var(--gold-bright);" : ""}">
-                <div style="display:flex; gap:12px; align-items:flex-start; margin-bottom:10px;">
-                  <img src="${cSrc}" class="npc-avatar" alt="${esc(c.name)}" onclick="GameUI.openLightbox('${cSrc}')">
-                  <div>
-                    <h4 style="margin:0 0 4px;">${esc(c.name)}${c.courtesyName ? ` <span class="pill pill-gold">字·${esc(c.courtesyName)}</span>` : ""} <span class="pill ${bPill}">${esc(bStatus)}</span> <span class="pill pill-plum">${c.role}</span> <span class="pill pill-cyan">${stage} · ${c.age}歲</span> ${isHeir ? '<span class="pill pill-gold">世子</span>' : ""}${c.pregnancy ? ` <span class="pill pill-plum">身懷六甲 (${Math.min(10, Math.max(1, Math.ceil((c.pregnancy.days || 1) / 28)))}月 · 生父 ${esc(c.pregnancy.fatherName)})</span>` : ""}</h4>
-                    <div style="font-size:13px; color:var(--text-sub); margin-bottom:3px;">${relTag} · <span class="pill ${vChild.pillClass}" style="padding:1px 6px; font-size:11.5px;">${vChild.shortLabel}</span>${c.examTitle ? ` <span class="pill pill-gold" style="padding:1px 6px; font-size:11.5px;">${esc(c.examTitle)}</span>` : ""}${c.martialExamTitle ? ` <span class="pill pill-crimson" style="padding:1px 6px; font-size:11.5px;">${esc(c.martialExamTitle)}</span>` : ""}${c.campaignMerits ? ` <span class="pill pill-jade" style="padding:1px 6px; font-size:11.5px;">從軍建功×${c.campaignMerits}</span>` : ""}${c.zhuazhouItem ? ` <span class="pill pill-cyan" style="padding:1px 6px; font-size:11.5px;">抓周·${esc(c.zhuazhouItem)}</span>` : ""}${c.spouseName ? ` <span class="pill ${c.spouseWidowed ? "pill-crimson" : "pill-plum"}" style="padding:1px 6px; font-size:11.5px;">${c.spouseWidowed ? `喪偶·${esc(c.spouseName)}` : `已娶·${esc(c.spouseName)}`}</span>` : ""}${c.recommendedOffice ? ` <span class="pill pill-jade" style="padding:1px 6px; font-size:11.5px;">舉薦在官</span>` : ""}${c.horseName ? ` <span class="pill pill-gold" style="padding:1px 6px; font-size:11.5px;">坐騎·${esc(c.horseName)}</span>` : ""}</div>
-                    <div style="font-size:13px; color:var(--plum);">生父：${esc(c.fatherName)} · 孕育：${esc(c.carrierName)} · 親情 ${Math.round(c.affinity || 80)}</div>
-                    <div class="trait-row" style="margin-top:6px;">${renderCategorizedTraits(c, 2)}</div>
-                  </div>
-                </div>
-                <div class="stats-7-grid" style="margin-bottom:10px;">
-                  <div class="stat-mini"><span>文</span><strong>${c.stats.lit}</strong></div>
-                  <div class="stat-mini"><span>武</span><strong>${c.stats.mar}</strong></div>
-                  <div class="stat-mini"><span>商</span><strong>${c.stats.com}</strong></div>
-                  <div class="stat-mini"><span>藝</span><strong>${c.stats.art}</strong></div>
-                  <div class="stat-mini"><span>計</span><strong>${c.stats.sch}</strong></div>
-                  <div class="stat-mini"><span>魅</span><strong>${c.stats.cha}</strong></div>
-                  <div class="stat-mini"><span>運</span><strong>${c.stats.luc}</strong></div>
-                </div>
-                ${!c.zhuazhouDone && c.age >= 1 && c.age <= 5 ? `
-                  <div style="padding:8px 10px; border-radius:8px; background:rgba(229,193,123,0.1); border:1px solid var(--border-gold); margin-bottom:10px;">
-                    <div style="font-size:13px; color:var(--gold-bright); margin-bottom:6px; font-weight:700;">周歲抓周大禮（50兩 · 擇吉物祈福啟迪）：</div>
-                    <div style="display:flex; gap:5px; flex-wrap:wrap;">
-                      ${ZHUAZHOU_ITEMS.map(z => `<button class="btn btn-sm" onclick="GameEngine.holdZhuazhou('${c.id}','${z.id}')" title="${esc(z.desc)}">${z.name}</button>`).join("")}
-                    </div>
-                  </div>
-                ` : ""}
-                ${c.age >= 5 && c.age <= 17 ? `
-                  <div style="padding:8px 10px; border-radius:8px; background:rgba(79,168,130,0.1); border:1px solid rgba(79,168,130,0.35); margin-bottom:10px;">
-                    <div style="font-size:13px; color:var(--jade); margin-bottom:6px; font-weight:700;">家族私塾定向培養（60兩 · 10體力 · ${c.educatedThisMonth ? "本月已授課" : "本月可教"}）：</div>
-                    <div style="display:flex; gap:5px; flex-wrap:wrap;">
-                      ${CHILD_EDUCATE_TRACKS.map(t => `<button class="btn btn-sm" ${c.educatedThisMonth ? "disabled" : ""} onclick="GameEngine.educateChild('${c.id}','${t.id}')" title="${esc(t.desc)}">${t.name}</button>`).join("")}
-                    </div>
-                  </div>
-                ` : ""}
-                ${c.age >= 12 ? `
-                  <div style="padding:8px 10px; border-radius:8px; background:rgba(124,198,235,0.09); border:1px solid rgba(124,198,235,0.35); margin-bottom:10px;">
-                    <div style="font-size:13px; color:var(--cyan); margin-bottom:6px; font-weight:700;">萬里游學歷練（70兩 · 10體力 · 每年限一次 · ${c.pregnancy ? "身懷六甲安胎中" : (c.tourDoneYear === st.date.year ? "本年已歸" : "本年可赴")}）：</div>
-                    <div style="display:flex; gap:5px; flex-wrap:wrap;">
-                      ${CHILD_GRAND_TOURS.map(tr => `<button class="btn btn-sm" ${c.tourDoneYear === st.date.year || c.pregnancy ? "disabled" : ""} onclick="GameEngine.sendChildGrandTour('${c.id}','${tr.id}')" title="${esc(tr.desc)}">${tr.name}</button>`).join("")}
-                    </div>
-                  </div>
-                ` : ""}
-                ${c.age >= 10 ? `
-                  <div style="padding:8px 10px; border-radius:8px; background:rgba(229,193,123,0.08); border:1px solid rgba(229,193,123,0.32); margin-bottom:10px;">
-                    <div style="font-size:13px; color:var(--gold-bright); margin-bottom:6px; font-weight:700;">宗祠家法管束（每年限一次 · ${c.disciplinedYear === st.date.year ? "本年已教誨" : "本年可行"}${reformableFlaws.length ? ` · 可革除缺陷：${reformableFlaws.join("、")}` : ""}）：</div>
-                    <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                      <button class="btn btn-sm btn-jade" ${c.disciplinedYear === st.date.year ? "disabled" : ""} onclick="GameEngine.disciplineClanChild('${c.id}','counsel')">溫言訓誡 (10體力 · 親情+10/和睦+4)</button>
-                      <button class="btn btn-sm btn-gold" ${c.disciplinedYear === st.date.year || c.pregnancy ? "disabled" : ""} onclick="GameEngine.disciplineClanChild('${c.id}','strict')">${c.pregnancy ? "孕期忌動戒尺" : "家法戒尺 (10體力 · 清譽+6/必革惡習)"}</button>
-                      ${c.age >= 16 && !isHeir ? `<button class="btn btn-sm btn-crimson" ${c.pregnancy ? "disabled" : ""} onclick="if(confirm('確定於宗祠除名並將「${esc(c.name)}」逐出宗族？此舉不可逆！')) GameEngine.disciplineClanChild('${c.id}','expel')">${c.pregnancy ? "孕期不可除名" : "逐出宗族"}</button>` : ""}
-                    </div>
-                  </div>
-                ` : ""}
-                ${c.age >= 16 && !c.courtesyName ? (() => {
-                  const usedCN = new Set([st.player.courtesyName, ...st.children.map(x => x.courtesyName)].filter(Boolean));
-                  const defCN = COURTESY_NAMES.find(cn => !usedCN.has(cn)) || COURTESY_NAMES[0];
-                  return `
-                  <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap; padding:8px 10px; border-radius:8px; background:rgba(229,193,123,0.1); border:1px solid rgba(229,193,123,0.42); margin-bottom:10px;">
-                    <span style="font-size:12.5px; color:var(--gold-bright); font-weight:700;">宗祠加冠定字禮：</span>
-                    <select id="capping-name-${c.id}" style="background:#090c14; color:var(--text-main); border:1px solid var(--border-gold); padding:4px 7px; border-radius:6px; font-size:12.5px;">
-                      ${COURTESY_NAMES.map(cn => `<option value="${esc(cn)}" ${cn === defCN ? "selected" : ""}>賜表字「${esc(cn)}」${usedCN.has(cn) ? "（族中已用）" : ""}</option>`).join("")}
-                    </select>
-                    <button class="btn btn-sm btn-gold" ${st.resources.silver < 65 || st.player.stamina < 10 ? "disabled" : ""} onclick="GameEngine.holdCappingCeremony('${c.id}', document.getElementById('capping-name-${c.id}')?.value || null)">行加冠定字禮 (65兩 · 10體力 · 容儀+4/文武+3/收賀銀)</button>
-                  </div>
-                `;
-                })() : ""}
-                ${c.age >= 16 && (!c.spouseName || c.spouseWidowed) ? `
-                  <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap; padding:8px 10px; border-radius:8px; background:rgba(216,133,172,0.09); border:1px solid rgba(216,133,172,0.32); margin-bottom:10px;">
-                    <select id="marry-clan-${c.id}" style="background:#090c14; color:var(--text-main); border:1px solid var(--border-gold); padding:4px 7px; border-radius:6px; font-size:12.5px;">
-                      <option value="">不限望族（自動擇吉聯姻）</option>
-                      ${marryClans.map(cl => `<option value="${cl.id}">${esc(cl.name)}（威勢${cl.power} · 關係${cl.relation}）</option>`).join("")}
-                    </select>
-                    <button class="btn btn-sm btn-plum" ${c.pregnancy ? "disabled" : ""} onclick="GameEngine.arrangeChildMarriage('${c.id}', document.getElementById('marry-clan-${c.id}')?.value || null)">${c.pregnancy ? "孕期暫不操辦聯姻" : (c.spouseWidowed ? "擇族續弦聯姻 (150兩 · 門第回禮)" : "擇族聯姻開枝散葉 (150兩 · 門第回禮)")}</button>
-                  </div>
-                ` : ""}
-                ${c.age >= 5 && c.age <= 18 ? `
-                  <div style="padding:7px 10px; border-radius:8px; background:rgba(124,198,235,0.08); border:1px solid rgba(124,198,235,0.3); margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
-                    <span style="font-size:12.5px; color:var(--cyan);"><strong>藏書閣自動借閱：</strong>${(st.mansion.library || 0) < 1 ? "須先修復藏書閣 Lv.1" : (c.autoLibraryRead ? `已開啟（月增 +${(st.mansion.library || 1) >= 4 ? 3 : 2}）` : "未開啟")}</span>
-                    <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-                      ${(st.libraryBooks || []).length > 0 && c.autoLibraryRead ? `
-                        <select onchange="GameEngine.setChildLibraryRead('${c.id}', true, this.value)" style="background:#090c14; color:var(--text-main); border:1px solid var(--border-gold); padding:3px 6px; border-radius:6px; font-size:12px;">
-                          <option value="">自動補最弱項</option>
-                          ${(st.libraryBooks || []).map(bid => { const bk = ITEM_CATALOG.find(i => i.id === bid); return bk ? `<option value="${bk.id}" ${c.libraryFocusBookId === bk.id ? "selected" : ""}>專讀 ${esc(bk.name)}</option>` : ""; }).join("")}
-                        </select>
-                      ` : ""}
-                      <button class="btn btn-sm ${c.autoLibraryRead ? "btn-jade" : ""}" ${(st.mansion.library || 0) < 1 ? "disabled" : ""} onclick="GameEngine.setChildLibraryRead('${c.id}', ${!c.autoLibraryRead})">${c.autoLibraryRead ? "自動借閱中" : "開啟自動借閱"}</button>
-                    </div>
-                  </div>
-                ` : ""}
-                <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                  ${c.pregnancy ? `<button class="btn btn-sm btn-jade" ${(st.inventory.items.med_fetus || 0) <= 0 ? "disabled" : ""} onclick="GameEngine.useItem('med_fetus','${c.id}')">贈紫蘇安胎飲 (庫存 ${st.inventory.items.med_fetus || 0} · 胎象 ${Math.round(c.pregnancy.fetalHealth || 82)}%)</button>` : ""}
-                  <button class="btn btn-sm btn-gold" ${c.rewardedYear === st.date.year ? "disabled" : ""} onclick="GameEngine.rewardClanMember('child','${c.id}')">${c.rewardedYear === st.date.year ? "本年已頒賞" : "家主頒賞 (40兩 · 親情+14 · 才學+2)"}</button>
-                  ${!isHeir && c.generation >= st.generation ? `<button class="btn btn-sm" onclick="GameEngine.designateHeir('${c.id}')">立為世子</button>` : ""}
-                  ${canLegitimize ? `<button class="btn btn-sm btn-gold" ${!hasHall ? "disabled" : ""} onclick="GameEngine.legitimizeChild('${c.id}')">${hasHall ? "宗祠記嫡歸宗 (120兩 · 10體力)" : "宗祠記嫡 (需宗祠Lv.1)"}</button>` : ""}
-                  ${c.age >= 12 && (c.examRank || 0) < 4 ? (() => { const cs = GameEngine.getExamScheduleStatus(c, "civil", st); return `<button class="btn btn-sm btn-gold" ${!cs.canTake ? "disabled" : ""} onclick="GameEngine.sendChildToExam('${c.id}')">${cs.canTake ? `送赴文試 (${EXAM_RANKS[(c.examRank || 0) + 1].title} · ${45 + (c.examRank || 0) * 45}兩)` : `文試${cs.reason} (${cs.nextOpenMonth}月開考·尚${cs.monthsUntil}月)`}</button>`; })() : ""}
-                  ${c.age >= 12 && (c.martialExamRank || 0) < 4 ? (() => { const ms = GameEngine.getExamScheduleStatus(c, "martial", st); return `<button class="btn btn-sm btn-crimson" ${!ms.canTake || c.pregnancy ? "disabled" : ""} onclick="GameEngine.sendChildToMartialExam('${c.id}')">${c.pregnancy ? "孕期忌赴武場" : (ms.canTake ? `送赴武試 (${MARTIAL_EXAM_RANKS[(c.martialExamRank || 0) + 1].title} · ${50 + (c.martialExamRank || 0) * 45}兩)` : `武試${ms.reason} (${ms.nextOpenMonth}月開考·尚${ms.monthsUntil}月)`)}</button>`; })() : ""}
-                  ${c.age >= 15 ? `<button class="btn btn-sm btn-crimson" ${c.campaignDoneYear === st.date.year || c.pregnancy ? "disabled" : ""} onclick="GameEngine.sendChildToCampaign('${c.id}')">${c.pregnancy ? "孕期忌從軍" : (c.campaignDoneYear === st.date.year ? "本年已赴軍陣" : "派遣從軍征戰 (65兩 · 10體力)")}</button>` : ""}
-                  ${c.age >= 15 && !c.recommendedOffice && Math.max(st.player.officialRank || 0, st.player.retiredOfficial?.rank || 0) >= 6 ? `<button class="btn btn-sm btn-jade" ${c.pregnancy ? "disabled" : ""} onclick="GameEngine.recommendForOffice('child','${c.id}')">${c.pregnancy ? "孕期暫不出仕" : "保舉出仕 (100兩 · 官脈月紅+47+·逐年升遷)"}</button>` : ""}
-                  ${c.recommendedOffice ? `<button class="btn btn-sm btn-crimson" onclick="GameEngine.recallClanOfficial('child','${c.id}')">辭官歸家 (俸餘回府 · 可任商會代表)</button>` : ""}
-                  ${c.age >= CADET_HOUSE_CONFIG.minAge && !isHeir && (st.cadetHouses || []).length < CADET_HOUSE_CONFIG.maxHouses ? `<button class="btn btn-sm btn-gold" ${c.pregnancy ? "disabled" : ""} onclick="if(confirm('確定撥銀 ${CADET_HOUSE_CONFIG.endowmentSilver} 兩為「${esc(c.name)}」分家析產立戶？立戶後該子將開立同姓聯宗別房並按歲提供外援！')) GameEngine.establishCadetHouse('${c.id}')">${c.pregnancy ? "孕期暫不分家" : `分家析產立戶 (${CADET_HOUSE_CONFIG.endowmentSilver}兩 · 15體力)`}</button>` : ""}
-                  <button class="btn btn-sm btn-primary" ${c.age < 15 || c.generation < st.generation || st.player.pregnancy ? "disabled" : ""} onclick="GameEngine.abdicateToHeir('${c.id}')">${st.player.pregnancy ? "懷孕中暫不可傳位" : (c.generation < st.generation ? "前代長輩不可逆傳" : (c.age < 15 ? `尚差 ${15 - c.age} 歲成年` : "主動傳位繼承"))}</button>
-                </div>
-              </div>
-            `;
-          }).join("");
-          })()}
-        </div>
-        ${npcKidsSection}
       `;
     }
+
+    // Tab 3: Blood Feud Dossier
+    const clStatus = GameEngine.getRevengeClueStatus(st);
     return `
-      <div class="cg-banner"><img src="${CG_BANNERS.war}" alt="血仇卷宗"><div class="cg-caption"><span>滅門血案追查 · 黑風寨與幕後權貴</span><span>線索進度 ${st.revenge.clues} / 15</span></div></div>
+      <div class="cg-banner cg-compact"><img src="${CG_BANNERS.war}" alt="血仇卷宗"><div class="cg-caption"><span>${st.revenge.resolved ? "滅門血案卷宗 · 沉冤已雪（歸檔存記）" : "滅門血案追查 · 黑風寨與幕後權貴"}</span><span>${st.revenge.resolved ? "全卷已結案" : `線索進度 ${st.revenge.clues} / 15`}</span></div></div>
+      <div class="section-band band-crimson">
+        <div class="section-band-head">
+          <h4 class="section-band-title" style="color:#ffc4cb;">${st.revenge.resolved ? "滅門血案歸檔總錄 · 沉冤昭雪" : "三層追查脈絡（步步深挖 · 還原真相）"}</h4>
+          <span class="pill ${st.revenge.resolved ? "pill-jade" : "pill-crimson"}">${st.revenge.resolved ? "血仇已昭雪" : `已查明 ${st.revenge.clues} / 15`}</span>
+        </div>
+        <p style="margin:0 0 6px; font-size:13.5px; color:var(--text-main);">當前追查階段：<strong>${esc(clStatus.nextTierLabel)}</strong></p>
+        <p class="section-desc" style="margin:0;">${st.revenge.resolved ? "黑風總寨業已踏平、幕後元兇悉數伏法，全部五卷血案密檔已正式封存歸檔，留作後世子孫世代銘記家史。" : "市井外圍風聞（打工、說書、茶肆、巷議）至多查明前 4 條（隔 3 月）；第 5–9 條須憑家族暗探密諜、府中私獄審訊、別房密網、鬼市或匪線深查（隔 2 月）；第 10–14 條須藉刑部覆審、御史巡按、朝堂密案，或四階世家高計暗探（計謀≥75）／三級圍牆私獄方能揭出幕後黑手。"}</p>
+      </div>
       <div class="choice-stack">
         ${REVENGE_ACTS.map(a => {
           const unlocked = a.act >= 5 ? st.revenge.resolved : (st.revenge.clues >= a.clueReq || st.revenge.resolved);
-          return `<div class="sub-card" style="opacity:${unlocked ? 1 : 0.55}; ${unlocked ? "border-color:var(--gold);" : ""}"><h4>${a.title} ${unlocked ? '<span class="pill pill-jade">已查明</span>' : `<span class="pill">${a.act >= 5 ? "須擊破黑風總寨" : `需線索 ${a.clueReq}`}</span>`}</h4><p>${unlocked ? a.summary : (a.act >= 5 ? "集齊前四卷線索（10條以上）後，即可親率義師進攻黑風總寨昭雪滿門血仇！" : "尚未查獲足夠證據，請透過暗查血仇、酒樓說書人打聽、收買山賊眼線或施捨乞丐蒐證。")}</p></div>`;
+          return `<div class="sub-card" style="opacity:${unlocked ? 1 : 0.65}; ${unlocked ? "border-color:var(--gold);" : ""}"><h4>${a.title} ${unlocked ? '<span class="pill pill-jade">已查明</span>' : `<span class="pill">${a.act >= 5 ? "須擊破黑風總寨" : `需線索 ${a.clueReq}`}</span>`}</h4><p>${unlocked ? a.summary : esc(a.tierHint || "尚未查獲足夠鐵證，請循暗探、私獄與官府舊檔步步深挖。")}</p></div>`;
         }).join("")}
       </div>
       <div style="margin-top:16px; text-align:right;">
-        ${st.revenge.resolved ? `<span class="pill pill-jade" style="font-size:15px; padding:8px 16px;">滅門血仇已徹底昭雪，牌位榮耀九州</span>` : `<button class="btn btn-crimson btn-lg" ${st.revenge.clues < 10 ? "disabled" : ""} onclick="GameEngine.startDuel({mode:'combat', enemyName:'黑風總寨首領 · 茶朔洵與鬼童丸', enemyPower:105, prefId:'pref_changsha', isRevengeFinal:true})">${st.revenge.clues < 10 ? `需集滿 10 條線索方可發動總攻（現 ${st.revenge.clues}/10）` : "親率義師 · 決戰黑風總寨雪恨！"}</button>`}
+        ${st.revenge.resolved ? `<span class="pill pill-jade" style="font-size:15px; padding:8px 16px;">滅門血仇已徹底昭雪，牌位榮耀九州</span>` : `<button class="btn btn-crimson btn-lg" ${st.revenge.clues < 10 ? "disabled" : ""} onclick="GameEngine.startDuel({mode:'combat', enemyName:'黑風總寨首領 · 茶朔洵與鬼童丸', enemyPower:105, prefId:'pref_changsha', isRevengeFinal:true})">${st.revenge.clues < 10 ? `需集滿 10 條鐵證方可發動總攻（現 ${st.revenge.clues}/10）` : "親率義師 · 決戰黑風總寨雪恨！"}</button>`}
       </div>
     `;
   }
 
   function renderMansionTab(st, tab) {
+    // Tab 0: Mansion Buildings, Evolution Stage, Gardens, Seasonal Parties & Shrines (2 clean sub-tabs)
     if (tab === 0) {
+      const sub0 = uiState.subTabs?.mansion0 || 0;
       const mStage = GameEngine.getMansionStage(st);
+      const builtBldCnt = MANSION_BUILDINGS.filter(b => (st.mansion[b.id] || 0) >= 1).length;
+      const builtG = Array.isArray(st.clanGardens) ? st.clanGardens : [];
+      const envScore = GameEngine.getMansionEnvironmentScore(st);
       const stageGallery = [
         { stage: 0, label: "一階 · 破敗殘垣", cg: CG_BANNERS.mansion, req: "開局初始" },
         { stage: 1, label: "二階 · 修葺小院", cg: CG_BANNERS.mansion_courtyard, req: "正房Lv.1／總階3" },
@@ -1800,531 +1974,635 @@ const GameUI = (() => {
       for (const item of mUpCands) { const dc = Math.round(item.cost * 0.95); if (mDiscSum + dc <= st.resources.silver) { mDiscSum += dc; mDiscCnt += 1; } else break; }
       const mBatchCnt = mDiscCnt >= 2 ? mDiscCnt : (mUpCands.length && st.resources.silver >= mUpCands[0].cost ? 1 : 0);
       const mBatchCost = mDiscCnt >= 2 ? mDiscSum : (mUpCands[0]?.cost || 0);
-      return `
-        <div class="cg-banner"><img src="${mStage.cg}" alt="${esc(mStage.title)}"><div class="cg-caption"><span>${esc(st.clanName)} · ${esc(mStage.title)}（${esc(mStage.subtitle)}）</span><span>白銀 ${Math.floor(st.resources.silver)} 兩 · 僕役 ${st.servants || 0} · 護院 ${st.guards || 0}</span></div></div>
-        <div class="sub-card" style="margin-bottom:14px; border-color:rgba(229,193,123,0.42); background:rgba(24,20,16,0.78);">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-            <h4 style="margin:0;">府宅氣象四階演變（破敗殘垣 → 修葺小院 → 亂世塢堡 → 柱國華府）</h4>
-            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-              ${mUpCands.length ? `<button class="btn btn-sm btn-gold" ${mBatchCnt === 0 ? "disabled" : ""} onclick="GameEngine.batchUpgradeMansion()">${mBatchCnt >= 2 ? `一鍵統修建築 (${mBatchCnt}處 · ${mBatchCost}兩 · 享95折)` : (mBatchCnt === 1 ? `一鍵修繕首處 (${mBatchCost}兩)` : `一鍵統修府邸 (需${mBatchCost}兩)`)}</button>` : '<span class="pill pill-jade">十二處建築皆臻滿階</span>'}
-              <span class="pill pill-gold">現處第 ${mStage.stage + 1}/4 階</span>
+      const curSeasonP = st.date.year * 10 + Math.ceil(st.date.month / 3);
+      const partyDone = st.seasonalPartySeason === curSeasonP;
+      const worshipDone = st.templeWorshipSeason === curSeasonP;
+
+      const topBar0 = `
+        <div class="cg-banner cg-compact"><img src="${mStage.cg}" alt="${esc(mStage.title)}" onclick="GameUI.openLightbox('${mStage.cg}')" style="cursor:zoom-in;"><div class="cg-caption"><span>${esc(st.clanName)} · ${esc(mStage.title)}（${esc(mStage.subtitle)}）</span><span>現銀 ${Math.floor(st.resources.silver)} 兩 · 僕役 ${st.servants || 0} · 護院 ${st.guards || 0}</span></div></div>
+        <div class="kpi-strip">
+          <div class="kpi-tile"><div class="kpi-label">府宅氣象</div><div class="kpi-val">第 ${mStage.stage + 1}/4 階</div><div class="kpi-sub">${esc(mStage.title)}</div></div>
+          <div class="kpi-tile"><div class="kpi-label">已修建築</div><div class="kpi-val val-jade">${builtBldCnt} / 12 處</div><div class="kpi-sub">${mUpCands.length ? `尚有 ${mUpCands.length} 處可擴建` : "十二處盡臻滿階"}</div></div>
+          <div class="kpi-tile"><div class="kpi-label">園林環境值</div><div class="kpi-val val-cyan">${envScore}</div><div class="kpi-sub">雅景 ${builtG.length} / ${MANSION_GARDENS.length} 處</div></div>
+          <div class="kpi-tile"><div class="kpi-label">本季雅集與祠廟</div><div class="kpi-val val-plum">${partyDone ? "雅集已畢" : "可辦雅集"}</div><div class="kpi-sub">${worshipDone ? "本季已上香" : "本季可上香祈福"}</div></div>
+        </div>
+        ${renderSubTabBar("mansion0", [
+          { label: "十二處建築與氣象", badge: `${builtBldCnt}/12` },
+          { label: "園林、雅集與祠廟", badge: `${builtG.length}/${MANSION_GARDENS.length}` }
+        ])}
+      `;
+
+      if (sub0 === 0) {
+        const bldGroups = [
+          { title: "立身根本（正宅 · 防務 · 宗祠）", ids: ["main_hall", "gate_wall", "ancestral_hall"] },
+          { title: "文武家學（藏書 · 私塾 · 演武）", ids: ["library", "school", "martial_yard"] },
+          { title: "雅苑情韻（園林 · 暖閣 · 戲台）", ids: ["garden", "warm_spring", "stage_hall"] },
+          { title: "三尊祠廟（文廟 · 武廟 · 財神）", ids: ["wen_temple", "wu_temple", "wealth_temple"] }
+        ];
+        const renderBldCard = (b) => {
+          const lv = st.mansion[b.id] || 0;
+          const cost = Math.round(b.baseCost * Math.pow(1.48, lv));
+          const label = lv === 0 ? b.ruinedName : `${b.name} Lv.${lv}/${b.maxLv}`;
+          return `<div class="sub-card" style="margin:0; ${lv === 0 ? "border-color:rgba(218,92,108,0.38);" : (lv >= b.maxLv ? "border-color:rgba(79,168,130,0.45);" : "")}">
+            <h4 style="font-size:14.5px; margin:0 0 5px;">${label}</h4>
+            <p style="font-size:12.5px; margin:0 0 9px;">${b.effect}</p>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+              <span class="pill">${b.category}</span>
+              ${lv >= b.maxLv ? `<span class="pill pill-jade">已臻極致</span>` : `<button class="btn btn-sm ${lv === 0 ? "btn-primary" : ""}" onclick="GameEngine.upgradeBuilding('${b.id}')">${lv === 0 ? "修復" : "擴建"} (${cost}兩)</button>`}
+            </div>
+          </div>`;
+        };
+        return `
+          ${topBar0}
+          <div class="section-band band-gold">
+            <div class="section-band-head">
+              <h4 class="section-band-title">府宅氣象四階演變</h4>
+              <div class="section-band-meta">
+                ${mUpCands.length ? `<button class="btn btn-sm btn-gold" ${mBatchCnt === 0 ? "disabled" : ""} onclick="GameEngine.batchUpgradeMansion()">${mBatchCnt >= 2 ? `一鍵統修建築 (${mBatchCnt}處 · ${mBatchCost}兩 · 享95折)` : (mBatchCnt === 1 ? `一鍵修繕首處 (${mBatchCost}兩)` : `一鍵統修府邸 (需${mBatchCost}兩)`)}</button>` : '<span class="pill pill-jade">十二處建築皆臻滿階</span>'}
+              </div>
+            </div>
+            <p class="section-desc" style="color:var(--gold-bright); margin-bottom:9px;">${esc(mStage.nextHint)}</p>
+            <div class="mansion-stage-strip">
+              ${stageGallery.map(sg => {
+                const unlocked = mStage.stage >= sg.stage;
+                const isCur = mStage.stage === sg.stage;
+                return `
+                  <div class="stage-mini-card ${isCur ? "is-current" : (unlocked ? "is-unlocked" : "is-locked")}">
+                    <img src="${sg.cg}" alt="${esc(sg.label)}" onclick="GameUI.openLightbox('${sg.cg}')">
+                    <div style="font-size:12px; font-weight:700; color:${isCur ? "var(--gold-bright)" : (unlocked ? "var(--jade)" : "var(--text-sub)")}; margin-top:4px;">${esc(sg.label)}</div>
+                    <div style="font-size:11px; color:var(--text-sub);">${isCur ? "當前氣象" : (unlocked ? "已達成" : sg.req)}</div>
+                  </div>
+                `;
+              }).join("")}
             </div>
           </div>
-          <p style="margin:0 0 10px; font-size:13.5px; color:var(--gold-bright);">${esc(mStage.nextHint)}</p>
-          <div class="ui-grid-4">
-            ${stageGallery.map(sg => {
-              const unlocked = mStage.stage >= sg.stage;
-              const isCur = mStage.stage === sg.stage;
+
+          <div class="section-band band-gold">
+            <div class="section-band-head">
+              <h4 class="section-band-title">十二處府邸建築營造</h4>
+              <span class="pill pill-gold">依功用分列四組</span>
+            </div>
+            ${bldGroups.map(grp => {
+              const items = grp.ids.map(id => MANSION_BUILDINGS.find(x => x.id === id)).filter(Boolean);
               return `
-                <div style="text-align:center; padding:6px; border-radius:8px; border:1px solid ${isCur ? "var(--gold-bright)" : (unlocked ? "rgba(79,168,130,0.45)" : "rgba(255,255,255,0.12)")}; background:${isCur ? "rgba(229,193,123,0.12)" : "rgba(10,12,18,0.5)"}; opacity:${unlocked ? 1 : 0.48};">
-                  <img src="${sg.cg}" alt="${esc(sg.label)}" style="width:100%; aspect-ratio:16/9; object-fit:cover; border-radius:6px; cursor:pointer;" onclick="GameUI.openLightbox('${sg.cg}')">
-                  <div style="font-size:12.5px; font-weight:700; color:${isCur ? "var(--gold-bright)" : (unlocked ? "var(--jade)" : "var(--text-sub)")}; margin-top:5px;">${esc(sg.label)}</div>
-                  <div style="font-size:11.5px; color:var(--text-sub);">${isCur ? "當前府邸氣象" : (unlocked ? "已歷階段" : sg.req)}</div>
+                <div class="section-group-label">${grp.title}</div>
+                <div class="grid-3" style="margin-bottom:6px;">${items.map(renderBldCard).join("")}</div>
+              `;
+            }).join("")}
+          </div>
+        `;
+      }
+
+      // Sub 1: Gardens, Seasonal Parties & Shrines
+      const hasPartyVenue = (st.mansion.garden || 0) >= 1 || (st.mansion.stage_hall || 0) >= 1 || (st.mansion.main_hall || 0) >= 1;
+      const hasWenBless = st.wenTempleBlessYear === st.date.year;
+      return `
+        ${topBar0}
+        <div class="section-band band-jade">
+          <div class="section-band-head">
+            <h4 class="section-band-title">府邸園林雅景 · 環境值營建</h4>
+            <div class="section-band-meta">
+              <span class="pill pill-jade">總環境值 ${envScore}</span>
+              <span class="pill pill-gold">已竣工 ${builtG.length}/${MANSION_GARDENS.length}</span>
+            </div>
+          </div>
+          <p class="section-desc">增建影壁、牌坊、涼亭、古銀杏、青松翠柏與白玉荷池，永久提升環境值並按月滋養聲望、健康、和睦與心情；栽植古銀杏與松柏更可永久增長家主與在世族人壽元。</p>
+          <div class="grid-3">
+            ${MANSION_GARDENS.map(g => {
+              const owned = builtG.includes(g.id);
+              return `
+                <div class="sub-card" style="margin:0; ${owned ? "border-color:var(--jade);" : ""}">
+                  <h4 style="font-size:14px; margin:0 0 4px;">${esc(g.name)} ${owned ? '<span class="pill pill-jade">已竣工</span>' : `<span class="pill pill-gold">環境 +${g.envScore}</span>`}</h4>
+                  <p style="font-size:12px; margin:0 0 8px;">${esc(g.desc)}</p>
+                  ${owned ? `<span style="font-size:12px; color:var(--jade);">清雅澤被闔府，跨代永存</span>` : `<button class="btn btn-sm btn-jade" ${st.resources.silver < g.cost || st.player.stamina < 10 ? "disabled" : ""} onclick="GameEngine.buildMansionGarden('${g.id}')">營建雅景 (${g.cost}兩 · 10體力)</button>`}
                 </div>
               `;
             }).join("")}
           </div>
         </div>
-        <div class="grid-3">
-          ${MANSION_BUILDINGS.map(b => {
-            const lv = st.mansion[b.id] || 0;
-            const cost = Math.round(b.baseCost * Math.pow(1.48, lv));
-            const label = lv === 0 ? b.ruinedName : `${b.name} Lv.${lv}/${b.maxLv}`;
-            return `<div class="sub-card" style="${lv === 0 ? "border-color:rgba(234,120,130,0.4);" : ""}"><h4>${label}</h4><p>${b.effect}</p><div style="display:flex; justify-content:space-between; align-items:center;"><span class="pill">${b.category}</span>${lv >= b.maxLv ? `<span class="pill pill-jade">已臻極致</span>` : `<button class="btn btn-sm ${lv === 0 ? "btn-primary" : ""}" onclick="GameEngine.upgradeBuilding('${b.id}')">${lv === 0 ? "修復" : "擴建"} (${cost}兩)</button>`}</div></div>`;
-          }).join("")}
-        </div>
-        ${(() => {
-          const builtG = Array.isArray(st.clanGardens) ? st.clanGardens : [];
-          const envScore = GameEngine.getMansionEnvironmentScore(st);
-          return `
-            <div class="sub-card" style="margin-top:16px; border-color:rgba(79,168,130,0.48); background:rgba(14,24,22,0.84);">
-              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-                <h4 style="margin:0; color:var(--gold-bright);">府邸園林雅景 · 環境值營建（源自《吾今有世家》環境值系統）</h4>
-                <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                  <span class="pill pill-jade">總環境值 ${envScore}</span>
-                  <span class="pill pill-gold">已竣工 ${builtG.length} / ${MANSION_GARDENS.length} 處</span>
-                </div>
-              </div>
-              <p style="margin:0 0 10px; font-size:13.5px; color:var(--text-sub);">於祖宅庭院增建影壁、牌坊、涼亭、古銀杏、青松翠柏與白玉荷池，不僅永久提升府邸環境值並按月滋養闔府聲望、健康、和睦與心情，種植古銀杏與松柏更可永久增長家主與在世族人壽元！</p>
-              <div class="grid-3">
-                ${MANSION_GARDENS.map(g => {
-                  const owned = builtG.includes(g.id);
-                  return `
-                    <div class="sub-card" style="margin:0; ${owned ? "border-color:var(--jade); background:rgba(79,168,130,0.12);" : ""}">
-                      <h4 style="font-size:14.5px; margin:0 0 4px;">${esc(g.name)} ${owned ? '<span class="pill pill-jade">已竣工</span>' : `<span class="pill pill-gold">環境 +${g.envScore}</span>`}</h4>
-                      <p style="font-size:12px; margin:0 0 8px;">${esc(g.desc)}</p>
-                      ${owned ? `<span style="font-size:12px; color:var(--jade);">清雅澤被闔府，跨代永存</span>` : `<button class="btn btn-sm btn-jade" ${st.resources.silver < g.cost || st.player.stamina < 10 ? "disabled" : ""} onclick="GameEngine.buildMansionGarden('${g.id}')">營建雅景 (${g.cost}兩 · 10體力)</button>`}
-                    </div>
-                  `;
-                }).join("")}
-              </div>
+
+        <div class="section-band band-plum">
+          <div class="section-band-head">
+            <h4 class="section-band-title">宴會閣四季雅集 · 賞花賞荷與團圓家宴</h4>
+            <div class="section-band-meta">
+              <span class="pill pill-plum">時令：${esc(st.date.season)}季（應景聲望+5）</span>
+              <span class="pill ${partyDone ? "pill-jade" : (hasPartyVenue ? "pill-gold" : "pill-crimson")}">${!hasPartyVenue ? "須正房／園林／戲台 Lv.1" : (partyDone ? "本季雅集已畢" : `累計 ${st.seasonalPartiesDone || 0} 場`)}</span>
             </div>
-            ${(() => {
-              const curSeasonP = st.date.year * 10 + Math.ceil(st.date.month / 3);
-              const partyDone = st.seasonalPartySeason === curSeasonP;
-              const hasPartyVenue = (st.mansion.garden || 0) >= 1 || (st.mansion.stage_hall || 0) >= 1 || (st.mansion.main_hall || 0) >= 1;
+          </div>
+          <div class="cg-banner cg-compact"><img src="${CG_BANNERS.garden_banquet}" alt="宴會閣四季雅集水榭" onclick="GameUI.openLightbox('${CG_BANNERS.garden_banquet}')" style="cursor:zoom-in;"><div class="cg-caption"><span>${esc(st.clanName)} · 宴會閣曲水花亭</span><span>四時佳席 · 名士雅聚</span></div></div>
+          <div class="grid-2">
+            ${SEASONAL_PARTIES.map(sp => {
+              const isMatchSeason = st.date.season === sp.season;
               return `
-                <div class="sub-card" style="margin-top:16px; border-color:rgba(216,133,172,0.52); background:rgba(26,16,24,0.86);">
-                  <div class="cg-banner" style="margin-bottom:12px;"><img src="${CG_BANNERS.garden_banquet}" alt="宴會閣四季雅集水榭" onclick="GameUI.openLightbox('${CG_BANNERS.garden_banquet}')" style="cursor:pointer;"><div class="cg-caption"><span>${esc(st.clanName)} · 宴會閣曲水花亭</span><span>時令：${esc(st.date.season)}季 · 累計雅集 ${st.seasonalPartiesDone || 0} 場</span></div></div>
-                  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-                    <h4 style="margin:0; color:var(--gold-bright);">宴會閣四季雅集 · 賞花賞荷賞菊與團圓家宴（源自《吾今有世家》宴會閣 · 累計 ${st.seasonalPartiesDone || 0} 場）</h4>
-                    <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                      <span class="pill pill-plum">當前時令：${esc(st.date.season)}季（應景雅集額外聲望+5）</span>
-                      <span class="pill ${partyDone ? "pill-jade" : (hasPartyVenue ? "pill-gold" : "pill-crimson")}">${!hasPartyVenue ? "須正房／園林／戲台 Lv.1" : (partyDone ? "本季雅集已圓滿" : "每季可開雅集 1 場")}</span>
-                    </div>
+                <div class="sub-card" style="margin:0; ${isMatchSeason ? "border-color:var(--gold-bright);" : ""}">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px;">
+                    <h4 style="font-size:14px; margin:0;">${esc(sp.name)}</h4>
+                    <span class="pill ${isMatchSeason ? "pill-gold" : ""}">${isMatchSeason ? `當季應景（${sp.season}）` : `${sp.season}季佳選`}</span>
                   </div>
-                  <p style="margin:0 0 10px; font-size:13px; color:var(--text-sub);">依春、夏、秋、冬四時花木佳節於府邸宴會閣款待名士與族親：應景設席享額外聲望與文藝／友好加成，累計舉辦三場更可解鎖成就「四季雅集」！</p>
-                  <div class="grid-2">
-                    ${SEASONAL_PARTIES.map(sp => {
-                      const isMatchSeason = st.date.season === sp.season;
-                      return `
-                        <div class="sub-card" style="margin:0; ${isMatchSeason ? "border-color:var(--gold-bright); background:rgba(229,193,123,0.11);" : "border-color:rgba(216,133,172,0.32);"}">
-                          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px;">
-                            <h4 style="font-size:14.5px; margin:0;">${esc(sp.name)}</h4>
-                            <span class="pill ${isMatchSeason ? "pill-gold" : ""}">${isMatchSeason ? `當季應景（${sp.season}）` : `${sp.season}季佳選`}</span>
-                          </div>
-                          <p style="font-size:12px; margin:0 0 8px;">${esc(sp.desc)}</p>
-                          <button class="btn btn-sm ${isMatchSeason ? "btn-gold" : "btn-plum"}" ${!hasPartyVenue || partyDone || st.resources.silver < sp.cost || st.player.stamina < sp.stamina ? "disabled" : ""} onclick="GameEngine.hostSeasonalParty('${sp.id}')">${!hasPartyVenue ? "須修復宴飲雅亭" : (partyDone ? "本季已辦雅集" : `開席迎賓 (${sp.cost}兩 · ${sp.stamina}體力)`)}</button>
-                        </div>
-                      `;
-                    }).join("")}
-                  </div>
+                  <p style="font-size:12px; margin:0 0 8px;">${esc(sp.desc)}</p>
+                  <button class="btn btn-sm ${isMatchSeason ? "btn-gold" : "btn-plum"}" ${!hasPartyVenue || partyDone || st.resources.silver < sp.cost || st.player.stamina < sp.stamina ? "disabled" : ""} onclick="GameEngine.hostSeasonalParty('${sp.id}')">${!hasPartyVenue ? "須修復宴飲雅亭" : (partyDone ? "本季已辦雅集" : `開席迎賓 (${sp.cost}兩 · ${sp.stamina}體力)`)}</button>
                 </div>
               `;
-            })()}
-            ${(() => {
-              const curSeasonT = st.date.year * 10 + Math.ceil(st.date.month / 3);
-              const worshipDone = st.templeWorshipSeason === curSeasonT;
-              const hasWenBless = st.wenTempleBlessYear === st.date.year;
+            }).join("")}
+          </div>
+        </div>
+
+        <div class="section-band band-gold">
+          <div class="section-band-head">
+            <h4 class="section-band-title">府邸與郡城祠廟上香祈福</h4>
+            <div class="section-band-meta">
+              ${hasWenBless ? '<span class="pill pill-cyan">文曲吉籤生效中 · 本年文科+5%</span>' : ""}
+              <span class="pill ${worshipDone ? "pill-jade" : "pill-gold"}">${worshipDone ? "本季已上香" : `每季 1 次 · 累計 ${st.templeWorshipsDone || 0} 次`}</span>
+            </div>
+          </div>
+          <p class="section-desc">每季備香燭赴文廟、武廟或財神廟禮拜求籤（自家已建祠廟者香油僅需 25 兩），澤被闔府文武才學與流年財運。</p>
+          <div class="grid-3">
+            ${TEMPLE_SHRINES.map(sh => {
+              const hasOwn = !!(sh.reqBld && (st.mansion[sh.reqBld] || 0) >= 1);
+              const effFee = hasOwn ? sh.ownCost : sh.cityCost;
               return `
-                <div class="sub-card" style="margin-top:16px; border-color:rgba(229,193,123,0.48); background:rgba(26,20,14,0.84);">
-                  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-                    <h4 style="margin:0; color:var(--gold-bright);">府邸與郡城祠廟上香祈福 · 文武財神求籤（源自《吾今有世家》祠廟禮拜 · 累計 ${st.templeWorshipsDone || 0} 次）</h4>
-                    <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                      ${hasWenBless ? '<span class="pill pill-cyan">文曲吉籤生效中 · 本年文科+5%</span>' : ""}
-                      <span class="pill ${worshipDone ? "pill-jade" : "pill-gold"}">${worshipDone ? "本季已虔誠上香" : "每季可祈福求籤 1 次"}</span>
-                    </div>
+                <div class="sub-card" style="margin:0;">
+                  <h4 style="font-size:14px; margin:0 0 4px;">${esc(sh.name)}</h4>
+                  <div style="display:flex; gap:5px; flex-wrap:wrap; margin-bottom:6px;">
+                    <span class="pill ${hasOwn ? "pill-jade" : "pill-gold"}">${effFee} 兩${hasOwn ? " (自家祠廟)" : ""}</span>
+                    <span class="pill pill-cyan">${sh.stamina} 體力</span>
                   </div>
-                  <p style="margin:0 0 10px; font-size:13px; color:var(--text-sub);">每季可備香燭祭品赴文廟、武廟或財神廟禮拜求籤（府中已修文廟／武廟者香油僅需 25 兩），澤被闔府文武才學與流年財運！</p>
-                  <div class="grid-3">
-                    ${TEMPLE_SHRINES.map(sh => {
-                      const hasOwn = !!(sh.reqBld && (st.mansion[sh.reqBld] || 0) >= 1);
-                      const effFee = hasOwn ? sh.ownCost : sh.cityCost;
-                      return `
-                        <div class="sub-card" style="margin:0; border-color:rgba(229,193,123,0.34);">
-                          <h4 style="font-size:14.5px; margin:0 0 4px;">${esc(sh.name)}</h4>
-                          <div style="display:flex; gap:5px; flex-wrap:wrap; margin-bottom:6px;">
-                            <span class="pill ${hasOwn ? "pill-jade" : "pill-gold"}">${effFee} 兩${hasOwn ? " (自家祠廟)" : ""}</span>
-                            <span class="pill pill-cyan">${sh.stamina} 體力</span>
-                          </div>
-                          <p style="font-size:12px; margin:0 0 8px;">${esc(sh.desc)}</p>
-                          <button class="btn btn-sm btn-gold" ${worshipDone || st.resources.silver < effFee || st.player.stamina < sh.stamina ? "disabled" : ""} onclick="GameEngine.worshipClanTemple('${sh.id}')">${worshipDone ? "本季已上香" : `焚香禮拜 (${effFee}兩)`}</button>
-                        </div>
-                      `;
-                    }).join("")}
-                  </div>
+                  <p style="font-size:12px; margin:0 0 8px;">${esc(sh.desc)}</p>
+                  <button class="btn btn-sm btn-gold" ${worshipDone || st.resources.silver < effFee || st.player.stamina < sh.stamina ? "disabled" : ""} onclick="GameEngine.worshipClanTemple('${sh.id}')">${worshipDone ? "本季已上香" : `焚香禮拜 (${effFee}兩)`}</button>
                 </div>
               `;
-            })()}
-          `;
-        })()}
+            }).join("")}
+          </div>
+        </div>
       `;
     }
-      const unlocked = (st.mansion.main_hall || 0) >= 2;
-      const retainers = st.npcs.filter(n => n.isRetainer && n.alive);
-      const spyRetainers = retainers.filter(r => r.retainerDuty === "spy");
-      const spyDoneThisMonth = st.spyMissionMonth === (st.date.year * 100 + st.date.month);
-    return `
-      <div class="grid-2" style="margin-bottom:14px;">
-        <div class="sub-card">
-          <h4>府邸總管自動減負（正房達 Lv.2 解鎖）</h4>
-          <p>${unlocked ? "總管已就位，可自由勾選每月自動處理之繁瑣家務。" : "目前正房仍顯簡陋，請先將「正房主宅」修繕至 Lv.2 以延請總管。"}</p>
-          <div style="display:flex; flex-direction:column; gap:12px; margin-top:12px; font-size:15px;">
-            <label style="display:flex; align-items:center; gap:10px; cursor:pointer;"><input type="checkbox" ${!unlocked ? "disabled" : ""} ${st.stewardAuto.autoBuyGrain ? "checked" : ""} onchange="GameEngine.toggleStewardAuto('autoBuyGrain', this.checked)"><span>月末存糧低於 20 擔時自動按時價（當前 ${Math.round(70 * (GameEngine.getDynastyEra().grainPriceMult || 1.0))} 兩）購入 55 擔米糧防斷糧</span></label>
-            <label style="display:flex; align-items:center; gap:10px; cursor:pointer;"><input type="checkbox" ${!unlocked ? "disabled" : ""} ${st.stewardAuto.greetFollowed ? "checked" : ""} onchange="GameEngine.toggleStewardAuto('greetFollowed', this.checked)"><span>每月自動遣僕向全部關注人物致意問候（全員好感 +1）</span></label>
-            <label style="display:flex; align-items:center; gap:10px; cursor:pointer;"><input type="checkbox" ${!unlocked ? "disabled" : ""} ${st.stewardAuto.carePregnant ? "checked" : ""} onchange="GameEngine.toggleStewardAuto('carePregnant', this.checked)"><span>自動照料府中有孕伴侶與族人（每日額外穩定胎象）</span></label>
-          </div>
-        </div>
-        <div class="sub-card">
-          <h4>宅邸內宅人手、玄影暗衛與風水</h4>
-          <p>府邸男僕：<strong>${st.servants || 0} 名</strong>（月俸 4兩/名 · 助益健康與心情恢復）</p>
-          <p>武藝護院：<strong>${st.guards || 0} 名</strong>（月俸 6兩/名 · 決鬥戰力 +${(st.guards || 0) * 5}）</p>
-          <p>貼身玄影暗衛：<strong>Lv.${st.escortLevel || 0}/3</strong>（戰力 +${(st.escortLevel || 0) * 6} · 遇強擄調戲突圍與私會掩護 +${(st.escortLevel || 0) * 6}%）
-            ${(st.escortLevel || 0) < 3 ? `<button class="btn btn-sm btn-gold" style="margin-left:8px;" onclick="GameEngine.trainShadowEscort()">訓練玄影暗衛 Lv.${(st.escortLevel || 0) + 1} (${180 * ((st.escortLevel || 0) + 1)}兩 · 15體力)</button>` : '<span class="pill pill-jade" style="margin-left:6px;">已滿階</span>'}
-          </p>
-          <p>祖墳宅邸風水：<strong>Lv.${st.fengshui || 0}</strong>（每月額外增聲望 +${(st.fengshui || 0) * 12}）</p>
-          ${(st.gambleAddiction || 0) > 0 ? `<p style="color:var(--crimson);">當前賭癮：<strong>${st.gambleAddiction}%</strong> <button class="btn btn-sm btn-jade" style="margin-left:8px;" onclick="GameEngine.cureGambleAddiction()">宗祠跪香戒賭 (-35%)</button></p>` : ""}
-          <p style="color:var(--cyan);">提示：可前往「九州人物」篩選「牙人／牙行掌櫃」僱傭僕役護院，或尋訪「算命先生／風水師」勘察風水！</p>
-        </div>
+
+    // Tab 1: Steward, Staff, Retainers, Library, Prison & Spy Network (3 clean sub-tabs)
+    const sub1 = uiState.subTabs?.mansion1 || 0;
+    const unlocked = (st.mansion.main_hall || 0) >= 2;
+    const retainers = st.npcs.filter(n => n.isRetainer && n.alive);
+    const spyRetainers = retainers.filter(r => r.retainerDuty === "spy");
+    const spyDoneThisMonth = st.spyMissionMonth === (st.date.year * 100 + st.date.month);
+    const curBg = st.bodyguard || null;
+    let curBgEnt = null;
+    if (curBg && curBg.type === "npc") curBgEnt = st.npcs.find(n => n.id === curBg.id && n.alive && !n.pregnancy);
+    else if (curBg && curBg.type === "child") curBgEnt = st.children.find(c => c.id === curBg.id && c.alive && !c.expelled && !c.splitOut && !c.inPalace && !c.pregnancy);
+    const curBgPower = curBgEnt ? (Math.round((curBgEnt.stats?.mar || 50) * 0.16) + (curBgEnt.horseId ? 5 : 0)) : 0;
+    const captives = Array.isArray(st.prisoners) ? st.prisoners : [];
+    const libLv = st.mansion.library || 0;
+    const libCap = GameEngine.getLibraryBookCap(st);
+    const archived = st.libraryBooks || [];
+
+    const topBar1 = `
+      <div class="kpi-strip">
+        <div class="kpi-tile"><div class="kpi-label">僕役與護院</div><div class="kpi-val">僕 ${st.servants || 0} · 衛 ${st.guards || 0}</div><div class="kpi-sub">玄影暗衛 Lv.${st.escortLevel || 0}/3 · 風水 Lv.${st.fengshui || 0}</div></div>
+        <div class="kpi-tile"><div class="kpi-label">貼身親衛</div><div class="kpi-val val-jade">${curBgEnt ? esc(curBgEnt.name) : "未委任"}</div><div class="kpi-sub">${curBgEnt ? `實戰 +${curBgPower} · 護駕 +10%` : "須武藝 ≥ 50 之府中人手"}</div></div>
+        <div class="kpi-tile"><div class="kpi-label">門客與藏書閣</div><div class="kpi-val val-cyan">門客 ${retainers.length}/${GameEngine.getMaxRetainers()}</div><div class="kpi-sub">藏書 ${archived.length}/${libCap} 冊（閣 Lv.${libLv}）</div></div>
+        <div class="kpi-tile"><div class="kpi-label">私獄與暗探網</div><div class="kpi-val ${captives.length ? "val-crimson" : ""}">在押 ${captives.length}/3</div><div class="kpi-sub">暗探 ${spyRetainers.length} 名${spyDoneThisMonth ? " · 本月已動" : ""}</div></div>
       </div>
-      ${(() => {
-        const bgNpcCands = st.npcs.filter(n => n.alive && !n.pregnancy && (n.isRetainer || n.isSpouse || n.isSideConsort) && n.clanId !== "clan_bandit" && (n.stats?.mar || 0) >= 50).sort((a, b) => (b.stats?.mar || 0) - (a.stats?.mar || 0));
-        const bgChildCands = st.children.filter(c => c.alive && !c.expelled && !c.splitOut && !c.inPalace && !c.pregnancy && c.age >= 15 && (c.stats?.mar || 0) >= 50).sort((a, b) => (b.stats?.mar || 0) - (a.stats?.mar || 0));
-        const curBg = st.bodyguard || null;
-        const curBgKey = curBg ? `${curBg.type}:${curBg.id}` : "";
-        let curBgEnt = null;
-        if (curBg && curBg.type === "npc") curBgEnt = st.npcs.find(n => n.id === curBg.id && n.alive && !n.pregnancy);
-        else if (curBg && curBg.type === "child") curBgEnt = st.children.find(c => c.id === curBg.id && c.alive && !c.expelled && !c.splitOut && !c.inPalace && !c.pregnancy);
-        const curBgPower = curBgEnt ? (Math.round((curBgEnt.stats?.mar || 50) * 0.16) + (curBgEnt.horseId ? 5 : 0)) : 0;
-        return `
-          <div class="sub-card" style="margin-bottom:14px; border-color:rgba(229,193,123,0.52); background:rgba(24,18,16,0.86);">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-              <h4 style="margin:0; color:var(--gold-bright);">家主貼身親衛指派 · 寸步不離護駕（源自《吾今有世家》親衛系統）</h4>
-              <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-                ${curBgEnt
-                  ? `<span class="pill pill-jade">當值親衛：${esc(curBgEnt.name)}（武藝 ${curBgEnt.stats?.mar || 50}${curBgEnt.horseName ? ` · ${esc(curBgEnt.horseName)}` : ""}）</span><span class="pill pill-gold">實戰戰力 +${curBgPower} · 危急護駕 +10%</span>`
-                  : `<span class="pill">尚未委任貼身親衛</span>`}
-              </div>
-            </div>
-            <p style="margin:0 0 10px; font-size:13px; color:var(--text-sub);">委任一名武藝 ≥ 50 且未懷孕之忠心門客、正側室或成年子嗣（≥15歲）充任家主貼身親衛：實戰對決依親衛武藝 ×16%（配良駒再 +5）直接灌注戰力，亂世遭遇強擄、刺客暗箭等危急事件勝算 +10%，且按月自動增進親衛好感 +2 與武藝 +1！</p>
-            <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
-              <span style="font-size:13.5px; color:var(--gold);">委任貼身親衛：</span>
-              <select id="personal-bodyguard-select" onchange="GameEngine.assignPersonalBodyguard(this.value)" style="background:#090c14; color:var(--text-main); border:1px solid var(--border-gold); padding:6px 10px; border-radius:7px; font-size:13.5px; min-width:260px;">
-                <option value="">暫不委任貼身親衛</option>
-                ${bgNpcCands.map(n => `<option value="npc:${n.id}" ${curBgKey === `npc:${n.id}` ? "selected" : ""}>${n.isSpouse ? "正室" : (n.isSideConsort ? "側君" : "門客")}：${esc(n.name)}（武藝 ${n.stats.mar}${n.horseName ? ` · 配馬 ${esc(n.horseName)}` : ""} · 戰力+${Math.round(n.stats.mar * 0.16) + (n.horseId ? 5 : 0)}）</option>`).join("")}
-                ${bgChildCands.map(c => `<option value="child:${c.id}" ${curBgKey === `child:${c.id}` ? "selected" : ""}>族嗣：${esc(c.name)}（${c.age}歲 · 武藝 ${c.stats.mar}${c.horseName ? ` · 配馬 ${esc(c.horseName)}` : ""} · 戰力+${Math.round(c.stats.mar * 0.16) + (c.horseId ? 5 : 0)}）</option>`).join("")}
-              </select>
-              ${!bgNpcCands.length && !bgChildCands.length ? `<span style="font-size:12.5px; color:var(--crimson);">目前尚無武藝 ≥ 50 之府中門客、正側室或成年子嗣，請延攬武將門客或於私塾習武。</span>` : ""}
+      ${renderSubTabBar("mansion1", [
+        { label: "總管、僕衛與養生" },
+        { label: "門客、幕僚與藏書", badge: `${retainers.length}/${GameEngine.getMaxRetainers()}` },
+        { label: "私獄地牢與暗探網", badge: captives.length ? `押${captives.length}` : (spyRetainers.length ? `探${spyRetainers.length}` : "") }
+      ])}
+    `;
+
+    if (sub1 === 0) {
+      const bgNpcCands = st.npcs.filter(n => n.alive && !n.pregnancy && (n.isRetainer || n.isSpouse || n.isSideConsort) && n.clanId !== "clan_bandit" && (n.stats?.mar || 0) >= 50).sort((a, b) => (b.stats?.mar || 0) - (a.stats?.mar || 0));
+      const bgChildCands = st.children.filter(c => c.alive && !c.expelled && !c.splitOut && !c.inPalace && !c.pregnancy && c.age >= 15 && (c.stats?.mar || 0) >= 50).sort((a, b) => (b.stats?.mar || 0) - (a.stats?.mar || 0));
+      const curBgKey = curBg ? `${curBg.type}:${curBg.id}` : "";
+      const hasApoth = (st.mansion.warm_spring || 0) >= 1 || (st.mansion.main_hall || 0) >= 2 || st.shops.some(s => s.typeId === "shop_perfume");
+      const brewDone = st.tonicBrewMonth === (st.date.year * 100 + st.date.month);
+      const longTargets = st.npcs.filter(n => n.alive && (n.isSpouse || n.isSideConsort || n.isSwornBrother));
+      return `
+        ${topBar1}
+        <div class="grid-2" style="margin-bottom:14px;">
+          <div class="section-band band-gold" style="margin-bottom:0;">
+            <div class="section-band-head"><h4 class="section-band-title">府邸總管自動減負</h4><span class="pill ${unlocked ? "pill-jade" : "pill-crimson"}">${unlocked ? "正房 Lv.2+ 已啟用" : "需正房 Lv.2"}</span></div>
+            <p class="section-desc">${unlocked ? "總管已就位，可自由勾選每月自動處理之繁瑣家務。" : "請先將「正房主宅」修繕至 Lv.2 以延請總管代勞。"}</p>
+            <div style="display:flex; flex-direction:column; gap:10px; font-size:14px;">
+              <label style="display:flex; align-items:center; gap:9px; cursor:pointer;"><input type="checkbox" ${!unlocked ? "disabled" : ""} ${st.stewardAuto.autoBuyGrain ? "checked" : ""} onchange="GameEngine.toggleStewardAuto('autoBuyGrain', this.checked)"><span>月末存糧低於 20 擔自動按時價（當前 ${Math.round(70 * (GameEngine.getDynastyEra().grainPriceMult || 1.0))} 兩）購入 55 擔防斷糧</span></label>
+              <label style="display:flex; align-items:center; gap:9px; cursor:pointer;"><input type="checkbox" ${!unlocked ? "disabled" : ""} ${st.stewardAuto.greetFollowed ? "checked" : ""} onchange="GameEngine.toggleStewardAuto('greetFollowed', this.checked)"><span>每月自動遣僕向全部關注人物致意問候（全員友誼 +1）</span></label>
+              <label style="display:flex; align-items:center; gap:9px; cursor:pointer;"><input type="checkbox" ${!unlocked ? "disabled" : ""} ${st.stewardAuto.carePregnant ? "checked" : ""} onchange="GameEngine.toggleStewardAuto('carePregnant', this.checked)"><span>自動照料府中有孕伴侶與族人（每日額外穩定胎象）</span></label>
             </div>
           </div>
-        `;
-      })()}
-      ${(() => {
-        const prisonReady = (st.mansion.gate_wall || 0) >= 2 || (st.guards || 0) >= 2;
-        const captives = Array.isArray(st.prisoners) ? st.prisoners : [];
-        const curSeasonP = st.date.year * 10 + Math.ceil(st.date.month / 3);
-        const patrolDone = st.prisonPatrolSeason === curSeasonP;
-        return `
-          <div class="sub-card" style="margin-bottom:14px; border-color:rgba(218,92,108,0.48); background:rgba(26,14,18,0.84);">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-              <h4 style="margin:0; color:var(--gold-bright);">世家私獄與府中地牢 · 緝拿細作與問獄處置（源自《吾今有世家》私牢 · 累計結案 ${st.prisonersHandled || 0} 人）</h4>
-              <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-                <span class="pill ${prisonReady ? "pill-jade" : "pill-crimson"}">${prisonReady ? `在押要犯 ${captives.length}/3` : "須門樓塢堡 Lv.2 或護院 ≥ 2"}</span>
-                <button class="btn btn-sm btn-crimson" ${!prisonReady || patrolDone || captives.length >= 3 || st.resources.silver < 35 || st.player.stamina < 10 ? "disabled" : ""} onclick="GameEngine.patrolCapturePrisoner()">${patrolDone ? "本季已巡防緝捕" : (captives.length >= 3 ? "牢房已滿 (3/3)" : "遣護院巡防緝捕 (35兩 · 10體力)")}</button>
-              </div>
-            </div>
-            <p style="margin:0 0 10px; font-size:13px; color:var(--text-sub);">${prisonReady
-              ? "每季可遣護院清查城鄉暗哨、生擒敵族密諜、黑風寨探子或勒索惡霸押入地牢；在押要犯可擇一「暗室審訊套秘（得血仇線索／政績與計謀）」「勒索贖銀」或「移交郡衙法辦（大增清譽政績並消朝廷忌憚）」！"
-              : "修築「門樓塢堡」達 Lv.2 或僱傭至少 2 名武藝護院後，即刻開放府中地牢私獄以震懾亂世宵小。"}</p>
-            ${captives.length
-              ? `<div class="choice-stack">${captives.map(cp => `
-                  <div class="sub-card" style="margin:0; border-color:rgba(229,193,123,0.32); background:rgba(12,10,16,0.78);">
-                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
-                      <div>
-                        <strong style="color:var(--gold-bright); font-size:14.5px;">${esc(cp.label)}</strong>
-                        <span class="pill pill-crimson" style="margin-left:6px;">第 ${cp.capturedYear} 年 ${cp.capturedMonth} 月緝獲</span>
-                      </div>
-                      <span style="font-size:12.5px; color:var(--text-sub);">罪狀：${esc(cp.crime)}</span>
-                    </div>
-                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                      <button class="btn btn-sm btn-cyan" ${st.player.stamina < 8 ? "disabled" : ""} onclick="GameEngine.resolvePrisoner('${cp.id}', 'interrogate')">暗室審訊套秘 (8體力 · 計謀+2 · 線索/暗帳)</button>
-                      <button class="btn btn-sm btn-gold" onclick="GameEngine.resolvePrisoner('${cp.id}', 'ransom')">放人索贖銀 (+${cp.ransomMin}–${cp.ransomMax}兩 · 清譽-4)</button>
-                      <button class="btn btn-sm btn-jade" onclick="GameEngine.resolvePrisoner('${cp.id}', 'handover')">移交郡衙法辦 (政績+34 · 清譽+10 · 忌憚-6)</button>
-                    </div>
-                  </div>
-                `).join("")}</div>`
-              : `<p style="margin:0; font-size:12.5px; color:var(--text-sub);">${prisonReady ? "目前地牢空置無犯，點擊右上按鈕即可遣護院出巡緝拿潛伏宵小。" : "尚未啟用私獄牢房。"}</p>`}
+          <div class="section-band band-cyan" style="margin-bottom:0;">
+            <div class="section-band-head"><h4 class="section-band-title">宅邸僕衛、玄影暗衛與風水</h4><span class="pill pill-cyan">風水 Lv.${st.fengshui || 0}</span></div>
+            <p class="section-desc" style="margin-bottom:6px;">府邸男僕：<strong>${st.servants || 0} 名</strong>（月俸 4兩/名 · 助益康復） ｜ 護院：<strong>${st.guards || 0} 名</strong>（月俸 6兩/名 · 戰力 +${(st.guards || 0) * 5}）</p>
+            <p class="section-desc" style="margin-bottom:6px;">玄影暗衛：<strong>Lv.${st.escortLevel || 0}/3</strong>（戰力 +${(st.escortLevel || 0) * 6} · 突圍掩護 +${(st.escortLevel || 0) * 6}%）
+              ${(st.escortLevel || 0) < 3 ? `<button class="btn btn-sm btn-gold" style="margin-left:6px;" onclick="GameEngine.trainShadowEscort()">訓練 Lv.${(st.escortLevel || 0) + 1} (${180 * ((st.escortLevel || 0) + 1)}兩 · 15體力)</button>` : '<span class="pill pill-jade" style="margin-left:6px;">已滿階</span>'}
+            </p>
+            <p class="section-desc" style="margin-bottom:6px;">祖墳宅邸風水：<strong>Lv.${st.fengshui || 0}</strong>（每月額外增聲望 +${(st.fengshui || 0) * 2}）</p>
+            ${(st.gambleAddiction || 0) > 0 ? `<p style="color:var(--crimson); margin:0 0 6px; font-size:13px;">當前賭癮：<strong>${st.gambleAddiction}%</strong> <button class="btn btn-sm btn-jade" style="margin-left:6px;" onclick="GameEngine.cureGambleAddiction()">宗祠跪香戒賭 (-35%)</button></p>` : ""}
+            <p style="color:var(--cyan); margin:0; font-size:12.5px;">提示：於「九州人物」尋訪「牙行掌櫃」僱僕衛，或尋「風水師」勘察風水。</p>
           </div>
-        `;
-      })()}
-      ${(() => {
-        const libLv = st.mansion.library || 0;
-        const libCap = GameEngine.getLibraryBookCap(st);
-        const archived = st.libraryBooks || [];
-        const allBooks = ITEM_CATALOG.filter(i => i.type === "book");
-        const schoolKidsL = st.children.filter(c => c.alive && !c.expelled && !c.splitOut && !c.inPalace && c.age >= 5 && c.age <= 18);
-        const autoOnCnt = schoolKidsL.filter(c => c.autoLibraryRead).length;
-        return `
-          <div class="sub-card" style="margin-bottom:14px; border-color:rgba(124,198,235,0.48); background:rgba(14,22,32,0.84);">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-              <h4 style="margin:0; color:var(--gold-bright);">府邸藏書閣 · 典籍入庫與族嗣自動借閱（源自《吾今有世家》藏書閣）</h4>
-              <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-                <span class="pill ${libLv >= 1 ? "pill-jade" : "pill-crimson"}">藏書閣 Lv.${libLv} · 已藏 ${archived.length}/${libCap} 冊</span>
-                ${libLv >= 1 && schoolKidsL.length ? `<button class="btn btn-sm btn-jade" onclick="GameEngine.setChildLibraryRead('all', true)">一鍵全員開啟借閱 (${autoOnCnt}/${schoolKidsL.length})</button>` : ""}
-              </div>
-            </div>
-            <p style="margin:0 0 10px; font-size:13.5px; color:var(--text-sub);">${libLv >= 1
-              ? `將傳世典籍入庫珍藏後，凡開啟「自動借閱」之 5–18 歲族嗣每逢月結皆會自動赴藏書閣研讀（每冊月增對應才學 +${libLv >= 4 ? 3 : 2}，升至 Lv.3 可容全套 6 冊、Lv.4 升幅增至 +3；累計自動借閱 ${st.libraryAutoReadsDone || 0} 次）！`
-              : "須先於「府邸修繕」修復「藏書閣」Lv.1（每級擴充 2 冊容量），方可將典籍入閣珍藏並讓族嗣按月自動借閱！"}</p>
-            <div class="grid-3">
-              ${allBooks.map(bk => {
-                const inLib = archived.includes(bk.id);
-                const ownedCnt = st.inventory.items[bk.id] || 0;
-                const full = archived.length >= libCap;
-                return `<div class="sub-card" style="margin:0; ${inLib ? "border-color:var(--jade); background:rgba(46,134,98,0.12);" : ""}">
-                  <h4 style="font-size:13.5px; margin:0 0 4px;">${esc(bk.name)} ${inLib ? '<span class="pill pill-jade">已在閣供閱</span>' : `<span class="pill pill-gold">${ownedCnt > 0 ? `行囊現有 ${ownedCnt}` : `${bk.price}兩`}</span>`}</h4>
-                  <p style="font-size:12px; margin:0 0 8px;">${esc(bk.desc)}</p>
-                  ${inLib
-                    ? `<span style="font-size:12px; color:var(--jade);">全族子嗣皆可免費循環借閱</span>`
-                    : `<button class="btn btn-sm ${ownedCnt > 0 ? "btn-jade" : "btn-primary"}" ${libLv < 1 || full || (ownedCnt < 1 && st.resources.silver < bk.price) ? "disabled" : ""} onclick="GameEngine.depositBookToLibrary('${bk.id}')">${libLv < 1 ? "需藏書閣Lv.1" : (full ? "架位已滿(請擴建)" : (ownedCnt > 0 ? "自囊免費入閣" : `購置入閣 (${bk.price}兩)`))}</button>`}
-                </div>`;
-              }).join("")}
+        </div>
+
+        <div class="section-band band-gold">
+          <div class="section-band-head">
+            <h4 class="section-band-title">家主貼身親衛指派 · 寸步不離護駕</h4>
+            <div class="section-band-meta">
+              ${curBgEnt
+                ? `<span class="pill pill-jade">當值：${esc(curBgEnt.name)}（武藝 ${curBgEnt.stats?.mar || 50}${curBgEnt.horseName ? ` · ${esc(curBgEnt.horseName)}` : ""}）</span><span class="pill pill-gold">戰力 +${curBgPower} · 護駕 +10%</span>`
+                : `<span class="pill">尚未委任貼身親衛</span>`}
             </div>
           </div>
-        `;
-      })()}
-      <div class="sub-card">
-        <h4>家族門客職司委任（現有門客 ${retainers.length} / ${GameEngine.getMaxRetainers()} 名 · 月俸 22兩/名）</h4>
-        ${retainers.length
-          ? `<div class="grid-2" style="margin-top:10px;">${retainers.map(r => `
+          <p class="section-desc">委任一名武藝 ≥ 50 且未懷孕之門客、正側室或成年子嗣（≥15歲）充任貼身親衛：實戰依武藝 ×16%（配良駒再 +5）直接灌注戰力，危急事件勝算 +10%，按月增好感 +2 與武藝 +1。</p>
+          <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+            <span style="font-size:13.5px; color:var(--gold);">委任人選：</span>
+            <select id="personal-bodyguard-select" class="ledger-select" onchange="GameEngine.assignPersonalBodyguard(this.value)" style="min-width:250px;">
+              <option value="">暫不委任貼身親衛</option>
+              ${bgNpcCands.map(n => `<option value="npc:${n.id}" ${curBgKey === `npc:${n.id}` ? "selected" : ""}>${n.isSpouse ? "正室" : (n.isSideConsort ? "側君" : "門客")}：${esc(n.name)}（武藝 ${n.stats.mar}${n.horseName ? ` · ${esc(n.horseName)}` : ""} · 戰力+${Math.round(n.stats.mar * 0.16) + (n.horseId ? 5 : 0)}）</option>`).join("")}
+              ${bgChildCands.map(c => `<option value="child:${c.id}" ${curBgKey === `child:${c.id}` ? "selected" : ""}>族嗣：${esc(c.name)}（${c.age}歲 · 武藝 ${c.stats.mar}${c.horseName ? ` · ${esc(c.horseName)}` : ""} · 戰力+${Math.round(c.stats.mar * 0.16) + (c.horseId ? 5 : 0)}）</option>`).join("")}
+            </select>
+            ${!bgNpcCands.length && !bgChildCands.length ? `<span style="font-size:12.5px; color:var(--crimson);">尚無武藝 ≥ 50 之府中門客、正側室或成年子嗣。</span>` : ""}
+          </div>
+        </div>
+
+        <div class="section-band band-jade">
+          <div class="section-band-head">
+            <h4 class="section-band-title">宗族秘藥養生館 · 延壽與保胎秘方</h4>
+            <span class="pill ${brewDone ? "pill-jade" : "pill-gold"}">${brewDone ? "本月藥爐已封" : `每月限煉一劑 · 累計 ${st.tonicsBrewed || 0} 劑`}</span>
+          </div>
+          <p class="section-desc">${hasApoth ? "藥爐火候已備，可按月熬製延壽膏（每人至多延壽 +10 歲）或全府安胎固本秘藥。" : '<span style="color:var(--crimson);">須先修復「暖閣湯池 Lv.1」、「正房主宅 Lv.2」或名下置辦「玉露香粉店」方可開爐煉藥。</span>'}</p>
+          <div class="action-strip">
+            <span style="font-size:13px; color:var(--gold);">延壽膏進補對象：</span>
+            <select id="tonic-longevity-target" class="ledger-select" style="flex:1; min-width:220px;">
+              <option value="player">家主 ${esc(st.player.name)}（${st.player.age}/${st.player.lifespan}歲 · 延壽 ${st.player.longevityDoses || 0}/2）</option>
+              ${longTargets.map(n => `<option value="${n.id}">${esc(n.name)}（${n.isSpouse ? "正室" : (n.isSideConsort ? "側君" : "金蘭")} · ${n.age}/${n.lifespan}歲 · 延壽 ${n.longevityDoses || 0}/2）</option>`).join("")}
+            </select>
+          </div>
+          <div class="grid-2">
+            ${CLAN_TONICS.map(t => `
               <div class="sub-card" style="margin:0;">
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:6px; flex-wrap:wrap;">
-                  <strong><span class="inline-npc" onclick="GameUI.openNpcDetail('${r.id}')">${esc(r.name)}</span>${r.recommendedOffice ? ' <span class="pill pill-jade">舉薦在官</span>' : ""}</strong>
-                  <span class="pill pill-cyan">文${r.stats.lit} 武${r.stats.mar} 商${r.stats.com} 計${r.stats.sch}</span>
+                <h4 style="font-size:14px; margin:0 0 5px;">${esc(t.name)} <span class="pill pill-gold">${t.cost}兩 · ${t.grainCost}糧</span></h4>
+                <p style="font-size:12.5px; margin:0 0 8px;">${esc(t.desc)}</p>
+                <button class="btn btn-sm btn-jade" ${!hasApoth || brewDone ? "disabled" : ""} onclick="GameEngine.brewClanTonic('${t.id}', ${t.supportsTarget ? "document.getElementById('tonic-longevity-target')?.value || 'player'" : "null"})">${!hasApoth ? "需湯池/正房Lv.2/香粉店" : (brewDone ? "本月已煉藥" : `開爐煉製 (-${t.stamina}體力)`)}</button>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    if (sub1 === 1) {
+      const allBooks = ITEM_CATALOG.filter(i => i.type === "book");
+      const schoolKidsL = st.children.filter(c => c.alive && !c.expelled && !c.splitOut && !c.inPalace && c.age >= 5 && c.age <= 18);
+      const autoOnCnt = schoolKidsL.filter(c => c.autoLibraryRead).length;
+      const advRetainers = retainers.filter(r => r.clanId !== "clan_bandit" && !r.pregnancy && (r.stats?.sch || 0) >= 55);
+      const advClans = st.clans.filter(c => c.id !== "clan_bandit");
+      const advCurTier = GameEngine.getSocialStatus(st).tier;
+      const advDoneYr = st.advisorRecYear === st.date.year;
+      return `
+        ${topBar1}
+        <div class="section-band band-gold">
+          <div class="section-band-head">
+            <h4 class="section-band-title">家族門客職司委任（月俸 22兩/名）</h4>
+            <span class="pill pill-gold">現有 ${retainers.length} / ${GameEngine.getMaxRetainers()} 名</span>
+          </div>
+          ${retainers.length
+            ? `<div class="grid-2">${retainers.map(r => `
+                <div class="sub-card" style="margin:0;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:6px; flex-wrap:wrap;">
+                    <strong><span class="inline-npc" onclick="GameUI.openNpcDetail('${r.id}')">${esc(r.name)}</span>${r.recommendedOffice ? ' <span class="pill pill-jade">舉薦在官</span>' : ""}</strong>
+                    <span class="pill pill-cyan">文${r.stats.lit} 武${r.stats.mar} 商${r.stats.com} 計${r.stats.sch}</span>
+                  </div>
+                  <select onchange="GameEngine.assignRetainerDuty('${r.id}', this.value)" class="ledger-select" style="width:100%; margin-bottom:6px;">
+                    ${Object.values(RETAINER_DUTIES).map(d => `<option value="${d.id}" ${(r.retainerDuty || "none") === d.id ? "selected" : ""}>${d.name} — ${d.desc.slice(0, 18)}……</option>`).join("")}
+                  </select>
+                  <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                    ${!r.recommendedOffice && r.clanId !== "clan_bandit" && Math.max(st.player.officialRank || 0, st.player.retiredOfficial?.rank || 0) >= 6 ? `<button class="btn btn-sm btn-jade" onclick="GameEngine.recommendForOffice('retainer','${r.id}')">保舉出仕 (100兩)</button>` : ""}
+                    ${r.recommendedOffice ? `<button class="btn btn-sm btn-crimson" onclick="GameEngine.recallClanOfficial('retainer','${r.id}')">辭官歸府</button>` : ""}
+                  </div>
                 </div>
-                <select onchange="GameEngine.assignRetainerDuty('${r.id}', this.value)" style="width:100%; background:#090c14; color:var(--text-main); border:1px solid var(--border-gold); padding:7px 9px; border-radius:7px; font-size:14px; margin-bottom:6px;">
-                  ${Object.values(RETAINER_DUTIES).map(d => `<option value="${d.id}" ${(r.retainerDuty || "none") === d.id ? "selected" : ""}>${d.name} — ${d.desc.slice(0, 18)}……</option>`).join("")}
-                </select>
-                <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                  ${!r.recommendedOffice && r.clanId !== "clan_bandit" && Math.max(st.player.officialRank || 0, st.player.retiredOfficial?.rank || 0) >= 6 ? `<button class="btn btn-sm btn-jade" onclick="GameEngine.recommendForOffice('retainer','${r.id}')">保舉門客出仕 (100兩 · 官脈月紅+47+·逐年升遷)</button>` : ""}
-                  ${r.recommendedOffice ? `<button class="btn btn-sm btn-crimson" onclick="GameEngine.recallClanOfficial('retainer','${r.id}')">辭官歸府 (俸餘回府 · 可派駐商會)</button>` : ""}
+              `).join("")}</div>`
+            : `<p class="section-desc" style="margin:0;">尚未延攬門客。於「產業」購置城中民居，並於人物詳情將好感達 40 之才俊招為門客，即可在此委派總管、西席、暗探或教頭。</p>`}
+        </div>
+
+        <div class="section-band band-gold">
+          <div class="section-band-head">
+            <h4 class="section-band-title">運籌幕府 · 舉薦高計謀門客任客座幕僚</h4>
+            <span class="pill ${advDoneYr ? "pill-jade" : "pill-gold"}">${advDoneYr ? "本年已舉薦" : `累計 ${st.advisorsRecommended || 0} 次 · 每年 1 次`}</span>
+          </div>
+          <p class="section-desc">擇計謀 ≥ 55 之非匪門客赴九州望族或洛京宗室客座參贊軍政（門客仍忠於本府）：立得關係 +15、聘禮 +160 兩起、聲望 +16、權勢 +6；舉薦予洛京宗室更額外消忌 -8、政績 +30。</p>
+          ${advRetainers.length ? `
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <select id="adv-retainer-id" class="ledger-select">
+                ${advRetainers.map(r => `<option value="${r.id}">${esc(r.name)}（計謀 ${r.stats.sch}）</option>`).join("")}
+              </select>
+              <select id="adv-clan-id" class="ledger-select">
+                ${advClans.map(cl => {
+                  const reqT = cl.id === "clan_crown" ? 3 : 2;
+                  const lockTag = advCurTier < reqT ? ` · 需第${reqT}階${SOCIAL_STRATA[reqT].title}` : "";
+                  return `<option value="${cl.id}">${esc(cl.name)}（關係 ${cl.relation}${cl.id === "clan_crown" ? " · 消忌-8/政績+30" : ""}${lockTag}）</option>`;
+                }).join("")}
+              </select>
+              <button class="btn btn-sm btn-gold" ${advDoneYr ? "disabled" : ""} onclick="GameEngine.recommendRetainerAdvisor(document.getElementById('adv-retainer-id')?.value, document.getElementById('adv-clan-id')?.value)">${advDoneYr ? "本年已舉薦" : "致書舉薦幕僚 (10體力)"}</button>
+            </div>
+          ` : `<span style="font-size:13px; color:var(--gold);">尚無計謀 ≥ 55 之非匪門客，延攬高計謀賢才入府即可開啟。</span>`}
+        </div>
+
+        <div class="section-band band-cyan">
+          <div class="section-band-head">
+            <h4 class="section-band-title">府邸藏書閣 · 典籍入庫與族嗣自動借閱</h4>
+            <div class="section-band-meta">
+              <span class="pill ${libLv >= 1 ? "pill-jade" : "pill-crimson"}">藏書閣 Lv.${libLv} · 已藏 ${archived.length}/${libCap} 冊</span>
+              ${libLv >= 1 && schoolKidsL.length ? `<button class="btn btn-sm btn-jade" onclick="GameEngine.setChildLibraryRead('all', true)">全員開啟借閱 (${autoOnCnt}/${schoolKidsL.length})</button>` : ""}
+            </div>
+          </div>
+          <p class="section-desc">${libLv >= 1
+            ? `典籍入庫後，已開「自動借閱」之 5–18 歲族嗣每月自動研讀（每冊月增對應才學 +${libLv >= 4 ? 3 : 2}；累計自動借閱 ${st.libraryAutoReadsDone || 0} 次）。`
+            : "須先修復「藏書閣」Lv.1（每級擴充 2 冊容量），方可將典籍入閣珍藏並供族嗣自動借閱。"}</p>
+          <div class="grid-3">
+            ${allBooks.map(bk => {
+              const inLib = archived.includes(bk.id);
+              const ownedCnt = st.inventory.items[bk.id] || 0;
+              const full = archived.length >= libCap;
+              return `<div class="sub-card" style="margin:0; ${inLib ? "border-color:var(--jade);" : ""}">
+                <h4 style="font-size:13.5px; margin:0 0 4px;">${esc(bk.name)} ${inLib ? '<span class="pill pill-jade">已在閣</span>' : `<span class="pill pill-gold">${ownedCnt > 0 ? `行囊 ${ownedCnt}` : `${bk.price}兩`}</span>`}</h4>
+                <p style="font-size:12px; margin:0 0 8px;">${esc(bk.desc)}</p>
+                ${inLib
+                  ? `<span style="font-size:12px; color:var(--jade);">全族子嗣皆可循環借閱</span>`
+                  : `<button class="btn btn-sm ${ownedCnt > 0 ? "btn-jade" : "btn-primary"}" ${libLv < 1 || full || (ownedCnt < 1 && st.resources.silver < bk.price) ? "disabled" : ""} onclick="GameEngine.depositBookToLibrary('${bk.id}')">${libLv < 1 ? "需藏書閣Lv.1" : (full ? "架位已滿" : (ownedCnt > 0 ? "自囊免費入閣" : `購置入閣 (${bk.price}兩)`))}</button>`}
+              </div>`;
+            }).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    // Sub 2: Private Prison & Spy Network
+    const prisonReady = (st.mansion.gate_wall || 0) >= 2 || (st.guards || 0) >= 2;
+    const curSeasonP = st.date.year * 10 + Math.ceil(st.date.month / 3);
+    const patrolDone = st.prisonPatrolSeason === curSeasonP;
+    const fc = GameEngine.getSpyIntelForecast(st);
+    const counterDone = st.spyCounterSeason === curSeasonP;
+    const activeSpiesUi = spyRetainers.filter(s => !s.pregnancy);
+    return `
+      ${topBar1}
+      <div class="section-band band-crimson">
+        <div class="section-band-head">
+          <h4 class="section-band-title">世家私獄與府中地牢 · 緝拿細作與問獄處置</h4>
+          <div class="section-band-meta">
+            <span class="pill ${prisonReady ? "pill-jade" : "pill-crimson"}">${prisonReady ? `在押 ${captives.length}/3 · 結案 ${st.prisonersHandled || 0}` : "須塢堡圍牆 Lv.2 或護院 ≥ 2"}</span>
+            <button class="btn btn-sm btn-crimson" ${!prisonReady || patrolDone || captives.length >= 3 || st.resources.silver < 35 || st.player.stamina < 10 ? "disabled" : ""} onclick="GameEngine.patrolCapturePrisoner()">${patrolDone ? "本季已巡防" : (captives.length >= 3 ? "牢房已滿 (3/3)" : "巡防緝捕 (35兩 · 10體力)")}</button>
+          </div>
+        </div>
+        <p class="section-desc">${prisonReady
+          ? (st.revenge?.resolved
+            ? "每季遣護院生擒細作、暗樁或惡霸押入地牢；可擇「暗室審訊套秘（朝堂暗帳／計謀）」、「勒索贖銀」或「移交郡衙法辦（大增清譽政績並消忌憚）」。"
+            : "每季遣護院生擒細作、匪探或惡霸押入地牢；可擇「暗室審訊套秘（血仇線索／計謀）」、「勒索贖銀」或「移交郡衙法辦（大增清譽政績並消忌憚）」。")
+          : "修築「塢堡圍牆」達 Lv.2 或僱傭至少 2 名護院後，即可啟用府中地牢私獄。"}</p>
+        ${captives.length
+          ? `<div class="choice-stack">${captives.map(cp => `
+              <div class="sub-card" style="margin:0;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+                  <div><strong style="color:var(--gold-bright); font-size:14.5px;">${esc(cp.label)}</strong> <span class="pill pill-crimson">第 ${cp.capturedYear} 年 ${cp.capturedMonth} 月緝獲</span></div>
+                  <span style="font-size:12.5px; color:var(--text-sub);">罪狀：${esc(cp.crime)}</span>
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                  <button class="btn btn-sm btn-cyan" ${st.player.stamina < 8 ? "disabled" : ""} onclick="GameEngine.resolvePrisoner('${cp.id}', 'interrogate')">${st.revenge?.resolved ? "暗室審訊 (8體力 · 計謀+2 · 暗帳/銀兩)" : "暗室審訊 (8體力 · 計謀+2 · 線索/暗帳)"}</button>
+                  <button class="btn btn-sm btn-gold" onclick="GameEngine.resolvePrisoner('${cp.id}', 'ransom')">放人索贖銀 (+${cp.ransomMin}–${cp.ransomMax}兩 · 清譽-4)</button>
+                  <button class="btn btn-sm btn-jade" onclick="GameEngine.resolvePrisoner('${cp.id}', 'handover')">移交郡衙法辦 (政績+34 · 清譽+10 · 忌憚-6)</button>
                 </div>
               </div>
             `).join("")}</div>`
-          : `<p style="margin:0; color:var(--text-sub);">尚未延攬門客。先於「產業」購置城中民居，並於人物詳情將好感達 40 之才俊招為門客，即可在此委派「商號總管 / 族學西席 / 暗探密諜 / 護院教頭」！</p>`
-        }
+          : `<p style="margin:0; font-size:12.5px; color:var(--text-sub);">${prisonReady ? "目前地牢空置無犯，點擊右上按鈕即可遣護院巡防緝捕。" : "尚未啟用私獄牢房。"}</p>`}
       </div>
-      ${(() => {
-        const advRetainers = retainers.filter(r => r.clanId !== "clan_bandit" && !r.pregnancy && (r.stats?.sch || 0) >= 55);
-        const advClans = st.clans.filter(c => c.id !== "clan_bandit");
-        const advDoneYr = st.advisorRecYear === st.date.year;
-        return `
-          <div class="sub-card" style="margin-top:14px; border-color:rgba(229,193,123,0.48); background:rgba(26,20,14,0.84);">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-              <h4 style="margin:0; color:var(--gold-bright);">運籌幕府 · 舉薦高計謀門客任他族／宗室幕僚（源自《吾今有世家》幕僚外交）</h4>
-              <span class="pill ${advDoneYr ? "pill-jade" : "pill-gold"}">${advDoneYr ? "本年已舉薦幕僚" : `累計舉薦 ${st.advisorsRecommended || 0} 次 · 每年限 1 次`}</span>
-            </div>
-            <p style="margin:0 0 10px; font-size:13.5px; color:var(--text-sub);">擇計謀 ≥ 55 之非匪門客舉薦赴九州望族或洛京宗室客座參贊軍政（門客仍忠於本府）：立得對族關係 +15、聘禮厚謝 +160 兩起、聲望 +16、權勢 +6；若舉薦予「洛京宗室」更額外消忌 -8、政績 +30！</p>
-            ${advRetainers.length ? `
-              <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-                <select id="adv-retainer-id" style="background:#090c14; color:var(--text-main); border:1px solid var(--border-gold); padding:6px 9px; border-radius:7px; font-size:13.5px;">
-                  ${advRetainers.map(r => `<option value="${r.id}">${esc(r.name)}（計謀 ${r.stats.sch}）</option>`).join("")}
-                </select>
-                <select id="adv-clan-id" style="background:#090c14; color:var(--text-main); border:1px solid var(--border-gold); padding:6px 9px; border-radius:7px; font-size:13.5px;">
-                  ${advClans.map(cl => `<option value="${cl.id}">${esc(cl.name)}（關係 ${cl.relation}${cl.id === "clan_crown" ? " · 額外消忌-8/政績+30" : ""}）</option>`).join("")}
-                </select>
-                <button class="btn btn-sm btn-gold" ${advDoneYr ? "disabled" : ""} onclick="GameEngine.recommendRetainerAdvisor(document.getElementById('adv-retainer-id')?.value, document.getElementById('adv-clan-id')?.value)">${advDoneYr ? "本年已舉薦" : "致書舉薦客座幕僚 (10體力)"}</button>
-              </div>
-            ` : `<span style="font-size:13px; color:var(--gold);">尚無計謀 ≥ 55 之非匪門客，延攬高計謀賢才入府即可開啟幕僚外交！</span>`}
-          </div>
-        `;
-      })()}
-      <div class="sub-card" style="margin-top:14px; border-color:rgba(130,200,220,0.42); background:rgba(15,22,30,0.82);">
-        <h4>門閥情報網 · 暗探密諜指令（需委任非孕期暗探門客 · 每月限一次 · 累計出動 ${st.spyMissionsDone || 0} 次）${spyDoneThisMonth ? ' <span class="pill pill-jade">本月密諜已出動</span>' : ""}</h4>
-        <p>${(() => {
-          const activeSpiesUi = spyRetainers.filter(s => !s.pregnancy);
-          if (!spyRetainers.length) return "尚未指派暗探門客。請先於上方「家族門客職司委任」將至少一名門客調任為「暗探密諜」，即可啟動門閥情報網！";
-          if (!activeSpiesUi.length) return `現有暗探門客（${spyRetainers.map(s => esc(s.name)).join("、")}）皆身懷六甲安胎中，暫不宜出勤涉險，請靜待分娩或另派門客司暗探。`;
-          return `當前可出勤暗探密諜：<strong>${activeSpiesUi.map(s => esc(s.name)).join("、")}</strong>。可按月親批五大密令，追查血仇、套利商情、平息忌憚，或深入外郡策反叛軍與牽制敵族！`;
-        })()}</p>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn btn-sm btn-crimson" ${!spyRetainers.some(s => !s.pregnancy) || spyDoneThisMonth ? "disabled" : ""} onclick="GameEngine.dispatchClanSpy('intel_revenge')">暗查血仇與朝政 (35兩 · 體力10 · 血仇線索/政績+28)</button>
-          <button class="btn btn-sm btn-gold" ${!spyRetainers.some(s => !s.pregnancy) || spyDoneThisMonth ? "disabled" : ""} onclick="GameEngine.dispatchClanSpy('intel_market')">密探市肆行市套利 (35兩 · 體力10 · 商情差價 · 商才+2)</button>
-          <button class="btn btn-sm btn-jade" ${!spyRetainers.some(s => !s.pregnancy) || spyDoneThisMonth ? "disabled" : ""} onclick="GameEngine.dispatchClanSpy('intel_clean')">暗中散財平息風波 (45兩 · 體力10 · 忌憚-10 · 清譽+8)</button>
-          <button class="btn btn-sm btn-primary" ${!spyRetainers.some(s => !s.pregnancy) || spyDoneThisMonth ? "disabled" : ""} onclick="GameEngine.dispatchClanSpy('intel_sabotage')">外郡叛軍策反削力 (50兩 · 體力10 · 叛力-8 · 軍功+28)</button>
-          <button class="btn btn-sm btn-plum" ${!spyRetainers.some(s => !s.pregnancy) || spyDoneThisMonth ? "disabled" : ""} onclick="GameEngine.dispatchClanSpy('intel_clan_dossier')">敵族密檔蒐證牽制 (45兩 · 體力10 · 敵威勢-8 · 銀+55)</button>
+
+      <div class="section-band band-cyan">
+        <div class="section-band-head">
+          <h4 class="section-band-title">門閥情報網 · 暗探密諜指令（累計出動 ${st.spyMissionsDone || 0} 次）</h4>
+          <span class="pill ${spyDoneThisMonth ? "pill-jade" : "pill-cyan"}">${spyDoneThisMonth ? "本月密諜已出動" : "每月限一次"}</span>
+        </div>
+        <p class="section-desc">${!spyRetainers.length
+          ? "請先於「門客、幕僚與藏書」將至少一名門客調任為「暗探密諜」以啟動情報網。"
+          : (!activeSpiesUi.length
+            ? `現有暗探門客（${spyRetainers.map(s => esc(s.name)).join("、")}）皆身懷六甲安胎中，暫不宜出勤涉險。`
+            : `可出勤暗探：<strong>${activeSpiesUi.map(s => esc(s.name)).join("、")}</strong>。按月親批五大密令，${st.revenge?.resolved ? "刺探朝政諸藩、套利商情、平息忌憚或削弱敵勢" : "追查血仇、套利商情、平息忌憚或削弱敵勢"}。`)}</p>
+        <div style="display:flex; gap:7px; flex-wrap:wrap;">
+          <button class="btn btn-sm btn-crimson" ${!activeSpiesUi.length || spyDoneThisMonth ? "disabled" : ""} onclick="GameEngine.dispatchClanSpy('intel_revenge')">${st.revenge?.resolved ? "刺探朝政與諸藩 (35兩 · 10體力)" : "暗查血仇與朝政 (35兩 · 10體力)"}</button>
+          <button class="btn btn-sm btn-gold" ${!activeSpiesUi.length || spyDoneThisMonth ? "disabled" : ""} onclick="GameEngine.dispatchClanSpy('intel_market')">密探市肆套利 (35兩 · 10體力)</button>
+          <button class="btn btn-sm btn-jade" ${!activeSpiesUi.length || spyDoneThisMonth ? "disabled" : ""} onclick="GameEngine.dispatchClanSpy('intel_clean')">暗中平息風波 (45兩 · 忌憚-10)</button>
+          <button class="btn btn-sm btn-primary" ${!activeSpiesUi.length || spyDoneThisMonth ? "disabled" : ""} onclick="GameEngine.dispatchClanSpy('intel_sabotage')">策反外郡叛軍 (50兩 · 叛力-8)</button>
+          <button class="btn btn-sm btn-plum" ${!activeSpiesUi.length || spyDoneThisMonth ? "disabled" : ""} onclick="GameEngine.dispatchClanSpy('intel_clan_dossier')">敵族密檔蒐證 (45兩 · 威勢-8)</button>
         </div>
       </div>
-      ${(() => {
-        const fc = GameEngine.getSpyIntelForecast(st);
-        const curSeasonSp = st.date.year * 10 + Math.ceil(st.date.month / 3);
-        const counterDone = st.spyCounterSeason === curSeasonSp;
-        return `
-          <div class="sub-card" style="margin-top:14px; border-color:rgba(124,198,235,0.52); background:rgba(12,20,30,0.88);">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-              <h4 style="margin:0; color:var(--cyan);">門閥暗探情報總司 · 九州動向預警與季節反制（累計反制 ${st.spyCounterOpsDone || 0} 次）</h4>
-              <span class="pill ${!fc?.unlocked ? "pill-crimson" : (counterDone ? "pill-jade" : "pill-cyan")}">${!fc?.unlocked ? "須委任非孕期暗探門客" : (counterDone ? "本季總網反制已畢" : `主探：${esc(fc.leadSpyName)}（計謀 ${fc.leadSpySch}）`)}</span>
-            </div>
-            ${fc?.unlocked ? `
-              <div class="grid-3" style="margin-bottom:10px;">
-                <div class="sub-card" style="margin:0; padding:8px 10px; border-color:rgba(218,92,108,0.38);">
-                  <div style="font-size:12px; color:var(--text-sub);">榜首非盟敵族動向</div>
-                  <div style="font-size:14px; font-weight:700; color:var(--crimson); margin-top:2px;">${fc.topRival ? `${esc(fc.topRival.name)}（威勢 ${fc.topRival.power}）` : "九州望族盡已結盟"}</div>
-                </div>
-                <div class="sub-card" style="margin:0; padding:8px 10px; border-color:rgba(229,193,123,0.42);">
-                  <div style="font-size:12px; color:var(--text-sub);">九州高利特產差價線索</div>
-                  <div style="font-size:14px; font-weight:700; color:var(--gold-bright); margin-top:2px;">${fc.bestArbitrage ? `${esc(fc.bestArbitrage.goodName)}：${esc(fc.bestArbitrage.buyPref)}(${fc.bestArbitrage.buyPrice}) → ${esc(fc.bestArbitrage.sellPref)}(${fc.bestArbitrage.sellPrice})` : "市道平穩"}</div>
-                </div>
-                <div class="sub-card" style="margin:0; padding:8px 10px; border-color:rgba(124,198,235,0.4);">
-                  <div style="font-size:12px; color:var(--text-sub);">叛軍熱點與風波預警</div>
-                  <div style="font-size:14px; font-weight:700; color:var(--cyan); margin-top:2px;">${fc.topRebel ? `${esc(fc.topRebel.name)}叛勢 ${fc.topRebel.rebelPower}` : "九州叛軍皆已平定"}</div>
-                </div>
-              </div>
-              <p style="margin:0 0 10px; font-size:13px; color:var(--gold);">【暗樁綜評預警】${esc(fc.alertLine)}</p>
-              <div class="grid-3">
-                ${SPY_COUNTER_OPS.map(op => `
-                  <div class="sub-card" style="margin:0; padding:9px 10px;">
-                    <h4 style="font-size:14px; margin:0 0 4px;">${esc(op.name)} <span class="pill pill-gold">${op.cost}兩</span></h4>
-                    <p style="font-size:12px; margin:0 0 8px;">${esc(op.desc)}</p>
-                    <button class="btn btn-sm btn-cyan" ${counterDone || st.resources.silver < op.cost || st.player.stamina < op.stamina ? "disabled" : ""} onclick="GameEngine.executeSpyCounterOp('${op.id}')">${counterDone ? "本季已行反制" : `執行季節反制 (${op.stamina}體力)`}</button>
-                  </div>
-                `).join("")}
-              </div>
-            ` : `<p style="margin:0; font-size:13px; color:var(--text-sub);">指派至少一名非孕期門客擔任「暗探密諜」後，即可自動即時預警榜首敵族動向、叛軍熱點與九州最高價差商機，並每季動用暗樁總網截胡或反制強閥！</p>`}
+
+      <div class="section-band band-cyan">
+        <div class="section-band-head">
+          <h4 class="section-band-title">情報總司 · 九州動向預警與季節反制</h4>
+          <span class="pill ${!fc?.unlocked ? "pill-crimson" : (counterDone ? "pill-jade" : "pill-cyan")}">${!fc?.unlocked ? "須委任非孕期暗探" : (counterDone ? `本季已反制 · 累計 ${st.spyCounterOpsDone || 0}` : `主探：${esc(fc.leadSpyName)}（計謀 ${fc.leadSpySch}）`)}</span>
+        </div>
+        ${fc?.unlocked ? `
+          <div class="grid-3" style="margin-bottom:10px;">
+            <div class="sub-card" style="margin:0; padding:8px 10px;"><div style="font-size:12px; color:var(--text-sub);">榜首非盟敵族</div><div style="font-size:13.5px; font-weight:700; color:var(--crimson); margin-top:2px;">${fc.topRival ? `${esc(fc.topRival.name)}（威勢 ${fc.topRival.power}）` : "九州望族盡已結盟"}</div></div>
+            <div class="sub-card" style="margin:0; padding:8px 10px;"><div style="font-size:12px; color:var(--text-sub);">高利特產差價</div><div style="font-size:13.5px; font-weight:700; color:var(--gold-bright); margin-top:2px;">${fc.bestArbitrage ? `${esc(fc.bestArbitrage.goodName)}：${esc(fc.bestArbitrage.buyPref)}(${fc.bestArbitrage.buyPrice})→${esc(fc.bestArbitrage.sellPref)}(${fc.bestArbitrage.sellPrice})` : "市道平穩"}</div></div>
+            <div class="sub-card" style="margin:0; padding:8px 10px;"><div style="font-size:12px; color:var(--text-sub);">叛軍熱點預警</div><div style="font-size:13.5px; font-weight:700; color:var(--cyan); margin-top:2px;">${fc.topRebel ? `${esc(fc.topRebel.name)} 叛勢 ${fc.topRebel.rebelPower}` : "九州叛軍皆已平定"}</div></div>
           </div>
-        `;
-      })()}
-      ${(() => {
-        const hasApoth = (st.mansion.warm_spring || 0) >= 1 || (st.mansion.main_hall || 0) >= 2 || st.shops.some(s => s.typeId === "shop_perfume");
-        const brewDone = st.tonicBrewMonth === (st.date.year * 100 + st.date.month);
-        const longTargets = st.npcs.filter(n => n.alive && (n.isSpouse || n.isSideConsort || n.isSwornBrother));
-        return `
-          <div class="sub-card" style="margin-top:14px; border-color:rgba(95,180,152,0.45); background:rgba(16,26,22,0.82);">
-            <h4>宗族秘藥養生館 · 延壽與保胎秘方（每月限煉一劑 · 累計已煉 ${st.tonicsBrewed || 0} 劑）${brewDone ? ' <span class="pill pill-jade">本月藥爐已封</span>' : ""}</h4>
-            <p style="margin:0 0 10px;">${hasApoth ? "藥爐火候已備，可按月熬製世家秘藥，為家主本人、正側室或金蘭義兄弟延年益壽（每人至多延壽 +10 歲）與全府安胎固本。" : '<span style="color:var(--crimson);">須先修復「湯泉藥浴 Lv.1」、「正房主宅 Lv.2」或名下置辦「玉露香粉店」方可開爐煉藥！</span>'}</p>
-            <div style="margin-bottom:10px; display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-size:13.5px;">
-              <span>延壽膏進補對象：</span>
-              <select id="tonic-longevity-target" style="background:#090c14; color:var(--text-main); border:1px solid var(--border-gold); padding:6px 10px; border-radius:7px; font-size:13.5px;">
-                <option value="player">家主 ${esc(st.player.name)}（${st.player.age}/${st.player.lifespan}歲 · 延壽 ${st.player.longevityDoses || 0}/2）</option>
-                ${longTargets.map(n => `<option value="${n.id}">${esc(n.name)}（${n.isSpouse ? "正室" : (n.isSideConsort ? "側君" : "金蘭")} · ${n.age}/${n.lifespan}歲 · 延壽 ${n.longevityDoses || 0}/2）</option>`).join("")}
-              </select>
-            </div>
-            <div class="grid-2">
-              ${CLAN_TONICS.map(t => `
-                <div class="sub-card" style="margin:0;">
-                  <h4 style="font-size:14.5px; margin:0 0 5px;">${esc(t.name)} <span class="pill pill-gold">${t.cost}兩 · ${t.grainCost}糧</span></h4>
-                  <p style="font-size:12.5px; margin:0 0 8px;">${esc(t.desc)}</p>
-                  <button class="btn btn-sm btn-jade" ${!hasApoth || brewDone ? "disabled" : ""} onclick="GameEngine.brewClanTonic('${t.id}', ${t.supportsTarget ? "document.getElementById('tonic-longevity-target')?.value || 'player'" : "null"})">${!hasApoth ? "需藥浴/正房Lv.2/香粉店" : (brewDone ? "本月已煉藥" : `開爐煉製 (-${t.stamina}體力)`)}</button>
-                </div>
-              `).join("")}
-            </div>
+          <p class="section-desc" style="color:var(--gold); margin-bottom:10px;">【暗樁綜評】${esc(fc.alertLine)}</p>
+          <div class="grid-3">
+            ${SPY_COUNTER_OPS.map(op => `
+              <div class="sub-card" style="margin:0; padding:9px 10px;">
+                <h4 style="font-size:14px; margin:0 0 4px;">${esc(op.name)} <span class="pill pill-gold">${op.cost}兩</span></h4>
+                <p style="font-size:12px; margin:0 0 8px;">${esc(op.desc)}</p>
+                <button class="btn btn-sm btn-cyan" ${counterDone || st.resources.silver < op.cost || st.player.stamina < op.stamina ? "disabled" : ""} onclick="GameEngine.executeSpyCounterOp('${op.id}')">${counterDone ? "本季已行反制" : `執行季節反制 (${op.stamina}體力)`}</button>
+              </div>
+            `).join("")}
           </div>
-        `;
-      })()}
+        ` : `<p class="section-desc" style="margin:0;">指派至少一名非孕期門客司暗探後，即可即時預警敵族動向、叛軍熱點與跨郡商機，並每季動用暗樁反制強閥。</p>`}
+      </div>
     `;
   }
 
   function renderIndustryTab(st, tab) {
     const tier = GameEngine.getClanTier(st.resources.reputation);
+
+    // Tab 0: Shops, Houses, Bank Loans & Teahouse Salon (3 clean sub-tabs)
     if (tab === 0) {
+      const sub0 = uiState.subTabs?.industry0 || 0;
       const retainers = st.npcs.filter(n => n.isRetainer && n.alive);
       const proj = GameEngine.getMonthlyFinanceProjection();
       const shopSyn = GameEngine.getShopSynergies();
       const activeSynIds = new Set(shopSyn.active.map(x => x.id));
-      return `
-        ${proj ? `
-          <div class="sub-card" style="margin-bottom:14px; border-color:rgba(229,193,123,0.45); background:rgba(28,24,18,0.85);">
-            <h4>家族賬房 · 本月收支預算總覽 <span class="pill pill-cyan">${esc(proj.eraName || "")}：${esc(proj.eraEffect || "")}</span></h4>
-            <div style="display:flex; gap:14px; flex-wrap:wrap; font-size:14px; margin-bottom:4px;">
-              <span>預期總入：<strong style="color:var(--jade);">+${proj.totalIncome} 兩</strong>（俸祿/封地 ${proj.offSalary + proj.fiefIncome}${proj.palaceAllowance > 0 ? ` · 宮廷恩賞 ${proj.palaceAllowance}` : ""} · 商鋪 ${proj.shopProfit}${proj.houseRent > 0 ? ` · 民居房租 ${proj.houseRent}` : ""} · 農莊 ${proj.farmRent}${proj.mineProfit > 0 ? ` · 山場礦脈 ${proj.mineProfit}` : ""}${proj.contractProfit > 0 ? ` · 特產商約 ${proj.contractProfit}` : ""}${proj.clanOfficialBonus > 0 ? ` · 官脈分紅 ${proj.clanOfficialBonus}` : ""}${proj.branchIncome > 0 ? ` · 外郡別院 ${proj.branchIncome}` : ""}${proj.swornSilver > 0 ? ` · 金蘭相助 ${proj.swornSilver}` : ""}${proj.keeperSavings > 0 ? ` · ${esc(proj.keeperName)}理家節流 ${proj.keeperSavings}` : ""}${proj.treasuryInterest > 0 ? ` · 族庫孳息 +${proj.treasuryInterest}` : ""}）</span>
-              <span>預期總支：<strong style="color:var(--crimson);">-${proj.totalExpense} 兩</strong>（府邸 ${proj.mansionUpkeep} · 門客 ${proj.retainerPay} · 僕衛私兵 ${proj.troopUpkeep}${proj.loanMonthlyInterest > 0 ? ` · 錢莊月息記帳 ${proj.loanMonthlyInterest}` : ""}）</span>
-              <span>預計淨利：<strong style="color:${proj.netSilver >= 0 ? "var(--gold-bright)" : "var(--crimson)"};">${proj.netSilver >= 0 ? "+" : ""}${proj.netSilver} 兩/月</strong> ｜ 糧草淨變化：<strong style="color:${proj.netGrain >= 0 ? "var(--jade)" : "var(--crimson)"};">${proj.netGrain >= 0 ? "+" : ""}${proj.netGrain} 擔/月</strong></span>
+      const loan = st.bankLoan && st.bankLoan.principal > 0 ? st.bankLoan : null;
+      const teaStamp = st.date.year * 100 + st.date.month;
+      const teaDone = st.teahouseMonth === teaStamp;
+
+      const ledgerHeader = proj ? `
+        <div class="kpi-strip">
+          <div class="kpi-tile"><div class="kpi-label">預期月總入</div><div class="kpi-val val-jade">+${proj.totalIncome} 兩</div><div class="kpi-sub">商鋪 ${proj.shopProfit} · 農莊 ${proj.farmRent} · 俸祿 ${proj.offSalary + proj.fiefIncome}</div></div>
+          <div class="kpi-tile"><div class="kpi-label">預期月總支</div><div class="kpi-val val-crimson">-${proj.totalExpense} 兩</div><div class="kpi-sub">府邸 ${proj.mansionUpkeep} · 門客 ${proj.retainerPay} · 僕衛 ${proj.troopUpkeep}</div></div>
+          <div class="kpi-tile"><div class="kpi-label">預計月淨利</div><div class="kpi-val ${proj.netSilver >= 0 ? "" : "val-crimson"}">${proj.netSilver >= 0 ? "+" : ""}${proj.netSilver} 兩</div><div class="kpi-sub">${esc(proj.eraName || "")}</div></div>
+          <div class="kpi-tile"><div class="kpi-label">糧草淨變化</div><div class="kpi-val ${proj.netGrain >= 0 ? "val-jade" : "val-crimson"}">${proj.netGrain >= 0 ? "+" : ""}${proj.netGrain} 擔/月</div><div class="kpi-sub">民居月租 +${proj.houseRent || 0} 兩</div></div>
+        </div>
+      ` : "";
+
+      const topBar0 = `
+        ${ledgerHeader}
+        ${renderSubTabBar("industry0", [
+          { label: "城中商鋪", badge: `${st.shops.length}/${tier.maxShops}` },
+          { label: "民居招租與錢莊", badge: loan ? "有借款" : `${st.houses}處` },
+          { label: "城中茶肆雅座", badge: teaDone ? "已赴" : "可品茗" }
+        ])}
+      `;
+
+      if (sub0 === 0) {
+        const upCands = st.shops.map(s => { const def = SHOP_TYPES.find(t => t.id === s.typeId); return (def && s.level < 5) ? Math.round(def.cost * 0.85 * s.level) : null; }).filter(x => x !== null).sort((a, b) => a - b);
+        let discCnt = 0, discSum = 0;
+        for (const c of upCands) { const dc = Math.round(c * 0.95); if (discSum + dc <= st.resources.silver) { discSum += dc; discCnt += 1; } else break; }
+        const bCnt = discCnt >= 2 ? discCnt : (upCands.length && st.resources.silver >= upCands[0] ? 1 : 0);
+        const bCost = discCnt >= 2 ? discSum : (upCands[0] || 0);
+        const usedMgrIds = new Set(st.shops.map(s => s.managerNpcId).filter(Boolean));
+        const idleMgrCnt = retainers.filter(r => !usedMgrIds.has(r.id)).length;
+        const emptyShopCnt = st.shops.filter(s => !s.managerNpcId || !retainers.some(r => r.id === s.managerNpcId)).length;
+        const canAutoMgr = Math.min(idleMgrCnt, emptyShopCnt);
+        return `
+          ${topBar0}
+          <div class="action-strip">
+            <span style="color:var(--gold-bright); font-size:14.5px; font-weight:700;">已購商鋪：${st.shops.length} / ${tier.maxShops} 間${shopSyn.profitBonus > 0 ? ` · 商幫聯營 +${Math.round(shopSyn.profitBonus * 100)}%` : ""}</span>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              ${canAutoMgr > 0 ? `<button class="btn btn-sm btn-jade" onclick="GameEngine.autoAssignShopManagers()">一鍵補派掌櫃 (${canAutoMgr}鋪 · +18%)</button>` : ""}
+              ${upCands.length ? `<button class="btn btn-sm btn-gold" ${bCnt === 0 ? "disabled" : ""} onclick="GameEngine.batchUpgradeShops()">${bCnt >= 2 ? `一鍵擴建 (${bCnt}間 · ${bCost}兩 · 95折)` : (bCnt === 1 ? `一鍵擴建最平商鋪 (${bCost}兩)` : `一鍵擴建商鋪 (需${bCost}兩)`)}</button>` : ""}
             </div>
           </div>
-        ` : ""}
-        ${(() => {
-          const loan = st.bankLoan && st.bankLoan.principal > 0 ? st.bankLoan : null;
-          const cap = GameEngine.getBankLoanCap(st);
-          const hasBankShop = st.shops.some(s => s.typeId === "shop_bank");
-          const ratePct = hasBankShop ? 4 : 5;
-          const totalOwed = loan ? (loan.principal + (loan.interestAccrued || 0)) : 0;
-          const overdue = loan && ((st.date.year * 12 + st.date.month) > (loan.dueYear * 12 + loan.dueMonth));
-          return `
-            <div class="sub-card" style="margin-bottom:14px; border-color:${overdue ? "rgba(218,92,108,0.65)" : "rgba(229,193,123,0.45)"}; background:${overdue ? "rgba(32,14,18,0.85)" : "rgba(22,20,16,0.82)"};">
-              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
-                <h4 style="margin:0;">通匯錢莊 · 世家借貸周轉（族階最高額度 ${cap} 兩 · 月息 ${ratePct}%${hasBankShop ? " · 自營錢莊享優惠" : ""}）</h4>
-                ${loan ? `<span class="pill ${overdue ? "pill-crimson" : "pill-gold"}">${overdue ? "已逾還款期！" : `第 ${loan.dueYear} 年 ${loan.dueMonth} 月到期`}</span>` : '<span class="pill pill-jade">帳目清白 · 可隨時舉債周轉</span>'}
+
+          ${st.shops.length ? `
+            <div class="section-band band-gold">
+              <div class="section-band-head"><h4 class="section-band-title">名下商鋪管理</h4><span class="pill pill-jade">委派門客掌櫃月利 +18%</span></div>
+              <div class="grid-3">
+                ${st.shops.map(s => {
+                  const def = SHOP_TYPES.find(x => x.id === s.typeId);
+                  const upCost = Math.round(def.cost * 0.85 * s.level);
+                  return `<div class="sub-card" style="margin:0;">
+                    <h4 style="margin:0 0 5px; font-size:14.5px;">${esc(s.name)} <span class="pill pill-gold">Lv.${s.level}</span></h4>
+                    <p style="font-size:12.5px; margin:0 0 8px;">${def.desc}</p>
+                    <div style="margin-bottom:8px;">
+                      <select onchange="GameEngine.assignShopManager('${s.id}', this.value)" class="ledger-select" style="width:100%;">
+                        <option value="">家主親理（未派門客）</option>
+                        ${retainers.map(r => `<option value="${r.id}" ${s.managerNpcId === r.id ? "selected" : ""}>掌櫃：${esc(r.name)}（主屬性 ${r.stats[def.stat]}）</option>`).join("")}
+                      </select>
+                    </div>
+                    <button class="btn btn-sm" ${s.level >= 5 ? "disabled" : ""} onclick="GameEngine.upgradeShop('${s.id}')">${s.level >= 5 ? "已滿級" : `擴建 (${upCost}兩)`}</button>
+                  </div>`;
+                }).join("")}
               </div>
-              ${loan
-                ? `<p style="margin:0 0 8px; font-size:13.5px;">當前欠款：本金 <strong>${loan.principal} 兩</strong> ＋ 應計息 <strong style="color:var(--crimson);">${loan.interestAccrued || 0} 兩</strong> ＝ 總計 <strong style="color:var(--gold-bright);">${totalOwed} 兩</strong>（六個月內本息清償即可免損商譽）。</p>
-                   <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                     <button class="btn btn-sm btn-jade" ${st.resources.silver < Math.min(100, totalOwed) ? "disabled" : ""} onclick="GameEngine.repayBankLoan(${Math.min(100, totalOwed)})">先還 ${Math.min(100, totalOwed)} 兩</button>
-                     <button class="btn btn-sm btn-gold" ${st.resources.silver < totalOwed ? "disabled" : ""} onclick="GameEngine.repayBankLoan()">全額清償 (${totalOwed} 兩 · 清譽+2)</button>
-                   </div>`
-                : `<p style="margin:0 0 8px; font-size:13.5px;">源自《吾今有世家》城中錢莊借貸：急缺現銀搶購低價行市、修築祖陵礦脈或操辦六禮婚儀時，可向錢莊舉債六個月周轉（同時僅限一筆未清借款）。</p>
-                   <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                     <button class="btn btn-sm btn-primary" onclick="GameEngine.takeBankLoan(150)">借貸 150 兩</button>
-                     <button class="btn btn-sm btn-primary" ${cap < 300 ? "disabled" : ""} onclick="GameEngine.takeBankLoan(300)">借貸 300 兩</button>
-                     <button class="btn btn-sm btn-gold" onclick="GameEngine.takeBankLoan(${cap})">滿額借貸 (${cap} 兩)</button>
-                   </div>`}
             </div>
-          `;
-        })()}
-        <div class="sub-card" style="margin-bottom:14px; border-color:rgba(79,168,130,0.42); background:rgba(14,24,22,0.78);">
-          <h4>門閥商幫 · 跨業聯營組合（已激活 ${shopSyn.active.length} / ${SHOP_SYNERGIES.length} 組${shopSyn.profitBonus > 0 ? ` · 總商利加成 +${Math.round(shopSyn.profitBonus * 100)}%` : ""}）</h4>
-          <div class="grid-2" style="margin-top:8px;">
-            ${SHOP_SYNERGIES.map(syn => {
-              const on = activeSynIds.has(syn.id);
-              return `<div class="sub-card" style="margin:0; ${on ? "border-color:var(--jade); background:rgba(79,168,130,0.14);" : "opacity:0.72;"}"><div style="display:flex; justify-content:space-between; align-items:center; gap:6px;"><strong>${syn.name}</strong><span class="pill ${on ? "pill-jade" : ""}">${on ? "已聯營生效" : syn.reqText}</span></div><p style="margin:4px 0 0; font-size:13px;">${syn.desc}</p></div>`;
+          ` : ""}
+
+          <div class="section-band band-gold">
+            <div class="section-band-head"><h4 class="section-band-title">城中可購置商鋪目錄</h4><span class="pill pill-gold">共 ${SHOP_TYPES.length} 種行當</span></div>
+            <div class="grid-3">
+              ${SHOP_TYPES.map(def => `<div class="sub-card" style="margin:0;"><h4 style="margin:0 0 5px; font-size:14.5px;">${def.name} <span class="pill pill-jade">月利 ${def.baseProfit}+</span></h4><p style="font-size:12.5px; margin:0 0 9px;">${def.desc}</p><button class="btn btn-sm btn-primary" onclick="GameEngine.buyShop('${def.id}')">購置開張 (${def.cost}兩)</button></div>`).join("")}
+            </div>
+          </div>
+
+          <div class="section-band band-jade">
+            <div class="section-band-head">
+              <h4 class="section-band-title">門閥商幫 · 跨業聯營組合</h4>
+              <span class="pill pill-jade">已激活 ${shopSyn.active.length} / ${SHOP_SYNERGIES.length} 組${shopSyn.profitBonus > 0 ? ` · 總商利 +${Math.round(shopSyn.profitBonus * 100)}%` : ""}</span>
+            </div>
+            <div class="grid-2">
+              ${SHOP_SYNERGIES.map(syn => {
+                const on = activeSynIds.has(syn.id);
+                return `<div class="sub-card" style="margin:0; ${on ? "border-color:var(--jade);" : "opacity:0.72;"}"><div style="display:flex; justify-content:space-between; align-items:center; gap:6px;"><strong>${syn.name}</strong><span class="pill ${on ? "pill-jade" : ""}">${on ? "已聯營生效" : syn.reqText}</span></div><p style="margin:4px 0 0; font-size:12.5px;">${syn.desc}</p></div>`;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      if (sub0 === 1) {
+        const curRentPol = HOUSE_RENT_POLICIES.find(x => x.id === (st.houseRentPolicy || "rent_std")) || HOUSE_RENT_POLICIES[1];
+        const cap = GameEngine.getBankLoanCap(st);
+        const hasBankShop = st.shops.some(s => s.typeId === "shop_bank");
+        const ratePct = hasBankShop ? 4 : 5;
+        const totalOwed = loan ? (loan.principal + (loan.interestAccrued || 0)) : 0;
+        const overdue = loan && ((st.date.year * 12 + st.date.month) > (loan.dueYear * 12 + loan.dueMonth));
+        return `
+          ${topBar0}
+          <div class="section-band band-jade">
+            <div class="section-band-head">
+              <h4 class="section-band-title">城中民居購置與對外招租策略</h4>
+              <div class="section-band-meta">
+                <span class="pill pill-gold">現有 ${st.houses} 處 · 門客席位 ${GameEngine.getMaxRetainers()} 名</span>
+                <span class="pill pill-jade">預計月租 +${proj?.houseRent || 0} 兩</span>
+              </div>
+            </div>
+            <p class="section-desc">購置民居可每處擴充 2 個門客席位，並按月對外招租生財；可依門風自由切換薄租博清譽、市價平租或精裝高租（現行：<strong>${esc(curRentPol.name)}</strong>）。</p>
+            <div class="action-strip">
+              <button class="btn btn-sm btn-primary" onclick="GameEngine.buyHouse()">購置城中民居 (${260 + st.houses * 120}兩)</button>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                ${HOUSE_RENT_POLICIES.map(hp => `<button class="btn btn-sm ${(st.houseRentPolicy || "rent_std") === hp.id ? "btn-gold active" : ""}" title="${esc(hp.desc)}" onclick="GameEngine.setHouseRentPolicy('${hp.id}')">${esc(hp.name)} (${hp.silverPerHouse}兩/處${hp.cleanMonthly > 0 ? ` · 清譽+${hp.cleanMonthly}` : (hp.cleanMonthly < 0 ? ` · 清譽${hp.cleanMonthly}` : "")})</button>`).join("")}
+              </div>
+            </div>
+          </div>
+
+          <div class="section-band ${overdue ? "band-crimson" : "band-gold"}">
+            <div class="section-band-head">
+              <h4 class="section-band-title">通匯錢莊 · 世家借貸周轉</h4>
+              <div class="section-band-meta">
+                <span class="pill pill-gold">額度 ${cap} 兩 · 月息 ${ratePct}%${hasBankShop ? " (自營優惠)" : ""}</span>
+                ${loan ? `<span class="pill ${overdue ? "pill-crimson" : "pill-gold"}">${overdue ? "已逾還款期！" : `第 ${loan.dueYear} 年 ${loan.dueMonth} 月到期`}</span>` : '<span class="pill pill-jade">帳目清白</span>'}
+              </div>
+            </div>
+            ${loan
+              ? `<p class="section-desc">當前欠款：本金 <strong>${loan.principal} 兩</strong> ＋ 應計息 <strong style="color:var(--crimson);">${loan.interestAccrued || 0} 兩</strong> ＝ 總計 <strong style="color:var(--gold-bright);">${totalOwed} 兩</strong>（六個月內本息清償即可免損商譽）。</p>
+                 <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                   <button class="btn btn-sm btn-jade" ${st.resources.silver < Math.min(100, totalOwed) ? "disabled" : ""} onclick="GameEngine.repayBankLoan(${Math.min(100, totalOwed)})">先還 ${Math.min(100, totalOwed)} 兩</button>
+                   <button class="btn btn-sm btn-gold" ${st.resources.silver < totalOwed ? "disabled" : ""} onclick="GameEngine.repayBankLoan()">全額清償 (${totalOwed} 兩 · 清譽+2)</button>
+                 </div>`
+              : `<p class="section-desc">急缺現銀搶購低價行市、修築祖陵礦脈或操辦婚儀時，可向城中錢莊舉債六個月周轉（同時僅限一筆未清借款）。</p>
+                 <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                   <button class="btn btn-sm btn-primary" onclick="GameEngine.takeBankLoan(150)">借貸 150 兩</button>
+                   <button class="btn btn-sm btn-primary" ${cap < 300 ? "disabled" : ""} onclick="GameEngine.takeBankLoan(300)">借貸 300 兩</button>
+                   <button class="btn btn-sm btn-gold" onclick="GameEngine.takeBankLoan(${cap})">滿額借貸 (${cap} 兩)</button>
+                 </div>`}
+          </div>
+        `;
+      }
+
+      // Sub 2: City Teahouse Salon
+      const ownsTea = st.shops.some(s => s.typeId === "shop_tea");
+      const teaSocUi = GameEngine.getSocialStatus(st);
+      return `
+        ${topBar0}
+        <div class="section-band band-gold">
+          <div class="section-band-head">
+            <h4 class="section-band-title">城中茶肆雅座 · 品茗聽曲結交九州名流</h4>
+            <div class="section-band-meta">
+              ${ownsTea ? '<span class="pill pill-jade">自營清風茶肆 · 散座雅閣免費 / 花廳半價</span>' : ""}
+              <span class="pill ${teaDone ? "pill-jade" : "pill-gold"}">${teaDone ? "本月已赴雅聚" : `每月 1 次 · 累計 ${st.teahouseVisitsDone || 0} 次`}</span>
+            </div>
+          </div>
+          <div class="cg-banner cg-compact"><img src="${CG_BANNERS.teahouse_salon}" alt="城中水畔茶肆與戲台" onclick="GameUI.openLightbox('${CG_BANNERS.teahouse_salon}')" style="cursor:zoom-in;"><div class="cg-caption"><span>江南水畔茶肆雅座 · 聽戲品茗結九州名流</span><span>當前門第：第 ${teaSocUi.tier} 階·${esc(teaSocUi.title)}</span></div></div>
+          <p class="section-desc">擇席品茗可定向結交合乎門第之市井奇人、寒門清流或世家名士並紓解心神：雅閣須達第 1 階「寒門士商」、天字花廳須達第 2 階「郡中望戶」。</p>
+          <div class="grid-3">
+            ${TEAHOUSE_SEATS.map(ts => {
+              const effFee = ownsTea ? (ts.teaShopFree ? 0 : Math.round(ts.cost * 0.5)) : ts.cost;
+              const tierLocked = teaSocUi.tier < (ts.minSocialTier || 0);
+              const reqS = SOCIAL_STRATA[ts.minSocialTier || 0];
+              return `
+                <div class="sub-card" style="margin:0; ${tierLocked ? "opacity:0.78;" : ""}">
+                  <h4 style="margin:0 0 5px; font-size:14.5px;">${esc(ts.name)}</h4>
+                  <div style="display:flex; gap:5px; flex-wrap:wrap; margin-bottom:6px;">
+                    <span class="pill ${tierLocked ? "pill-crimson" : "pill-jade"}">${tierLocked ? `須${reqS.title}` : (ts.minSocialTier > 0 ? `門第已符` : "布衣可入")}</span>
+                    <span class="pill ${effFee === 0 ? "pill-jade" : "pill-gold"}">${effFee === 0 ? "免茶銀" : `${effFee}兩`}</span>
+                    <span class="pill pill-cyan">${ts.stamina}體力</span>
+                  </div>
+                  <p style="margin:0 0 8px; font-size:12px;">${esc(ts.desc)}</p>
+                  <button class="btn btn-sm ${tierLocked ? "" : "btn-gold"}" ${tierLocked || teaDone || st.resources.silver < effFee || st.player.stamina < ts.stamina ? "disabled" : ""} onclick="GameEngine.visitTeahouseSalon('${ts.id}')">${tierLocked ? `需第${reqS.tier}階·${reqS.title}` : (teaDone ? "本月已品茗" : `入座品茗 (${effFee === 0 ? "免費" : `${effFee}兩`})`)}</button>
+                </div>
+              `;
             }).join("")}
           </div>
         </div>
-        ${(() => {
-          const upCands = st.shops.map(s => { const def = SHOP_TYPES.find(t => t.id === s.typeId); return (def && s.level < 5) ? Math.round(def.cost * 0.85 * s.level) : null; }).filter(x => x !== null).sort((a, b) => a - b);
-          let discCnt = 0, discSum = 0;
-          for (const c of upCands) { const dc = Math.round(c * 0.95); if (discSum + dc <= st.resources.silver) { discSum += dc; discCnt += 1; } else break; }
-          const bCnt = discCnt >= 2 ? discCnt : (upCands.length && st.resources.silver >= upCands[0] ? 1 : 0);
-          const bCost = discCnt >= 2 ? discSum : (upCands[0] || 0);
-          const usedMgrIds = new Set(st.shops.map(s => s.managerNpcId).filter(Boolean));
-          const idleMgrCnt = retainers.filter(r => !usedMgrIds.has(r.id)).length;
-          const emptyShopCnt = st.shops.filter(s => !s.managerNpcId || !retainers.some(r => r.id === s.managerNpcId)).length;
-          const canAutoMgr = Math.min(idleMgrCnt, emptyShopCnt);
-          return `
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:10px;">
-              <span style="color:var(--gold-bright); font-size:15.5px;">已購商鋪：${st.shops.length} / ${tier.maxShops} ｜ 城中民居：${st.houses} 處（總門客席位 ${GameEngine.getMaxRetainers()} 名${proj.houseRent > 0 ? ` · 月租 +${proj.houseRent}兩` : ""}）</span>
-              <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                ${canAutoMgr > 0 ? `<button class="btn btn-sm btn-jade" onclick="GameEngine.autoAssignShopManagers()">一鍵補派掌櫃 (${canAutoMgr}鋪 · 月利+18%)</button>` : ""}
-                ${upCands.length ? `<button class="btn btn-sm btn-gold" ${bCnt === 0 ? "disabled" : ""} onclick="GameEngine.batchUpgradeShops()">${bCnt >= 2 ? `一鍵集體擴建 (${bCnt}間 · ${bCost}兩 · 享95折)` : (bCnt === 1 ? `一鍵擴建最平商鋪 (${bCost}兩)` : `一鍵擴建商鋪 (需${bCost}兩)`)}</button>` : ""}
-                <button class="btn btn-sm btn-primary" onclick="GameEngine.buyHouse()">購置城中民居 (${260 + st.houses * 120}兩)</button>
-              </div>
-            </div>
-            ${(() => {
-              const curRentPol = HOUSE_RENT_POLICIES.find(x => x.id === (st.houseRentPolicy || "rent_std")) || HOUSE_RENT_POLICIES[1];
-              const teaStamp = st.date.year * 100 + st.date.month;
-              const teaDone = st.teahouseMonth === teaStamp;
-              const ownsTea = st.shops.some(s => s.typeId === "shop_tea");
-              return `
-                <div class="sub-card" style="margin-bottom:14px; border-color:rgba(79,168,130,0.44); background:rgba(14,24,22,0.82);">
-                  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
-                    <h4 style="margin:0; color:var(--gold-bright);">城中民居對外招租策略（源自《吾今有世家》民居收租 · 現有 ${st.houses} 處 · 預計月收 +${proj.houseRent || 0} 兩）</h4>
-                    <span class="pill pill-jade">現行：${esc(curRentPol.name)}</span>
-                  </div>
-                  <p style="margin:0 0 8px; font-size:13px;">除擴充府中門客席位外，名下城中民居亦按月對外招租收銀！可依門風自由切換薄租博清譽、市價平租或精裝高租：</p>
-                  <div style="display:flex; gap:7px; flex-wrap:wrap;">
-                    ${HOUSE_RENT_POLICIES.map(hp => `<button class="btn btn-sm ${(st.houseRentPolicy || "rent_std") === hp.id ? "btn-gold active" : ""}" title="${esc(hp.desc)}" onclick="GameEngine.setHouseRentPolicy('${hp.id}')">${esc(hp.name)} (${hp.silverPerHouse}兩/處${hp.cleanMonthly > 0 ? ` · 清譽+${hp.cleanMonthly}` : (hp.cleanMonthly < 0 ? ` · 清譽${hp.cleanMonthly}` : "")})</button>`).join("")}
-                  </div>
-                </div>
-                <div class="sub-card" style="margin-bottom:16px; border-color:rgba(229,193,123,0.48); background:rgba(26,22,16,0.84);">
-                  <div class="cg-banner" style="margin-bottom:10px;"><img src="${CG_BANNERS.teahouse_salon}" alt="城中水畔茶肆與戲台" onclick="GameUI.openLightbox('${CG_BANNERS.teahouse_salon}')" style="cursor:pointer;"><div class="cg-caption"><span>江南水畔茶肆雅座 · 聽戲品茗結九州名流</span><span>累計雅聚 ${st.teahouseVisitsDone || 0} 次</span></div></div>
-                  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
-                    <h4 style="margin:0; color:var(--gold-bright);">城中茶肆雅座 · 品茗聽曲結交九州名流（源自《吾今有世家》茶肆社交 · 累計 ${st.teahouseVisitsDone || 0} 次）</h4>
-                    <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                      ${ownsTea ? '<span class="pill pill-jade">名下有清風茶肆 · 散座雅閣免費 / 花廳半價</span>' : ""}
-                      <span class="pill ${teaDone ? "pill-jade" : "pill-gold"}">${teaDone ? "本月已赴茶肆雅聚" : "每月可赴茶肆 1 次"}</span>
-                    </div>
-                  </div>
-                  <p style="margin:0 0 10px; font-size:13px;">擇席品茗可定向結交市井奇人、寒門清流或世家名士並紓解心神；茶樓分席嚴守門第規矩，雅閣須達第 1 階「寒門士商」、天字花廳須達第 2 階「郡中望戶」方可登堂入座！</p>
-                  <div class="grid-3">
-                    ${(() => { const teaSocUi = GameEngine.getSocialStatus(st); return TEAHOUSE_SEATS.map(ts => {
-                      const effFee = ownsTea ? (ts.teaShopFree ? 0 : Math.round(ts.cost * 0.5)) : ts.cost;
-                      const tierLocked = teaSocUi.tier < (ts.minSocialTier || 0);
-                      const reqS = SOCIAL_STRATA[ts.minSocialTier || 0];
-                      return `
-                        <div class="sub-card" style="margin:0; border-color:${tierLocked ? "rgba(218,92,108,0.35)" : "rgba(229,193,123,0.34)"}; ${tierLocked ? "opacity:0.82;" : ""}">
-                          <h4 style="margin:0 0 4px; font-size:14.5px;">${esc(ts.name)}</h4>
-                          <div style="display:flex; gap:5px; flex-wrap:wrap; margin-bottom:6px;">
-                            <span class="pill ${tierLocked ? "pill-crimson" : "pill-jade"}">${tierLocked ? `須第 ${reqS.tier} 階·${reqS.title}` : (ts.minSocialTier > 0 ? `門第已符(${reqS.title})` : "布衣可入")}</span>
-                            <span class="pill ${effFee === 0 ? "pill-jade" : "pill-gold"}">${effFee === 0 ? "免茶水銀" : `${effFee} 兩`}</span>
-                            <span class="pill pill-cyan">${ts.stamina} 體力</span>
-                            <span class="pill pill-plum">好感 +${ts.affGain}</span>
-                          </div>
-                          <p style="margin:0 0 8px; font-size:12px;">${esc(ts.desc)}</p>
-                          <button class="btn btn-sm ${tierLocked ? "" : "btn-gold"}" ${tierLocked || teaDone || st.resources.silver < effFee || st.player.stamina < ts.stamina ? "disabled" : ""} onclick="GameEngine.visitTeahouseSalon('${ts.id}')">${tierLocked ? `門第未及 (需${reqS.title})` : (teaDone ? "本月已品茗" : `入座品茗 (${effFee === 0 ? "免費" : `${effFee}兩`} · ${ts.stamina}體力)`)}</button>
-                        </div>
-                      `;
-                    }).join(""); })()}
-                  </div>
-                </div>
-              `;
-            })()}
-          `;
-        })()}
-        ${st.shops.length ? `<h4 style="color:var(--gold); margin:10px 0;">名下商鋪（委派門客掌櫃可額外增利 +18%）</h4><div class="grid-3" style="margin-bottom:16px;">${st.shops.map(s => { const def = SHOP_TYPES.find(x => x.id === s.typeId); const upCost = Math.round(def.cost * 0.85 * s.level); return `<div class="sub-card"><h4>${esc(s.name)} <span class="pill pill-gold">Lv.${s.level}</span></h4><p>${def.desc}</p><div style="margin-bottom:8px;"><select onchange="GameEngine.assignShopManager('${s.id}', this.value)" style="width:100%; background:#090c14; color:var(--text-main); border:1px solid var(--border-gold); padding:5px 8px; border-radius:6px; font-size:13px;"><option value="">家主親理（未派門客）</option>${retainers.map(r => `<option value="${r.id}" ${s.managerNpcId === r.id ? "selected" : ""}>掌櫃：${esc(r.name)}（主屬性 ${r.stats[def.stat]}）</option>`).join("")}</select></div><button class="btn btn-sm" ${s.level >= 5 ? "disabled" : ""} onclick="GameEngine.upgradeShop('${s.id}')">${s.level >= 5 ? "已滿級" : `擴建 (${upCost}兩)`}</button></div>`; }).join("")}</div>` : ""}
-        <h4 style="color:var(--gold); margin:10px 0;">可購置商鋪類型（源自《吾今有世家》城中商肆）</h4>
-        <div class="grid-3">${SHOP_TYPES.map(def => `<div class="sub-card"><h4>${def.name} <span class="pill pill-jade">月利約 ${def.baseProfit}+</span></h4><p>${def.desc}</p><button class="btn btn-sm btn-primary" onclick="GameEngine.buyShop('${def.id}')">購置開張 (${def.cost}兩)</button></div>`).join("")}</div>
       `;
     }
+
+    // Tab 1: Suburban Farms, Procurement & Clan Mines (2 clean sub-tabs)
     if (tab === 1) {
+      const sub1 = uiState.subTabs?.industry1 || 0;
       const farmCost = 360 + st.farms.length * 220;
       const proj = GameEngine.getMonthlyFinanceProjection();
       const irrLv = st.farmIrrigationLv || 0;
@@ -2334,140 +2612,343 @@ const GameUI = (() => {
       const curFarmSeasonUi = st.date.year * 10 + Math.ceil(st.date.month / 3);
       const farmFertDone = st.farmFertilizeSeason === curFarmSeasonUi;
       const farmFertCost = st.farms.length * 35;
-      return `
-        <div class="cg-banner"><img src="${CG_BANNERS.farm_harvest}" alt="郊外農莊金秋豐稔" onclick="GameUI.openLightbox('${CG_BANNERS.farm_harvest}')" style="cursor:pointer;"><div class="cg-caption"><span>${esc(st.clanName)} · 郊外莊園、水利渠堰與官採直供</span><span>農莊 ${st.farms.length}/${tier.maxFarms} 座 · 存糧 ${Math.floor(st.resources.grain)} 擔 · 水利 Lv.${irrLv}/3</span></div></div>
-        ${(() => {
-          const exCands = st.farms.filter(f => f.area < 10).map(f => 220 * f.area).sort((a, b) => a - b);
-          let fDiscCnt = 0, fDiscSum = 0;
-          for (const c of exCands) { const dc = Math.round(c * 0.95); if (fDiscSum + dc <= st.resources.silver) { fDiscSum += dc; fDiscCnt += 1; } else break; }
-          const fbCnt = fDiscCnt >= 2 ? fDiscCnt : (exCands.length && st.resources.silver >= exCands[0] ? 1 : 0);
-          const fbCost = fDiscCnt >= 2 ? fDiscSum : (exCands[0] || 0);
-          return `
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:8px;">
-              <span style="color:var(--gold-bright); font-size:15.5px;">家族農莊：${st.farms.length} / ${tier.maxFarms} 座（佃農達 20 人自動設立莊頭，全莊產量永久 +15%）</span>
-              <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                ${exCands.length ? `<button class="btn btn-sm btn-gold" ${fbCnt === 0 ? "disabled" : ""} onclick="GameEngine.batchExpandFarms()">${fbCnt >= 2 ? `一鍵批次擴墾 (${fbCnt}座 · ${fbCost}兩 · 享95折)` : (fbCnt === 1 ? `一鍵擴墾最平農莊 (${fbCost}兩)` : `一鍵批次擴墾 (需${fbCost}兩)`)}</button>` : ""}
+      const procDone = st.farmProcureSeason === curFarmSeasonUi;
+      const mines = st.clanMines || [];
+      const canMineRank = tier.rank >= 2 || st.date.year >= 2;
+
+      const topBar1 = `
+        <div class="cg-banner cg-compact"><img src="${CG_BANNERS.farm_harvest}" alt="郊外農莊金秋豐稔" onclick="GameUI.openLightbox('${CG_BANNERS.farm_harvest}')" style="cursor:zoom-in;"><div class="cg-caption"><span>${esc(st.clanName)} · 郊外莊園、水利渠堰與山場礦脈</span><span>農莊 ${st.farms.length}/${tier.maxFarms} 座 · 存糧 ${Math.floor(st.resources.grain)} 擔</span></div></div>
+        <div class="kpi-strip">
+          <div class="kpi-tile"><div class="kpi-label">郊外農莊</div><div class="kpi-val">${st.farms.length} / ${tier.maxFarms} 座</div><div class="kpi-sub">預計月租 +${proj?.farmRent || 0} 兩</div></div>
+          <div class="kpi-tile"><div class="kpi-label">水利與肥田</div><div class="kpi-val val-jade">水利 Lv.${irrLv}/3</div><div class="kpi-sub">${farmFertDone ? "本季全莊肥田 +30%" : "本季尚未肥田"}</div></div>
+          <div class="kpi-tile"><div class="kpi-label">倉廩存糧</div><div class="kpi-val val-cyan">${Math.floor(st.resources.grain)} 擔</div><div class="kpi-sub">月淨變 ${(proj?.netGrain || 0) >= 0 ? "+" : ""}${proj?.netGrain || 0} 擔</div></div>
+          <div class="kpi-tile"><div class="kpi-label">山場礦脈</div><div class="kpi-val">${mines.length} / ${CLAN_MINES.length} 處</div><div class="kpi-sub">月礦產 +${proj?.mineProfit || 0} 兩</div></div>
+        </div>
+        ${renderSubTabBar("industry1", [
+          { label: "郊外農莊與官採", badge: `${st.farms.length}/${tier.maxFarms}` },
+          { label: "九州山場礦脈", badge: `${mines.length}/${CLAN_MINES.length}` }
+        ])}
+      `;
+
+      if (sub1 === 0) {
+        const exCands = st.farms.filter(f => f.area < 10).map(f => 220 * f.area).sort((a, b) => a - b);
+        let fDiscCnt = 0, fDiscSum = 0;
+        for (const c of exCands) { const dc = Math.round(c * 0.95); if (fDiscSum + dc <= st.resources.silver) { fDiscSum += dc; fDiscCnt += 1; } else break; }
+        const fbCnt = fDiscCnt >= 2 ? fDiscCnt : (exCands.length && st.resources.silver >= exCands[0] ? 1 : 0);
+        const fbCost = fDiscCnt >= 2 ? fDiscSum : (exCands[0] || 0);
+        return `
+          ${topBar1}
+          <div class="section-band band-jade">
+            <div class="section-band-head">
+              <h4 class="section-band-title">農莊營建、水利肥田與義倉平糶</h4>
+              <div class="section-band-meta">
+                ${exCands.length ? `<button class="btn btn-sm btn-gold" ${fbCnt === 0 ? "disabled" : ""} onclick="GameEngine.batchExpandFarms()">${fbCnt >= 2 ? `一鍵擴墾 (${fbCnt}座 · ${fbCost}兩 · 95折)` : (fbCnt === 1 ? `擴墾最平農莊 (${fbCost}兩)` : `批次擴墾 (需${fbCost}兩)`)}</button>` : ""}
                 <button class="btn btn-sm btn-primary" onclick="GameEngine.buyFarm()">置辦新農莊 (${farmCost}兩)</button>
               </div>
             </div>
-          `;
-        })()}
-        <div class="sub-card" style="margin-bottom:14px; border-color:rgba(79,168,130,0.45); background:rgba(16,28,24,0.82);">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
-            <h4 style="margin:0;">莊園水利、季節一鍵肥田與義倉平糶（水利 Lv.${irrLv}/3 · 累計肥田 ${st.farmFertilizesDone || 0} 季）</h4>
-            ${farmFertDone ? '<span class="pill pill-gold">本季全莊肥田 +30% 生效中</span>' : '<span class="pill pill-jade">源自《吾今有世家》三業肥田</span>'}
+            <p class="section-desc">佃農達 20 人自動設莊頭（產量 +15%）；興修水利永久增產（+${irrLv * 10}%），每季可一鍵肥田令全莊增產 +30%，並隨時切換三業配比。</p>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-sm btn-jade" ${!st.farms.length || irrLv >= 3 ? "disabled" : ""} onclick="GameEngine.manageFarmProject('irrigate')">${irrLv >= 3 ? "水利已滿 (Lv.3)" : (!st.farms.length ? "須先置辦農莊" : `興修水利 Lv.${irrLv + 1} (${irrCost}兩 · 15體力)`)}</button>
+              <button class="btn btn-sm btn-primary" ${!st.farms.length || farmFertDone || st.resources.silver < farmFertCost || st.player.stamina < 12 ? "disabled" : ""} onclick="GameEngine.fertilizeAllFarms()">${!st.farms.length ? "須先置辦農莊" : (farmFertDone ? "本季已肥田 (+30%)" : `一鍵全莊肥田 (${farmFertCost}兩 · 12體力)`)}</button>
+              <button class="btn btn-sm btn-gold" ${reliefDone || st.resources.grain < 25 ? "disabled" : ""} onclick="GameEngine.manageFarmProject('relief')">${reliefDone ? "本月已開倉平糶" : `開倉平糶 (-25擔糧 · +${reliefSilver}兩/聲望+16)`}</button>
+            </div>
           </div>
-          <p style="margin:0 0 8px;">興修水利渠堰可永久增產（+${irrLv * 10}%）；每季可一鍵為名下所有農莊施用肥田令全莊佃租與糧產暴漲 +30%；亦可在下方為各莊自由切換「水田種植 / 桑漁養殖 / 茶果手工」三業配比！</p>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="btn btn-sm btn-jade" ${!st.farms.length || irrLv >= 3 ? "disabled" : ""} onclick="GameEngine.manageFarmProject('irrigate')">${irrLv >= 3 ? "水利渠堰已臻極致 (Lv.3)" : (!st.farms.length ? "須先置辦農莊方可興修水利" : `興修水利渠堰 Lv.${irrLv + 1} (${irrCost}兩 · 15體力 · 永久+10%)`)}</button>
-            <button class="btn btn-sm btn-primary" ${!st.farms.length || farmFertDone || st.resources.silver < farmFertCost || st.player.stamina < 12 ? "disabled" : ""} onclick="GameEngine.fertilizeAllFarms()">${!st.farms.length ? "須先置辦農莊" : (farmFertDone ? "本季全莊已肥田 (+30%)" : `一鍵全莊肥田 (${farmFertCost}兩 · 12體力 · 本季+30%)`)}</button>
-            <button class="btn btn-sm btn-gold" ${reliefDone || st.resources.grain < 25 ? "disabled" : ""} onclick="GameEngine.manageFarmProject('relief')">${reliefDone ? "本月已開倉平糶" : `開倉平糶賑鄉 (-25擔糧 · 10體力 · +${reliefSilver}兩/聲望+16/清譽+8)`}</button>
+
+          <div class="section-band band-gold">
+            <div class="section-band-head"><h4 class="section-band-title">名下農莊清單與三業切換</h4><span class="pill pill-gold">${st.farms.length} 座</span></div>
+            ${!st.farms.length
+              ? `<p class="section-desc" style="margin:0;">尚未置辦郊外農莊。購置農莊後流民會自動投奔開墾水田、茶樹與魚塘，源源提供白銀與軍糧。</p>`
+              : `<div class="grid-2">${st.farms.map(f => {
+                  const fd = proj?.farmDetails?.[f.id] || { rent: Math.round(f.farmers * 4.5), grain: Math.round(f.farmers * 2.2) };
+                  const curFocus = f.focus || "grain";
+                  return `<div class="sub-card" style="margin:0;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
+                      <h4 style="margin:0;">${esc(f.name)}</h4>
+                      <div style="display:flex; gap:5px;">${f.hasSteward ? '<span class="pill pill-jade">莊頭 +15%</span>' : '<span class="pill">招佃中</span>'}${farmFertDone ? '<span class="pill pill-gold">肥田 +30%</span>' : ""}</div>
+                    </div>
+                    <p style="margin:0 0 8px; font-size:13px;">規模 ${f.area} 頃 · 農戶 ${f.farmers}/${f.area * 10} 戶 · 月產 <strong style="color:var(--gold-bright);">~${fd.rent} 兩</strong>、<strong style="color:var(--jade);">~${fd.grain} 擔</strong></p>
+                    <div style="display:flex; gap:5px; flex-wrap:wrap; margin-bottom:8px;">
+                      ${FARM_FOCUS_MODES.map(m => `<button class="btn btn-sm ${curFocus === m.id ? "btn-gold active" : ""}" title="${esc(m.desc)}" onclick="GameEngine.setFarmFocus('${f.id}','${m.id}')">${esc(m.name)}</button>`).join("")}
+                    </div>
+                    <button class="btn btn-sm btn-jade" ${f.area >= 10 ? "disabled" : ""} onclick="GameEngine.expandFarm('${f.id}')">${f.area >= 10 ? "已達十頃極限" : `開墾擴建 (${220 * f.area}兩)`}</button>
+                  </div>`;
+                }).join("")}</div>`}
+          </div>
+
+          <div class="section-band band-gold">
+            <div class="section-band-head">
+              <h4 class="section-band-title">朝廷採辦與商號直供大單</h4>
+              <span class="pill ${!st.farms.length ? "pill-crimson" : (procDone ? "pill-jade" : "pill-gold")}">${!st.farms.length ? "須置辦農莊" : (procDone ? "本季已履約" : `對口三業溢價 +25% · 累計 ${st.farmProcurementsDone || 0} 單`)}</span>
+            </div>
+            <div class="grid-2">
+              ${FARM_PROCUREMENT_ORDERS.map(od => {
+                const matched = st.farms.some(f => (f.focus || "grain") === od.matchFocus);
+                const estPay = Math.round(od.baseSilver * (matched ? 1.25 : 1.0));
+                const lack = !st.farms.length || procDone || st.resources.grain < od.grainCost || st.resources.silver < od.silverCost || st.player.stamina < od.stamina;
+                return `
+                  <div class="sub-card" style="margin:0; ${matched ? "border-color:var(--gold-bright);" : ""}">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px; flex-wrap:wrap;">
+                      <h4 style="font-size:14px; margin:0;">${esc(od.name)}</h4>
+                      <span class="pill ${matched ? "pill-gold" : ""}">${matched ? `溢價 +25% · 實收 ${estPay}兩` : `基準 ${estPay}兩`}</span>
+                    </div>
+                    <p style="font-size:12px; margin:0 0 8px;">${esc(od.desc)}</p>
+                    <button class="btn btn-sm ${matched ? "btn-gold" : "btn-primary"}" ${lack ? "disabled" : ""} onclick="GameEngine.fulfillFarmProcurement('${od.id}')">${!st.farms.length ? "須置辦農莊" : (procDone ? "本季已履約" : `交付大單 (${od.grainCost}糧${od.silverCost ? `·${od.silverCost}兩` : ""} · ${od.stamina}體力)`)}</button>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      // Sub 1: Clan Mines
+      return `
+        ${topBar1}
+        <div class="section-band band-gold">
+          <div class="section-band-head">
+            <h4 class="section-band-title">九州山場礦脈 · 勘礦採冶</h4>
+            <span class="pill pill-gold">已領 ${mines.length}/${CLAN_MINES.length} 處 · 跨代永存</span>
+          </div>
+          <p class="section-desc">達「寒門立戶」(2階) 或立族滿第 2 年即可勘領官鹽、赤鐵、青銅與暖玉礦脈，源源提供月銀、聲望、軍功與沙場戰力。</p>
+          <div class="grid-2">
+            ${CLAN_MINES.map(mn => {
+              const owned = mines.includes(mn.id);
+              return `
+                <div class="sub-card" style="margin:0; ${owned ? "border-color:var(--jade);" : ""}">
+                  <h4 style="font-size:14.5px; margin:0 0 5px;">${esc(mn.name)} ${owned ? '<span class="pill pill-jade">開採中</span>' : `<span class="pill pill-gold">+${mn.baseProfit}兩/月</span>`}</h4>
+                  <p style="font-size:12.5px; margin:0 0 8px;">${esc(mn.desc)}</p>
+                  ${owned ? `<span style="font-size:12.5px; color:var(--jade);">已納入${esc(st.clanName)}永久山場產業，按月結算</span>` : `<button class="btn btn-sm btn-gold" ${!canMineRank ? "disabled" : ""} onclick="GameEngine.claimClanMine('${mn.id}')">${canMineRank ? `勘領開採 (${mn.cost}兩 · ${mn.stamina}體力)` : "需寒門立戶或滿第2年"}</button>`}
+                </div>
+              `;
+            }).join("")}
           </div>
         </div>
-        ${(() => {
-          const procDone = st.farmProcureSeason === curFarmSeasonUi;
-          return `
-            <div class="sub-card" style="margin-bottom:14px; border-color:rgba(229,193,123,0.48); background:rgba(26,22,14,0.85);">
-              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
-                <h4 style="margin:0; color:var(--gold-bright);">郊外農莊 · 朝廷採辦與商號直供大單（源自《吾今有世家》軍糧官採 · 累計 ${st.farmProcurementsDone || 0} 單）</h4>
-                <span class="pill ${!st.farms.length ? "pill-crimson" : (procDone ? "pill-jade" : "pill-gold")}">${!st.farms.length ? "須先置辦至少 1 座農莊" : (procDone ? "本季已履約直供" : "每季限承辦 1 單 · 對口三業溢價 +25%")}</span>
-              </div>
-              <p style="margin:0 0 10px; font-size:13px; color:var(--text-sub);">憑名下郊外農莊產糧與三業專精承接朝廷軍糧、江南織造、京華貢茶或州郡良種官採大單；若名下農莊已切換至對口三業（水田種植 / 桑漁養殖 / 茶果手工），結算銀兩額外溢價 +25%！</p>
-              <div class="grid-2">
-                ${FARM_PROCUREMENT_ORDERS.map(od => {
-                  const matched = st.farms.some(f => (f.focus || "grain") === od.matchFocus);
-                  const estPay = Math.round(od.baseSilver * (matched ? 1.25 : 1.0));
-                  const lack = !st.farms.length || procDone || st.resources.grain < od.grainCost || st.resources.silver < od.silverCost || st.player.stamina < od.stamina;
-                  return `
-                    <div class="sub-card" style="margin:0; ${matched ? "border-color:var(--gold-bright); background:rgba(229,193,123,0.1);" : ""}">
-                      <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px; flex-wrap:wrap;">
-                        <h4 style="font-size:14.5px; margin:0;">${esc(od.name)}</h4>
-                        <span class="pill ${matched ? "pill-gold" : ""}">${matched ? `專精溢價 +25% · 實收 ${estPay}兩` : `基準實收 ${estPay}兩`}</span>
-                      </div>
-                      <p style="font-size:12px; margin:0 0 8px;">${esc(od.desc)}</p>
-                      <button class="btn btn-sm ${matched ? "btn-gold" : "btn-primary"}" ${lack ? "disabled" : ""} onclick="GameEngine.fulfillFarmProcurement('${od.id}')">${!st.farms.length ? "須置辦農莊" : (procDone ? "本季已履約" : `交付大單 (${od.grainCost}糧${od.silverCost ? `·${od.silverCost}兩` : ""} · ${od.stamina}體力)`)}</button>
-                    </div>
-                  `;
-                }).join("")}
-              </div>
-            </div>
-          `;
-        })()}
-        ${!st.farms.length ? `<div class="sub-card" style="margin-bottom:16px;"><p>尚未置辦郊外農莊。購置農莊後流民會自動投奔開墾水田、茶樹與魚塘，源源提供白銀與軍糧。</p></div>` : `<div class="grid-2" style="margin-bottom:16px;">${st.farms.map(f => { const fd = proj?.farmDetails?.[f.id] || { rent: Math.round(f.farmers * 4.5), grain: Math.round(f.farmers * 2.2) }; const curFocus = f.focus || "grain"; return `<div class="sub-card"><div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;"><h4 style="margin:0;">${esc(f.name)}</h4><div style="display:flex; gap:5px; flex-wrap:wrap;">${f.hasSteward ? '<span class="pill pill-jade">莊頭 +15%</span>' : '<span class="pill">招佃中</span>'}${farmFertDone ? '<span class="pill pill-gold">肥田 +30%</span>' : ""}</div></div><p style="margin:0 0 8px;">田畝規模：${f.area} 頃 · 農戶：${f.farmers} / ${f.area * 10} 戶 · 預計月產佃租 <strong style="color:var(--gold-bright);">~${fd.rent} 兩</strong>、糧草 <strong style="color:var(--jade);">~${fd.grain} 擔</strong></p><div style="display:flex; gap:5px; flex-wrap:wrap; margin-bottom:8px;">${FARM_FOCUS_MODES.map(m => `<button class="btn btn-sm ${curFocus === m.id ? "btn-gold active" : ""}" title="${esc(m.desc)}" onclick="GameEngine.setFarmFocus('${f.id}','${m.id}')">${esc(m.name)}</button>`).join("")}</div><button class="btn btn-sm btn-jade" ${f.area >= 10 ? "disabled" : ""} onclick="GameEngine.expandFarm('${f.id}')">${f.area >= 10 ? "已達十頃極限" : `開墾擴建 (${220 * f.area}兩)`}</button></div>`; }).join("")}</div>`}
-        ${(() => {
-          const mines = st.clanMines || [];
-          const canMineRank = tier.rank >= 2 || st.date.year >= 2;
-          return `
-            <div class="sub-card" style="border-color:rgba(229,193,123,0.48); background:rgba(24,20,16,0.82);">
-              <h4>九州山場礦脈 · 勘礦採冶（已領 ${mines.length}/${CLAN_MINES.length} 處${proj?.mineProfit ? ` · 預計月產 +${proj.mineProfit} 兩` : ""} · 跨代永存）</h4>
-              <p style="margin:0 0 10px; font-size:13.5px;">源自《吾今有世家》山澤礦場：達「寒門立戶」(2階) 或立族滿第 2 年即可勘領官鹽、赤鐵、青銅與暖玉礦脈，源源提供月銀、聲望、軍功與沙場戰力！</p>
-              <div class="grid-2">
-                ${CLAN_MINES.map(mn => {
-                  const owned = mines.includes(mn.id);
-                  return `
-                    <div class="sub-card" style="margin:0; ${owned ? "border-color:var(--jade); background:rgba(79,168,130,0.12);" : ""}">
-                      <h4 style="font-size:14.5px; margin:0 0 5px;">${esc(mn.name)} ${owned ? '<span class="pill pill-jade">開採生利中</span>' : `<span class="pill pill-gold">基準 +${mn.baseProfit}兩/月</span>`}</h4>
-                      <p style="font-size:12.5px; margin:0 0 8px;">${esc(mn.desc)}</p>
-                      ${owned ? `<span style="font-size:12.5px; color:var(--jade);">已納入${esc(st.clanName)}永久山場產業，按月結算</span>` : `<button class="btn btn-sm btn-gold" ${!canMineRank ? "disabled" : ""} onclick="GameEngine.claimClanMine('${mn.id}')">${canMineRank ? `勘領開採 (${mn.cost}兩 · ${mn.stamina}體力)` : "需寒門立戶或滿第2年"}</button>`}
-                    </div>
-                  `;
-                }).join("")}
-              </div>
-            </div>
-          `;
-        })()}
       `;
     }
+
+    // Tab 2: Commodity Market, Remote Branches, Caravans, Contracts, Guild & Canal (3 clean sub-tabs)
     if (tab === 2) {
+      const sub2 = uiState.subTabs?.industry2 || 0;
       const curPref = st.prefectures.find(pr => pr.id === st.currentPrefId) || PREFECTURES[0];
       const gs = GameEngine.getMerchantGuildStatus(st);
       const hasFeeWaiver = st.doctrineId === "doc_commerce" || st.shops.some(s => s.typeId === "shop_bank") || !!gs.feeWaiver;
       const hasAbacus = (st.clanHeirlooms || []).includes("hl_abacus");
       const hasBranchHere = (st.clanBranches || []).includes(curPref.id);
-      const taxLabel = gs.isChairman
-        ? '<strong style="color:var(--gold-bright);">0%（九州商會會長免市稅）</strong>'
-        : (hasFeeWaiver
-          ? '<strong style="color:var(--jade);">0%（貨殖興邦／錢莊免市稅）</strong>'
-          : (st.courtFaction === "fac_shangfa" ? '<strong style="color:var(--gold-bright);">2.5%（商閥派系市稅減半）</strong>' : "<strong>5% 牙行市稅</strong>"));
+      const taxShort = gs.isChairman ? "0% (會長免稅)" : (hasFeeWaiver ? "0% (免市稅)" : (st.courtFaction === "fac_shangfa" ? "2.5% (商閥減半)" : "5% 牙行市稅"));
       const monthStamp = st.date.year * 100 + st.date.month;
       const seasonStampG = st.date.year * 10 + Math.ceil(st.date.month / 3);
+      const caravanDone = st.caravanDoneMonth === monthStamp;
+      const contracts = st.tradeContracts || [];
+      const totalGoodsHeld = Object.values(st.inventory.goods || {}).reduce((a, v) => a + (v || 0), 0);
+
+      const topBar2 = `
+        <div class="cg-banner cg-compact"><img src="${CG_BANNERS.canal_caravan}" alt="大運河漕運碼頭與商隊" onclick="GameUI.openLightbox('${CG_BANNERS.canal_caravan}')" style="cursor:zoom-in;"><div class="cg-caption"><span>九州商會總堂、運河貨殖行市與鏢局商隊</span><span>當前：${esc(curPref.name)}（特產：${esc(curPref.specialty)}）</span></div></div>
+        <div class="kpi-strip">
+          <div class="kpi-tile"><div class="kpi-label">身處郡城</div><div class="kpi-val">${esc(curPref.name)}</div><div class="kpi-sub">特產 ${esc(curPref.specialty)}（進貨-22%）</div></div>
+          <div class="kpi-tile"><div class="kpi-label">市稅與倉貨</div><div class="kpi-val val-jade">${taxShort}</div><div class="kpi-sub">在倉貨物共 ${totalGoodsHeld} 件</div></div>
+          <div class="kpi-tile"><div class="kpi-label">九州商會</div><div class="kpi-val val-cyan">${esc(gs.rank.title)}</div><div class="kpi-sub">貢獻 ${gs.contribution}${gs.nextRank ? ` / ${gs.nextRank.minContrib}` : " (頂階)"}</div></div>
+          <div class="kpi-tile"><div class="kpi-label">商隊與長約</div><div class="kpi-val">${caravanDone ? "本月已發車" : "可派商隊"}</div><div class="kpi-sub">長約 ${contracts.length}/${TRADE_CONTRACT_CONFIG.maxActive} · 凱旋 ${st.caravansCompleted || 0} 次</div></div>
+        </div>
+        ${renderSubTabBar("industry2", [
+          { label: "行市買賣與別院調撥", badge: totalGoodsHeld ? `倉${totalGoodsHeld}` : "" },
+          { label: "商隊押運與長約", badge: !caravanDone ? "可發車" : "" },
+          { label: "商會總堂與運河漕運", badge: esc(gs.rank.title) }
+        ])}
+      `;
+
+      if (sub2 === 0) {
+        const arb = GameEngine.getPrefectureArbitrageSummary(st);
+        const selNetPrefId = (arb.networkPrefs.find(np => !np.isCurrent) || arb.networkPrefs[0])?.id || st.homePrefId;
+        return `
+          ${topBar2}
+          <div class="section-band band-cyan">
+            <div class="section-band-head">
+              <h4 class="section-band-title">九州商路行情預警與別院遠程調撥</h4>
+              <span class="pill pill-cyan">據點 ${arb.networkPrefs.length} 郡 · 累計 ${st.branchTradesDone || 0} 次</span>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px; font-size:12.5px;">
+              <span class="pill pill-crimson">暴漲高拋：${arb.hotSells.length ? arb.hotSells.map(x => `${esc(x.name)}(均${x.price}兩·倉${x.held})`).join("、") : "暫無暴漲"}</span>
+              <span class="pill pill-jade">暴跌抄底：${arb.bargainBuys.length ? arb.bargainBuys.map(x => `${esc(x.name)}(均${x.price}兩·產:${x.origins.join("/")})`).join("、") : "暫無暴跌"}</span>
+            </div>
+            <div class="action-strip" style="margin-bottom:0;">
+              <select id="remote-trade-pref" class="ledger-select" style="flex:1; min-width:180px;">
+                ${arb.networkPrefs.map(np => `<option value="${np.id}" ${np.id === selNetPrefId ? "selected" : ""}>${esc(np.name)}（特產:${esc(np.specialty)} · 腳力${np.courierFeePct}%${np.lordName ? ` · ${esc(np.lordName)}` : ""}${np.garrisonShielded ? " · 護商" : ""}${np.rebelHazard ? " · 賊稅+3%" : ""}）</option>`).join("")}
+              </select>
+              <select id="remote-trade-good" class="ledger-select">
+                ${TRADE_GOODS.map(g => `<option value="${g.id}">${esc(g.name)}（倉${st.inventory.goods[g.id] || 0}${g.unit} · 均${st.marketPrices[g.id]?.price || g.basePrice}兩）</option>`).join("")}
+              </select>
+              <div style="display:flex; gap:5px; flex-wrap:wrap;">
+                <button class="btn btn-sm btn-primary" onclick="GameEngine.remoteBranchTrade(document.getElementById('remote-trade-pref')?.value, document.getElementById('remote-trade-good')?.value, 1, true)">遠買 1</button>
+                <button class="btn btn-sm" onclick="GameEngine.remoteBranchTrade(document.getElementById('remote-trade-pref')?.value, document.getElementById('remote-trade-good')?.value, 5, true)">遠買 5</button>
+                <button class="btn btn-sm btn-jade" onclick="GameEngine.remoteBranchTrade(document.getElementById('remote-trade-pref')?.value, document.getElementById('remote-trade-good')?.value, 1, false)">遠賣 1</button>
+                <button class="btn btn-sm btn-gold" onclick="GameEngine.remoteBranchTrade(document.getElementById('remote-trade-pref')?.value, document.getElementById('remote-trade-good')?.value, 999999, false)">遠程全拋</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-band band-gold">
+            <div class="section-band-head">
+              <h4 class="section-band-title">${esc(curPref.name)}本地貨殖行市（產地進貨 -22%）</h4>
+              <div class="section-band-meta">
+                ${hasAbacus ? '<span class="pill pill-gold">如意算盤 -5%</span>' : ""}
+                ${hasBranchHere ? '<span class="pill pill-cyan">本郡別院 -4%</span>' : ""}
+                ${gs.buyDiscount > 0 ? `<span class="pill pill-gold">商會 -${Math.round(gs.buyDiscount * 100)}%</span>` : ""}
+              </div>
+            </div>
+            <div class="grid-2">
+              ${TRADE_GOODS.map(g => {
+                const loc = GameEngine.getLocalCommodityPrice(g.id);
+                const held = st.inventory.goods[g.id] || 0;
+                const tCls = loc.trend === "暴漲" ? "pill pill-crimson" : (loc.trend === "暴跌" ? "pill pill-jade" : "pill");
+                const locCls = loc.isOrigin ? "pill pill-jade" : (loc.tag === "異地緊俏" ? "pill pill-gold" : "pill");
+                const priceLabel = (loc.buyPrice && loc.buyPrice < loc.price) ? `進 ${loc.buyPrice} / 售 ${loc.price} 兩/${g.unit}` : `${loc.price} 兩/${g.unit}`;
+                return `<div class="sub-card" style="margin:0; ${loc.isOrigin ? "border-color:rgba(79,168,130,0.45);" : ""}">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:6px;">
+                    <h4 style="margin:0; font-size:14.5px;">${g.name} <span class="${tCls}">${loc.trend}</span> <span class="${locCls}">${loc.tag}</span></h4>
+                    <strong style="color:var(--gold-bright); font-size:14.5px;">${priceLabel}</strong>
+                  </div>
+                  <p style="font-size:12.5px; margin:0 0 8px;">均價 ${loc.baseMarket}兩 · 產地：${g.specialtyKey} · 庫存：${held}${g.unit} · 餘貨：${loc.remainingStock}/${loc.monthlyBuyCap}</p>
+                  <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                    <button class="btn btn-sm btn-primary" ${loc.remainingStock < 1 ? "disabled" : ""} onclick="GameEngine.tradeCommodity('${g.id}', 1, true)">買 1</button>
+                    <button class="btn btn-sm" ${loc.remainingStock < 1 ? "disabled" : ""} onclick="GameEngine.tradeCommodity('${g.id}', 5, true)">買 5</button>
+                    <button class="btn btn-sm btn-jade" ${held < 1 ? "disabled" : ""} onclick="GameEngine.tradeCommodity('${g.id}', 1, false)">賣 1</button>
+                    <button class="btn btn-sm btn-jade" ${held < 1 ? "disabled" : ""} onclick="GameEngine.tradeCommodity('${g.id}', ${held}, false)">全拋</button>
+                  </div>
+                </div>`;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      if (sub2 === 1) {
+        const allyCount = st.clans.filter(c => (c.allied || c.bloodPact) && c.id !== "clan_bandit").length;
+        const era = GameEngine.getDynastyEra();
+        const eraSafetyMod = (era.raidMult || 1.0) > 1.1 ? -6 : ((era.raidMult || 1.0) < 0.9 ? 5 : 0);
+        const hasBlade = (st.clanHeirlooms || []).includes("hl_blade");
+        const fiefMarketBonus = (st.fief.buildings?.fief_market || 0) * 3;
+        const escortKids = st.children.filter(c => c.alive && !c.expelled && !c.splitOut && !c.inPalace && !c.pregnancy && c.age >= 15);
+        const escortRets = st.npcs.filter(n => n.alive && n.isRetainer && !n.pregnancy);
+        const eligibleClans = st.clans.filter(c => c.id !== "clan_bandit" && (c.relation || 0) >= TRADE_CONTRACT_CONFIG.minRelation);
+        const edMult = GameEngine.getImperialEdict(st).shopMult || 1.0;
+        return `
+          ${topBar2}
+          <div class="section-band band-gold">
+            <div class="section-band-head">
+              <h4 class="section-band-title">跨郡商隊與九州鏢局押運</h4>
+              <div class="section-band-meta">
+                <span class="pill pill-cyan">累計凱旋 ${st.caravansCompleted || 0} · 押鏢 ${st.escortCaravansDone || 0}</span>
+                <span class="pill ${caravanDone ? "pill-jade" : "pill-gold"}">${caravanDone ? "本月已發車" : "每月限派 1 次"}</span>
+              </div>
+            </div>
+            <p class="section-desc">平安率受商才、武藝、護院（${st.guards || 0}名）、玄影（Lv.${st.escortLevel || 0}）、盟族（${allyCount}家）與封邑榷場（+${fiefMarketBonus}%）影響${gs.shopBonus > 0 ? `；商會「${esc(gs.rank.title)}」額外增利 +${Math.round(gs.shopBonus * 50)}%` : ""}。</p>
+            <div class="action-strip">
+              <strong style="font-size:13px; color:var(--gold-bright);">押運護鏢方案：</strong>
+              <select id="caravan-escort-select" class="ledger-select" style="flex:1; min-width:240px;">
+                <option value="">府中常規護衛（免鏢銀 · 遇匪保本 50–70%）</option>
+                <option value="agency">九州鏢局保價押運（+${ESCORT_AGENCY_CONFIG.fee}兩 · 平安+${ESCORT_AGENCY_CONFIG.safeBonus}% · 遇匪賠95%）</option>
+                ${escortKids.map(c => {
+                  const kb = Math.min(22, Math.max(8, Math.round(8 + (c.stats.mar || 40) * 0.12 + (c.horseId ? 5 : 0))));
+                  return `<option value="child:${c.id}">子嗣押鏢：${esc(c.name)}（武${c.stats.mar}${c.horseId ? " · 配駒+5%" : ""} · 平安+${kb}% · 軍功+15）</option>`;
+                }).join("")}
+                ${escortRets.map(r => {
+                  const rb = Math.min(22, Math.max(8, Math.round(8 + (r.stats.mar || 40) * 0.12 + (r.horseId ? 5 : 0))));
+                  return `<option value="retainer:${r.id}">門客押鏢：${esc(r.name)}（武${r.stats.mar}${r.horseId ? " · 配駒+5%" : ""} · 平安+${rb}% · 好感+6）</option>`;
+                }).join("")}
+              </select>
+            </div>
+            <div class="grid-2">
+              ${CARAVAN_ROUTES.map(r => {
+                const safeProb = Math.min(97, Math.max(35, Math.round(r.baseSafe + st.player.stats.com * 0.14 + st.player.stats.mar * 0.10 + (st.guards || 0) * 4 + (st.escortLevel || 0) * 6 + Math.min(15, allyCount * 3) + (hasBlade ? 8 : 0) + (st.clanStance === "stance_martial" ? 6 : 0) + fiefMarketBonus + eraSafetyMod)));
+                return `<div class="sub-card" style="margin:0;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px; flex-wrap:wrap;">
+                    <h4 style="margin:0; font-size:14.5px;">${esc(r.name)} <span class="pill pill-cyan">${esc(r.path)}</span></h4>
+                    <span class="pill ${safeProb >= 80 ? "pill-jade" : (safeProb >= 65 ? "pill-gold" : "pill-crimson")}">平安 ${safeProb}%</span>
+                  </div>
+                  <p style="font-size:12.5px; margin:0 0 8px;">${esc(r.desc)}</p>
+                  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                    <span style="font-size:12.5px; color:var(--gold-bright);">貨本 ${r.capital} 兩 → 預計 ${r.minReturn}–${r.maxReturn} 兩+</span>
+                    <button class="btn btn-sm btn-gold" ${caravanDone || st.resources.silver < r.capital ? "disabled" : ""} onclick="GameEngine.dispatchClanCaravan('${r.id}', document.getElementById('caravan-escort-select')?.value || '')">${caravanDone ? "本月已出行" : `派遣商隊 (${r.capital}兩+)`}</button>
+                  </div>
+                </div>`;
+              }).join("")}
+            </div>
+          </div>
+
+          <div class="section-band band-jade">
+            <div class="section-band-head">
+              <h4 class="section-band-title">九州特產跨年供貨合約（進行中 ${contracts.length}/${TRADE_CONTRACT_CONFIG.maxActive} · 履約 ${st.contractsCompleted || 0} 份）</h4>
+              <span class="pill pill-gold">按金 ${TRADE_CONTRACT_CONFIG.deposit}兩 · 滿期賞 +${TRADE_CONTRACT_CONFIG.maturityBonus}兩</span>
+            </div>
+            <p class="section-desc">與關係 ≥ ${TRADE_CONTRACT_CONFIG.minRelation} 之友好世家簽訂 12 個月供貨長約，按月領穩定批發分紅，滿期另享歲末紅利。</p>
+            ${contracts.length ? `
+              <div class="grid-2" style="margin-bottom:10px;">
+                ${contracts.map(ct => {
+                  const pc = st.clans.find(c => c.id === ct.clanId);
+                  const gd = TRADE_GOODS.find(g => g.id === ct.goodId);
+                  const mCut = (pc && gd) ? Math.round((28 + gd.basePrice * 0.22 + (pc.allied ? 10 : 0)) * (1 + (st.player.stats.com || 40) * 0.004) * edMult) : 0;
+                  return `<div class="sub-card" style="margin:0; border-color:var(--jade);">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px;">
+                      <strong>${esc(ct.clanName)} · ${esc(ct.goodName)}</strong>
+                      <span class="pill pill-jade">尚餘 ${ct.monthsLeft} 月</span>
+                    </div>
+                    <div style="font-size:12.5px; color:var(--text-sub); margin-bottom:6px;">預計月分紅 <strong style="color:var(--gold-bright);">+${mCut} 兩</strong> · 滿期 +${TRADE_CONTRACT_CONFIG.maturityBonus} 兩</div>
+                    <button class="btn btn-sm btn-crimson" onclick="GameEngine.cancelTradeContract('${ct.id}')">提前解約 (退按金50兩 · 關係-6)</button>
+                  </div>`;
+                }).join("")}
+              </div>
+            ` : ""}
+            ${contracts.length < TRADE_CONTRACT_CONFIG.maxActive ? (
+              eligibleClans.length ? `
+                <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                  <select id="trade-contract-clan" class="ledger-select">
+                    ${eligibleClans.map(c => `<option value="${c.id}">${esc(c.name)}（關係 ${c.relation}${c.allied ? " · 商盟+10/月" : ""}）</option>`).join("")}
+                  </select>
+                  <select id="trade-contract-good" class="ledger-select">
+                    ${TRADE_GOODS.map(g => `<option value="${g.id}">${esc(g.name)}（均${g.basePrice}兩 · 產${g.specialtyKey}）</option>`).join("")}
+                  </select>
+                  <button class="btn btn-sm btn-gold" ${st.resources.silver < TRADE_CONTRACT_CONFIG.deposit ? "disabled" : ""} onclick="GameEngine.signTradeContract(document.getElementById('trade-contract-clan')?.value, document.getElementById('trade-contract-good')?.value)">簽訂 12 月長約 (${TRADE_CONTRACT_CONFIG.deposit}兩 · 10體力)</button>
+                </div>
+              ` : `<p style="margin:0; font-size:13px; color:var(--gold);">尚無關係達 ${TRADE_CONTRACT_CONFIG.minRelation} 以上之友好世家，請先於「九州群英榜單 → 天下世家榜」遣使修好。</p>`
+            ) : `<span class="pill pill-jade">已達同時兩份跨年長約上限</span>`}
+          </div>
+        `;
+      }
+
+      // Sub 2: Merchant Guild & Grand Canal Shipping
       const guildTaskDone = gs.lastTaskStamp === seasonStampG;
       const guildOrderDone = gs.lastPriceOrderStamp === seasonStampG;
       const guildChildCands = st.children.filter(c => c.alive && !c.expelled && !c.splitOut && !c.inPalace && !c.pregnancy && c.age >= 15 && !c.recommendedOffice);
       const guildRetCands = st.npcs.filter(n => n.alive && n.isRetainer && !n.recommendedOffice && !n.pregnancy);
       const curRepKey = gs.rep ? `${gs.repType}:${gs.repId}` : "";
-      const caravanDone = st.caravanDoneMonth === monthStamp;
-      const allyCount = st.clans.filter(c => (c.allied || c.bloodPact) && c.id !== "clan_bandit").length;
-      const era = GameEngine.getDynastyEra();
-      const eraSafetyMod = (era.raidMult || 1.0) > 1.1 ? -6 : ((era.raidMult || 1.0) < 0.9 ? 5 : 0);
-      const hasBlade = (st.clanHeirlooms || []).includes("hl_blade");
-      const fiefMarketBonus = (st.fief.buildings?.fief_market || 0) * 3;
+      const canalDone = st.canalFleetSeason === seasonStampG;
+      const hasCanalBase = st.shops.length >= 1 || (st.clanBranches || []).length >= 1 || (st.clanMines || []).length >= 1;
       return `
-        <div class="cg-banner"><img src="${CG_BANNERS.canal_caravan}" alt="大運河漕運碼頭與商隊" onclick="GameUI.openLightbox('${CG_BANNERS.canal_caravan}')" style="cursor:pointer;"><div class="cg-caption"><span>九州商會總堂、運河貨殖行市與鏢局商隊</span><span>商會：${esc(gs.rank.title)}（貢獻 ${gs.contribution}） · 凱旋 ${st.caravansCompleted || 0} 次</span></div></div>
-        <div class="sub-card" style="margin-bottom:16px; border-color:${gs.isChairman ? "var(--gold-bright)" : "rgba(229,193,123,0.48)"}; background:${gs.isChairman ? "rgba(32,24,14,0.88)" : "rgba(20,18,16,0.84)"};">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-            <h4 style="margin:0; color:var(--gold-bright);">九州商會總堂 · 派駐代表與會長競逐（源自《吾今有世家》商會系統）</h4>
-            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+        ${topBar2}
+        <div class="section-band band-gold">
+          <div class="section-band-head">
+            <h4 class="section-band-title">九州商會總堂 · 派駐代表與會長競逐</h4>
+            <div class="section-band-meta">
               <span class="pill ${gs.isChairman ? "pill-gold" : "pill-jade"}">${esc(gs.rank.title)}</span>
-              <span class="pill pill-cyan">商會貢獻 ${gs.contribution}${gs.nextRank ? ` / 晉升${gs.nextRank.title}需 ${gs.nextRank.minContrib}` : "（已登頂會長）"}</span>
+              <span class="pill pill-cyan">貢獻 ${gs.contribution}${gs.nextRank ? ` / ${gs.nextRank.minContrib}` : " (頂階)"}</span>
               ${guildTaskDone ? '<span class="pill pill-jade">本季公差已辦</span>' : ""}
             </div>
           </div>
-          <p style="margin:0 0 10px; font-size:13.5px; color:var(--text-sub);">${esc(gs.rank.desc)}（依商會規矩須派駐非在官成年子嗣或門客常駐議事，每季可承接一樁商會公差累計貢獻；累計 150 貢獻即榮膺九州商會會長，享商鋪 +12%、進貨 -6%、全境免市稅與特產定價權！）</p>
-          <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:12px;">
-            <span style="font-size:13.5px; color:var(--gold);">常駐商會代表（非在官）：</span>
-            <select onchange="const v=this.value; if(!v){ GameEngine.appointGuildRepresentative(null,null); } else { const ps=v.split(':'); GameEngine.appointGuildRepresentative(ps[0], ps[1]); }" style="background:#090c14; color:var(--text-main); border:1px solid var(--border-gold); padding:6px 10px; border-radius:7px; font-size:13.5px; min-width:240px;">
+          <p class="section-desc">${esc(gs.rank.desc)}（派駐非在官成年子嗣或門客常駐議事，每季承辦一樁商會公差；累計 150 貢獻榮膺會長，享商鋪 +12%、進貨 -6%、全境免市稅與定價權）。</p>
+          <div class="action-strip">
+            <span style="font-size:13px; color:var(--gold);">常駐代表（非在官）：</span>
+            <select class="ledger-select" style="flex:1; min-width:220px;" onchange="const v=this.value; if(!v){ GameEngine.appointGuildRepresentative(null,null); } else { const ps=v.split(':'); GameEngine.appointGuildRepresentative(ps[0], ps[1]); }">
               <option value="">尚未派駐代表（請擇非在官子嗣或門客）</option>
               ${guildChildCands.map(c => `<option value="child:${c.id}" ${curRepKey === `child:${c.id}` ? "selected" : ""}>子嗣：${esc(c.name)}（${c.age}歲 · 商才 ${c.stats.com}）</option>`).join("")}
               ${guildRetCands.map(r => `<option value="retainer:${r.id}" ${curRepKey === `retainer:${r.id}` ? "selected" : ""}>門客：${esc(r.name)}（商才 ${r.stats.com}）</option>`).join("")}
             </select>
-            ${gs.rep ? `<span class="pill pill-jade">駐席中：${esc(gs.repName)}（商才 ${gs.repStat}）</span>` : `<span class="pill pill-crimson">未派駐代表不可接任任務</span>`}
+            ${gs.rep ? `<span class="pill pill-jade">駐席：${esc(gs.repName)} (商${gs.repStat})</span>` : `<span class="pill pill-crimson">未派駐代表</span>`}
           </div>
           <div class="grid-2" style="margin-bottom:12px;">
             ${MERCHANT_GUILD_TASKS.map(tk => {
               const needShop = tk.reqShop && st.shops.length < 1;
               const lackRes = (tk.costSilver > 0 && st.resources.silver < tk.costSilver) || (tk.costGrain > 0 && st.resources.grain < tk.costGrain);
-              return `<div class="sub-card" style="margin:0; border-color:rgba(229,193,123,0.32);">
+              return `<div class="sub-card" style="margin:0;">
                 <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px;">
                   <strong style="font-size:14px;">${esc(tk.name)}</strong>
                   <span class="pill pill-gold">貢獻 +${tk.contrib}+</span>
@@ -2477,294 +2958,190 @@ const GameUI = (() => {
               </div>`;
             }).join("")}
           </div>
-          <div style="padding:10px 12px; border-radius:8px; background:rgba(12,16,24,0.72); border:1px solid ${gs.isChairman ? "var(--gold-bright)" : "rgba(255,255,255,0.12)"}; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-            <div style="font-size:13.5px;">
-              <strong style="color:var(--gold-bright);">會長專屬特權 · 九州行市定價令：</strong>
-              ${gs.isChairman
-                ? "每季可聯名各郡牙行推升一項指定特產均價 +22%（暴漲）並領總會分紅 +80 兩！"
-                : `尚差 <strong style="color:var(--gold);">${Math.max(0, 150 - gs.contribution)}</strong> 商會貢獻即可當選九州商會會長解鎖！`}
+          <div class="action-strip" style="margin-bottom:0;">
+            <div style="font-size:13px;">
+              <strong style="color:var(--gold-bright);">會長定價令：</strong>
+              ${gs.isChairman ? "每季推升一項指定特產均價 +22% 並領總會分紅 +80 兩" : `尚差 ${Math.max(0, 150 - gs.contribution)} 貢獻當選會長解鎖`}
             </div>
             ${gs.isChairman ? `
-              <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-                <select id="guild-price-good" style="background:#090c14; color:var(--text-main); border:1px solid var(--border-gold); padding:5px 9px; border-radius:6px; font-size:13px;">
-                  ${TRADE_GOODS.map(g => `<option value="${g.id}">${esc(g.name)}（均價 ${st.marketPrices[g.id]?.price || g.basePrice}兩）</option>`).join("")}
+              <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                <select id="guild-price-good" class="ledger-select">
+                  ${TRADE_GOODS.map(g => `<option value="${g.id}">${esc(g.name)}（均${st.marketPrices[g.id]?.price || g.basePrice}兩）</option>`).join("")}
                 </select>
-                <button class="btn btn-sm btn-gold" ${guildOrderDone ? "disabled" : ""} onclick="GameEngine.issueGuildPriceOrder(document.getElementById('guild-price-good')?.value)">${guildOrderDone ? "本季已頒定價令" : "頒行漲價令 (8體力 · +22%暴漲)"}</button>
+                <button class="btn btn-sm btn-gold" ${guildOrderDone ? "disabled" : ""} onclick="GameEngine.issueGuildPriceOrder(document.getElementById('guild-price-good')?.value)">${guildOrderDone ? "本季已頒令" : "頒漲價令 (8體力)"}</button>
               </div>
             ` : `<span class="pill">會長限定</span>`}
           </div>
         </div>
-        ${(() => {
-          const canalDone = st.canalFleetSeason === seasonStampG;
-          const hasCanalBase = st.shops.length >= 1 || (st.clanBranches || []).length >= 1 || (st.clanMines || []).length >= 1;
-          return `
-            <div class="sub-card" style="margin-bottom:14px; border-color:rgba(124,198,235,0.52); background:rgba(12,20,30,0.88);">
-              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
-                <h4 style="margin:0; color:var(--cyan);">大運河漕運包船 · 水陸聯運商隊（源自《吾今有世家》水運鹽茶 · 凱旋 ${st.canalFleetsDone || 0} 航）</h4>
-                <span class="pill ${!hasCanalBase ? "pill-crimson" : (canalDone ? "pill-jade" : "pill-cyan")}">${!hasCanalBase ? "須至少 1 鋪／別院／礦脈" : (canalDone ? "本季漕運船隊已發航" : "每季可發漕運包船 1 幫")}</span>
-              </div>
-              <p style="margin:0 0 10px; font-size:13px; color:var(--text-sub);">依託運河碼頭籌組官鹽、蘇杭錦緞或荊襄軍糧水運船隊：擁有對口礦脈、商會理事／綢緞莊或外郡別院接應更可獲 +20% 聯動暴利！船資與利潤隨冬河冰封、夏汛水勢及九州叛郡戰局即時浮動。</p>
-              <div class="grid-3">
-                ${CANAL_FLEET_ROUTES.map(rt => {
-                  const hydro = GameEngine.getCanalHydrologyStatus(rt.id, st);
-                  const effCost = hydro.effectiveCostSilver;
-                  const hasSyn = (rt.id === "canal_salt" && (st.clanMines || []).includes("mine_salt"))
-                    || (rt.id === "canal_silk" && ((st.merchantGuild?.contribution || 0) >= 35 || st.shops.some(s => s.typeId === "shop_cloth")))
-                    || (rt.id === "canal_grain" && (st.clanBranches || []).length >= 1);
-                  const lack = !hasCanalBase || canalDone || st.resources.silver < effCost || (rt.costGrain > 0 && st.resources.grain < rt.costGrain) || st.player.stamina < rt.stamina;
-                  return `
-                    <div class="sub-card" style="margin:0; padding:9px 10px; ${hasSyn ? "border-color:var(--gold-bright); background:rgba(229,193,123,0.09);" : ""}">
-                      <div style="display:flex; justify-content:space-between; align-items:center; gap:5px; margin-bottom:4px; flex-wrap:wrap;">
-                        <h4 style="font-size:14px; margin:0;">${esc(rt.name)}</h4>
-                        ${hasSyn ? '<span class="pill pill-gold">聯動 +20%</span>' : `<span class="pill">${effCost}兩${rt.costGrain ? `·${rt.costGrain}糧` : ""}</span>`}
-                      </div>
-                      <div style="margin-bottom:5px;"><span class="pill ${hydro.tagClass}" style="font-size:11px;">${esc(hydro.label)}</span></div>
-                      <p style="font-size:12px; margin:0 0 4px;">${esc(rt.desc)}</p>
-                      <div style="font-size:11.5px; color:${hasSyn ? "var(--jade)" : "var(--text-sub)"}; margin-bottom:8px;">${esc(rt.bonusDesc)}（當季船資 ${effCost} 兩）</div>
-                      <button class="btn btn-sm ${hasSyn ? "btn-gold" : "btn-cyan"}" ${lack ? "disabled" : ""} onclick="GameEngine.dispatchCanalFleet('${rt.id}')">${!hasCanalBase ? "缺商脈根基" : (canalDone ? "本季已發航" : `啟航包船 (${rt.stamina}體力)`)}</button>
-                    </div>
-                  `;
-                }).join("")}
-              </div>
-            </div>
-          `;
-        })()}
-        ${(() => {
-          const arb = GameEngine.getPrefectureArbitrageSummary(st);
-          const selNetPrefId = (arb.networkPrefs.find(np => !np.isCurrent) || arb.networkPrefs[0])?.id || st.homePrefId;
-          return `
-            <div class="sub-card" style="margin-bottom:14px; border-color:rgba(124,198,235,0.48); background:rgba(14,22,32,0.86);">
-              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-                <h4 style="margin:0; color:var(--gold-bright);">九州商路行情預警與別院遠程調撥（足不出戶跨郡貨殖 · 累計 ${st.branchTradesDone || 0} 次）</h4>
-                <span class="pill pill-cyan">商網據點 ${arb.networkPrefs.length} 郡（房主2% · 私兵護商再-1% · 叛郡賊稅+3%）</span>
-              </div>
-              <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:10px; font-size:12.5px;">
-                <span class="pill pill-crimson">暴漲高拋：${arb.hotSells.length ? arb.hotSells.map(x => `${esc(x.name)}(均${x.price}兩·倉${x.held})`).join("、") : "本月暫無暴漲"}</span>
-                <span class="pill pill-jade">暴跌抄底：${arb.bargainBuys.length ? arb.bargainBuys.map(x => `${esc(x.name)}(均${x.price}兩·產地:${x.origins.join("/")})`).join("、") : "本月暫無暴跌"}</span>
-              </div>
-              <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; padding:8px 10px; border-radius:8px; background:rgba(10,14,22,0.72); border:1px solid rgba(229,193,123,0.28);">
-                <select id="remote-trade-pref" style="background:#090c14; color:var(--text-main); border:1px solid var(--border-gold); padding:5px 8px; border-radius:6px; font-size:12.5px;">
-                  ${arb.networkPrefs.map(np => `<option value="${np.id}" ${np.id === selNetPrefId ? "selected" : ""}>${esc(np.name)}（特產:${esc(np.specialty)} · 腳力${np.courierFeePct}%${np.lordName ? ` · ${esc(np.lordName)}坐鎮` : ""}${np.garrisonShielded ? " · 私兵護商" : ""}${np.rebelHazard ? " · 叛郡賊稅+3%" : ""}）</option>`).join("")}
-                </select>
-                <select id="remote-trade-good" style="background:#090c14; color:var(--text-main); border:1px solid var(--border-gold); padding:5px 8px; border-radius:6px; font-size:12.5px;">
-                  ${TRADE_GOODS.map(g => `<option value="${g.id}">${esc(g.name)}（倉${st.inventory.goods[g.id] || 0}${g.unit} · 均價${st.marketPrices[g.id]?.price || g.basePrice}兩）</option>`).join("")}
-                </select>
-                <button class="btn btn-sm btn-primary" onclick="GameEngine.remoteBranchTrade(document.getElementById('remote-trade-pref')?.value, document.getElementById('remote-trade-good')?.value, 1, true)">遠程買 1</button>
-                <button class="btn btn-sm" onclick="GameEngine.remoteBranchTrade(document.getElementById('remote-trade-pref')?.value, document.getElementById('remote-trade-good')?.value, 5, true)">遠程買 5</button>
-                <button class="btn btn-sm btn-jade" onclick="GameEngine.remoteBranchTrade(document.getElementById('remote-trade-pref')?.value, document.getElementById('remote-trade-good')?.value, 1, false)">遠程賣 1</button>
-                <button class="btn btn-sm btn-gold" onclick="GameEngine.remoteBranchTrade(document.getElementById('remote-trade-pref')?.value, document.getElementById('remote-trade-good')?.value, 999999, false)">遠程全拋</button>
-              </div>
-            </div>
-          `;
-        })()}
-        <p style="color:var(--text-sub); margin-top:0;">當前身處「<strong style="color:var(--gold-bright);">${esc(curPref.name)}</strong>（特產：${esc(curPref.specialty)}）」！在特產產地進貨享 <strong style="color:var(--jade);">-22% 產地低價</strong>，跨郡運往非產地拋售即賺高額差價（每郡各貨按月限量供貨，同郡當月退售按原進價結算）。出貨市稅：${taxLabel}${hasAbacus ? ' ｜ <strong style="color:var(--gold-bright);">紫檀黃金如意算盤：進貨價 -5%</strong>' : ""}${hasBranchHere ? ' ｜ <strong style="color:var(--cyan);">本郡外館別院：進貨再 -4%</strong>' : ""}${gs.buyDiscount > 0 ? ` ｜ <strong style="color:var(--gold-bright);">商會特權：進貨再 -${Math.round(gs.buyDiscount * 100)}%</strong>` : ""}。</p>
-        <div class="grid-2" style="margin-bottom:18px;">
-          ${TRADE_GOODS.map(g => {
-            const loc = GameEngine.getLocalCommodityPrice(g.id);
-            const held = st.inventory.goods[g.id] || 0;
-            const tCls = loc.trend === "暴漲" ? "pill pill-crimson" : (loc.trend === "暴跌" ? "pill pill-jade" : "pill");
-            const locCls = loc.isOrigin ? "pill pill-jade" : (loc.tag === "異地緊俏" ? "pill pill-gold" : "pill");
-            const priceLabel = (loc.buyPrice && loc.buyPrice < loc.price) ? `進 ${loc.buyPrice} / 售 ${loc.price} 兩/${g.unit}` : `${loc.price} 兩/${g.unit}`;
-            return `<div class="sub-card" style="${loc.isOrigin ? "border-color:rgba(79,168,130,0.45);" : ""}"><div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;"><h4 style="margin:0;">${g.name} <span class="${tCls}">${loc.trend}</span> <span class="${locCls}">${loc.tag}</span></h4><strong style="color:var(--gold-bright); font-size:15.5px;">${priceLabel}</strong></div><p>九州均價 ${loc.baseMarket} 兩 · 產地特產：${g.specialtyKey} · 庫存：${held} ${g.unit} · 本月餘貨：${loc.remainingStock}/${loc.monthlyBuyCap}</p><div style="display:flex; gap:7px; flex-wrap:wrap;"><button class="btn btn-sm btn-primary" ${loc.remainingStock < 1 ? "disabled" : ""} onclick="GameEngine.tradeCommodity('${g.id}', 1, true)">買 1</button><button class="btn btn-sm" ${loc.remainingStock < 1 ? "disabled" : ""} onclick="GameEngine.tradeCommodity('${g.id}', 5, true)">買 5</button><button class="btn btn-sm btn-jade" ${held < 1 ? "disabled" : ""} onclick="GameEngine.tradeCommodity('${g.id}', 1, false)">賣 1</button><button class="btn btn-sm btn-jade" ${held < 1 ? "disabled" : ""} onclick="GameEngine.tradeCommodity('${g.id}', ${held}, false)">全拋</button></div></div>`;
-          }).join("")}
-        </div>
-        <h4 style="color:var(--gold); margin:0 0 8px; font-size:16.5px;">亂世商道 · 家族跨郡商隊與九州鏢局押運（每月限派一次 · 累計凱旋 ${st.caravansCompleted || 0} 次 · 押鏢凱旋 ${st.escortCaravansDone || 0} 次）${caravanDone ? ' <span class="pill pill-jade">本月已發車</span>' : ""}</h4>
-        <p style="color:var(--text-sub); margin:0 0 10px; font-size:13.5px;">商隊平安率受商才、武藝、護院（${st.guards || 0}名）、玄影暗衛（Lv.${st.escortLevel || 0}）、結盟世家（${allyCount}家）、封邑榷場（+${fiefMarketBonus}%）、玄鐵龍淵劍及政局影響${gs.shopBonus > 0 ? `；九州商會「${esc(gs.rank.title)}」更享跨郡貨利額外 +${Math.round(gs.shopBonus * 50)}%` : ""}。亦可投保九州鏢局（平安+${ESCORT_AGENCY_CONFIG.safeBonus}% · 遇匪全賠95%貨本）或委派成年子嗣／門客親自押鏢歷練！</p>
-        ${(() => {
-          const escortKids = st.children.filter(c => c.alive && !c.expelled && !c.splitOut && !c.inPalace && !c.pregnancy && c.age >= 15);
-          const escortRets = st.npcs.filter(n => n.alive && n.isRetainer && !n.pregnancy);
-          return `
-            <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:12px; padding:10px 12px; border-radius:8px; background:rgba(16,20,30,0.82); border:1px solid rgba(229,193,123,0.36);">
-              <strong style="font-size:13.5px; color:var(--gold-bright);">本次押運護鏢方案：</strong>
-              <select id="caravan-escort-select" style="background:#090c14; color:var(--text-main); border:1px solid var(--border-gold); padding:6px 10px; border-radius:7px; font-size:13.5px; flex:1; min-width:260px;">
-                <option value="">府中常規護衛（免額外鏢銀 · 遇匪保本 50–70%）</option>
-                <option value="agency">九州鏢局保價押運（+${ESCORT_AGENCY_CONFIG.fee}兩 · 平安+${ESCORT_AGENCY_CONFIG.safeBonus}% · 遇匪賠回95%貨本）</option>
-                ${escortKids.map(c => {
-                  const kb = Math.min(22, Math.max(8, Math.round(8 + (c.stats.mar || 40) * 0.12 + (c.horseId ? 5 : 0))));
-                  return `<option value="child:${c.id}">子嗣押鏢：${esc(c.name)}（武藝 ${c.stats.mar}${c.horseId ? " · 配駒+5%" : ""} · 平安+${kb}% · 凱旋武/商+2與軍功+15 · 保本80%）</option>`;
-                }).join("")}
-                ${escortRets.map(r => {
-                  const rb = Math.min(22, Math.max(8, Math.round(8 + (r.stats.mar || 40) * 0.12 + (r.horseId ? 5 : 0))));
-                  return `<option value="retainer:${r.id}">門客押鏢：${esc(r.name)}（武藝 ${r.stats.mar}${r.horseId ? " · 配駒+5%" : ""} · 平安+${rb}% · 凱旋武+2與好感+6 · 保本80%）</option>`;
-                }).join("")}
-              </select>
-              <span class="pill pill-cyan">累計押鏢 ${st.escortCaravansDone || 0} 次</span>
-            </div>
-          `;
-        })()}
-        <div class="grid-2">
-          ${CARAVAN_ROUTES.map(r => {
-            const safeProb = Math.min(97, Math.max(35, Math.round(r.baseSafe + st.player.stats.com * 0.14 + st.player.stats.mar * 0.10 + (st.guards || 0) * 4 + (st.escortLevel || 0) * 6 + Math.min(15, allyCount * 3) + (hasBlade ? 8 : 0) + (st.clanStance === "stance_martial" ? 6 : 0) + fiefMarketBonus + eraSafetyMod)));
-            return `<div class="sub-card" style="border-color:rgba(229,193,123,0.34);">
-              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
-                <h4 style="margin:0;">${esc(r.name)} <span class="pill pill-cyan">${esc(r.path)}</span></h4>
-                <span class="pill ${safeProb >= 80 ? "pill-jade" : (safeProb >= 65 ? "pill-gold" : "pill-crimson")}">基礎平安 ${safeProb}%</span>
-              </div>
-              <p style="margin:0 0 8px;">${esc(r.desc)}</p>
-              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-                <span style="font-size:13px; color:var(--gold-bright);">貨本 ${r.capital} 兩 → 預計回籠 ${r.minReturn}–${r.maxReturn} 兩+</span>
-                <button class="btn btn-sm btn-gold" ${caravanDone || st.resources.silver < r.capital ? "disabled" : ""} onclick="GameEngine.dispatchClanCaravan('${r.id}', document.getElementById('caravan-escort-select')?.value || '')">${caravanDone ? "本月已出行" : `派遣商隊 (${r.capital}兩+ · 10體力)`}</button>
-              </div>
-            </div>`;
-          }).join("")}
-        </div>
-        ${(() => {
-          const contracts = st.tradeContracts || [];
-          const eligibleClans = st.clans.filter(c => c.id !== "clan_bandit" && (c.relation || 0) >= TRADE_CONTRACT_CONFIG.minRelation);
-          const edMult = GameEngine.getImperialEdict(st).shopMult || 1.0;
-          return `
-            <div class="sub-card" style="margin-top:16px; border-color:rgba(79,168,130,0.48); background:rgba(14,24,22,0.84);">
-              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-                <h4 style="margin:0;">九州特產跨年供貨合約 · 歲末大盤點紅利（進行中 ${contracts.length}/${TRADE_CONTRACT_CONFIG.maxActive} · 累計履約 ${st.contractsCompleted || 0} 份）</h4>
-                <span class="pill pill-gold">按金 ${TRADE_CONTRACT_CONFIG.deposit}兩 · 12月滿期賞 +${TRADE_CONTRACT_CONFIG.maturityBonus}兩</span>
-              </div>
-              <p style="margin:0 0 10px; font-size:13.5px; color:var(--text-sub);">與關係達 ${TRADE_CONTRACT_CONFIG.minRelation} 以上之友好世家簽訂十二個月特產長期供貨合約，按月坐收穩定批發分紅，滿期更享歲末大盤點紅利（+${TRADE_CONTRACT_CONFIG.maturityBonus}兩、聲望+${TRADE_CONTRACT_CONFIG.maturityRep}、關係+${TRADE_CONTRACT_CONFIG.maturityRel}；若交惡至 -20 以下則商約破裂）。</p>
-              ${contracts.length ? `
-                <div class="grid-2" style="margin-bottom:10px;">
-                  ${contracts.map(ct => {
-                    const pc = st.clans.find(c => c.id === ct.clanId);
-                    const gd = TRADE_GOODS.find(g => g.id === ct.goodId);
-                    const mCut = (pc && gd) ? Math.round((28 + gd.basePrice * 0.22 + (pc.allied ? 10 : 0)) * (1 + (st.player.stats.com || 40) * 0.004) * edMult) : 0;
-                    return `<div class="sub-card" style="margin:0; border-color:var(--jade); background:rgba(79,168,130,0.11);">
-                      <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px;">
-                        <strong>${esc(ct.clanName)} · ${esc(ct.goodName)}</strong>
-                        <span class="pill pill-jade">尚餘 ${ct.monthsLeft} 月</span>
-                      </div>
-                      <div style="font-size:12.5px; color:var(--text-sub); margin-bottom:6px;">預計月分紅 <strong style="color:var(--gold-bright);">+${mCut} 兩</strong> · 滿期紅利 +${TRADE_CONTRACT_CONFIG.maturityBonus} 兩</div>
-                      <button class="btn btn-sm btn-crimson" onclick="GameEngine.cancelTradeContract('${ct.id}')">提前解約 (退按金50兩 · 關係-6)</button>
-                    </div>`;
-                  }).join("")}
-                </div>
-              ` : ""}
-              ${contracts.length < TRADE_CONTRACT_CONFIG.maxActive ? (
-                eligibleClans.length ? `
-                  <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-                    <select id="trade-contract-clan" style="background:#090c14; color:var(--text-main); border:1px solid var(--border-gold); padding:6px 9px; border-radius:7px; font-size:13.5px;">
-                      ${eligibleClans.map(c => `<option value="${c.id}">${esc(c.name)}（關係 ${c.relation}${c.allied ? " · 商盟+10/月" : ""}）</option>`).join("")}
-                    </select>
-                    <select id="trade-contract-good" style="background:#090c14; color:var(--text-main); border:1px solid var(--border-gold); padding:6px 9px; border-radius:7px; font-size:13.5px;">
-                      ${TRADE_GOODS.map(g => `<option value="${g.id}">${esc(g.name)}（均價 ${g.basePrice}兩 · 產地${g.specialtyKey}）</option>`).join("")}
-                    </select>
-                    <button class="btn btn-sm btn-gold" ${st.resources.silver < TRADE_CONTRACT_CONFIG.deposit ? "disabled" : ""} onclick="GameEngine.signTradeContract(document.getElementById('trade-contract-clan')?.value, document.getElementById('trade-contract-good')?.value)">簽訂 12 月供貨長約 (${TRADE_CONTRACT_CONFIG.deposit}兩 · 10體力)</button>
+
+        <div class="section-band band-cyan">
+          <div class="section-band-head">
+            <h4 class="section-band-title">大運河漕運包船 · 水陸聯運（凱旋 ${st.canalFleetsDone || 0} 航）</h4>
+            <span class="pill ${!hasCanalBase ? "pill-crimson" : (canalDone ? "pill-jade" : "pill-cyan")}">${!hasCanalBase ? "須至少 1 鋪／別院／礦脈" : (canalDone ? "本季已發航" : "每季可發 1 幫")}</span>
+          </div>
+          <p class="section-desc">籌組官鹽、蘇杭錦緞或荊襄軍糧水運船隊，擁有對口礦脈、綢緞莊或外郡別院更獲 +20% 聯動暴利；船資與利潤隨水文與戰局浮動。</p>
+          <div class="grid-3">
+            ${CANAL_FLEET_ROUTES.map(rt => {
+              const hydro = GameEngine.getCanalHydrologyStatus(rt.id, st);
+              const effCost = hydro.effectiveCostSilver;
+              const hasSyn = (rt.id === "canal_salt" && (st.clanMines || []).includes("mine_salt"))
+                || (rt.id === "canal_silk" && ((st.merchantGuild?.contribution || 0) >= 35 || st.shops.some(s => s.typeId === "shop_cloth")))
+                || (rt.id === "canal_grain" && (st.clanBranches || []).length >= 1);
+              const lack = !hasCanalBase || canalDone || st.resources.silver < effCost || (rt.costGrain > 0 && st.resources.grain < rt.costGrain) || st.player.stamina < rt.stamina;
+              return `
+                <div class="sub-card" style="margin:0; ${hasSyn ? "border-color:var(--gold-bright);" : ""}">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:5px; margin-bottom:4px; flex-wrap:wrap;">
+                    <h4 style="font-size:14px; margin:0;">${esc(rt.name)}</h4>
+                    ${hasSyn ? '<span class="pill pill-gold">聯動 +20%</span>' : `<span class="pill">${effCost}兩${rt.costGrain ? `·${rt.costGrain}糧` : ""}</span>`}
                   </div>
-                ` : `<p style="margin:0; font-size:13px; color:var(--gold);">尚無關係達 ${TRADE_CONTRACT_CONFIG.minRelation} 以上之友好世家，請先於「九州輿圖／世家名錄」遣使修好後再行簽約。</p>`
-              ) : `<span class="pill pill-jade">已達同時兩份跨年長約上限</span>`}
-            </div>
-          `;
-        })()}
+                  <div style="margin-bottom:5px;"><span class="pill ${hydro.tagClass}" style="font-size:11px;">${esc(hydro.label)}</span></div>
+                  <p style="font-size:12px; margin:0 0 4px;">${esc(rt.desc)}</p>
+                  <div style="font-size:11.5px; color:${hasSyn ? "var(--jade)" : "var(--text-sub)"}; margin-bottom:8px;">${esc(rt.bonusDesc)}（當季船資 ${effCost} 兩）</div>
+                  <button class="btn btn-sm ${hasSyn ? "btn-gold" : "btn-cyan"}" ${lack ? "disabled" : ""} onclick="GameEngine.dispatchCanalFleet('${rt.id}')">${!hasCanalBase ? "缺商脈根基" : (canalDone ? "本季已發航" : `啟航包船 (${rt.stamina}體力)`)}</button>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
       `;
     }
+
+    // Tab 3: Clan Workshop Crafts, Private Winery & Apothecary (3 clean sub-tabs)
+    const sub3 = uiState.subTabs?.industry3 || 0;
     const monthStampC = st.date.year * 100 + st.date.month;
     const craftDone = st.craftDoneMonth === monthStampC;
+    const brewDone = st.wineBrewMonth === monthStampC;
+    const apothDone = st.apothecaryCraftMonth === monthStampC;
     const brandPrefix = st.clanName.replace(/(?:世家|宗族|門閥|望族)$/, "").replace(/氏$/, "") + "氏";
     const hasJade = (st.clanAntiques || []).includes("ant_jade");
     const hasAbacusC = (st.clanHeirlooms || []).includes("hl_abacus");
+    const guildBonusB = GameEngine.getMerchantGuildStatus(st).shopBonus || 0;
+    const haggleProbC = Math.min(95, Math.max(35, Math.round(42 + (st.player.stats.com || 40) * 0.45 + (st.player.stats.sch || 40) * 0.20 + guildBonusB * 100)));
+    const hasHerb = (st.mansion.warm_spring || 0) >= 1 || (st.mansion.garden || 0) >= 2 || st.farms.length >= 1;
+    const hasDocSkill = GameEngine.hasTrait(st.player, "杏林妙手");
+
+    const topBar3 = `
+      <div class="kpi-strip">
+        <div class="kpi-tile"><div class="kpi-label">世家秘坊名品</div><div class="kpi-val ${craftDone ? "val-jade" : ""}">${craftDone ? "本月已開窯" : "本月可出品"}</div><div class="kpi-sub">累計出品 ${st.craftsProduced || 0} 批</div></div>
+        <div class="kpi-tile"><div class="kpi-label">私家釀酒坊</div><div class="kpi-val ${brewDone ? "val-jade" : "val-plum"}">${brewDone ? "本月已啟封" : "本月可精釀"}</div><div class="kpi-sub">累計 ${st.winesBrewedDone || 0} 壇 · 議價 ${haggleProbC}%</div></div>
+        <div class="kpi-tile"><div class="kpi-label">世家藥廬丹房</div><div class="kpi-val ${apothDone ? "val-jade" : "val-cyan"}">${apothDone ? "本月已煉畢" : (hasHerb ? "本月可開爐" : "尚缺藥圃")}</div><div class="kpi-sub">累計自煉 ${st.medicinesCraftedDone || 0} 批</div></div>
+      </div>
+      ${renderSubTabBar("industry3", [
+        { label: "世家秘坊名品", badge: !craftDone ? "可開窯" : "已畢" },
+        { label: "私家釀酒坊", badge: !brewDone ? "可啟窖" : "已畢" },
+        { label: "世家藥廬丹房", badge: !apothDone && hasHerb ? "可開爐" : "" }
+      ])}
+    `;
+
+    if (sub3 === 0) {
+      return `
+        ${topBar3}
+        <div class="section-band band-gold">
+          <div class="section-band-head">
+            <h4 class="section-band-title">${esc(brandPrefix)}傳承秘坊 · 四大獨門名品</h4>
+            <span class="pill ${craftDone ? "pill-jade" : "pill-gold"}">${craftDone ? "本月已出品" : "每月限開窯一批"}</span>
+          </div>
+          <p class="section-desc">依託商鋪、農莊或藏書閣研製「${esc(brandPrefix)}」獨門傳世名品，可擇「名門特銷換重金」或「裝匣進貢朝廷御覽」速增聲望、政績並消減朝廷忌憚。</p>
+          <div class="grid-2">
+            ${CLAN_CRAFTS.map(cr => {
+              const unlocked = (cr.id === "craft_tea" && (st.shops.some(s => s.typeId === "shop_tea") || st.farms.length > 0))
+                || (cr.id === "craft_silk" && st.shops.some(s => s.typeId === "shop_cloth" || s.typeId === "shop_jewelry"))
+                || (cr.id === "craft_ink" && (st.shops.some(s => s.typeId === "shop_book") || (st.mansion.library || 0) >= 1))
+                || (cr.id === "craft_wine" && (st.shops.some(s => s.typeId === "shop_perfume" || s.typeId === "shop_bamboo") || st.farms.length > 0));
+              const shopLv = Math.max(0, ...st.shops.filter(s => s.typeId === cr.reqShop).map(s => s.level));
+              const mult = 1.85 + (st.player.stats[cr.stat] || 50) * 0.008 + shopLv * 0.14 + (hasJade ? 0.12 : 0) + (hasAbacusC ? 0.12 : 0);
+              const estGross = Math.round(cr.cost * mult);
+              return `
+                <div class="sub-card" style="margin:0; ${unlocked ? "border-color:rgba(95,180,152,0.45);" : "opacity:0.75;"}">
+                  <h4 style="margin:0 0 5px;">${esc(brandPrefix)} · ${esc(cr.name)} <span class="pill pill-gold">${cr.cost}兩 · ${cr.grainCost}糧</span></h4>
+                  <p style="font-size:12.5px; margin:0 0 8px;">${esc(cr.desc)}</p>
+                  ${unlocked
+                    ? `<div style="display:flex; gap:7px; flex-wrap:wrap;">
+                         <button class="btn btn-sm btn-jade" ${craftDone ? "disabled" : ""} onclick="GameEngine.produceClanCraft('${cr.id}','sell')">${craftDone ? "本月已出品" : `名門特銷 (估${estGross}兩 · +14聲望)`}</button>
+                         <button class="btn btn-sm btn-gold" ${craftDone ? "disabled" : ""} onclick="GameEngine.produceClanCraft('${cr.id}','tribute')">${craftDone ? "本月已出品" : "進貢御覽 (+16聲望 · 忌憚-6)"}</button>
+                       </div>`
+                    : `<span class="pill pill-crimson">${esc(cr.reqText)}</span>`}
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    if (sub3 === 1) {
+      return `
+        ${topBar3}
+        <div class="section-band band-plum">
+          <div class="section-band-head">
+            <h4 class="section-band-title">世家私家釀酒坊 · 陳釀名酒與西域議價</h4>
+            <div class="section-band-meta">
+              <span class="pill pill-cyan">西域議價勝算 ${haggleProbC}%</span>
+              ${st.fineWineStock ? '<span class="pill pill-plum">窖藏佳釀備妥 · 下回宴同僚加成</span>' : ""}
+              <span class="pill ${brewDone ? "pill-jade" : "pill-gold"}">${brewDone ? "本月已啟封" : "每月限釀一壇"}</span>
+            </div>
+          </div>
+          <p class="section-desc">消耗粗糧與工本銀啟窖精釀名酒：可與西域胡商討價還價外銷博暴利，或留窖自飲犒賞回氣血、親睦正側室並備妥朝堂宴客佐酒佳釀。</p>
+          <div class="grid-3">
+            ${CLAN_BREWS.map(br => {
+              const canAfford = st.resources.grain >= br.grainCost && st.resources.silver >= br.silverCost && st.player.stamina >= br.stamina;
+              return `
+                <div class="sub-card" style="margin:0;">
+                  <h4 style="margin:0 0 5px; font-size:14.5px;">${esc(br.name)}</h4>
+                  <div style="display:flex; gap:5px; flex-wrap:wrap; margin-bottom:6px;">
+                    <span class="pill pill-jade">${br.grainCost}糧</span>
+                    <span class="pill pill-gold">${br.silverCost}兩</span>
+                    <span class="pill pill-cyan">${br.stamina}體力</span>
+                  </div>
+                  <p style="margin:0 0 9px; font-size:12.5px;">${esc(br.desc)}</p>
+                  <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                    <button class="btn btn-sm btn-gold" ${brewDone || !canAfford ? "disabled" : ""} onclick="GameEngine.brewClanWine('${br.id}','haggle')">${brewDone ? "本月已釀" : "西域議價外銷"}</button>
+                    <button class="btn btn-sm btn-plum" ${brewDone || !canAfford ? "disabled" : ""} onclick="GameEngine.brewClanWine('${br.id}','feast')">${brewDone ? "本月已釀" : "留窖自飲犒賞"}</button>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    // Sub 2: Apothecary Hall
     return `
-      <div class="sub-card" style="margin-bottom:14px; border-color:rgba(229,193,123,0.45); background:rgba(26,22,16,0.82);">
-        <h4>世家傳承秘坊 · 四大獨門名品（每月限開窯一批 · 累計已出品 ${st.craftsProduced || 0} 批）${craftDone ? ' <span class="pill pill-jade">本月秘坊已出品</span>' : ""}</h4>
-        <p style="margin:0;">依託名下商鋪、農莊或藏書閣研製「${esc(brandPrefix)}」獨門傳世名品！可擇一<strong>名門特銷換取重金</strong>（受家主專長、商鋪等級、如意算盤與白玉璧加乘），或<strong>裝匣進貢朝廷御覽</strong>速增聲望、政績、清譽並化解朝廷忌憚！</p>
-      </div>
-      <div class="grid-2">
-        ${CLAN_CRAFTS.map(cr => {
-          const unlocked = (cr.id === "craft_tea" && (st.shops.some(s => s.typeId === "shop_tea") || st.farms.length > 0))
-            || (cr.id === "craft_silk" && st.shops.some(s => s.typeId === "shop_cloth" || s.typeId === "shop_jewelry"))
-            || (cr.id === "craft_ink" && (st.shops.some(s => s.typeId === "shop_book") || (st.mansion.library || 0) >= 1))
-            || (cr.id === "craft_wine" && (st.shops.some(s => s.typeId === "shop_perfume" || s.typeId === "shop_bamboo") || st.farms.length > 0));
-          const shopLv = Math.max(0, ...st.shops.filter(s => s.typeId === cr.reqShop).map(s => s.level));
-          const mult = 1.85 + (st.player.stats[cr.stat] || 50) * 0.008 + shopLv * 0.14 + (hasJade ? 0.12 : 0) + (hasAbacusC ? 0.12 : 0);
-          const estGross = Math.round(cr.cost * mult);
-          return `
-            <div class="sub-card" style="${unlocked ? "border-color:rgba(95,180,152,0.45);" : "opacity:0.78;"}">
-              <h4>${esc(brandPrefix)} · ${esc(cr.name)} <span class="pill pill-gold">${cr.cost}兩 · ${cr.grainCost}糧</span></h4>
-              <p style="margin:0 0 8px;">${esc(cr.desc)}</p>
-              ${unlocked
-                ? `<div style="display:flex; gap:8px; flex-wrap:wrap;">
-                     <button class="btn btn-sm btn-jade" ${craftDone ? "disabled" : ""} onclick="GameEngine.produceClanCraft('${cr.id}','sell')">${craftDone ? "本月已出品" : `名門特銷 (估收 ${estGross}兩 · +14聲望)`}</button>
-                     <button class="btn btn-sm btn-gold" ${craftDone ? "disabled" : ""} onclick="GameEngine.produceClanCraft('${cr.id}','tribute')">${craftDone ? "本月已出品" : "進貢御覽 (+16聲望 · +26政績 · 忌憚-6)"}</button>
-                   </div>`
-                : `<span class="pill pill-crimson">${esc(cr.reqText)}</span>`}
-            </div>
-          `;
-        }).join("")}
-      </div>
-      ${(() => {
-        const brewDone = st.wineBrewMonth === monthStampC;
-        const guildBonusB = GameEngine.getMerchantGuildStatus(st).shopBonus || 0;
-        const haggleProbC = Math.min(95, Math.max(35, Math.round(42 + (st.player.stats.com || 40) * 0.45 + (st.player.stats.sch || 40) * 0.20 + guildBonusB * 100)));
-        return `
-          <div class="sub-card" style="margin-top:16px; border-color:rgba(216,133,172,0.48); background:rgba(26,18,22,0.84);">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
-              <h4 style="margin:0; color:var(--gold-bright);">世家私家釀酒坊 · 陳釀名酒與西域酒商討價還價（源自《吾今有世家》釀酒作坊 · 累計 ${st.winesBrewedDone || 0} 壇）</h4>
-              <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                <span class="pill pill-cyan">西域議價勝算 ${haggleProbC}%</span>
-                ${st.fineWineStock ? '<span class="pill pill-plum">窖藏佳釀備妥 · 下回同僚宴請好感+4/政績+10</span>' : ""}
-                ${brewDone ? '<span class="pill pill-jade">本月酒坊已啟封</span>' : '<span class="pill pill-gold">每月限釀一壇</span>'}
-              </div>
-            </div>
-            <p style="margin:0 0 10px; font-size:13.5px;">消耗農莊粗糧與酒曲工本銀啟窖精釀名酒！可憑商才、計謀與九州商會加成與西域胡商<strong>討價還價外銷</strong>衝高暴利（亦增商才與聲望），或<strong>留窖自飲犒賞</strong>回氣血、親睦正側室、延壽並備妥下回朝堂同僚雅宴佐酒佳釀！</p>
-            <div class="grid-3">
-              ${CLAN_BREWS.map(br => {
-                const canAfford = st.resources.grain >= br.grainCost && st.resources.silver >= br.silverCost && st.player.stamina >= br.stamina;
-                return `
-                  <div class="sub-card" style="margin:0; border-color:rgba(229,193,123,0.38);">
-                    <h4 style="margin:0 0 5px; font-size:15px;">${esc(br.name)}</h4>
-                    <div style="display:flex; gap:5px; flex-wrap:wrap; margin-bottom:6px;">
-                      <span class="pill pill-jade">${br.grainCost} 糧</span>
-                      <span class="pill pill-gold">${br.silverCost} 兩</span>
-                      <span class="pill pill-cyan">${br.stamina} 體力</span>
-                    </div>
-                    <p style="margin:0 0 9px; font-size:12.5px;">${esc(br.desc)}</p>
-                    <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                      <button class="btn btn-sm btn-gold" ${brewDone || !canAfford ? "disabled" : ""} onclick="GameEngine.brewClanWine('${br.id}','haggle')">${brewDone ? "本月已釀" : "西域商隊議價外銷"}</button>
-                      <button class="btn btn-sm btn-plum" ${brewDone || !canAfford ? "disabled" : ""} onclick="GameEngine.brewClanWine('${br.id}','feast')">${brewDone ? "本月已釀" : "留窖自飲犒賞"}</button>
-                    </div>
-                  </div>
-                `;
-              }).join("")}
-            </div>
+      ${topBar3}
+      <div class="section-band band-jade">
+        <div class="section-band-head">
+          <h4 class="section-band-title">世家藥廬丹房 · 採藥自煉常備成藥</h4>
+          <div class="section-band-meta">
+            ${hasDocSkill ? '<span class="pill pill-cyan">杏林妙手 · 每批 +1</span>' : ""}
+            <span class="pill ${!hasHerb ? "pill-crimson" : (apothDone ? "pill-jade" : "pill-gold")}">${!hasHerb ? "須湯池Lv.1 / 園林Lv.2 / 農莊≥1" : (apothDone ? "本月已煉畢" : "每月可自煉 1 批")}</span>
           </div>
-        `;
-      })()}
-      ${(() => {
-        const hasHerb = (st.mansion.warm_spring || 0) >= 1 || (st.mansion.garden || 0) >= 2 || st.farms.length >= 1;
-        const apothDone = st.apothecaryCraftMonth === (st.date.year * 100 + st.date.month);
-        const hasDocSkill = GameEngine.hasTrait(st.player, "杏林妙手");
-        return `
-          <div class="sub-card" style="margin-top:16px; border-color:rgba(79,168,130,0.48); background:rgba(14,24,20,0.86);">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
-              <h4 style="margin:0; color:var(--gold-bright);">世家藥廬丹房 · 採藥自煉常備成藥（源自《吾今有世家》藥方煉丹 · 累計 ${st.medicinesCraftedDone || 0} 批）</h4>
-              <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                ${hasDocSkill ? '<span class="pill pill-cyan">杏林妙手 · 每批多出 ×1</span>' : ""}
-                <span class="pill ${!hasHerb ? "pill-crimson" : (apothDone ? "pill-jade" : "pill-gold")}">${!hasHerb ? "須湯泉Lv.1 / 園林Lv.2 / 農莊≥1" : (apothDone ? "本月藥爐已煉畢" : "每月可自煉 1 批入庫")}</span>
+        </div>
+        <div class="cg-banner cg-compact"><img src="${CG_BANNERS.apothecary_hall}" alt="世家藥廬與濟世藥堂" onclick="GameUI.openLightbox('${CG_BANNERS.apothecary_hall}')" style="cursor:zoom-in;"><div class="cg-caption"><span>世家藥廬丹房 · 百子藥櫃與草堂</span><span>自煉成藥 · 亂世濟民</span></div></div>
+        <p class="section-desc">以低廉工本銀與農莊粗糧自煉金瘡玉露膏、紫蘇安胎飲、麒麟送子湯與合歡醉春散直入行囊，無懼亂世坊市藥價騰貴。</p>
+        <div class="grid-2">
+          ${APOTHECARY_RECIPES.map(rx => {
+            const ownedCnt = st.inventory.items[rx.itemId] || 0;
+            const canMake = hasHerb && !apothDone && st.resources.silver >= rx.silverCost && st.resources.grain >= rx.grainCost && st.player.stamina >= rx.stamina;
+            const effQty = rx.qty + (hasDocSkill ? 1 : 0);
+            return `
+              <div class="sub-card" style="margin:0;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px;">
+                  <h4 style="font-size:14.5px; margin:0;">${esc(rx.name)} ×${effQty}</h4>
+                  <span class="pill pill-cyan">行囊現存 ${ownedCnt}</span>
+                </div>
+                <div style="display:flex; gap:5px; flex-wrap:wrap; margin-bottom:6px;">
+                  <span class="pill pill-gold">${rx.silverCost}兩</span>
+                  <span class="pill pill-jade">${rx.grainCost}擔糧</span>
+                  <span class="pill">${rx.stamina}體力</span>
+                </div>
+                <p style="font-size:12px; margin:0 0 8px;">${esc(rx.desc)}</p>
+                <button class="btn btn-sm btn-jade" ${!canMake ? "disabled" : ""} onclick="GameEngine.craftApothecaryMedicine('${rx.id}')">${!hasHerb ? "尚無藥圃草源" : (apothDone ? "本月已開爐" : `開爐自煉 (${rx.silverCost}兩 · ${rx.grainCost}糧)`)}</button>
               </div>
-            </div>
-            <div class="cg-banner" style="margin-bottom:10px;"><img src="${CG_BANNERS.apothecary_hall}" alt="世家藥廬與濟世藥堂" onclick="GameUI.openLightbox('${CG_BANNERS.apothecary_hall}')" style="cursor:zoom-in;"><div class="cg-caption"><span>世家藥廬丹房 · 百子藥櫃與草堂</span><span>自煉成藥 · 亂世濟民</span></div></div>
-            <p style="margin:0 0 10px; font-size:13px; color:var(--text-sub);">亂世藥價騰貴，自設藥圃丹房可直接以極低工本銀與農莊粗糧自煉金瘡玉露膏、紫蘇安胎飲、麒麟送子湯與合歡醉春散直入行囊，徹底擺脫坊市缺貨困擾！</p>
-            <div class="grid-2">
-              ${APOTHECARY_RECIPES.map(rx => {
-                const ownedCnt = st.inventory.items[rx.itemId] || 0;
-                const canMake = hasHerb && !apothDone && st.resources.silver >= rx.silverCost && st.resources.grain >= rx.grainCost && st.player.stamina >= rx.stamina;
-                const effQty = rx.qty + (hasDocSkill ? 1 : 0);
-                return `
-                  <div class="sub-card" style="margin:0; border-color:rgba(79,168,130,0.34);">
-                    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px;">
-                      <h4 style="font-size:14.5px; margin:0;">${esc(rx.name)} ×${effQty}</h4>
-                      <span class="pill pill-cyan">行囊現存 ${ownedCnt}</span>
-                    </div>
-                    <div style="display:flex; gap:5px; flex-wrap:wrap; margin-bottom:6px;">
-                      <span class="pill pill-gold">${rx.silverCost} 兩</span>
-                      <span class="pill pill-jade">${rx.grainCost} 擔糧</span>
-                      <span class="pill">${rx.stamina} 體力</span>
-                    </div>
-                    <p style="font-size:12px; margin:0 0 8px;">${esc(rx.desc)}</p>
-                    <button class="btn btn-sm btn-jade" ${!canMake ? "disabled" : ""} onclick="GameEngine.craftApothecaryMedicine('${rx.id}')">${!hasHerb ? "尚無藥圃草源" : (apothDone ? "本月已開爐" : `開爐自煉 (${rx.silverCost}兩 · ${rx.grainCost}糧)`)}</button>
-                  </div>
-                `;
-              }).join("")}
-            </div>
-          </div>
-        `;
-      })()}
+            `;
+          }).join("")}
+        </div>
+      </div>
     `;
   }
 
@@ -2823,7 +3200,7 @@ const GameUI = (() => {
         ${nextExam ? `<div class="sub-card" style="margin-bottom:18px;"><div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;"><h4 style="margin:0;">文科試煉：應考「${nextExam.title}」</h4><span class="pill ${civilSched.canTake ? "pill-jade" : "pill-gold"}">${esc(civilSched.statusText)}</span></div><p>依當前文才、幸運、風水、牌位閣、大勢與才能天賦加成核算，本次高中勝算約 <strong style="color:var(--gold-bright); font-size:17px;">${chance}%</strong>（需盤纏 ${fee} 兩、體力 20；嚴格遵循正科考期與階間相隔月數，高中並結交科場同年／座師！）。</p><button class="btn btn-primary btn-lg" ${!civilSched.canTake ? "disabled" : ""} onclick="GameEngine.takeImperialExam()">${civilSched.canTake ? `整冠入場 · 應考${nextExam.title}（${nextExam.seasonTag}）` : `${civilSched.reason}（第 ${civilSched.nextOpenYear} 年 ${civilSched.nextOpenMonth} 月開考 · 尚須 ${civilSched.monthsUntil} 個月）`}</button></div>` : `<div class="sub-card" style="margin-bottom:18px;"><p style="color:var(--jade);">你已文科金榜題名高中「${p.examTitle}」，可專心於官場升遷與主政郡縣！</p></div>`}
         <div class="sub-card" style="border-color:rgba(218,92,108,0.42); background:rgba(26,16,18,0.82);">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-            <h4 style="margin:0; color:var(--gold-bright);">武科科舉 · 弓馬校場取仕（源自《吾今有世家》文武雙科並舉）</h4>
+            <h4 style="margin:0; color:var(--gold-bright);">武科科舉 · 弓馬校場取仕</h4>
             <span class="pill ${curMarRank > 0 ? "pill-jade" : "pill-gold"}">當前：${esc(p.martialExamTitle || curMarExam.title)}${marCombatBonus > 0 ? ` · 沙場戰力 +${marCombatBonus}` : ""}</span>
           </div>
           <div class="choice-grid-4" style="margin-bottom:12px;">${MARTIAL_EXAM_RANKS.slice(1).map(mx => `<div class="sub-card" style="margin:0; ${curMarRank >= mx.level ? "border-color:var(--jade); background:rgba(46,134,98,0.12);" : (nextMarExam && nextMarExam.level === mx.level && martialSched.canTake ? "border-color:var(--crimson); background:rgba(218,92,108,0.14);" : "")}"><h4>${mx.title} ${curMarRank >= mx.level ? '<span class="pill pill-jade">已中</span>' : (nextMarExam && nextMarExam.level === mx.level && martialSched.canTake ? '<span class="pill pill-crimson">本月開考</span>' : "")}</h4><p style="color:var(--cyan); font-size:12px;">${esc(mx.scheduleLabel)}</p><p>建議武藝 ≥ ${mx.marReq} · ${mx.bonus}</p></div>`).join("")}</div>
@@ -2850,7 +3227,7 @@ const GameUI = (() => {
         ${gCase ? `
           <div class="sub-card" style="margin-bottom:14px; border-color:rgba(229,193,123,0.52); background:rgba(24,20,14,0.88);">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
-              <h4 style="margin:0; color:var(--gold-bright);">州郡官場吏治大案 · 升堂審案裁斷（源自《吾今有世家》吏治案件 · 累計斷案 ${st.casesJudgedDone || 0} 宗）</h4>
+              <h4 style="margin:0; color:var(--gold-bright);">州郡官場吏治大案 · 升堂審案裁斷（累計斷案 ${st.casesJudgedDone || 0} 宗）</h4>
               <span class="pill ${!canJudge ? "pill-crimson" : (caseDone ? "pill-jade" : "pill-gold")}">${!canJudge ? "須正七品知縣以上或族中有七品族官" : (caseDone ? "本季大案已審結" : "本季新卷宗候審 · 12體力")}</span>
             </div>
             <div style="padding:8px 11px; border-radius:7px; background:rgba(10,12,20,0.72); border:1px solid rgba(229,193,123,0.26); margin-bottom:10px;">
@@ -2960,7 +3337,7 @@ const GameUI = (() => {
         return `
           <div class="sub-card" style="margin-bottom:16px; border-color:rgba(79,168,130,0.48); background:rgba(14,24,22,0.84);">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-              <h4 style="margin:0; color:var(--gold-bright);">主政郡城建設 · ${esc(homePref.name)}營建民房與規劃招標商鋪（源自《吾今有世家》主政郡城 · 累計 ${st.civicBuildsDone || 0} 次）</h4>
+              <h4 style="margin:0; color:var(--gold-bright);">主政郡城建設 · ${esc(homePref.name)}營建民房與規劃招標商鋪（累計 ${st.civicBuildsDone || 0} 次）</h4>
               <div style="display:flex; gap:6px; flex-wrap:wrap;">
                 <span class="pill pill-jade">本郡繁榮 Lv.${prosLv}/6（商鋪月利 +${prosPct}%）</span>
                 ${homeDisDef ? `<span class="pill pill-crimson">當前天災：${esc(homeDisDef.name)}</span>` : ""}
@@ -2990,7 +3367,7 @@ const GameUI = (() => {
         return `
           <div class="sub-card" style="margin-bottom:16px; border-color:rgba(229,193,123,0.48); background:rgba(24,20,14,0.84);">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-              <h4 style="margin:0; color:var(--gold-bright);">朝廷告老致仕 · 門生故吏與太上老家主庇蔭（源自《吾今有世家》辭官歸隱）</h4>
+              <h4 style="margin:0; color:var(--gold-bright);">朝廷告老致仕 · 門生故吏與太上老家主庇蔭</h4>
               <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
                 <span class="pill ${elderBon.count > 0 ? "pill-jade" : "pill-gold"}">元老遺澤：${elderBon.count} 世（文科+${elderBon.examBonus}% / 族官升遷+${elderBon.promoBonus}%）</span>
                 ${elderBon.livingElders.length ? `<span class="pill pill-cyan">在世太上老家主：${elderBon.livingElders.map(e => `${esc(e.name)}(${e.age}歲)`).join("、")}</span>` : ""}
@@ -3081,7 +3458,7 @@ const GameUI = (() => {
             return `
               <div class="sub-card" style="margin-bottom:16px; border-color:rgba(229,193,123,0.48); background:rgba(20,22,30,0.86);">
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-                  <h4 style="margin:0; color:var(--gold-bright);">御史巡按察吏 · 審查全郡財政與吏治（源自《吾今有世家》巡按審查 · 累計 ${st.censorInspectsDone || 0} 次）</h4>
+                  <h4 style="margin:0; color:var(--gold-bright);">御史巡按察吏 · 審查全郡財政與吏治（累計 ${st.censorInspectsDone || 0} 次）</h4>
                   <span class="pill ${!censorUnlocked ? "pill-crimson" : (censorDone ? "pill-jade" : "pill-gold")}">${!censorUnlocked ? "需從五品(含致仕)或族官≥1" : (censorDone ? "本年巡按已畢" : "每年可奉旨巡按 1 次")}</span>
                 </div>
                 <p style="margin:0 0 10px; font-size:13.5px; color:var(--text-sub);">擇定一座朝廷治下郡城開展財政與吏治清查：行「鐵面清查」可肅貪賞銀、大幅消忌與縮短當地災情（並有機會順藤摸瓜查出滅門線索）；行「查帳收編」則可厚斂私潤、壯大權勢並納地方官員入己脈！</p>
@@ -3106,7 +3483,7 @@ const GameUI = (() => {
             return `
               <div class="sub-card" style="margin-bottom:16px; border-color:rgba(216,133,172,0.44); background:rgba(24,18,28,0.84);">
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-                  <h4 style="margin:0; color:var(--gold-bright);">每月宴請朝堂同僚 · 結交同寅與府中家宴（源自《吾今有世家》 · 累計 ${st.colleagueBanquetsDone || 0} 席${(st.homeBanquetAffairs || 0) > 0 ? ` · 醉夜秘情 ${st.homeBanquetAffairs} 段` : ""}）</h4>
+                  <h4 style="margin:0; color:var(--gold-bright);">每月宴請朝堂同僚 · 結交同寅與府中家宴（累計 ${st.colleagueBanquetsDone || 0} 席${(st.homeBanquetAffairs || 0) > 0 ? ` · 醉夜秘情 ${st.homeBanquetAffairs} 段` : ""}）</h4>
                   <span class="pill ${!colUnlocked ? "pill-crimson" : (colDone ? "pill-jade" : "pill-plum")}">${!colUnlocked ? "需入仕(含致仕)或族官≥1" : (colDone ? "本月已設席宴同僚" : "每月可設席 1 次")}</span>
                 </div>
                 <p style="margin:0 0 10px; font-size:13.5px; color:var(--text-sub);">擇定一位朝官或世家名流設席款待並擇定「府中花廳家宴」或「外城酒樓雅間」：於府中設家宴免包廂費且好感與宗族加成更高，惟酒酣耳熱之際有機會觸發醉夜情動，與主角、正室、側君、已及冠成年子弟或府中門客展開三千字完整親密篇章（亦可隨時奉茶禮送回府拒之）！</p>
@@ -3160,7 +3537,7 @@ const GameUI = (() => {
             return `
               <div class="sub-card" style="margin-bottom:16px; border-color:rgba(229,193,123,0.52); background:rgba(26,20,14,0.86);">
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-                  <h4 style="margin:0; color:var(--gold-bright);">天恩蔭子補官與門生故吏朝堂奧援（源自《吾今有世家》舉薦與門生網）</h4>
+                  <h4 style="margin:0; color:var(--gold-bright);">天恩蔭子補官與門生故吏朝堂奧援</h4>
                   <div style="display:flex; gap:6px; flex-wrap:wrap;">
                     <span class="pill ${canHereditary ? "pill-gold" : "pill-crimson"}">${canHereditary ? (herWaitY > 0 ? `恩蔭候期 ${herWaitY} 年` : "可請領恩蔭補官") : "恩蔭須從三品／伯爵／皇親"}</span>
                     <span class="pill pill-cyan">門生故吏網：文 ${litD} · 武 ${marD} · 元老 ${elderCntD}</span>
@@ -3193,7 +3570,7 @@ const GameUI = (() => {
               </div>
               <div class="sub-card" style="margin-bottom:16px; border-color:rgba(124,198,235,0.48); background:rgba(14,20,34,0.86);">
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-                  <h4 style="margin:0;">六部尚書實權政務批示（源自《吾今有世家》 · 累計親批 ${st.ministryDecreesDone || 0} 次）</h4>
+                  <h4 style="margin:0;">六部尚書實權政務批示（累計親批 ${st.ministryDecreesDone || 0} 次）</h4>
                   <span class="pill ${!minUnlocked ? "pill-crimson" : (minDone ? "pill-jade" : "pill-gold")}">${!minUnlocked ? "需官居正四品六部郎中 (Lv.8+)" : (minDone ? "本年部務已批示" : (isMinister ? "尚書／相臣總裁 · 成效 +25%" : "已入六部 · 每年可親批 1 次"))}</span>
                 </div>
                 <p style="margin:0 0 10px; font-size:13.5px; color:var(--text-sub);">官居正四品「六部郎中」以上即可每年親批一項吏、戶、兵、刑部實權大政（官拜正二品六部尚書以上成效再 +25%），清流正道與權臣強勢皆可自由權衡！</p>
@@ -3240,7 +3617,7 @@ const GameUI = (() => {
                 </div>
                 <div style="margin-top:12px; padding:10px 12px; border-radius:8px; background:rgba(14,10,18,0.72); border:1px solid rgba(229,193,123,0.34);">
                   <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:7px;">
-                    <strong style="font-size:14px; color:var(--gold-bright);">奏請聖上為族嗣御旨賜婚（源自《吾今有世家》 · 累計 ${st.imperialChildMatchesDone || 0} 樁）</strong>
+                    <strong style="font-size:14px; color:var(--gold-bright);">奏請聖上為族嗣御旨賜婚（累計 ${st.imperialChildMatchesDone || 0} 樁）</strong>
                     <div style="display:flex; gap:6px; flex-wrap:wrap;">
                       <span class="pill pill-gold">免聘禮 · 御賞 +220 兩 · 親家關係 +16</span>
                       <span class="pill ${impChildMatchDone ? "pill-jade" : "pill-plum"}">${impChildMatchDone ? "本年已請頒子嗣賜婚旨" : "每年可奏請 1 樁"}</span>
@@ -3266,7 +3643,7 @@ const GameUI = (() => {
                   return `
                     <div style="margin-top:12px; padding:10px 12px; border-radius:8px; background:rgba(24,12,24,0.78); border:1px solid rgba(216,133,172,0.42);">
                       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:7px;">
-                        <strong style="font-size:14px; color:var(--gold-bright);">洛京皇家君侍選秀 · 舉薦絕色俊彥入宮承恩（源自《吾今有世家》皇室選秀 · 在宮 ${palaceList.length} 人）</strong>
+                        <strong style="font-size:14px; color:var(--gold-bright);">洛京皇家君侍選秀 · 舉薦絕色俊彥入宮承恩（在宮 ${palaceList.length} 人）</strong>
                         <span class="pill ${!selTierOk ? "pill-crimson" : (selWait > 0 ? "pill-jade" : "pill-plum")}">${!selTierOk ? "需 3 階縣望或七品官" : (selWait > 0 ? `每三載一屆（尚須 ${selWait} 年）` : "本屆可薦 1 名非世子俊彥 · 100兩")}</span>
                       </div>
                       ${palaceList.length ? `<div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">${palaceList.map(pc => `<span class="pill pill-gold">${esc(pc.name)}（${pc.age || 18}歲）· ${esc(pc.rankTitle || pc.title || "君侍")}（月賞+${pc.monthlySilver}兩 / 聲望+${pc.monthlyRep} / 消忌-${pc.wantedRelief}）</span>`).join("")}</div>` : ""}
@@ -3291,7 +3668,7 @@ const GameUI = (() => {
                 return `
                   <div class="sub-card" style="margin-bottom:16px; border-color:rgba(218,92,108,0.48); background:rgba(26,16,20,0.86);">
                     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-                      <h4 style="margin:0; color:var(--gold-bright);">御前奏疏 · 奏請朝廷出兵收復失郡與彈劾世家（源自《吾今有世家》朝堂奏摺 · 累計 ${st.memorialsDone || 0} 封）</h4>
+                      <h4 style="margin:0; color:var(--gold-bright);">御前奏疏 · 奏請朝廷出兵收復失郡與彈劾世家（累計 ${st.memorialsDone || 0} 封）</h4>
                       <span class="pill ${!memUnlocked ? "pill-crimson" : (memDone ? "pill-jade" : "pill-gold")}">${!memUnlocked ? "需從五品(含致仕) / 男爵 / 皇親" : (memDone ? "本年御前奏疏已遞" : "每年限呈 1 封 · 95兩 · 12體力")}</span>
                     </div>
                     <p style="margin:0 0 10px; font-size:13.5px; color:var(--text-sub);">官居從五品(Lv.5+)含致仕、受封男爵(Lv.2+)或為皇親家族，即可於早朝快馬上呈重大奏摺：奏請洛京發兵重創並收復叛亂失郡，或鐵面彈劾敵對世家奪其威勢並領御賜檢舉嘉獎！</p>
@@ -3323,7 +3700,7 @@ const GameUI = (() => {
       ${(() => {
         const ownedPlaques = st.clanPlaques || [];
         const tierRankP = GameEngine.getClanTier(st.resources.reputation).rank;
-        const aliveKidsP = st.children.filter(c => c.alive || ((c.splitOut || c.inPalace) && !c.expelled)).length;
+        const aliveKidsP = GameEngine.countLivingClanDescendants(st);
         return `
           <div class="sub-card" style="margin-bottom:16px; border-color:rgba(229,193,123,0.52); background:rgba(28,22,14,0.84);">
             <h4>朝廷勅賜御匾 · 六大門庭金字榮匾（已高懸 ${ownedPlaques.length} / ${IMPERIAL_PLAQUES.length} 塊 · 跨代永存門楣）</h4>
@@ -3365,7 +3742,7 @@ const GameUI = (() => {
         <div class="cg-banner"><img src="${CG_BANNERS.war}" alt="平叛剿匪"><div class="cg-caption"><span>亂世烽火 · 揮師平叛與叛軍陰謀外交</span><span>當前軍功：${p.militaryMerit} · 私兵 ${st.fief.troops} 人 · 密策累計 ${st.rebelOpsDone || 0} 次</span></div></div>
         <div class="sub-card" style="margin-bottom:14px; border-color:rgba(229,193,123,0.42); background:rgba(22,18,16,0.82);">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-            <span style="font-size:13.5px;"><strong>叛軍陰謀外交（源自《吾今有世家》）</strong>：除直接領兵出征外，每月可暗行一次「離間叛軍」「不戰招安勸降」或「驅虎吞狼騷擾敵族」密策。</span>
+            <span style="font-size:13.5px;"><strong>叛軍陰謀外交</strong>：除直接領兵出征外，每月可暗行一次「離間叛軍」「不戰招安勸降」或「驅虎吞狼騷擾敵族」密策。</span>
             <span class="pill ${rebelOpDone ? "pill-jade" : "pill-gold"}">${rebelOpDone ? "本月叛軍密策已施" : "本月尚可籌謀 1 次密策"}</span>
           </div>
         </div>
@@ -3375,7 +3752,7 @@ const GameUI = (() => {
           return `
             <div class="sub-card" style="margin-bottom:14px; border-color:rgba(218,92,108,0.48); background:rgba(24,16,18,0.86);">
               <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-                <h4 style="margin:0; color:var(--gold-bright);">朝廷軍糧徵調與跨郡協防 · 勤王護國（源自《吾今有世家》軍糧協防 · 累計 ${st.warSupportsDone || 0} 次）</h4>
+                <h4 style="margin:0; color:var(--gold-bright);">朝廷軍糧徵調與跨郡協防 · 勤王護國（累計 ${st.warSupportsDone || 0} 次）</h4>
                 <span class="pill ${warSupDone ? "pill-jade" : "pill-gold"}">${warSupDone ? "本季勤王支援已辦" : "每季可支援禁軍 1 次"}</span>
               </div>
               <p style="margin:0 0 10px; font-size:13px; color:var(--text-sub);">亂世烽煙不息，世家可每季主動向皇家禁軍籌措軍糧、捐輸軍餉或調派私兵協防他郡官軍，重創指定叛亂州郡賊勢並速獲高額軍功、封爵捷徑與洛京聖眷！</p>
@@ -3403,7 +3780,7 @@ const GameUI = (() => {
           return `
             <div class="sub-card" style="margin-bottom:16px; border-color:rgba(124,198,235,0.52); background:rgba(14,20,32,0.86);">
               <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
-                <h4 style="margin:0; color:var(--gold-bright);">同盟世家虎符借兵 · 合縱聯軍平叛（源自《吾今有世家》借兵協戰 · 累計 ${st.allyTroopsDone || 0} 次）</h4>
+                <h4 style="margin:0; color:var(--gold-bright);">同盟世家虎符借兵 · 合縱聯軍平叛（累計 ${st.allyTroopsDone || 0} 次）</h4>
                 <div style="display:flex; gap:6px; flex-wrap:wrap;">
                   ${allyBuffOn ? '<span class="pill pill-gold">本季盟軍助陣 · 實戰戰力 +14</span>' : ""}
                   <span class="pill ${allyDone ? "pill-jade" : (allyBorrowCands.length ? "pill-cyan" : "pill-crimson")}">${allyDone ? "本年已持虎符借兵" : (allyBorrowCands.length ? `可借兵盟族 ${allyBorrowCands.length} 家（每年 1 次）` : "須結商盟／歃血盟約且關係 ≥ 45")}</span>
@@ -3503,7 +3880,7 @@ const GameUI = (() => {
         return `
           <div class="sub-card" style="margin-bottom:16px; border-color:rgba(218,92,108,0.52); background:rgba(24,14,16,0.86);">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-              <h4 style="margin:0; color:var(--gold-bright);">私兵軍械強化與九州駐防大營（源自《吾今有世家》強化私兵與守城）</h4>
+              <h4 style="margin:0; color:var(--gold-bright);">私兵軍械強化與九州駐防大營</h4>
               <div style="display:flex; gap:6px; flex-wrap:wrap;">
                 <span class="pill pill-crimson">軍械總階：${totalArmLv}/12（沙場戰力 +${totalArmPow}）</span>
                 <span class="pill ${curGarPref ? "pill-jade" : "pill-gold"}">${curGarPref ? `駐防大營：${esc(curGarPref.name)}` : "尚未派駐外營（需私兵 ≥ 50）"}</span>
@@ -3552,7 +3929,7 @@ const GameUI = (() => {
           <div class="sub-card" style="margin-bottom:16px; border-color:rgba(218,92,108,0.48); background:rgba(26,16,18,0.84);">
             <div class="cg-banner" style="margin-bottom:10px;"><img src="${CG_BANNERS.hunting_ground}" alt="金秋皇家與深山圍場" onclick="GameUI.openLightbox('${CG_BANNERS.hunting_ground}')" style="cursor:pointer;"><div class="cg-caption"><span>皇家南苑與深山圍場 · 騎射校獵</span><span>時令：${esc(st.date.season)}季 · 累計圍獵 ${st.huntsCompleted || 0} 次</span></div></div>
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-              <h4 style="margin:0; color:var(--gold-bright);">世家圍場秋獮狩獵 · 族親騎射與山珍入庫（源自《吾今有世家》狩獵 · 累計 ${st.huntsCompleted || 0} 次）</h4>
+              <h4 style="margin:0; color:var(--gold-bright);">世家圍場秋獮狩獵 · 族親騎射與山珍入庫（累計 ${st.huntsCompleted || 0} 次）</h4>
               <div style="display:flex; gap:6px; flex-wrap:wrap;">
                 ${isAut ? '<span class="pill pill-gold">秋獮時令 · 獵獲+25%</span>' : ""}
                 <span class="pill ${p.pregnancy ? "pill-plum" : (huntDone ? "pill-jade" : "pill-crimson")}">${p.pregnancy ? "懷孕中忌騎射圍獵" : (huntDone ? "本季圍獵已畢" : "每季可率隊圍獵 1 次")}</span>
@@ -3594,7 +3971,7 @@ const GameUI = (() => {
         return `
           <div class="sub-card" style="margin-bottom:16px; border-color:rgba(229,193,123,0.48); background:rgba(24,20,14,0.84);">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-              <h4 style="margin:0; color:var(--gold-bright);">九州騾馬市與家族馬廄 · 買馬贈嗣馴養名駒（源自《吾今有世家》馬廄 · 累計 ${st.clanHorsesOwned || 0} 匹）</h4>
+              <h4 style="margin:0; color:var(--gold-bright);">九州騾馬市與家族馬廄 · 買馬贈嗣馴養名駒（累計 ${st.clanHorsesOwned || 0} 匹）</h4>
               <span class="pill ${usedStable >= stableCap ? "pill-crimson" : "pill-gold"}">馬廄槽位：${usedStable} / ${stableCap}（擴建門牆／封邑武備庫可擴容）</span>
             </div>
             <p style="margin:0 0 10px; font-size:13.5px; color:var(--text-sub);">於九州騾馬市重金相馬並配予家主、在世子嗣、正側室或門客：永久提升受贈者武藝／魅力／氣運，子嗣獲駒更於武科校場、從軍征戰、圍場秋獮與跨郡押鏢全面加乘！</p>
@@ -3649,7 +4026,7 @@ const GameUI = (() => {
         return `
           <div class="sub-card" style="margin-bottom:16px; border-color:rgba(124,198,235,0.46); background:rgba(14,22,30,0.84);">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
-              <h4 style="margin:0; color:var(--gold-bright);">封地民夫營建與流民收編 · 改地造田與入營補兵（源自《吾今有世家》封地治理 · 累計 ${st.fiefProjectsDone || 0} 次）</h4>
+              <h4 style="margin:0; color:var(--gold-bright);">封地民夫營建與流民收編 · 改地造田與入營補兵（累計 ${st.fiefProjectsDone || 0} 次）</h4>
               <div style="display:flex; gap:6px; flex-wrap:wrap;">
                 ${(st.fiefBonusIncome || 0) > 0 ? `<span class="pill pill-jade">闢田增收 +${st.fiefBonusIncome}兩/月</span>` : ""}
                 ${(st.fiefEnvBonus || 0) > 0 ? `<span class="pill pill-cyan">開湖環境 +${st.fiefEnvBonus}</span>` : ""}
@@ -3701,7 +4078,7 @@ const GameUI = (() => {
       const pawnPanel = `
         <div class="sub-card" style="margin-bottom:14px; border-color:rgba(229,193,123,0.48); background:rgba(26,20,14,0.84);">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
-            <h4 style="margin:0; color:var(--gold-bright);">城中當鋪 · 實物典當換現與限期贖回（源自《吾今有世家》典當行）</h4>
+            <h4 style="margin:0; color:var(--gold-bright);">城中當鋪 · 實物典當換現與限期贖回</h4>
             <span class="pill ${tickets.length ? "pill-gold" : "pill-jade"}">有效當票 ${tickets.length}/${PAWNSHOP_CONFIG.maxActive} · 累計周轉 ${st.pawnOpsDone || 0} 次</span>
           </div>
           <p style="margin:0 ${tickets.length ? "0 10px" : ""}; font-size:13px; color:var(--text-sub);">行囊中估價滿 ${PAWNSHOP_CONFIG.minItemPrice} 兩之典籍、良藥、寶兵、名駒與高階禮品皆可隨時典當換取 <strong>72% 現銀</strong>應急；六個月贖期內可備 <strong>85% 贖銀</strong>持票原物贖回並增清譽 +2，逾期未贖則成絕當！</p>
@@ -4052,45 +4429,49 @@ const GameUI = (() => {
         </div>
       </div>
 
-      ${!fsNpc.isHostileBandit ? `
-        <div class="sub-card" style="margin-bottom:14px; border-color:rgba(124,198,235,0.48); background:rgba(16,30,40,0.68);">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
-            <h4 style="margin:0; color:#bfe8ff;">知交情誼 · 性格專屬友誼階段</h4>
+      ${(!fsNpc.isHostileBandit || (!isTaboo && !pureLockedOther && !rsNpc.isHostileBandit)) ? `
+        <div class="sub-card" style="margin-bottom:14px; border-color:rgba(216,133,172,0.48); background:rgba(22,20,34,0.74);">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+            <h4 style="margin:0; color:#f7e2b5;">性格專屬進階 · 達標自動觸發</h4>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
               <span class="pill ${fsNpc.archetype.pillClass}">性格型：${esc(fsNpc.archetype.name)}（${esc(npc.personality || "")}）</span>
-              <span class="pill ${fsNpc.pillClass || "pill-cyan"}">友誼 ${fsNpc.affinity}/100 · ${esc(fsNpc.title)}</span>
+              <span class="pill">達 20／45／70／90 自動觸發劇情</span>
             </div>
           </div>
-          <p style="margin:0 0 8px; font-size:13px; color:var(--text-sub);">${esc(fsNpc.archetype.friendDesc || fsNpc.archetype.desc)}（不同性格於友誼 20／45／70／90 各有截然不同之專屬交誼劇情，純論義氣知音不涉愛戀！）</p>
-          <div style="display:flex; gap:7px; flex-wrap:wrap; margin-bottom:${(!stratumLocked && fsNpc.nextEventStage) ? "10px" : "0"};">
-            ${FRIENDSHIP_STAGES.filter(s => s.stage >= 1).map(s => {
-              const isDone = fsNpc.doneStages.includes("f" + s.stage);
-              const isReady = fsNpc.affinity >= s.minAffinity && !isDone;
-              return `<span class="pill ${isDone ? "pill-jade" : (isReady ? "pill-cyan" : "")}">第 ${s.stage} 階 · ${esc(s.title)} (${s.minAffinity}) ${isDone ? "· 已歷" : (isReady ? "· 可觸發！" : "· 未達")}</span>`;
-            }).join("")}
+          <div class="bond-stage-grid">
+            ${!fsNpc.isHostileBandit ? `
+              <div class="bond-stage-box" style="border-color:rgba(124,198,235,0.38); background:rgba(16,30,40,0.62);">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:6px;">
+                  <strong style="color:#bfe8ff; font-size:14px;">知交情誼</strong>
+                  <span class="pill ${fsNpc.pillClass || "pill-cyan"}">友誼 ${fsNpc.affinity}/100 · ${esc(fsNpc.title)}</span>
+                </div>
+                <p style="margin:0 0 8px; font-size:12.8px; color:var(--text-sub);">${esc(fsNpc.archetype.friendDesc || fsNpc.archetype.desc)}</p>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  ${FRIENDSHIP_STAGES.filter(s => s.stage >= 1).map(s => {
+                    const isDone = fsNpc.doneStages.includes("f" + s.stage);
+                    const isReady = fsNpc.affinity >= s.minAffinity && !isDone;
+                    return `<span class="pill ${isDone ? "pill-jade" : (isReady ? "pill-cyan" : "")}">第 ${s.stage} 階 · ${esc(s.title)} (${s.minAffinity}) ${isDone ? "· 已歷" : (isReady ? "· 待自動觸發" : "· 未達")}</span>`;
+                  }).join("")}
+                </div>
+              </div>
+            ` : ""}
+            ${!isTaboo && !pureLockedOther && !rsNpc.isHostileBandit ? `
+              <div class="bond-stage-box" style="border-color:rgba(216,133,172,0.42); background:rgba(36,16,30,0.62);">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:6px;">
+                  <strong style="color:#ffd6ea; font-size:14px;">情緣心跡</strong>
+                  <span class="pill ${rsNpc.pillClass || "pill-plum"}">愛戀 ${rsNpc.romance}/100 · ${esc(rsNpc.title)}</span>
+                </div>
+                <p style="margin:0 0 8px; font-size:12.8px; color:var(--text-sub);">${esc(rsNpc.archetype.desc)}</p>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  ${ROMANCE_STAGES.filter(s => s.stage >= 1).map(s => {
+                    const isDone = rsNpc.doneStages.includes("s" + s.stage);
+                    const isReady = rsNpc.romance >= s.minRomance && !isDone;
+                    return `<span class="pill ${isDone ? "pill-jade" : (isReady ? "pill-crimson" : "")}">第 ${s.stage} 階 · ${esc(s.title)} (${s.minRomance}) ${isDone ? "· 已歷" : (isReady ? "· 待自動觸發" : "· 未達")}</span>`;
+                  }).join("")}
+                </div>
+              </div>
+            ` : ""}
           </div>
-          ${!stratumLocked && fsNpc.nextEventStage ? `<button class="btn btn-sm btn-jade" onclick="GameEngine.triggerFriendshipStageEvent('${npc.id}')">開啟第 ${fsNpc.nextEventStage.stage} 階性格專屬友誼事件 · ${esc(fsNpc.nextEventStage.title)}（${esc(fsNpc.archetype.name)}）</button>` : ""}
-        </div>
-      ` : ""}
-
-      ${!isTaboo && !pureLockedOther ? `
-        <div class="sub-card" style="margin-bottom:14px; border-color:rgba(216,133,172,0.52); background:rgba(36,16,30,0.68);">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
-            <h4 style="margin:0; color:#ffd6ea;">情緣心跡 · 性格專屬愛戀階段</h4>
-            <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <span class="pill ${rsNpc.archetype.pillClass}">性格型：${esc(rsNpc.archetype.name)}（${esc(npc.personality || "")}）</span>
-              <span class="pill ${rsNpc.pillClass || "pill-plum"}">愛戀 ${rsNpc.romance}/100 · ${esc(rsNpc.title)}</span>
-            </div>
-          </div>
-          <p style="margin:0 0 8px; font-size:13px; color:var(--text-sub);">${esc(rsNpc.archetype.desc)}（不同性格於愛戀 20／45／70／90 各有截然不同之專屬劇情！）</p>
-          <div style="display:flex; gap:7px; flex-wrap:wrap; margin-bottom:${(!stratumLocked && rsNpc.nextEventStage) ? "10px" : "0"};">
-            ${ROMANCE_STAGES.filter(s => s.stage >= 1).map(s => {
-              const isDone = rsNpc.doneStages.includes("s" + s.stage);
-              const isReady = rsNpc.romance >= s.minRomance && !isDone;
-              return `<span class="pill ${isDone ? "pill-jade" : (isReady ? "pill-crimson" : "")}">第 ${s.stage} 階 · ${esc(s.title)} (${s.minRomance}) ${isDone ? "· 已歷" : (isReady ? "· 可觸發！" : "· 未達")}</span>`;
-            }).join("")}
-          </div>
-          ${!stratumLocked && rsNpc.nextEventStage ? `<button class="btn btn-sm btn-plum" onclick="GameEngine.triggerRomanceStageEvent('${npc.id}')">開啟第 ${rsNpc.nextEventStage.stage} 階性格專屬愛戀事件 · ${esc(rsNpc.nextEventStage.title)}（${esc(rsNpc.archetype.name)}）</button>` : ""}
         </div>
       ` : ""}
 
@@ -4121,28 +4502,7 @@ const GameUI = (() => {
         </div>
       ` : ""}
 
-      ${!fsNpc.isHostileBandit ? `
-        <div class="sub-card" style="margin-bottom:14px; border-color:rgba(124,198,235,0.48); background:rgba(16,30,40,0.68);">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
-            <h4 style="margin:0; color:#bfe8ff;">知交情誼 · 性格專屬友誼階段</h4>
-            <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <span class="pill ${fsNpc.archetype.pillClass}">性格型：${esc(fsNpc.archetype.name)}（${esc(npc.personality || "")}）</span>
-              <span class="pill ${fsNpc.pillClass || "pill-cyan"}">友誼 ${fsNpc.affinity}/100 · ${esc(fsNpc.title)}</span>
-            </div>
-          </div>
-          <p style="margin:0 0 8px; font-size:13px; color:var(--text-sub);">${esc(fsNpc.archetype.friendDesc || fsNpc.archetype.desc)}（不同性格於友誼 20／45／70／90 各有截然不同之專屬交誼劇情，純論義氣知音不涉愛戀！）</p>
-          <div style="display:flex; gap:7px; flex-wrap:wrap; margin-bottom:${(!stratumLocked && fsNpc.nextEventStage) ? "10px" : "0"};">
-            ${FRIENDSHIP_STAGES.filter(s => s.stage >= 1).map(s => {
-              const isDone = fsNpc.doneStages.includes("f" + s.stage);
-              const isReady = fsNpc.affinity >= s.minAffinity && !isDone;
-              return `<span class="pill ${isDone ? "pill-jade" : (isReady ? "pill-cyan" : "")}">第 ${s.stage} 階 · ${esc(s.title)} (${s.minAffinity}) ${isDone ? "· 已歷" : (isReady ? "· 可觸發！" : "· 未達")}</span>`;
-            }).join("")}
-          </div>
-          ${!stratumLocked && fsNpc.nextEventStage ? `<button class="btn btn-sm btn-jade" onclick="GameEngine.triggerFriendshipStageEvent('${npc.id}')">開啟第 ${fsNpc.nextEventStage.stage} 階性格專屬友誼事件 · ${esc(fsNpc.nextEventStage.title)}（${esc(fsNpc.archetype.name)}）</button>` : ""}
-        </div>
-      ` : ""}
-
-      ${!isTaboo && !pureLockedOther ? `
+      ${!isTaboo && !pureLockedOther && !rsNpc.isHostileBandit ? `
         <div class="sub-card" style="margin-bottom:14px; border-color:${stratumLocked ? "rgba(218,92,108,0.38)" : "rgba(216,133,172,0.45)"}; background:rgba(185,68,118,0.06); ${stratumLocked ? "opacity:0.78;" : ""}">
           <h4>紅塵雅約 · 細水長流雙人出遊 ${stratumLocked ? `<span class="pill pill-crimson">門第未及 · 需${esc(accD.reqStratum.title)}</span>` : (npc.datedThisMonth ? '<span class="pill">本月已同遊</span>' : '<span class="pill pill-plum">本月可約</span>')} ${npc.loveToken ? `<span class="pill pill-gold">已結信物：${esc(npc.loveToken)}（情誼+15%）</span>` : ""}</h4>
           <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
@@ -4159,7 +4519,7 @@ const GameUI = (() => {
         </div>
       ` : ""}
 
-      ${!isTaboo && !pureLockedOther && !npc.isSpouse && !npc.isSideConsort ? `
+      ${!isTaboo && !pureLockedOther && !rsNpc.isHostileBandit && !npc.isSpouse && !npc.isSideConsort ? `
         <div class="sub-card" style="margin-bottom:14px; border-color:rgba(229,193,123,0.48); background:rgba(229,193,123,0.06);">
           <h4>三書六禮 · 世家籌婚儀制（進度 ${rites.length} / 3${riteAffDisc > 0 ? ` · 提親門檻 -${riteAffDisc}` : ""}${riteSilverCredit > 0 ? ` · 聘禮折抵 ${riteSilverCredit}兩` : ""}${hasFullSixRites ? " · 十里紅妝已備" : ""}）</h4>
           <p style="margin:0 0 8px; font-size:13.2px; color:var(--text-sub);">婚前可依古禮循序行「納采問名 → 納吉納徵 → 請期親迎」（需友誼≥35 且愛戀≥35；亦可直接提親）。三禮俱全完婚即觸發十里紅妝盛典並解鎖「三書六禮」！</p>
@@ -4175,33 +4535,12 @@ const GameUI = (() => {
       ` : ""}
 
       <div class="sub-card" style="margin-bottom:14px;">
-        <h4>情感互動與世家聯姻 ${st.matchmakerDiscount ? '<span class="pill pill-plum">媒官紅線七折生效中</span>' : ""}${tierDisc > 0 ? '<span class="pill pill-gold">名門聯姻門檻 -8</span>' : ""}${cleanRepDisc > 0 ? '<span class="pill pill-jade">清譽卓著門檻 -5</span>' : ""}${riteAffDisc > 0 ? `<span class="pill pill-gold">六禮籌婚門檻 -${riteAffDisc}</span>` : ""}${npc.isSwornBrother && !pureLockedOther ? '<span class="pill pill-cyan">金蘭知心 · 成親門檻 -5</span>' : ""}${isTaboo ? `<span class="pill pill-crimson">${npc.marriedToChildId ? "族姻親家 · 守禮不可逾矩" : "先代長輩 · 敬重不可逾禮"}</span>` : (pureLockedOther ? '<span class="pill pill-plum">純愛專情誓約 · 既已迎立正室，唯以友誼／金蘭／門客相待</span>' : "")}</h4>
+        <h4>情感互動與世家聯姻 ${st.matchmakerDiscount ? '<span class="pill pill-plum">媒官紅線七折生效中</span>' : ""}${tierDisc > 0 ? '<span class="pill pill-gold">名門聯姻門檻 -8</span>' : ""}${cleanRepDisc > 0 ? '<span class="pill pill-jade">清譽卓著門檻 -5</span>' : ""}${riteAffDisc > 0 ? `<span class="pill pill-gold">六禮籌婚門檻 -${riteAffDisc}</span>` : ""}${npc.isSwornBrother && !pureLockedOther ? '<span class="pill pill-cyan">金蘭知心 · 成親門檻 -5</span>' : ""}${rsNpc.isHostileBandit ? '<span class="pill pill-crimson">血仇未雪 · 須平寨雪仇或好感85化敵後方可論情緣與切磋</span>' : ""}${isTaboo ? `<span class="pill pill-crimson">${npc.marriedToChildId ? "族姻親家 · 守禮不可逾矩" : "先代長輩 · 敬重不可逾禮"}</span>` : (pureLockedOther ? '<span class="pill pill-plum">純愛專情誓約 · 既已迎立正室，唯以友誼／金蘭／門客相待</span>' : "")}</h4>
         ${chBanner ? `<div style="margin-bottom:10px; padding:9px 12px; border-radius:8px; font-size:13.8px; line-height:1.6; ${chBanner.status === "pure" ? "background:rgba(79,168,130,0.14); border:1px solid rgba(79,168,130,0.45); color:#c9f5df;" : (chBanner.status === "premarital_same" ? "background:rgba(185,68,118,0.16); border:1px solid rgba(216,133,172,0.5); color:#ffd8ea;" : "background:rgba(210,85,95,0.16); border:1px solid rgba(210,85,95,0.55); color:#ffd2d6;")}"><strong>婚嫁受方處子禮法 · ${esc(chBanner.shortTag)}：</strong>${esc(chBanner.detail)}</div>` : ""}
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button class="btn btn-sm ${npc.followed ? "active" : (stratumLocked ? "" : "btn-primary")}" ${stratumLocked && !npc.followed ? "disabled" : ""} onclick="GameEngine.toggleFollowNpc('${npc.id}')">${npc.followed ? "取消關注" : (npc.met ? "加入關注" : (stratumLocked ? `門第未及 (需${esc(accD.reqStratum.title)})` : "投帖結識並關注"))}</button>
           <button class="btn btn-sm" ${stratumLocked || npc.visitedThisMonth ? "disabled" : ""} onclick="GameEngine.visitNpc('${npc.id}')">${samePref ? "登門拜訪 (同郡+25%)" : "跨郡傳帖拜訪"}</button>
-          ${!fsNpc.isHostileBandit ? `
-        <div class="sub-card" style="margin-bottom:14px; border-color:rgba(124,198,235,0.48); background:rgba(16,30,40,0.68);">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
-            <h4 style="margin:0; color:#bfe8ff;">知交情誼 · 性格專屬友誼階段</h4>
-            <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <span class="pill ${fsNpc.archetype.pillClass}">性格型：${esc(fsNpc.archetype.name)}（${esc(npc.personality || "")}）</span>
-              <span class="pill ${fsNpc.pillClass || "pill-cyan"}">友誼 ${fsNpc.affinity}/100 · ${esc(fsNpc.title)}</span>
-            </div>
-          </div>
-          <p style="margin:0 0 8px; font-size:13px; color:var(--text-sub);">${esc(fsNpc.archetype.friendDesc || fsNpc.archetype.desc)}（不同性格於友誼 20／45／70／90 各有截然不同之專屬交誼劇情，純論義氣知音不涉愛戀！）</p>
-          <div style="display:flex; gap:7px; flex-wrap:wrap; margin-bottom:${(!stratumLocked && fsNpc.nextEventStage) ? "10px" : "0"};">
-            ${FRIENDSHIP_STAGES.filter(s => s.stage >= 1).map(s => {
-              const isDone = fsNpc.doneStages.includes("f" + s.stage);
-              const isReady = fsNpc.affinity >= s.minAffinity && !isDone;
-              return `<span class="pill ${isDone ? "pill-jade" : (isReady ? "pill-cyan" : "")}">第 ${s.stage} 階 · ${esc(s.title)} (${s.minAffinity}) ${isDone ? "· 已歷" : (isReady ? "· 可觸發！" : "· 未達")}</span>`;
-            }).join("")}
-          </div>
-          ${!stratumLocked && fsNpc.nextEventStage ? `<button class="btn btn-sm btn-jade" onclick="GameEngine.triggerFriendshipStageEvent('${npc.id}')">開啟第 ${fsNpc.nextEventStage.stage} 階性格專屬友誼事件 · ${esc(fsNpc.nextEventStage.title)}（${esc(fsNpc.archetype.name)}）</button>` : ""}
-        </div>
-      ` : ""}
-
-      ${!isTaboo && !pureLockedOther ? `
+          ${!isTaboo && !pureLockedOther && !rsNpc.isHostileBandit ? `
             <button class="btn btn-sm" ${stratumLocked ? "disabled" : ""} onclick="GameEngine.setPersonalAction('bond', '${npc.id}'); GameUI.closeModal();">設為增進感情對象</button>
             <button class="btn btn-sm btn-gold" ${stratumLocked || (st.resources.affectionPts || 0) < 20 ? "disabled" : ""} onclick="GameEngine.sendAffection('${npc.id}')">傾心傳情 (-20情意 · 愛戀+12·友誼+4)</button>
             <button class="btn btn-sm btn-plum" ${stratumLocked ? "disabled" : ""} onclick="GameUI.openIntimacyModal('${npc.id}')">紅燭暖閣 · 歡好纏綿 (需愛戀25)</button>
@@ -4212,7 +4551,7 @@ const GameUI = (() => {
           ${!isTaboo && !npc.isSpouse && !npc.isSideConsort && !npc.isSwornBrother ? `<button class="btn btn-sm btn-gold" ${stratumLocked || npc.affinity < 65 ? "disabled" : ""} onclick="GameEngine.swearBrotherhood('${npc.id}')">義結金蘭 · 異姓兄弟 (友誼65 · 80兩)</button>` : ""}
           ${!npc.isRetainer && !npc.isSpouse && !npc.isSideConsort && !npc.marriedToChildId && !npc.isPriorGenElder && npc.relation !== "先代長輩" ? `<button class="btn btn-sm btn-jade" ${stratumLocked ? "disabled" : ""} onclick="GameEngine.recruitRetainer('${npc.id}')">招為家族門客 (友誼40 · 150兩)</button>` : ""}
           ${npc.pregnancy ? `<button class="btn btn-sm btn-jade" onclick="GameEngine.useItem('med_fetus', '${npc.id}')">贈紫蘇安胎飲 (${st.inventory.items.med_fetus || 0})</button>` : ""}
-          <button class="btn btn-sm btn-crimson" ${stratumLocked || npc.sparredThisMonth ? "disabled" : ""} onclick="GameEngine.startDuel({mode:'spar', npcId:'${npc.id}', enemyName:'${esc(npc.name)}（切磋）', enemyPower:${Math.round(npc.stats.mar * 0.9 + 20)}})">${npc.sparredThisMonth ? "本月已切磋" : "以武切磋 (-15體力)"}</button>
+          <button class="btn btn-sm btn-crimson" ${stratumLocked || npc.sparredThisMonth || rsNpc.isHostileBandit || st.player.pregnancy || npc.pregnancy ? "disabled" : ""} onclick="GameEngine.startDuel({mode:'spar', npcId:'${npc.id}', enemyName:'${esc(npc.name)}（切磋）', enemyPower:${Math.round(npc.stats.mar * 0.9 + 20)}})">${rsNpc.isHostileBandit ? "血仇大敵不可切磋" : (st.player.pregnancy || npc.pregnancy ? "孕期不宜切磋" : (npc.sparredThisMonth ? "本月已切磋" : "以武切磋 (-15體力)"))}</button>
         </div>
       </div>
 
@@ -4467,7 +4806,7 @@ const GameUI = (() => {
       ${disPrefList.length ? `
         <div style="margin-bottom:10px; padding:10px 12px; border-radius:8px; background:rgba(42,20,16,0.88); border:1px solid rgba(240,148,77,0.6); font-size:13px;">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:7px;">
-            <strong style="color:#ffb978;">九州郡邑急報 · 現行天災賑災（源自《吾今有世家》 · 累計救災活民 ${st.disastersRelieved || 0} 次）</strong>
+            <strong style="color:#ffb978;">九州郡邑急報 · 現行天災賑災（累計救災活民 ${st.disastersRelieved || 0} 次）</strong>
             <span class="pill pill-crimson">賑災獲聲望+20 · 清譽+10 · 政績+32 · 消忌-6</span>
           </div>
           <div style="display:flex; flex-direction:column; gap:7px;">
@@ -4528,7 +4867,7 @@ const GameUI = (() => {
           <div class="sub-card" style="margin-top:12px; border-color:rgba(124,198,235,0.48); background:rgba(14,20,32,0.86);">
             <div class="cg-banner" style="margin-bottom:10px;"><img src="${CG_BANNERS.academy_courtyard}" alt="九州名山書院講壇" onclick="GameUI.openLightbox('${CG_BANNERS.academy_courtyard}')" style="cursor:pointer;"><div class="cg-caption"><span>白鹿、岳麓、浣花等九州六大名山書院</span><span>累計求學進修 ${st.academyStudiesDone || 0} 次</span></div></div>
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-              <h4 style="margin:0;">九州六大名山書院 · 拜師求學進修（源自《吾今有世家》 · 每年限赴 1 次 · 累計 ${st.academyStudiesDone || 0} 次）</h4>
+              <h4 style="margin:0;">九州六大名山書院 · 拜師求學進修（每年限赴 1 次 · 累計 ${st.academyStudiesDone || 0} 次）</h4>
               <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
                 <select id="academy-student-select" style="background:#090c14; color:var(--text-main); border:1px solid var(--border-gold); padding:4px 8px; border-radius:6px; font-size:12.5px;">
                   <option value="player">家主親赴：${esc(st.player.name)}${st.player.pregnancy ? "（孕中忌武院）" : "（有機會結識名士同窗）"}</option>
@@ -4965,16 +5304,16 @@ const GameUI = (() => {
               return `
                 <div class="sub-card" style="${c.isPlayer ? "border-color:var(--gold-bright); background:rgba(229,193,123,0.08);" : (c.bloodPact ? "border-color:rgba(79,168,130,0.55); background:rgba(46,134,98,0.08);" : "")}">
                   <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-                    <div><strong>第 ${i + 1} 名 · ${esc(c.name)}</strong> <span class="pill pill-gold">${esc(c.tier)}</span>${lockBasic ? ` <span class="pill pill-crimson">外交需第 ${reqBasic} 階·${esc(reqBasicTitle)}</span>` : ""}${c.isPlayer && st.isRoyalKin ? ' <span class="pill pill-plum">御封皇親</span>' : ""}${c.id === "clan_crown" && st.isRoyalKin ? ' <span class="pill pill-plum">皇親宗室</span>' : ""}${c.bloodPact ? ' <span class="pill pill-gold">歃血盟約</span>' : ""}${c.allied ? ' <span class="pill pill-jade">商盟</span>' : ""}${(st.tradeContracts || []).some(ct => ct.clanId === c.id) ? ' <span class="pill pill-cyan">特產長約</span>' : ""}${c.specialty ? ` <span class="pill">${esc(c.specialty)}</span>` : ""}</div>
+                    <div><strong>第 ${i + 1} 名 · ${esc(c.name)}</strong> <span class="pill pill-gold">${esc(c.tier)}</span>${isBandit && st.revenge.resolved ? ' <span class="pill">已剿滅覆滅</span>' : ""}${lockBasic ? ` <span class="pill pill-crimson">外交需第 ${reqBasic} 階·${esc(reqBasicTitle)}</span>` : ""}${c.isPlayer && st.isRoyalKin ? ' <span class="pill pill-plum">御封皇親</span>' : ""}${c.id === "clan_crown" && st.isRoyalKin ? ' <span class="pill pill-plum">皇親宗室</span>' : ""}${c.bloodPact ? ' <span class="pill pill-gold">歃血盟約</span>' : ""}${c.allied ? ' <span class="pill pill-jade">商盟</span>' : ""}${(st.tradeContracts || []).some(ct => ct.clanId === c.id) ? ' <span class="pill pill-cyan">特產長約</span>' : ""}${c.specialty ? ` <span class="pill">${esc(c.specialty)}</span>` : ""}</div>
                     <div style="font-size:14px; color:var(--text-sub);">威勢 <strong style="color:var(--gold-bright);">${c.power}</strong>${c.isPlayer ? "" : ` · 關係 <strong style="color:${c.relation >= 30 ? "var(--jade)" : (c.relation < 0 ? "var(--crimson)" : "var(--text-main)")};">${c.relation}</strong>`}</div>
                   </div>
                   ${!c.isPlayer ? `
                     <div style="display:flex; gap:7px; flex-wrap:wrap; margin-top:8px;">
-                      <button class="btn btn-sm btn-primary" ${lockBasic || c.diploUsedThisMonth || (isBandit && !st.revenge.resolved) ? "disabled" : ""} onclick="GameEngine.clanDiplomacy('${c.id}','gift')">${lockBasic ? `門第未及 (需${esc(reqBasicTitle)})` : ((isBandit && !st.revenge.resolved) ? "血仇大敵不可修好" : (c.diploUsedThisMonth ? "本月已交涉" : `遣使修好 (80兩 · 關係+${(st.clanHeirlooms || []).includes("hl_jade_seal") ? 22 : 18})`))}</button>
-                      <button class="btn btn-sm btn-jade" ${lockDeep || c.diploUsedThisMonth || c.relation < 30 || (isBandit && !st.revenge.resolved) ? "disabled" : ""} onclick="GameEngine.clanDiplomacy('${c.id}','trade')">${lockDeep ? `需${esc(reqDeepTitle)}` : (c.allied ? "商盟續紅 (-10體力)" : "締結商盟 (-10體力 · 關係30)")}</button>
-                      <button class="btn btn-sm btn-gold" ${lockDeep || c.diploUsedThisMonth || c.bloodPact || c.relation < 50 || (isBandit && !st.revenge.resolved) ? "disabled" : ""} onclick="GameEngine.clanDiplomacy('${c.id}','pact')">${lockDeep ? `需${esc(reqDeepTitle)}` : (c.bloodPact ? "已締歃血盟約" : "歃血會盟 (150兩 · 關係50)")}</button>
-                      <button class="btn btn-sm btn-plum" ${lockDeep || c.diploUsedThisMonth || c.relation < 35 || (isBandit && !st.revenge.resolved) ? "disabled" : ""} onclick="GameEngine.clanDiplomacy('${c.id}','envoy')">${lockDeep ? `需${esc(reqDeepTitle)}` : "聯訪借糧結交 (-10體力 · 關係35)"}</button>
-                      <button class="btn btn-sm btn-crimson" ${lockBasic || c.diploUsedThisMonth || c.id === "clan_crown" || st.player.stats.sch < 45 ? "disabled" : ""} onclick="GameEngine.clanDiplomacy('${c.id}','smear')">${c.id === "clan_crown" ? "皇室不可打壓" : (lockBasic ? `需${esc(reqBasicTitle)}` : "輿論打壓 (-15體力 · 削威勢)")}</button>
+                      <button class="btn btn-sm btn-primary" ${lockBasic || c.diploUsedThisMonth || isBandit ? "disabled" : ""} onclick="GameEngine.clanDiplomacy('${c.id}','gift')">${lockBasic ? `門第未及 (需${esc(reqBasicTitle)})` : (isBandit ? (st.revenge.resolved ? "黑風寨已覆滅" : "血仇大敵不可修好") : (c.diploUsedThisMonth ? "本月已交涉" : `遣使修好 (80兩 · 關係+${(st.clanHeirlooms || []).includes("hl_jade_seal") ? 22 : 18})`))}</button>
+                      <button class="btn btn-sm btn-jade" ${lockDeep || c.diploUsedThisMonth || c.relation < 30 || isBandit ? "disabled" : ""} onclick="GameEngine.clanDiplomacy('${c.id}','trade')">${lockDeep ? `需${esc(reqDeepTitle)}` : (isBandit ? (st.revenge.resolved ? "黑風寨已覆滅" : "血仇大敵不可通商") : (c.allied ? "商盟續紅 (-10體力)" : "締結商盟 (-10體力 · 關係30)"))}</button>
+                      <button class="btn btn-sm btn-gold" ${lockDeep || c.diploUsedThisMonth || c.bloodPact || c.relation < 50 || isBandit ? "disabled" : ""} onclick="GameEngine.clanDiplomacy('${c.id}','pact')">${lockDeep ? `需${esc(reqDeepTitle)}` : (isBandit ? (st.revenge.resolved ? "黑風寨已覆滅" : "血仇大敵不可會盟") : (c.bloodPact ? "已締歃血盟約" : "歃血會盟 (150兩 · 關係50)"))}</button>
+                      <button class="btn btn-sm btn-plum" ${lockDeep || c.diploUsedThisMonth || c.relation < 35 || isBandit ? "disabled" : ""} onclick="GameEngine.clanDiplomacy('${c.id}','envoy')">${lockDeep ? `需${esc(reqDeepTitle)}` : (isBandit ? (st.revenge.resolved ? "黑風寨已覆滅" : "血仇大敵不可聯訪") : "聯訪借糧結交 (-10體力 · 關係35)")}</button>
+                      <button class="btn btn-sm btn-crimson" ${lockBasic || c.diploUsedThisMonth || c.id === "clan_crown" || (isBandit && st.revenge.resolved) || st.player.stats.sch < 45 ? "disabled" : ""} onclick="GameEngine.clanDiplomacy('${c.id}','smear')">${c.id === "clan_crown" ? "皇室不可打壓" : ((isBandit && st.revenge.resolved) ? "黑風寨已覆滅" : (lockBasic ? `需${esc(reqBasicTitle)}` : "輿論打壓 (-15體力 · 削威勢)"))}</button>
                     </div>
                   ` : ""}
                 </div>
@@ -5224,28 +5563,36 @@ const GameUI = (() => {
     const curPref = (st.prefectures || []).find(pr => pr.id === st.currentPrefId);
     const eraPayMult = Math.min(1.25, Math.max(0.72, (era.shopMult || 1.0) * (curPref && curPref.disaster ? 0.85 : 1.0)));
     const wageMult = GameEngine.getWorkWageMultiplier() * (GameEngine.hasTrait(p, "愛財如命") ? 1.12 : 1.0);
+    const ws = GameEngine.getMonthlyWorkStatus(st);
     const statLabels = { lit: "文才", mar: "武藝", com: "商才", art: "藝才", sch: "計謀", cha: "魅力" };
     return `
       <div class="cg-banner"><img src="${CG_BANNERS.market}" alt="亂世打工"><div class="cg-caption"><span>${esc(era.name)} · 市井百業貼近民生營生</span><span>當前體力 ${Math.round(p.stamina)}/100 · 現銀 ${Math.floor(st.resources.silver)} 兩 · 存糧 ${Math.floor(st.resources.grain)} 擔</span></div></div>
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px; font-size:14px; color:var(--text-sub);">
-        <span>亂世討生活工錢微薄（尋常短工約 7–14 兩、走鏢伴奏略高），每次上工皆伴隨市井奇遇或職場突發抉擇（45% 觸發 12 種專屬打工事件、其餘亦附主顧打賞／扣薪／折糧插曲）！${curPref && curPref.disaster ? "（本郡災荒工價 -15%）" : ""}${wageMult > 1.01 ? `（薪資加成 ×${wageMult.toFixed(2)}）` : ""}</span>
-        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-          <button class="btn btn-sm btn-gold" ${p.stamina < 10 ? "disabled" : ""} onclick="GameUI.closeModal(); GameEngine.strollMarket();">市井閒逛 · 街巷奇遇 (-10體力 · 14種市井事件)</button>
-          <span class="pill pill-gold">累計做工 ${st.workCountTotal || 0} 次 · 職場事件 ${st.workEventsTriggered || 0} 宗</span>
+      <div class="sub-card" style="margin-bottom:12px; border-color:${ws.gig ? "rgba(79,168,130,0.48)" : "rgba(229,193,123,0.52)"}; background:rgba(16,24,22,0.72);">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+          <h4 style="margin:0; color:var(--gold-bright);">本月日常打工方向：${ws.gig ? `${esc(ws.gig.name)}（${esc(ws.gig.place)}）` : "尚未擇定（請於下方 8 種門路任擇其一）"}</h4>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            ${ws.gig ? `<span class="pill pill-jade">熟練度：${esc(ws.masteryTitle)} · 累計 ${ws.exp} 次</span>` : `<span class="pill pill-crimson">未擇方向時日常打工不會自動跑街</span>`}
+            <span class="pill pill-gold">累計做工 ${st.workCountTotal || 0} 次 · 職場事件 ${st.workEventsTriggered || 0} 宗</span>
+          </div>
         </div>
+        <p style="margin:0; font-size:13.2px; color:var(--text-sub); line-height:1.55;">每月擇定一項打工方向後，個人日常行動「市井打工」即會按該門路的工價、才藝成長、同業結識與專屬職場事件推進，並逐步累積本行熟練度（3 次熟手 +10%、6 次老師傅 +20%）。${!ws.canChangeThisMonth ? "（本月既已出工結算，下月初一可改選其他方向）" : "（本月尚未結算前皆可隨時切換方向）"}${curPref && curPref.disaster ? "（本郡災荒工價 -15%）" : ""}${wageMult > 1.01 ? `（薪資加成 ×${wageMult.toFixed(2)}）` : ""}</p>
       </div>
       ${p.pregnancy ? `<div style="padding:10px 14px; border-radius:9px; background:rgba(185,68,118,0.2); border:1px solid var(--plum); color:#ffe0ed; margin-bottom:12px; font-size:14px;"><strong>孕期勞作提醒：</strong>你正懷有身孕，建議選擇書肆抄經、藥鋪碾藥、松竹館伴奏或幕府書吏等輕活；若強行前往碼頭扛包或鏢局走鏢將損及胎象 -8！</div>` : ""}
       <div class="grid-2">
         ${WORK_GIGS.map(g => {
           const statVal = p.stats[g.stat] || 35;
           const secVal = p.stats[g.secStat] || 35;
-          const estPay = Math.max(3, Math.round((g.basePay + statVal * 0.09 + secVal * 0.04) * wageMult * eraPayMult));
+          const gExp = (st.workDirExp && st.workDirExp[g.id]) || 0;
+          const gMult = gExp >= 6 ? 1.20 : (gExp >= 3 ? 1.10 : 1.0);
+          const estPay = Math.max(3, Math.round((g.basePay + statVal * 0.09 + secVal * 0.04) * wageMult * eraPayMult * gMult));
           const lockedLit = g.reqLit && p.stats.lit < g.reqLit && p.examRank < 1;
           const lowStam = p.stamina < g.stamina;
+          const isCurDir = ws.gigId === g.id;
+          const dirLockedOther = !ws.canChangeThisMonth && !isCurDir;
           return `
-            <div class="sub-card" style="${g.id === "gig_music_hall" ? "border-color:rgba(185,68,118,0.45);" : (g.risk > 0 ? "border-color:rgba(210,85,95,0.45);" : "")}">
+            <div class="sub-card" style="${isCurDir ? "border-color:rgba(79,168,130,0.72); background:rgba(18,34,28,0.68);" : (g.id === "gig_music_hall" ? "border-color:rgba(185,68,118,0.45);" : (g.risk > 0 ? "border-color:rgba(210,85,95,0.45);" : ""))}">
               <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:6px;">
-                <h4 style="margin:0;">${esc(g.name)}</h4>
+                <h4 style="margin:0;">${esc(g.name)}${isCurDir ? ' <span class="pill pill-jade">本月方向</span>' : ""}</h4>
                 <span class="pill pill-cyan">${esc(g.place)}</span>
               </div>
               <p style="margin:0 0 8px;">${esc(g.desc)}</p>
@@ -5254,11 +5601,14 @@ const GameUI = (() => {
                 ${g.grainReward > 0 ? `<span class="pill pill-jade">附粗糧 +${g.grainReward} 擔</span>` : ""}
                 <span class="pill">耗體力 ${g.stamina}</span>
                 <span class="pill">主看 ${statLabels[g.stat] || g.stat}</span>
-                <span class="pill pill-plum">含打工隨機事件</span>
+                ${gExp > 0 ? `<span class="pill pill-jade">熟練 ${gExp} 次</span>` : ""}
                 ${g.heavyForPregnant ? `<span class="pill pill-crimson">孕期忌重勞</span>` : ""}
                 ${g.risk > 0 ? `<span class="pill pill-crimson">亂世遇匪風險</span>` : ""}
               </div>
-              <button class="btn btn-sm ${lockedLit || lowStam ? "" : "btn-primary"}" ${lockedLit || lowStam ? "disabled" : ""} onclick="GameEngine.doWorkGig('${g.id}')">${lockedLit ? `需文才 ${g.reqLit} 或秀才` : (lowStam ? `體力不足 (需 ${g.stamina})` : `立即上工 (-${g.stamina}體力)`)}</button>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="btn btn-sm ${isCurDir ? "btn-jade active" : (lockedLit || dirLockedOther ? "" : "btn-gold")}" ${lockedLit || dirLockedOther || isCurDir ? "disabled" : ""} onclick="GameEngine.setMonthlyWorkDirection('${g.id}', true)">${isCurDir ? "已定為本月方向" : (dirLockedOther ? "下月可改選" : (lockedLit ? `需文才 ${g.reqLit} 或秀才` : "定為本月打工方向"))}</button>
+                <button class="btn btn-sm ${lockedLit || lowStam ? "" : "btn-primary"}" ${lockedLit || lowStam ? "disabled" : ""} onclick="GameEngine.doWorkGig('${g.id}')">${lockedLit ? `才學未達` : (lowStam ? `體力不足 (需 ${g.stamina})` : `立即上工 (-${g.stamina}體力)`)}</button>
+              </div>
             </div>
           `;
         }).join("")}
@@ -5331,7 +5681,7 @@ const GameUI = (() => {
     const labels = d.mode === "debate" ? { attack: "銳辭直諫", scheme: "縱橫設局", defend: "援禮固守" } : { attack: "凌厲攻勢", scheme: "奇謀誘敵", defend: "穩守固陣" };
     const counters = { attack: "defend", scheme: "attack", defend: "scheme" };
     const recommended = counters[d.enemyIntent];
-    const helpers = st.npcs.filter(n => n.alive && n.affinity >= 45 && n.followed && n.id !== d.npcId && (d.mode === "debate" || !n.pregnancy));
+    const helpers = st.npcs.filter(n => n.alive && n.met && n.affinity >= 45 && n.followed && !(n.clanId === "clan_bandit" && !st.revenge?.resolved && (n.affinity || 0) < 85) && n.id !== d.npcId && (d.mode === "debate" || !n.pregnancy));
     return `
       <div class="duel-arena">
         <div><div style="color:var(--gold-bright); font-weight:700; font-size:17px;">${esc(st.player.name)}</div><div style="font-size:14px; color:var(--text-sub);">戰力 ${d.playerPower} · 已勝 ${d.playerScore} 局</div></div>
@@ -5449,10 +5799,17 @@ const GameUI = (() => {
 
   function setChildFilter(mode) { uiState.childFilter = mode || "all"; renderActiveModal(); }
   function setGeneFilter(mode) { uiState.geneFilter = mode || "all"; renderActiveModal(); }
+  function setSubTab(key, idx) {
+    if (!uiState.subTabs) uiState.subTabs = {};
+    uiState.subTabs[key] = idx;
+    renderActiveModal();
+    const bodyEl = $("modal-body");
+    if (bodyEl) bodyEl.scrollTop = 0;
+  }
 
   return {
     init, openModal, closeModal, openLightbox, openNpcDetail, openIntimacyModal, setMobilePane,
-    pickEventChoice, setIntimacyField, resetIntimacyResult, confirmIntimacy, triggerMonthlyRoom, setMonthlyRoomRole, setChildFilter, setGeneFilter,
+    pickEventChoice, setIntimacyField, resetIntimacyResult, confirmIntimacy, triggerMonthlyRoom, setMonthlyRoomRole, setChildFilter, setGeneFilter, setSubTab,
     selectMapPref, claimGazetteIntro, trackGazetteLead, untrackGazetteLead, investigateGazetteLead, claimGazetteAd, claimGazetteLiterary, spendLegacy, updateSetting,
     stepDuel, autoResolveDuel, triggerCustomPortrait,
     downloadSaveJson, importIngameJson, downloadNovel, returnToTitle, renderActiveModal

@@ -246,7 +246,7 @@ const TALENT_SKILLS = {
   "縱橫捭闔": { desc: "計謀修習 +22%，朝堂策論交鋒戰力 +12", stats: { sch: 6 } },
   "丹青妙筆": { desc: "筆下山水傳神，魅力 +6，外出結交極易獲名流賞識", stats: { art: 4, cha: 5 } },
   "御馬善射": { desc: "跨郡行旅耗時減半，領兵作戰與私兵齊射更強", stats: { mar: 4, luc: 3 } },
-  "察言觀色": { desc: "暗查血仇線索效率 +25%，交際好感增幅 +15%", stats: { sch: 4, cha: 4 } },
+  "察言觀色": { desc: "外交走訪、暗探查案與公署理政效率提升，交際好感增幅 +15%", stats: { sch: 4, cha: 4 } },
   "治田能手": { desc: "擅理農桑水利，農莊招佃加速、佃租與糧產 +22%", stats: { com: 5 } },
   "權謀機變": { desc: "辦理衙門差事冒險勝算 +8%，政績進境 +15%", stats: { sch: 5, lit: 3 } },
   "溫香調理": { desc: "精於薰香與暖閣調情，歡好默契 +20%，後宅和睦度更穩", stats: { cha: 5, art: 3 } }
@@ -257,7 +257,7 @@ const INNATE_GIFTS = {
   "武聖轉世": { desc: "筋骨奇佳，武藝進境 +25%，沙場戰力 +12", effect: { marGrow: 0.25, combatBonus: 12 } },
   "商聖轉世": { desc: "生具貨殖奇才，商鋪與行市獲利 +15%", effect: { comGrow: 0.25, profitBonus: 0.15 } },
   "琴仙轉世": { desc: "風雅絕塵，藝才進境 +25%，宴席與雅集好感 +20%", effect: { artGrow: 0.25, socialBonus: 0.2 } },
-  "神機妙算": { desc: "智計過人，暗查血仇與策論交鋒優勢顯著", effect: { schGrow: 0.25, clueBonus: 0.2 } },
+  "神機妙算": { desc: "智計過人，暗探查案、商道籌算與策論交鋒優勢顯著", effect: { schGrow: 0.25, clueBonus: 0.2 } },
   "奇骨貫頂": { desc: "天生官相，仕途晉升政績加快 20%", effect: { meritBonus: 0.2 } },
   "貴人之相": { desc: "氣度華貴，每月家族聲望自然增長 +3", effect: { repBonus: 3 } },
   "體有異香": { desc: "肌膚自帶清幽暗香，魅力 +6，極易引動他人愛慕", effect: { chaBonus: 6, romanceBonus: 0.2 } },
@@ -713,27 +713,27 @@ const ITEM_CATALOG = [
 
 const REVENGE_ACTS = [
   {
-    act: 1, title: "第一卷 · 廢墟殘牌", clueReq: 1,
+    act: 1, title: "第一卷 · 廢墟殘牌", clueReq: 1, tierHint: "市井外圍線索（1–4條）：打工、說書、茶肆、市井奇遇偶有所獲（至少隔 3 月）",
     summary: "在殘破祖宅的瓦礫與茶肆流言中，你發現當年截殺車隊的「黑風寨」匪徒身佩軍中制式短弩，絕非尋常流寇。",
     rewardRep: 16, rewardSilver: 90
   },
   {
-    act: 2, title: "第二卷 · 鬼童蹤跡", clueReq: 3,
+    act: 2, title: "第二卷 · 鬼童蹤跡", clueReq: 3, tierHint: "市井外圍線索（1–4條）：拼湊市井目擊與匪幫運贓風聲，查明當夜領隊匪首",
     summary: "順著暗市線索查出當夜帶隊劫殺的頭目正是盤踞山林的「鬼童丸」，他手裡竟握有你族當年的地契與半塊兵符。",
     rewardRep: 24, rewardSilver: 140
   },
   {
-    act: 3, title: "第三卷 · 湘楚軍師", clueReq: 6,
+    act: 3, title: "第三卷 · 湘楚軍師", clueReq: 6, tierHint: "暗網深查線索（5–9條）：市井流言已難觸及核心，須憑暗探密諜、私獄審訊、別房密網、鬼市或買通匪線追查（至少隔 2 月）",
     summary: "逼問匪眾後得知真正調度截殺路線的幕後軍師乃長沙黑風寨的「茶朔洵」，此人與京中權貴密信往來長達五年。",
     rewardRep: 32, rewardSilver: 200
   },
   {
-    act: 4, title: "第四卷 · 朝堂密卷", clueReq: 10,
+    act: 4, title: "第四卷 · 朝堂密卷", clueReq: 10, tierHint: "朝堂高階鐵證（10–14條）：須藉刑部覆審、御史巡按、朝堂密案事件，或家族達四階且暗探計謀≥75／塢堡圍牆Lv.3+私獄深審取得",
     summary: "結合大理寺舊檔與暗市帳冊，真相昭然若揭：當年你族掌握了朝中貪墨軍餉與勾結叛軍的鐵證，才遭借匪之手滅門封口。",
     rewardRep: 42, rewardSilver: 260
   },
   {
-    act: 5, title: "終卷 · 血債血償", clueReq: 15,
+    act: 5, title: "終卷 · 血債血償", clueReq: 15, tierHint: "終戰昭雪（15條）：集滿 10 條鐵證後親率義師擊破長沙黑風總寨方可昭雪滿門",
     summary: "平定黑風匪巢、於金殿呈上血證昭雪滿門！先祖牌位重入太廟配享，家族沉冤得雪，世家威名響徹九州。",
     rewardRep: 60, rewardSilver: 320
   }
@@ -970,56 +970,56 @@ const WORK_GIGS = [
     id: "gig_scribe", name: "書肆抄經代書", place: "翰墨書肆",
     stat: "lit", secStat: "art", stamina: 20, basePay: 5, grainReward: 0,
     risk: 0, heavyForPregnant: false, occMatch: ["occ_storyteller", "occ_pawnbroker", "occ_healer", "occ_noble"],
-    clueChance: 0.08, allureGain: 0, cleanRepDelta: 1,
+    clueChance: 0.03, allureGain: 0, cleanRepDelta: 1,
     desc: "替書肆抄錄經史、代街坊寫家書訴狀。亂世潤筆微薄但清淨穩當，依文才結薪並增文才 +1（易遇墨漬賠書或雅客賞字事件）。"
   },
   {
     id: "gig_dock", name: "碼頭糧行扛包", place: "漕運碼頭",
     stat: "mar", secStat: "com", stamina: 26, basePay: 4, grainReward: 3,
     risk: 0, heavyForPregnant: true, occMatch: ["occ_graincloth", "occ_peddler"],
-    clueChance: 0.06, allureGain: 0, cleanRepDelta: 1,
+    clueChance: 0.02, allureGain: 0, cleanRepDelta: 1,
     desc: "於漕運碼頭卸船扛糧包，掙的是血汗腳錢但管飯並發粗糧 3 擔，可解燃眉斷糧之急並練武藝 +1（孕期忌行，偶遇把頭剋扣或驟雨搶糧）。"
   },
   {
     id: "gig_tavern", name: "酒樓茶肆跑堂說書", place: "清風茶肆",
     stat: "art", secStat: "cha", stamina: 20, basePay: 5, grainReward: 1,
     risk: 0, heavyForPregnant: false, occMatch: ["occ_storyteller", "occ_beggar"],
-    clueChance: 0.22, allureGain: 1, cleanRepDelta: 0,
-    desc: "端茶遞水兼說段前朝逸聞，工錢雖薄但包餐餘糧 1 擔且最易探聽藩鎮軍情與血仇線索（22% 得線索，偶遇醉漢挑釁或隔牆密語）。"
+    clueChance: 0.06, allureGain: 1, cleanRepDelta: 0,
+    desc: "端茶遞水兼說段前朝逸聞，工錢雖薄但包餐餘糧 1 擔，並偶可於茶客隻言片語間聽聞市井外圍風聲（偶遇醉漢挑釁或隔牆密語）。"
   },
   {
     id: "gig_apothecary", name: "藥鋪碾藥學徒", place: "濟世藥堂",
     stat: "lit", secStat: "sch", stamina: 20, basePay: 5, grainReward: 0,
     risk: 0, heavyForPregnant: false, occMatch: ["occ_healer", "occ_diviner"],
-    clueChance: 0.06, allureGain: 0, cleanRepDelta: 1,
+    clueChance: 0.02, allureGain: 0, cleanRepDelta: 1,
     desc: "替坐堂郎中炮製草藥、謄寫藥方。學徒月錢微薄但能順帶調理氣血（健康 +3），偶獲掌櫃贈藥或遇錯藥驚魂。"
   },
   {
     id: "gig_pawn_clerk", name: "牙行當鋪鑑寶幫工", place: "長街當鋪",
     stat: "com", secStat: "sch", stamina: 22, basePay: 7, grainReward: 0,
     risk: 0, heavyForPregnant: false, occMatch: ["occ_pawnbroker", "occ_broker"],
-    clueChance: 0.10, allureGain: 0, cleanRepDelta: 0,
+    clueChance: 0.04, allureGain: 0, cleanRepDelta: 0,
     desc: "替當鋪與牙行估價典當器物、核對房田契紙。薪資略勝苦力、商才 +1，偶遇贗玉典當爭執或撿漏藏寶圖殘片。"
   },
   {
     id: "gig_escort", name: "亂世鏢局護商押運", place: "龍門鏢局",
     stat: "mar", secStat: "sch", stamina: 28, basePay: 14, grainReward: 2,
     risk: 0.30, heavyForPregnant: true, occMatch: ["occ_general", "occ_thug", "occ_bandit"],
-    clueChance: 0.20, allureGain: 0, cleanRepDelta: 1,
-    desc: "五代官道多匪，走鏢拿命換錢故酬銀最高！勝算依武藝與計謀檢定，安抵得酬＋武藝 +2＋聲望 +8；遇伏敗退將受傷並僅得微薄撫卹（孕期忌行）。"
+    clueChance: 0.06, allureGain: 0, cleanRepDelta: 1,
+    desc: "五代官道多匪，走鏢拿命換錢故酬銀最高！勝算依武藝與計謀檢定，安抵得酬＋武藝 +2＋聲望 +4；遇伏敗退將受傷並僅得微薄撫卹（孕期忌行）。"
   },
   {
     id: "gig_music_hall", name: "松竹館清音伴奏獻藝", place: "松竹風月閣",
     stat: "art", secStat: "cha", stamina: 22, basePay: 11, grainReward: 0,
     risk: 0, heavyForPregnant: false, occMatch: ["occ_courtesan", "occ_gambler", "occ_storyteller", "occ_noble"],
-    clueChance: 0.14, allureGain: 3, cleanRepDelta: -2,
+    clueChance: 0.04, allureGain: 3, cleanRepDelta: -2,
     desc: "憑異瞳姿色與琴藝戴紗伴奏清唱（賣藝守身、堅守元陽處子）。纏頭賞銀較尋常工坊優渥且艷名漸起，唯易引權貴滋擾並微損清譽 -2。"
   },
   {
     id: "gig_yamen_clerk", name: "藩鎮幕府刀筆書吏", place: "郡守衙門",
     stat: "lit", secStat: "sch", stamina: 24, basePay: 10, grainReward: 0,
     risk: 0, heavyForPregnant: false, reqLit: 40, occMatch: ["occ_broker", "occ_storyteller", "occ_official", "occ_general"],
-    clueChance: 0.16, allureGain: 0, cleanRepDelta: 2,
+    clueChance: 0.05, allureGain: 0, cleanRepDelta: 2,
     desc: "須文才達 40 或具秀才功名方可應聘。替節度使與郡衙起草公文軍報，工薪體面兼得政績 +8、清譽 +2，偶遇胥吏徇私誘惑。"
   }
 ];

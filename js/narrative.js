@@ -810,7 +810,8 @@ const NarrativeEngine = (() => {
   function generateLetter(state, npc) {
     const p = state.player;
     const isTaboo = !!(npc.marriedToChildId || npc.isPriorGenElder || npc.relation === "先代長輩");
-    const pureLocked = state.modeId === "pure_love" && state.npcs.some(x => x.alive && x.isSpouse);
+    const mainSpLtr = state.npcs.find(x => x.alive && x.isSpouse) || null;
+    const pureLocked = state.modeId === "pure_love" && !!mainSpLtr && mainSpLtr.id !== npc.id;
     let templates;
     if (isTaboo) {
       templates = [
@@ -819,12 +820,12 @@ const NarrativeEngine = (() => {
           body: `${p.name}見字安好：近日氣候轉涼，聞你料理${state.clanName}內外事務辛勞，特遣家僕送來一箋問候並附潤筆薄銀，盼你保重玉體、穩固門庭，切莫熬夜傷神。`,
           choices: [
             { label: "恭謹回箋請安並致謝厚意", effectText: "友誼 +7 · 銀兩 +55 · 心情 +8", type: "warm" },
-            { label: "順便垂詢近來郡中政商風聲", effectText: "耗銀 30 · 友誼 +8 · 計謀 +2 · 查案線索進展", type: "investigate" },
+            { label: "順便垂詢近來郡中政商風聲", effectText: state.revenge?.resolved ? "耗銀 30 · 友誼 +8 · 計謀 +2 · 商情盤纏" : "耗銀 30 · 友誼 +8 · 計謀 +2 · 查案線索進展", type: "investigate" },
             { label: "簡短回帖致謝，專心處置族務", effectText: "友誼 +3 · 體力 +8", type: "polite" }
           ]
         }
       ];
-    } else if (npc.isSpouse || npc.isSideConsort) {
+    } else if ((npc.isSpouse || npc.isSideConsort) && !pureLocked) {
       templates = [
         {
           subject: "枕畔花箋 · 暖閣溫湯盼君早歸",
@@ -852,7 +853,7 @@ const NarrativeEngine = (() => {
           body: `${p.name}賢弟／兄台如晤：亂世風雲變幻，近來各藩動向與坊市行價頗多異動，我替你截下幾條要緊風聲並順手附來一筆盤纏潤銀。他日若逢強敵或朝堂構陷，但憑一紙飛鴿，我必提劍相助！`,
           choices: [
             { label: "豪爽回信致謝並收下義兄弟贈銀", effectText: "友誼 +7 · 銀兩 +55 · 心情 +8", type: "warm" },
-            { label: "附禮詳詢朝堂暗流與血仇動向", effectText: "耗銀 30 · 友誼 +8 · 計謀 +2 · 查案線索進展", type: "investigate" },
+            { label: state.revenge?.resolved ? "附禮詳詢朝堂暗流與諸藩商情" : "附禮詳詢朝堂暗流與血仇動向", effectText: state.revenge?.resolved ? "耗銀 30 · 友誼 +8 · 計謀 +2 · 商情盤纏" : "耗銀 30 · 友誼 +8 · 計謀 +2 · 查案線索進展", type: "investigate" },
             { label: "簡覆平安保重，相約來日共飲", effectText: "友誼 +3 · 體力 +8", type: "polite" }
           ]
         }
@@ -873,10 +874,10 @@ const NarrativeEngine = (() => {
       templates = [
         {
           subject: "茶肆偶得消息 · 順道致意",
-          body: `${p.name}見字如晤：前幾日在城中茶肆品茗時，偶聞幾樁關於商路行市與黑風寨動向的風聲，又念及你近來修繕祖宅操勞，特修書一封並備薄禮相贈，盼你切莫累壞了身子。`,
+          body: `${p.name}見字如晤：前幾日在城中茶肆品茗時，偶聞幾樁關於商路行市與${state.revenge?.resolved ? "州郡政務" : "黑風寨動向"}的風聲，又念及你近來${(state.mansion?.main_hall || 0) >= 2 ? "執掌族務操勞" : "修繕祖宅操勞"}，特修書一封並備薄禮相贈，盼你切莫累壞了身子。`,
           choices: [
             { label: "親筆回箋致謝並邀其過府品茗", effectText: pureLocked ? "友誼 +7 · 銀兩 +55 · 心情 +8" : "友誼 +7 · 愛戀 +5 · 銀兩 +55 · 心情 +8", type: "warm" },
-            { label: "回信詳詢消息細節並附贈見面禮", effectText: "耗銀 30 · 友誼 +8 · 計謀 +2 · 查案線索進展", type: "investigate" },
+            { label: "回信詳詢消息細節並附贈見面禮", effectText: state.revenge?.resolved ? "耗銀 30 · 友誼 +8 · 計謀 +2 · 商情盤纏" : "耗銀 30 · 友誼 +8 · 計謀 +2 · 查案線索進展", type: "investigate" },
             { label: "簡短回帖婉謝，專心料理族務", effectText: "友誼 +3 · 體力 +8", type: "polite" }
           ]
         },
@@ -886,10 +887,12 @@ const NarrativeEngine = (() => {
             ? `${p.name}親啟：自上次一別，腦海中竟揮之不去你那雙流光溢彩的異瞳眉眼。今夜月色正好、花影扶疏，不知可願撇開繁雜族務，與我泛舟小酌，單獨說幾句體己話？`
             : `${p.name}親啟：近日城中戲台新排了一齣新戲，茶樓曲社裡也來了幾位擅長絲竹的名家。你整日埋首家事與書卷也太悶了些，不知可願賞臉與我同去聽曲品茗？`,
           choices: [
-            { label: "欣然赴約，把酒聽曲共敘心事", effectText: pureLocked ? "耗銀 40 · 友誼 +7 · 藝才 +2 · 心情 +10" : "耗銀 40 · 友誼 +7 · 愛戀 +7 · 藝才 +2 · 心情 +10", type: "date" },
+            pureLocked
+              ? { label: "回箋雅賀並託人轉送茶禮", effectText: "友誼 +7 · 銀兩 +55 · 心情 +8", type: "warm" }
+              : { label: "欣然赴約，把酒聽曲共敘心事", effectText: "耗銀 40 · 友誼 +7 · 愛戀 +7 · 藝才 +2 · 心情 +10", type: "date" },
             canFlirtLetter
               ? { label: "反邀對方夜訪暖閣私會小酌", effectText: "友誼 +6 · 愛戀 +9 · 情動 +12（可順勢纏綿）", type: "intimate_invite" }
-              : { label: "順便相邀茶肆交換坊間商情", effectText: "耗銀 30 · 友誼 +8 · 計謀 +2 · 商情／線索進展", type: "investigate" },
+              : { label: "順便相邀茶肆交換坊間商情", effectText: state.revenge?.resolved ? "耗銀 30 · 友誼 +8 · 計謀 +2 · 商情盤纏" : "耗銀 30 · 友誼 +8 · 計謀 +2 · 商情／線索進展", type: "investigate" },
             { label: "託詞事務繁忙，改日再聚", effectText: "友誼 -2 · 體力 +8", type: "decline" }
           ]
         },
@@ -922,10 +925,14 @@ const NarrativeEngine = (() => {
   function generateChildLetter(state, child, info = {}) {
     const p = state.player;
     const isBranchLord = !!info.prefName;
-    const offTitle = info.officialTitle || (OFFICIAL_RANKS[child.officialRank || 0]?.title || "");
-    const canSelfMatch = !!(info.forceMatchProposal || (child.age >= 16 && (!child.spouseName || child.spouseWidowed) && Math.random() < 0.42));
+    const offTitle = info.officialTitle || ((child.officialRank || 0) >= 1 ? (OFFICIAL_RANKS[child.officialRank]?.title || "") : "");
+    const mustSelfMatch = !isBranchLord && !offTitle;
+    const eligibleForSelfMatch = child.age >= 16 && !child.pregnancy && (!child.spouseName || child.spouseWidowed);
+    const canSelfMatch = eligibleForSelfMatch && !!(info.forceMatchProposal || mustSelfMatch || Math.random() < 0.42);
+    if (!eligibleForSelfMatch && mustSelfMatch) return null;
     if (canSelfMatch) {
-      const matchClans = (state.clans || []).filter(cl => cl.id !== "clan_bandit" && (cl.relation || 0) >= -15);
+      const chSocTier = (typeof GameEngine !== "undefined" && GameEngine.getSocialStatus) ? GameEngine.getSocialStatus(state).tier : 0;
+      const matchClans = (state.clans || []).filter(cl => cl.id !== "clan_bandit" && (cl.relation || 0) >= -15 && (cl.id !== "clan_crown" || chSocTier >= 3 || !!state.isRoyalKin));
       const targetClan = (info.proposedClanId ? matchClans.find(cl => cl.id === info.proposedClanId) : null) || (matchClans.length ? pick(matchClans) : null);
       if (targetClan) {
         const placeLabel = isBranchLord ? `坐鎮「${info.prefName}別院」` : (offTitle ? `任職「${offTitle}」` : "外出遊歷雅集");
@@ -951,6 +958,7 @@ const NarrativeEngine = (() => {
           replied: false
         };
       }
+      if (mustSelfMatch) return null;
     }
     const tpl = isBranchLord
       ? {
@@ -1006,24 +1014,31 @@ const NarrativeEngine = (() => {
     const lawProb = Math.min(95, Math.max(38, Math.round(38 + (p.stats.lit + p.stats.sch) * 0.34 + Math.max(p.officialRank || 0, p.retiredOfficial?.rank || 0) * 3 + Math.floor((p.gauges.influence || 0) / 10) + Math.floor(pactBoost * 0.5) + luckyBoost)));
     const duelProb = Math.max(combatProb, witProb);
     const taxAmt = Math.min(180, Math.max(45, Math.round(state.resources.silver * 0.14)));
-    const spousePool = state.npcs.filter(n => n.alive && (n.isSpouse || n.isSideConsort));
-    const mainPartner = spousePool[0] || null;
-    const secondPartner = spousePool[1] || null;
+    const curSeason = state.date?.season || "春";
+    const curMonth = state.date?.month || 1;
+    const hasRebelPref = (state.prefectures || []).some(pr => !pr.pacified);
+    const rawSpousePool = state.npcs.filter(n => n.alive && (n.isSpouse || n.isSideConsort));
+    const mainSpouseObj = rawSpousePool.find(n => n.isSpouse) || null;
+    const pureLockedGlobal = state.modeId === "pure_love" && !!mainSpouseObj;
+    const spousePool = pureLockedGlobal ? [mainSpouseObj] : rawSpousePool;
+    const mainPartner = mainSpouseObj || spousePool[0] || null;
+    const secondPartner = spousePool.find(n => mainPartner && n.id !== mainPartner.id) || null;
     const lowestPartner = spousePool.length ? spousePool.slice().sort((a, b) => (a.affinity || 0) - (b.affinity || 0))[0] : null;
     const curHarmony = p.gauges.harmony || 0;
     const curComposure = p.gauges.composure || 0;
     const curCleanRep = p.gauges.cleanRep || 0;
     const minSpouseAff = lowestPartner ? (lowestPartner.affinity || 0) : 100;
-    const pureLockedGlobal = state.modeId === "pure_love" && !!mainPartner;
     const isHomeKid = c => !!(c && c.alive && !c.expelled && !c.splitOut && !c.inPalace);
     const isClanKid = c => !!(c && c.alive && !c.expelled);
     const isRomEligible = n => n.alive && n.met && n.clanId !== "clan_bandit" && !n.marriedToChildId && !n.isPriorGenElder && n.relation !== "先代長輩" && (!pureLockedGlobal || n.isSpouse) && (n.isSpouse || n.isSideConsort || (n.romance || 0) >= 20);
     const romPool = state.npcs.filter(isRomEligible).sort((a, b) => (b.romance || 0) - (a.romance || 0) || (b.affinity || 0) - (a.affinity || 0));
     const topRom = romPool[0] || null;
     const secondRom = romPool[1] || null;
-    const desireTarget = (state.modeId === "pure_love" && mainPartner) ? mainPartner : (mainPartner || topRom);
-    const secondDesire = secondPartner || romPool.find(n => desireTarget && n.id !== desireTarget.id) || secondRom;
+    const desireTarget = pureLockedGlobal ? mainSpouseObj : (mainPartner || topRom);
+    const secondDesire = pureLockedGlobal ? null : (secondPartner || romPool.find(n => desireTarget && n.id !== desireTarget.id) || secondRom);
     const outsideRom = pureLockedGlobal ? null : (romPool.find(n => !n.isSpouse && !n.isSideConsort && (n.romance || 0) >= 25) || null);
+    const unmarriedRom = pureLockedGlobal ? null : (romPool.find(n => !n.isSpouse && !n.isSideConsort && (n.romance || 0) >= 35) || null);
+    const unmarriedClanRom = pureLockedGlobal ? null : (romPool.find(n => !n.isSpouse && !n.isSideConsort && (n.romance || 0) >= 45) || null);
     const swornRom = pureLockedGlobal ? null : (state.npcs.filter(n => n.alive && n.met && n.isSwornBrother && !n.isSpouse && !n.isSideConsort && !n.marriedToChildId && !n.isPriorGenElder && n.relation !== "先代長輩" && (n.romance || 0) >= 25).sort((a, b) => (b.romance || 0) - (a.romance || 0))[0] || null);
     const premaritalVirginTarget = pureLockedGlobal ? null : (romPool.find(n => {
       if (n.isSpouse || n.isSideConsort || (n.romance || 0) < 35) return false;
@@ -1052,6 +1067,7 @@ const NarrativeEngine = (() => {
     const chaosEvents = [
       {
         id: "evt_bandit_scout", category: "chaos", tone: "crisis",
+        reqCond: () => !state.revenge.resolved,
         title: "夜霧匪蹤 · 黑風寨探子窺宅",
         cg: CG_BANNERS.war,
         desc: `三更鼓響，夜霧中殘垣外忽有黑影晃動——竟是當年劫殺${state.clanName}的「黑風寨」探子摸到${pref.name}祖宅附近打探虛實！若能趁機生擒審問，必能挖出滅門慘案的關鍵線索。`,
@@ -1068,7 +1084,7 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.mansion,
         desc: `清理祖宅後院坍塌的舊書齋時，在青磚暗格下敲出一隻封蠟紫檀木匣。匣上刻著${state.clanName}族徽，裡頭隱約藏有先祖留下的碎銀、孤本典籍或染血密函，卻也沾著陳年防盜毒粉。`,
         choices: [
-          { title: "【細查機關】憑眼力與學識小心拆解暗扣開匣", meta: `勝算 ${witProb}% · 成功獲銀兩 +240、古籍 1 冊、血仇線索 +1`, prob: witProb, action: "evt_ruins_open" },
+          { title: "【細查機關】憑眼力與學識小心拆解暗扣開匣", meta: `勝算 ${witProb}% · 成功獲銀兩 +240、古籍 1 冊${state.revenge?.resolved ? "" : "、暗網線索 +1"}`, prob: witProb, action: "evt_ruins_open" },
           { title: "【請巧匠啟封】花 60 兩延請城中鎖匠穩妥打開", meta: "耗銀 60 · 100% 穩妥獲得銀兩 +190 與聲望 +9", prob: 100, costSilver: 60, action: "evt_ruins_safe" },
           { title: "【敬稟先祖】先於宗祠供奉暗匣，靜候來日", meta: "100% 免費 · 家族聲望 +10 · 心情 +10", prob: 100, action: "evt_ruins_shrine" }
         ]
@@ -1093,12 +1109,13 @@ const NarrativeEngine = (() => {
         desc: `北地藩鎮交兵，數十名衣衫襤褸的流民扶老攜幼逃至${pref.name}，聚在祖宅外叩門哀求一口熱粥與容身之處。十六國以降，大族皆靠收容流民壯大塢堡部曲，然眼前府中糧草亦須精打細算。`,
         choices: [
           { title: "【開倉施粥納丁】撥出 15 擔糧草收留青壯流民", meta: "需糧草≥15 · 免費收得忠誠男僕 +1（未滿上限時）、農莊添佃、聲望 +14、清譽 +6", prob: 100, action: "evt_refugee_accept" },
-          { title: "【教其尋活謀生】分給指路乾糧並薦往城中做工", meta: "100% 免費 · 聲望 +9 · 商才 +2 · 偶得流民口中黑風寨情報", prob: 100, action: "evt_refugee_guide" },
+          { title: "【教其尋活謀生】分給指路乾糧並薦往城中做工", meta: `100% 免費 · 聲望 +9 · 商才 +2${state.revenge?.resolved ? " · 增進坊市商路見聞" : " · 偶得流民口中黑風寨情報"}`, prob: 100, action: "evt_refugee_guide" },
           { title: "【緊閉塢堡自保】亂世自顧不暇，婉言謝絕", meta: "100% 免費 · 糧草無損 · 定力 +4（清譽 -2）", prob: 100, action: "evt_refugee_close" }
         ]
       },
       {
         id: "evt_deserter_raid", category: "chaos", tone: "crisis",
+        reqCond: () => hasRebelPref,
         title: "藩鎮潰兵過境 · 持刃強索軍糧",
         cg: CG_BANNERS.chaos,
         desc: `鄰郡節度使火併落敗，一隊滿身血污的散兵游勇流竄至${pref.name}城郊，竟拿著斷槍堵住街口與祖宅門前，狂妄喝令交出「過路軍糧與犒賞銀」，否則便要縱火搶掠！`,
@@ -1141,7 +1158,7 @@ const NarrativeEngine = (() => {
         choices: [
           { title: "【代核胡漢關單】憑商才與文才替商隊核帳賺取重佣", meta: `勝算 ${comProb}% · 100% 免費 · 成功得佣銀 +145、商才 +3、獲贈靈藥`, prob: comProb, action: "evt_caravan_clerk" },
           { title: "【趁低收購奇珍】出銀 120 兩買下西域壓箱寶物", meta: "耗銀 120 · 100% 隨機獲得珍貴紅塵秘器或延壽／助孕秘藥 1 件", prob: 100, costSilver: 120, action: "evt_caravan_buy" },
-          { title: "【打聽北疆風聞】請商隊喝茶換取中原與匪幫情報", meta: "100% 免費 · 獲血仇線索 +1 或商才 +2", prob: 100, action: "evt_caravan_intel" }
+          { title: "【打聽北疆風聞】請商隊喝茶換取中原與邊境情報", meta: state.revenge?.resolved ? "100% 免費 · 商才 +2，並獲悉北疆商道與諸藩情報" : "100% 免費 · 獲血仇線索 +1 或商才 +2", prob: 100, action: "evt_caravan_intel" }
         ]
       },
       {
@@ -1151,7 +1168,7 @@ const NarrativeEngine = (() => {
         desc: `破廟廊下遇見一位衣冠南渡的垂暮老儒，其家族同樣毀於五季兵災。老儒臨終前見你氣度清貴、猶守禮數，顫抖著將一卷前朝孤本與舊宅暗藏銀契交託於你，只求清明時替他燒柱清香。`,
         choices: [
           { title: "【鄭重立誓應承】替老儒安葬並供奉牌位、接下遺物", meta: "100% 免費 · 獲隨機典籍 1 冊、遺銀 +95、聲望 +12、清譽 +6", prob: 100, action: "evt_oldscholar_accept" },
-          { title: "【細查孤本夾頁】研讀老儒書卷中夾藏的前朝秘聞", meta: `勝算 ${witProb}% · 免費 · 文才 +3、計謀 +2，並有高機率挖出黑風寨幕後線索`, prob: witProb, action: "evt_oldscholar_study" },
+          { title: "【細查孤本夾頁】研讀老儒書卷中夾藏的前朝秘聞", meta: `勝算 ${witProb}% · 免費 · 文才 +3、計謀 +2${state.revenge?.resolved ? "，並深悟前朝興衰掌故" : "，並有高機率挖出黑風寨幕後線索"}`, prob: witProb, action: "evt_oldscholar_study" },
           { title: "【變賣殘契賑濟】將舊契交予牙行折現並分贈同廟難民", meta: "100% 免費 · 得銀 +60、聲望 +13、幸運 +2", prob: 100, action: "evt_oldscholar_charity" }
         ]
       },
@@ -1162,7 +1179,7 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.edict_gate,
         desc: `八百里加急京報專電震動九州！洛京爆發禁軍兵變，手握重兵的強藩節度使黃袍加身、改元易鼎！天下諸藩人心浮動，坊市糧鐵瞬間異動，正是「兵強馬壯者為天子」的五代驚變！`,
         choices: [
-          { title: "【趁亂上書申冤】趁新朝清查舊黨之機遞狀追查滅門黑手", meta: `勝算 ${witProb}% · 免費 · 中原改元！成功獲血仇線索 +2、政績 +30`, prob: witProb, action: "evt_coup_petition" },
+          { title: state.revenge?.resolved ? "【趁亂上書建言】趁新朝清查舊弊之機遞狀條陳安民方略" : "【趁亂上書申冤】趁新朝清查舊黨之機遞狀追查滅門黑手", meta: `勝算 ${witProb}% · 免費 · 中原改元！成功獲${state.revenge?.resolved ? "聲望 +19" : "朝堂鐵證線索 +1"}、政績 +30`, prob: witProb, action: "evt_coup_petition" },
           { title: "【暗中低買高賣】緊盯新朝易主造成的物價劇震套利", meta: `勝算 ${comProb}% · 免費 · 中原改元！成功賺取暴利 +180 兩、商才 +3`, prob: comProb, action: "evt_coup_profit" },
           { title: "【緊守塢堡觀變】不站隊不招禍，專心整頓族中防務", meta: "100% 免費 · 中原改元！定力 +8、聲望 +10、平安度過動盪", prob: 100, action: "evt_coup_wait" }
         ]
@@ -1207,8 +1224,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.chamber,
         desc: `五季王朝更迭頻仍，無數前朝王孫淪落街頭。子時暗市點起青燈，有人正秘密拍賣一箱從宮中帶出的玉器秘寶與半本染血名冊。`,
         choices: [
-          { title: "【火眼撿漏拍寶】出價 110 兩拍下宮廷秘匣", meta: "耗銀 110 · 100% 獲未收集紅塵秘器 1 件（或轉手淨賺 220 兩）＋血仇線索 +1", prob: 100, costSilver: 110, action: "evt_auction_buy" },
-          { title: "【暗中偷聽叫價】混跡鬼市記下買走染血名冊的買家身份", meta: `勝算 ${witProb}% · 免費 · 成功獲血仇線索 +1、計謀 +3`, prob: witProb, action: "evt_auction_spy" },
+          { title: "【火眼撿漏拍寶】出價 110 兩拍下宮廷秘匣", meta: `耗銀 110 · 100% 獲未收集紅塵秘器 1 件（或轉手淨賺 220 兩）${state.revenge?.resolved ? "" : "，機率得暗網線索 +1"}`, prob: 100, costSilver: 110, action: "evt_auction_buy" },
+          { title: "【暗中偷聽叫價】混跡鬼市記下買走秘冊的買家身份", meta: `勝算 ${witProb}% · 免費 · 成功計謀 +3${state.revenge?.resolved ? "、聲望 +13" : "，機率得暗網線索 +1（或聲望 +13）"}`, prob: witProb, action: "evt_auction_spy" },
           { title: "【代人掌眼賺佣】替生客鑑別前朝玉器真偽賺取茶水費", meta: `勝算 ${comProb}% · 免費 · 成功賺銀 +110、商才 +2`, prob: comProb, action: "evt_auction_appraise" }
         ]
       },
@@ -1226,6 +1243,7 @@ const NarrativeEngine = (() => {
       },
       {
         id: "evt_courtesan_rescue", category: "chaos", tone: "tradeoff",
+        reqCond: () => !p.pregnancy,
         title: "松竹館夜亂 · 醉漢權貴強逼清倌",
         cg: CG_BANNERS.chamber,
         desc: `途經松竹館後巷，忽聞琴弦崩斷與急促呼救——一名醉酒的藩鎮軍官竟欲強闖雅閣玷污一位尚守清白處子之身的絕色清倌！館中龜奴噤若寒蟬，無人敢出頭。`,
@@ -1243,7 +1261,7 @@ const NarrativeEngine = (() => {
         desc: `一名身著素袍卻氣度威嚴的朝廷微服巡察使在茶肆與你比鄰而坐，閒聊間問起「亂世之中，世家究應保境安民，抑或逐鹿中原」，言辭直指人心。`,
         choices: [
           { title: "【慷慨陳策安民】暢談屯田塢堡、賑濟流民與平匪良策", meta: `勝算 ${witProb}% · 免費 · 大獲賞識！政績 +34、聲望 +15、結識一名朝廷官員`, prob: witProb, action: "evt_envoy_policy" },
-          { title: "【呈遞滅門冤狀】趁機將黑風寨勾結貪官之線索面呈密使", meta: "100% 免費 · 血仇線索 +2、清譽 +6", prob: 100, action: "evt_envoy_appeal" },
+          { title: state.revenge?.resolved ? "【密呈地方整肅條陳】趁機將州郡積弊與清查建議面呈密使" : "【呈遞滅門冤狀】趁機將黑風寨勾結貪官之線索面呈密使", meta: `100% 免費 · ${state.revenge?.resolved ? "聲望 +15" : "朝堂鐵證線索 +1（冷卻中改增聲望 +15）"}、清譽 +6`, prob: 100, action: "evt_envoy_appeal" },
           { title: "【韜光養晦應對】不露鋒芒僅談風月詩書，免捲政爭", meta: "100% 免費 · 藝才 +2、定力 +5、賞銀 +60", prob: 100, action: "evt_envoy_humble" }
         ]
       },
@@ -1319,6 +1337,7 @@ const NarrativeEngine = (() => {
       },
       {
         id: "evt_pol_war_refugees", category: "chaos", tone: "tradeoff",
+        reqCond: () => hasRebelPref,
         title: "鄰州易幟衣冠南逃 · 坊間房租米價劇烈震盪",
         cg: CG_BANNERS.chaos,
         desc: `鄰州昨夜被北軍攻破，大批攜細軟南逃的士紳與手藝匠戶湧入${pref.name}！一時城中客棧民居一房難求，米價飆升卻也帶來不少急尋落腳處的能工巧匠。`,
@@ -1353,6 +1372,7 @@ const NarrativeEngine = (() => {
       },
       {
         id: "evt_pol_truce_fair", category: "chaos", tone: "blessing",
+        reqCond: () => hasRebelPref,
         title: "南北藩鎮暫議停戰 · 城門重開互市大集",
         cg: CG_BANNERS.tax_street,
         desc: `連年血戰的南北兩強藩終於遣使議和停兵一載！封鎖數月的官道與城門轟然重開，茶絲馬匹、胡商南賈雲集長街舉辦「太平互市大集」，久違的煙火氣息瞬間點亮全城！`,
@@ -1390,6 +1410,7 @@ const NarrativeEngine = (() => {
       },
       {
         id: "evt_story_teahouse", category: "market", tone: "tradeoff",
+        reqCond: () => !state.revenge.resolved,
         title: "十字茶肆 · 醒木一拍論前朝秘辛",
         cg: CG_BANNERS.court,
         desc: `午後茶館高朋滿座，說書先生醒木一拍，正講到五季某豪門當年運糧道被黑風寨劫掠的奇案，台下茶客議論紛紛，更有一位搖扇公子悄悄朝你投來探究目光。`,
@@ -1407,7 +1428,7 @@ const NarrativeEngine = (() => {
         choices: [
           { title: "【公道代估玉價】以世家眼力報出實價迫使當鋪按規矩作價", meta: `勝算 ${comProb}% · 免費 · 聲望 +12、清譽 +6、商才 +2，並結識一位落魄名士`, prob: comProb, action: "evt_pawn_fair" },
           { title: "【出資 60 兩相助】不收利息借錢替書生解燃眉之急", meta: "耗銀 60 · 100% 獲書生感恩贈古籍 1 冊、聲望 +15、清譽 +10", prob: 100, costSilver: 60, action: "evt_pawn_aid" },
-          { title: "【暗查典當帳簿】趁隙留神流當區有無自家當年被劫之物", meta: "100% 免費 · 偶得血仇線索 +1 或計謀 +2", prob: 100, action: "evt_pawn_peek" }
+          { title: state.revenge?.resolved ? "【暗查典當帳簿】趁隙留神流當區有無稀世古物或名門押契" : "【暗查典當帳簿】趁隙留神流當區有無自家當年被劫之物", meta: state.revenge?.resolved ? "100% 免費 · 計謀 +2，洞察城中錢貨流向" : "100% 免費 · 偶得血仇線索 +1 或計謀 +2", prob: 100, action: "evt_pawn_peek" }
         ]
       },
       {
@@ -1458,9 +1479,9 @@ const NarrativeEngine = (() => {
         id: "evt_bathhouse_gossip", category: "market", tone: "tradeoff",
         title: "南城湯池 · 白霧氤氳聞官商私語",
         cg: CG_BANNERS.chamber,
-        desc: `冬寒春峭，南城引山泉而建的溫湯澡堂熱氣蒸騰。隔著竹簾水霧，幾名州衙書吏與外郡鹽商正泡在湯池裡壓低聲音聊著下月官鹽與軍糧走向。`,
+        desc: `暮色微涼，南城引山泉而建的溫湯澡堂熱氣蒸騰。隔著竹簾水霧，幾名州衙書吏與外郡鹽商正泡在湯池裡壓低聲音聊著下月官鹽與軍糧走向。`,
         choices: [
-          { title: "【閉目靜聽秘聞】不動聲色將官鹽行市與暗道情報盡收耳底", meta: `勝算 ${witProb}% · 免費 · 計謀 +2、商才 +2，並有高機率收穫血仇線索或套利消息`, prob: witProb, action: "evt_bath_listen" },
+          { title: "【閉目靜聽秘聞】不動聲色將官鹽行市與暗道情報盡收耳底", meta: `勝算 ${witProb}% · 免費 · 計謀 +2、商才 +2${state.revenge?.resolved ? "，並有機會收穫商道套利消息" : "，並有高機率收穫血仇線索或套利消息"}`, prob: witProb, action: "evt_bath_listen" },
           { title: "【舒身解乏養神】花 20 兩換一間暖泉靜室好好浸浴解疲", meta: "耗銀 20 · 100% 體力 +18、健康 +12、傷病 -10、心情 +12", prob: 100, costSilver: 20, action: "evt_bath_soak" },
           { title: "【隔簾搭話結緣】與隔壁嗓音清朗的陌生公子閒談風雅", meta: `勝算 ${chaProb}% · 免費 · 結識一名城中才俊（好感 +12）、艷名 +2`, prob: chaProb, action: "evt_bath_meet" }
         ]
@@ -1507,7 +1528,7 @@ const NarrativeEngine = (() => {
         choices: [
           { title: "【疾步追還原主】原封不動交還腳夫並替其繫牢革囊", meta: "100% 免費 · 獲東家厚謝銀 +85 兩、聲望 +12、清譽 +6", prob: 100, action: "evt_courier_return" },
           { title: "【幫補受潮貨單】替急得冒汗的腳夫重謄被雨淋花之清單", meta: `勝算 ${comProb}% · 免費 · 獲潤筆銀 +75 兩、商才 +2、文才 +1`, prob: comProb, action: "evt_courier_help" },
-          { title: "【細辨火漆印紋】先記下憑證商號名諱再交予驛站代轉", meta: "100% 免費 · 計謀 +2，偶得黑風寨銷贓商號線索 +1", prob: 100, action: "evt_courier_trace" }
+          { title: "【細辨火漆印紋】先記下憑證商號名諱再交予驛站代轉", meta: `100% 免費 · 計謀 +2${state.revenge?.resolved ? "，熟記九州大商號暗紋" : "，偶得黑風寨銷贓商號線索 +1"}`, prob: 100, action: "evt_courier_trace" }
         ]
       },
       {
@@ -1563,7 +1584,7 @@ const NarrativeEngine = (() => {
       },
       {
         id: "evt_hol_court_impeach", category: "hol", tone: "crisis",
-        reqCond: () => p.officialRank >= 1 || state.resources.reputation >= 350,
+        reqCond: () => (p.officialRank || 0) >= 1,
         title: "風聞彈劾 · 朝堂政敵聯章發難",
         cg: CG_BANNERS.court,
         desc: `木秀於林，風必摧之！嫉妒${state.clanName}崛起的政敵暗中勾結御史，竟以「結交豪強、擴張過速」為由聯章彈劾於你，朝堂上下流言四起，稍有不慎便會折損聲望與政績！`,
@@ -1599,7 +1620,7 @@ const NarrativeEngine = (() => {
       },
       {
         id: "evt_hol_imperial_levy", category: "hol", tone: "tradeoff",
-        reqCond: () => clanRank >= 3 || effOff >= 2 || (p.nobilityRank || 0) >= 1 || state.farms.length >= 1,
+        reqCond: () => hasRebelPref && (clanRank >= 3 || effOff >= 2 || (p.nobilityRank || 0) >= 1 || state.farms.length >= 1),
         title: "聖旨急徵 · 朝廷討叛籌措軍餉",
         cg: CG_BANNERS.court,
         desc: `天使捧詔而至！朝廷大軍正與割據叛鎮血戰，前線軍糧告急，特下旨令各郡世家大族量力捐輸糧草或軍餉，事成後按功行賞，抗旨推諉者則恐惹天顏不悅。`,
@@ -1647,7 +1668,7 @@ const NarrativeEngine = (() => {
       },
       {
         id: "evt_hol_joint_impeach", category: "hol", tone: "tradeoff",
-        reqCond: () => p.officialRank >= 1 || state.resources.reputation >= 350,
+        reqCond: () => effOff >= 1,
         title: "聯名彈劾 · 清流邀約扳倒貪墨權臣",
         cg: CG_BANNERS.court,
         desc: `數名剛直御史掌握了某貪墨權臣剋扣軍餉的鐵證，登門邀約${state.clanName}共同署名聯章彈劾。此役成則名揚天下、大快人心，敗則必遭權臣殘酷反撲！`,
@@ -1659,18 +1680,18 @@ const NarrativeEngine = (() => {
       },
       {
         id: "evt_hol_illegitimate_son", category: "hol", tone: "tradeoff",
-        reqCond: () => (!p.virginity?.yuanyang && state.npcs.some(n => n.intimacyCount > 0 && !n.isSpouse && !n.isSideConsort && !n.isPriorGenElder && !n.marriedToChildId && n.relation !== "先代長輩")) || state.children.some(c => isHomeKid(c) && c.age >= 16 && c.generation >= state.generation),
+        reqCond: () => (p.role !== "受" && !p.virginity?.yuanyang && state.npcs.some(n => n.intimacyCount > 0 && n.role !== "攻" && !n.isSpouse && !n.isSideConsort && !n.isPriorGenElder && !n.marriedToChildId && n.relation !== "先代長輩")) || state.children.some(c => isHomeKid(c) && c.age >= 16 && c.role !== "受" && c.generation >= state.generation),
         title: "紅塵舊債 · 外室私生子歸宗",
         cg: CG_BANNERS.chamber,
         desc: (() => {
-          const pastLover = state.npcs.find(n => n.alive && n.intimacyCount > 0 && !n.isSpouse && !n.isSideConsort && !n.isPriorGenElder && !n.marriedToChildId && n.relation !== "先代長輩")
-            || state.npcs.find(n => n.intimacyCount > 0 && !n.isSpouse && !n.isSideConsort && !n.isPriorGenElder && !n.marriedToChildId && n.relation !== "先代長輩");
-          if (!p.virginity?.yuanyang && pastLover) {
+          const pastLover = state.npcs.find(n => n.alive && n.intimacyCount > 0 && n.role !== "攻" && !n.isSpouse && !n.isSideConsort && !n.isPriorGenElder && !n.marriedToChildId && n.relation !== "先代長輩")
+            || state.npcs.find(n => n.intimacyCount > 0 && n.role !== "攻" && !n.isSpouse && !n.isSideConsort && !n.isPriorGenElder && !n.marriedToChildId && n.relation !== "先代長輩");
+          if (p.role !== "受" && !p.virginity?.yuanyang && pastLover) {
             const statusText = pastLover.alive ? "如今孕父外院難養" : "如今故人已逝、外院難養";
             return `暮雨霏霏，一名衣著素淨的舊僕抱著一個粉雕玉琢、生就與你如出一轍雙色異瞳的稚童跪在祖宅門前，哽咽呈上信物——竟是你早年與「${pastLover.name}」露水情緣後暗中誕下的私生麟兒！${statusText}，特送來叩問家主是否願認祖歸宗。`;
           }
-          const adultSon = state.children.find(c => isHomeKid(c) && c.age >= 16 && c.generation > state.generation)
-            || state.children.find(c => isHomeKid(c) && c.age >= 16 && c.generation === state.generation);
+          const adultSon = state.children.find(c => isHomeKid(c) && c.age >= 16 && c.role !== "受" && c.generation > state.generation)
+            || state.children.find(c => isHomeKid(c) && c.age >= 16 && c.role !== "受" && c.generation === state.generation);
           const isSibling = adultSon && adultSon.generation === state.generation;
           return `暮色微雨中，族中${isSibling ? "同輩兄弟" : "已成年的"}「${adultSon ? adultSon.name : "子嗣"}」紅著眼眶領回一名生就雙色異瞳的粉雕玉琢稚童跪在宗祠外請罪——原是他先前在外游歷時與心上人暗結珠胎誕下的${isSibling ? "私生幼姪" : "私生幼孫"}，如今外室染病無力撫養，懇請家主網開一面准其認祖歸宗！`;
         })(),
@@ -1682,7 +1703,7 @@ const NarrativeEngine = (() => {
       },
       {
         id: "evt_hol_locust_plague", category: "hol", tone: "crisis",
-        reqCond: () => state.farms.length >= 1,
+        reqCond: () => state.farms.length >= 1 && curSeason !== "冬",
         title: "遮天蝗災 · 農莊田禾告急",
         cg: CG_BANNERS.war,
         desc: `烈日當空，北風忽捲來漫天黑雲——成群飛蝗撲向${pref.name}城郊稻田！佃農們敲鑼驅趕卻杯水車薪，若不立即發動人手挖溝焚蝗，本季收成恐將顆粒無收！`,
@@ -1802,7 +1823,7 @@ const NarrativeEngine = (() => {
       },
       {
         id: "evt_hol_imperial_conscript", category: "hol", tone: "crisis",
-        reqCond: () => (state.fief.troops || 0) >= 20 || (p.nobilityRank || 0) >= 1 || clanRank >= 3,
+        reqCond: () => hasRebelPref && ((state.fief.troops || 0) >= 20 || (p.nobilityRank || 0) >= 1),
         title: "聖旨點兵 · 朝廷急徵族兵赴陣",
         cg: CG_BANNERS.court,
         desc: `兵部急檄馳抵${pref.name}！朝廷討伐叛鎮傷亡慘重、亟待補充兵馬，特下旨命各家名門大族點派精壯族兵或出資募勇赴前線效力！`,
@@ -1826,7 +1847,7 @@ const NarrativeEngine = (() => {
       },
       {
         id: "evt_hol_martial_match", category: "hol", tone: "tradeoff",
-        reqCond: () => socialTier >= 1 || (p.stats.mar || 0) >= 45,
+        reqCond: () => !pureLockedGlobal && !p.pregnancy && (socialTier >= 1 || (p.stats.mar || 0) >= 45),
         title: "擂台比武招親 · 豪門擇婿盛會",
         cg: CG_BANNERS.court,
         desc: `${pref.name}名門在長街搭起十丈紅綢擂台舉辦「比武招親」，各郡豪俊公子紛紛登台角藝，彩頭竟有紋銀百兩與美男才俊青眼，台下人聲鼎沸！`,
@@ -1838,7 +1859,7 @@ const NarrativeEngine = (() => {
       },
       {
         id: "evt_hol_rebel_spy", category: "hol", tone: "crisis",
-        reqCond: () => p.nobilityRank >= 1 || state.fief.troops >= 40 || state.resources.reputation >= 350,
+        reqCond: () => (p.nobilityRank || 0) >= 1 || (state.fief.troops || 0) >= 20,
         title: "神秘暗探查兵 · 朝廷密察封地私兵",
         cg: CG_BANNERS.court,
         desc: `護院急報：近幾日有數名口音陌生的神秘客商在${state.clanName}塢堡與封地校場外徘徊窺探，疑似朝廷或敵對藩鎮派來密查我族私兵虛實的細作！`,
@@ -1850,7 +1871,7 @@ const NarrativeEngine = (() => {
       },
       {
         id: "evt_hol_clan_poetry", category: "hol", tone: "blessing",
-        reqCond: () => socialTier >= 2 || p.examRank >= 2,
+        reqCond: () => curSeason === "春" && (socialTier >= 2 || p.examRank >= 2),
         title: "名門曲水流觴 · 江南文會雅集",
         cg: CG_BANNERS.court,
         desc: `春風和煦，數家清流望族聯名發來燙金請柬，邀你赴城郊蘭亭參加「曲水流觴」文會詩社，不僅匯聚當世才俊名士，亦容各家攜子弟隨席切磋！`,
@@ -1981,7 +2002,7 @@ const NarrativeEngine = (() => {
       },
       {
         id: "evt_hol_drought_well", category: "hol", tone: "crisis",
-        reqCond: () => state.farms.length >= 1,
+        reqCond: () => state.farms.length >= 1 && (curSeason === "夏" || curSeason === "秋"),
         title: "千里赤地旱災 · 鑿井引水抗旱",
         cg: CG_BANNERS.war,
         desc: `入夏兩月滴雨未降，${pref.name}城郊稻田龜裂成紋、溪澗見底！佃農望天長嘆，若不立即鑿井引水或籌資抗旱，秋收恐將大幅減產！`,
@@ -2029,7 +2050,7 @@ const NarrativeEngine = (() => {
       },
       {
         id: "evt_hol_broken_betrothal", category: "hol", tone: "tradeoff",
-        reqCond: () => clanRank <= 2 && spousePool.length === 0,
+        reqCond: () => p.age <= 28 && (state.generation || 1) === 1 && clanRank <= 2 && spousePool.length === 0,
         title: "勢利舊門退婚 · 莫欺少年窮風波",
         cg: CG_BANNERS.mansion,
         desc: `一名勢利眼的前朝舊親突攜管家登門，趾高氣揚地掏出昔年父輩戲言的口頭庚帖，當著街坊面高聲宣稱「貴族既已家道中落，這門娃娃親就此作罷」，言語極盡輕慢！`,
@@ -2077,7 +2098,7 @@ const NarrativeEngine = (() => {
       },
       {
         id: "evt_hol_branch_dispute", category: "hol", tone: "crisis",
-        reqCond: () => (hasHome && clanRank >= 2) && (curHarmony < 74 || curComposure < 65 || curCleanRep < 55),
+        reqCond: () => (hasHome && hasHall && clanRank >= 2) && (curHarmony < 74 || curComposure < 65 || curCleanRep < 55),
         title: "旁支分家風波 · 遠親登門爭祖產",
         cg: CG_BANNERS.mansion,
         desc: `聞知${state.clanName}如今門庭漸興，幾名當年避禍未曾露面的遠房旁支族親忽攜舊族譜登門，聲稱祖宅舊田亦有他們一份，吵嚷著要在宗祠分家產，引來坊鄰圍觀！`,
@@ -2137,7 +2158,7 @@ const NarrativeEngine = (() => {
       },
       {
         id: "evt_hol_charity_granary", category: "hol", tone: "tradeoff",
-        reqCond: () => socialTier >= 2 || (clanRank >= 2 && state.resources.grain >= 40),
+        reqCond: () => (state.date.season === "秋" || state.date.season === "冬") && (socialTier >= 2 || (clanRank >= 2 && state.resources.grain >= 40)),
         title: "冬荒義莊施粥 · 鄰郡豪族較量",
         cg: CG_BANNERS.mansion,
         desc: `寒冬物價飛漲，城外流民飢寒交迫。鄰郡豪族已高調在城門設棚施粥沽名釣譽，全城百姓都在看${state.clanName}這位望族新秀如何應對。`,
@@ -2178,7 +2199,7 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.war,
         desc: `傍晚時分，異瞳孩兒「${aliveKid ? aliveKid.name : "族中幼子"}」隨僕人出門買糖人，竟在暗巷遭幾名持刃蒙面匪徒攔路意圖擄走勒索！千鈞一髮之際，府中急報傳回正堂！`,
         choices: [
-          { title: "【親率護院星夜追截】點齊護院疾馳攔截匪徒搶回血脈", meta: `勝算 ${combatProb}% · 免費 · 成功軍功 +33、聲望 +15、武藝 +2、孩兒好感 +12（機率逼出血仇線索）；失敗負傷健康 -12、失銀 -85`, prob: combatProb, action: "evt_hol_kid_rescue" },
+          { title: "【親率護院星夜追截】點齊護院疾馳攔截匪徒搶回血脈", meta: `勝算 ${combatProb}% · 免費 · 成功軍功 +33、聲望 +15、武藝 +2、孩兒好感 +12${state.revenge?.resolved ? "" : "（機率逼出血仇線索）"}；失敗負傷健康 -12、失銀 -85`, prob: combatProb, action: "evt_hol_kid_rescue" },
           { title: "【破財救人先保血脈】備妥 110 兩贖金穩妥換回孩兒平安", meta: "耗銀 110 · 100% 孩兒毫髮無傷 · 好感 +8、後宅和睦 +6（心情 -6）", prob: 100, costSilver: 110, action: "evt_hol_kid_ransom" },
           { title: "【設餌報官前後夾擊】暗備假銀箱密會衙役張網擒賊", meta: `勝算 ${witProb}% · 免費 · 成功奪贓銀 +90、聲望 +14、計謀 +3、政績 +25；失敗折銀 -75、聲望 -13`, prob: witProb, action: "evt_hol_kid_ambush" }
         ]
@@ -2269,7 +2290,7 @@ const NarrativeEngine = (() => {
       },
       {
         id: "evt_hol_locust_swarm", category: "hol", tone: "crisis",
-        reqCond: () => state.farms.length >= 1,
+        reqCond: () => state.farms.length >= 1 && (curSeason === "夏" || curSeason === "秋"),
         title: "蔽日蝗災 · 莊園田畝告急",
         cg: CG_BANNERS.war,
         desc: `暑熱乾旱引來鋪天蓋地的飛蝗，${pref.name}城郊稻田轉眼已被啃噬數頃！佃戶紛紛奔來急報，若不及早設溝舉火撲滅，${state.clanName}秋收與存糧皆恐蒙受重創！`,
@@ -2353,10 +2374,10 @@ const NarrativeEngine = (() => {
       },
       {
         id: "evt_hol_silk_tribute", category: "hol", tone: "blessing",
-        reqCond: () => state.shops.length >= 1,
+        reqCond: () => state.shops.length >= 1 && socialTier >= 1,
         title: "江南貢緞欽選 · 家族商號揚名京師",
         cg: CG_BANNERS.court,
-        desc: `朝廷內務府派員南下採辦秋祭貢緞，無意間相中了${state.clanName}商路承辦的雲錦貢品，誇讚其織工細密華貴，當場下旨欽選入宮並允你自擇賞格！`,
+        desc: `朝廷內務府派員南下採辦${curSeason}祭貢緞，無意間相中了${state.clanName}商路承辦的雲錦貢品，誇讚其織工細密華貴，當場下旨欽選入宮並允你自擇賞格！`,
         choices: [
           { title: "【實收皇商採辦重金貨款】趁皇商招牌熱銷四方大賺一筆現銀", meta: "100% 免費 · 銀兩 +185、商才 +3、聲望 +14", prob: 100, action: "evt_hol_slk_profit" },
           { title: "【謙辭重利懇求御賜金匾】將此功化作皇商金字招牌與朝堂實權", meta: "100% 免費 · 聲望 +21、政績 +33、清譽 +10、權勢 +8", prob: 100, action: "evt_hol_slk_honor" },
@@ -2437,7 +2458,7 @@ const NarrativeEngine = (() => {
       },
       {
         id: "evt_hol_tea_harvest", category: "hol", tone: "blessing",
-        reqCond: () => state.farms.length >= 1,
+        reqCond: () => state.farms.length >= 1 && (state.date.season === "春" || state.date.month === 3 || state.date.month === 4),
         title: "明前雨露茶王 · 貢茶頭採名動江南",
         cg: CG_BANNERS.mansion,
         desc: `清明將至，${state.clanName}茶山嶺上百年古茶樹今春霧氣氤氳，竟然長出一批色澤翠玉、清香繞樑三日的極品頭採明前茶王！`,
@@ -2449,7 +2470,7 @@ const NarrativeEngine = (() => {
       },
       {
         id: "evt_hol_royal_banquet", category: "hol", tone: "blessing",
-        reqCond: () => effOff >= 4 || (p.nobilityRank || 0) >= 1 || clanRank >= 5 || !!state.isRoyalKin,
+        reqCond: () => (state.date.season === "秋" || state.date.month === 8) && (effOff >= 4 || (p.nobilityRank || 0) >= 1 || clanRank >= 5 || !!state.isRoyalKin),
         title: "中秋宮廷夜宴 · 天子賜座問家風",
         cg: CG_BANNERS.official_chancellor,
         desc: `中秋佳節，天子於紫宸殿大宴九州望族名臣，特點名賜${state.clanName}家主上座，溫顏垂詢亂世興家之道與治家家風！`,
@@ -2558,19 +2579,19 @@ const NarrativeEngine = (() => {
       },
       {
         id: "evt_dip_censor_patron", category: "hol", tone: "blessing",
-        reqCond: () => effOff >= 2 || p.examRank >= 2 || socialTier >= 3,
+        reqCond: () => curSeason === "冬" && (effOff >= 2 || p.examRank >= 2 || socialTier >= 3),
         title: "清流重臣雪夜過訪 · 朝堂大老親自舉薦提攜",
         cg: CG_BANNERS.other_official,
         desc: `大雪封門之夜，一位在朝中德高望重、素以剛正不阿著稱的清流重臣竟輕車簡從微服造訪！對方屏退左右，在燭光下對${state.clanName}亂世守禮、賑鄉護民之舉讚不絕口，願在朝堂親手提攜！`,
         choices: [
           { title: "【謝領大老親筆保薦奏摺】借清流重臣一言九鼎之力直上青雲", meta: "100% 免費 · 政績 +32、權勢 +10、聲望 +16、清譽 +8", prob: 100, action: "evt_dip_pat_merit" },
           { title: "【雪夜煮茶論政結忘年深交】不急求官祿，與清流大老暢論治世良策", meta: "100% 免費 · 結識朝臣（好感 +12）、文才 +2、計謀 +2、聲望 +13", prob: 100, action: "evt_dip_pat_ally" },
-          { title: "【懇請移交舊案密卷追查真兇】借御史台秘檔直擊黑風寨幕後靠山", meta: "100% 免費 · 計謀 +3、忌憚 -8、聲望 +13，血仇線索 +1（已雪恨改獲政績 +34）", prob: 100, action: "evt_dip_pat_clue" }
+          { title: state.revenge?.resolved ? "【懇請移交朝堂秘檔穩固中樞】借御史台舊卷洞悉朝局風向" : "【懇請移交舊案密卷追查真兇】借御史台秘檔直擊黑風寨幕後靠山", meta: state.revenge?.resolved ? "100% 免費 · 政績 +34、計謀 +3、忌憚 -8、聲望 +13" : "100% 免費 · 計謀 +3、忌憚 -8、聲望 +13，血仇線索 +1（已雪恨改獲政績 +34）", prob: 100, action: "evt_dip_pat_clue" }
         ]
       },
       {
         id: "evt_dip_imperial_banquet", category: "hol", tone: "blessing",
-        reqCond: () => effOff >= 4 || (p.nobilityRank || 0) >= 1 || clanRank >= 5 || !!state.isRoyalKin,
+        reqCond: () => (state.date.month === 1 || state.date.month === 12) && (effOff >= 4 || (p.nobilityRank || 0) >= 1 || clanRank >= 5 || !!state.isRoyalKin),
         title: "紫宸殿元日大朝會 · 九州世家公推領銜賀表",
         cg: CG_BANNERS.official_chancellor,
         desc: `歲首元日，九州名門與各地刺史節度使雲集紫宸殿朝賀！因${state.clanName}亂世興家、文武兼修且與諸族素有信義，滿殿世家竟公推你代天下衣冠領銜呈上元日賀表！`,
@@ -2587,11 +2608,11 @@ const NarrativeEngine = (() => {
           const hasNonLegit = aliveKids.some(c => c.birthStatus && c.birthStatus !== "嫡子");
           const heirObj = aliveKids.find(c => c.id === state.heirId);
           const heirUnsettled = !heirObj || (heirObj.birthStatus && heirObj.birthStatus !== "嫡子" && aliveKids.some(c => !c.birthStatus || c.birthStatus === "嫡子"));
-          return aliveKids.length >= 2 && hasNonLegit && (curHarmony < 72 || heirUnsettled);
+          return hasHall && aliveKids.length >= 2 && hasNonLegit && (curHarmony < 72 || heirUnsettled);
         },
         title: "嫡庶立嗣 · 宗祠長老議儲風波",
         cg: CG_BANNERS.ancestral,
-        desc: `秋祭畢後，幾名講究古禮的旁支族老在宗祠偏廳低聲議論起${state.clanName}下一代世子人選——有人力主恪守「立嫡以長」古法，亦有人讚許府中庶出／外室俊彥才略出眾，內宅與宗族一時眾說紛紜！`,
+        desc: `${curSeason}祭畢後，幾名講究古禮的旁支族老在宗祠偏廳低聲議論起${state.clanName}下一代世子人選——有人力主恪守「立嫡以長」古法，亦有人讚許府中庶出／外室俊彥才略出眾，內宅與宗族一時眾說紛紜！`,
         choices: [
           { title: "【明言「立賢不立嫡」 · 擇才德最盛者承祧】力排古板陳見，召全族公考文武才略以服眾", meta: `勝算 ${witProb}% · 免費 · 成功聲望 +16、世子全才 +2、權勢 +8；族老不服和睦 -8`, prob: witProb, action: "evt_hol_hd_virtue" },
           { title: "【恪守宗法立嫡古禮 · 同時厚賞諸子安撫人心】耗銀 80 兩分賜各房珍玩書畫，立序而不偏心", meta: "耗銀 80 · 100% 息爭安宅 · 清譽 +10、後宅和睦 +12、聲望 +13", prob: 100, costSilver: 80, action: "evt_hol_hd_ritual" },
@@ -2600,8 +2621,8 @@ const NarrativeEngine = (() => {
       },
       {
         id: "evt_hol_steward_audit", category: "hol", tone: "crisis",
-        reqCond: () => (state.farms.length + state.shops.length) >= 2 && (curHarmony < 72 || (p.stats.com || 0) < 62 || curComposure < 62),
-        title: "莊頭帳目詭異 · 疑似私藏秋收官租",
+        reqCond: () => state.farms.length >= 1 && (state.farms.length + state.shops.length) >= 2 && (curHarmony < 72 || (p.stats.com || 0) < 62 || curComposure < 62),
+        title: `莊頭帳目詭異 · 疑似私藏${curSeason === "秋" ? "秋收官租" : "季末田租"}`,
         cg: CG_BANNERS.mansion_courtyard,
         desc: `季末對帳時，你翻出郊外莊頭與鋪面管事呈上的紅藍帳冊，赫然發現田租收成與商號進銷竟對不上三成零頭！管事眼神閃躲、支吾推託年景欠收，顯有趁亂私吞家族公產之嫌！`,
         choices: [
@@ -2627,7 +2648,7 @@ const NarrativeEngine = (() => {
         reqCond: () => state.children.filter(isHomeKid).length >= 2 && curHarmony >= 55,
         title: "兄友弟恭 · 諸子燈下共議興家策",
         cg: CG_BANNERS.study,
-        desc: `深秋夜雨，你經過書齋軒窗時無意聽見府中數名異瞳子弟竟未睡去，正圍坐燭下攤開九州輿圖與家學卷宗，你一言我一語地替${state.clanName}商議開春商路與科舉切磋，兄弟和睦友愛令你心頭一暖！`,
+        desc: `${curSeason}夜微雨，你經過書齋軒窗時無意聽見府中數名異瞳子弟竟未睡去，正圍坐燭下攤開九州輿圖與家學卷宗，你一言我一語地替${state.clanName}商議來季商路與科舉切磋，兄弟和睦友愛令你心頭一暖！`,
         choices: [
           { title: "【推門入座親自點評策論 · 鼓勵同窗共勉】傳授家主歷年政商心得，激勵諸子齊頭並進", meta: "100% 免費 · 全體在世子嗣文才 +3、計謀 +2，聲望 +14、後宅和睦 +12", prob: 100, action: "evt_hol_bu_study" },
           { title: "【命諸子試理一筆小額商單 · 學以致用】放手讓後輩協理商隊帳目歷練實務", meta: "100% 免費 · 全體在世子嗣商才 +3、銀兩 +125、後宅和睦 +10", prob: 100, action: "evt_hol_bu_trade" },
@@ -2696,7 +2717,7 @@ const NarrativeEngine = (() => {
       },
       {
         id: "evt_hol_clan_counsel", category: "hol", tone: "blessing",
-        reqCond: () => state.children.some(c => isHomeKid(c) && c.age >= 8) && curHarmony >= 55,
+        reqCond: () => hasHall && state.children.some(c => isHomeKid(c) && c.age >= 8) && curHarmony >= 55,
         title: "宗祠夜訓 · 嚴慈並濟改過自新",
         cg: CG_BANNERS.ancestral,
         desc: `夜色沉靜，宗祠香爐青煙嫋嫋。你攜族中年輕子弟於先祖牌位前圍坐長談，溫言細數昔年戰禍流離與白手興家之不易，諸子聽得雙眸發亮、神情肅然，紛紛立志戒除浮躁、潛心成才！`,
@@ -2720,10 +2741,10 @@ const NarrativeEngine = (() => {
       },
       {
         id: "evt_hol_official_kin", category: "hol", tone: "blessing",
-        reqCond: () => state.children.some(c => isClanKid(c) && c.recommendedOffice) || state.npcs.some(n => n.alive && n.recommendedOffice),
+        reqCond: () => state.children.some(c => isHomeKid(c) && c.recommendedOffice) || state.npcs.some(n => n.alive && (n.isRetainer || n.isSpouse || n.isSideConsort) && n.recommendedOffice),
         title: "族親外放歸京述職 · 攜朝堂密報登門",
         cg: CG_BANNERS.other_official,
-        desc: `秋風清朗，${state.clanName}蒙舉薦或登科出仕在外的族官趁入京述職之機，特攜各部司密報與地方土儀歸府省親！一門簪纓相聚書齋，令闔府上下倍感榮光！`,
+        desc: `${curSeason}風清朗，${state.clanName}蒙舉薦或登科出仕在外的族官趁入京述職之機，特攜各部司密報與地方土儀歸府省親！一門簪纓相聚書齋，令闔府上下倍感榮光！`,
         choices: [
           { title: "【書齋密議朝局動向 · 聯手消解猜忌】交換六部人脈情報，鞏固門閥朝堂聲勢", meta: "100% 免費 · 政績 +31、朝廷忌憚 -10、權勢 +8、聲望 +14", prob: 100, action: "evt_hol_ok_court" },
           { title: "【收下同僚餽贈土儀與商路批文】笑納合乎禮制的俸餘厚禮充實公中家底", meta: "100% 免費 · 白銀 +165 兩、粗糧 +18 擔、商才 +2", prob: 100, action: "evt_hol_ok_gift" },
@@ -2744,7 +2765,7 @@ const NarrativeEngine = (() => {
       },
       {
         id: "evt_hol_ministry_impeach", category: "hol", tone: "tradeoff",
-        reqCond: () => (p.officialRank || 0) >= 5 || state.clans.some(c => c.allied && c.id !== "clan_bandit"),
+        reqCond: () => effOff >= 4,
         title: "六部案牘風雲 · 同僚密函請託覆案",
         cg: CG_BANNERS.other_official,
         desc: `夜色如墨，六部與都察院同僚連夜遣心腹遞來一封加急密卷：一樁牽涉數郡藩鎮軍餉與門閥稅契的大案正待定奪，清流言官與權豪門閥雙方皆在緊盯${state.clanName}的立場！`,
@@ -2756,7 +2777,7 @@ const NarrativeEngine = (() => {
       },
       {
         id: "evt_hol_royal_heir_debate", category: "hol", tone: "tradeoff",
-        reqCond: () => (p.officialRank || 0) >= 4 || (p.nobilityRank || 0) >= 1 || state.resources.reputation >= 450,
+        reqCond: () => effOff >= 4 || (p.nobilityRank || 0) >= 1 || !!state.isRoyalKin,
         title: "洛京御前密議 · 皇儲人選暗潮洶湧",
         cg: CG_BANNERS.edict_gate,
         desc: `五季風雲詭譎，洛京深宮傳出聖上近來龍體微恙、有意早定儲君的消息。溫雅敦厚的嫡長皇子與掌管禁軍的英武皇子兩派皆遣人夜訪${state.clanName}探問口風，一步之差皆關乎百年門閥氣運！`,
@@ -2805,7 +2826,7 @@ const NarrativeEngine = (() => {
       {
         id: "evt_hol_guild_boom", category: "hol", tone: "blessing",
         reqCond: () => state.shops.length >= 1 || state.farms.length >= 1,
-        title: "百業旺市契機 · 商鋪農莊歲末大豐",
+        title: "百業旺市契機 · 商鋪農莊旺季大豐",
         cg: CG_BANNERS.market,
         desc: `九州漕運開閘暢通、風調雨順，${state.clanName}名下城中商肆客似雲來、郊外農莊稻浪翻金！各地掌櫃與莊頭齊齊抬著紅封帳冊趕回祖宅報捷，正是擴大基業的大好時機！`,
         choices: [
@@ -2816,7 +2837,7 @@ const NarrativeEngine = (() => {
       },
       {
         id: "evt_hol_steward_yearend", category: "hol", tone: "tradeoff",
-        reqCond: () => state.shops.length >= 2 || state.npcs.some(n => n.alive && n.isRetainer),
+        reqCond: () => (curSeason === "冬" || curMonth >= 11) && state.shops.length >= 1 && (state.shops.length >= 2 || state.npcs.some(n => n.alive && n.isRetainer)),
         title: "歲末總管清查 · 商號掌櫃獻策革新",
         cg: CG_BANNERS.market,
         desc: `歲末核帳之際，府中總管與名下商肆掌櫃聯名呈上一本朱筆革新策：提議統一各鋪採辦渠道並推行分紅賞罰，以杜絕浮報耗損並大幅拉升客源！`,
@@ -2852,7 +2873,7 @@ const NarrativeEngine = (() => {
       },
       {
         id: "evt_hol_fief_harvest", category: "hol", tone: "blessing",
-        reqCond: () => (p.nobilityRank || 0) >= 1,
+        reqCond: () => (p.nobilityRank || 0) >= 1 && curSeason === "秋",
         title: "封邑秋收報捷 · 義倉榷場盈餘進京",
         cg: CG_BANNERS.fief_stronghold,
         desc: `百輛懸掛爵府徽旗的大車魚貫駛入大門——受封食邑的長史押送本季封地秋稅與榷場羨餘回府報帳，並呈上封邑百姓聯名敬獻的清德萬民傘！`,
@@ -2876,7 +2897,7 @@ const NarrativeEngine = (() => {
       },
       {
         id: "evt_hol_garrison_inspection", category: "hol", tone: "tradeoff",
-        reqCond: () => (state.fief.troops || 0) >= 40 || (state.guards || 0) >= 3,
+        reqCond: () => (state.fief.troops || 0) >= 40 || (hasWall && (state.guards || 0) >= 3),
         title: "御前校閱私兵 · 兵部侍郎臨陣巡營",
         cg: CG_BANNERS.war,
         desc: `旌旗獵獵，兵部巡邊大員突至本郡校閱各家塢堡部曲與封地私兵！軍陣整齊可博御前嘉獎與重賞軍功，若露怯或逾制則恐招兵部猜忌！`,
@@ -2912,7 +2933,7 @@ const NarrativeEngine = (() => {
       },
       {
         id: "evt_hol_family_reward_feast", category: "hol", tone: "blessing",
-        reqCond: () => state.children.some(isHomeKid) || state.npcs.some(n => n.alive && n.isRetainer),
+        reqCond: () => (curSeason === "冬" || curMonth >= 11) && (state.children.some(isHomeKid) || state.npcs.some(n => n.alive && n.isRetainer)),
         title: "歲末家主頒賞 · 滿府上下翹首以盼",
         cg: CG_BANNERS.mansion_courtyard,
         desc: `臘梅初綻，府中帳房結清一季收支，家僕早已將成匹錦緞、端溪筆墨與賀歲紅封擺滿正廳長案。族中子嗣、門客與正側室齊聚花廳，等候家主主持歲末頒賞大禮！`,
@@ -2948,7 +2969,7 @@ const NarrativeEngine = (() => {
       },
       {
         id: "evt_hol_yearend_audit", category: "hol", tone: "tradeoff",
-        reqCond: () => state.shops.length >= 1 || state.farms.length >= 1,
+        reqCond: () => (curSeason === "冬" || curMonth >= 11) && (state.shops.length >= 1 || state.farms.length >= 1),
         title: "歲末大帳盤點 · 掌櫃呈報盈虧紅冊",
         cg: CG_BANNERS.study,
         desc: `歲律將終，各處商鋪掌櫃與莊頭齊聚大廳，將厚厚一疊朱筆總帳呈至案前。今年時局起伏，幾家老號頗有羨餘，卻也查出兩筆經手夥計報帳含糊之處，全憑家主一念裁決！`,
@@ -2972,7 +2993,7 @@ const NarrativeEngine = (() => {
       },
       {
         id: "evt_hol_opera_patron", category: "hol", tone: "tradeoff",
-        reqCond: () => (state.mansion.stage_hall || 0) >= 1,
+        reqCond: () => !!(state.clanTroupe && state.clanTroupe.formed),
         title: "藩鎮權貴點戲祝壽 · 借調府中梨園名角",
         cg: CG_BANNERS.teahouse_salon,
         desc: `鄰郡一位位高權重的節度使幕僚親攜重禮登門，盛讚${state.clanName}戲台花廳絲竹雅韻冠絕一時，懇請借調府中樂師戲班赴大壽雅集演戲三齣，出手闊綽卻也暗藏結交試探！`,
@@ -3056,7 +3077,7 @@ const NarrativeEngine = (() => {
       },
       {
         id: "evt_hol_book_worm_fire", category: "hol", tone: "crisis",
-        reqCond: () => (state.mansion.library || 0) >= 1 || (state.mansion.ancestral_hall || 0) >= 1,
+        reqCond: () => (state.date.season === "春" || state.date.season === "夏") && ((state.mansion.library || 0) >= 1 || hasHall),
         title: "梅雨返潮書蠹生 · 書樓玉牒告急",
         cg: CG_BANNERS.mansion_courtyard,
         desc: `連旬霪雨潮氣滲入書樓與宗祠書架，管家急報數函珍貴典籍與族譜抄本已有返潮生蠹跡象！若不即刻處置，百年文脈恐毀於一旦！`,
@@ -3080,7 +3101,7 @@ const NarrativeEngine = (() => {
       },
       {
         id: "evt_hol_cadet_house_banquet", category: "hol", tone: "blessing",
-        reqCond: () => (state.cadetHouses || []).length >= 1 || state.children.some(c => isHomeKid(c) && c.age >= 15),
+        reqCond: () => hasHall && (state.cadetHouses || []).length >= 1,
         title: "同姓聯宗祭祖 · 諸房合聚議大計",
         cg: CG_BANNERS.ancestral,
         desc: `歲逢良辰，本支與各地同姓別房宗親齊聚${state.clanName}祖宅宗祠祭告先靈。各房執事推舉你為主盟大宗長，商議來年祭祖、商路互助與合修大宗譜事宜！`,
@@ -3140,7 +3161,7 @@ const NarrativeEngine = (() => {
       },
       {
         id: "evt_hol_autumn_hunt_stag", category: "hol", tone: "blessing",
-        reqCond: () => (state.huntsCompleted || 0) >= 1 || (p.nobilityRank || 0) >= 1 || (state.fief.troops || 0) >= 40,
+        reqCond: () => curSeason === "秋" && ((state.huntsCompleted || 0) >= 1 || (p.nobilityRank || 0) >= 1 || (state.fief.troops || 0) >= 40),
         title: "圍場偶遇白鹿 · 祥瑞吉兆驚動全軍",
         cg: CG_BANNERS.hunting_ground,
         desc: `秋霜初降，${state.clanName}獵隊策馬穿林時忽見一頭通體雪白、角生金紋的靈鹿踏霧而出！隨行護院與族親屏息凝神，紛紛請示家主如何處置這罕見祥瑞。`,
@@ -3176,19 +3197,19 @@ const NarrativeEngine = (() => {
       },
       {
         id: "evt_hol_farm_bumper_tea", category: "hol", tone: "blessing",
-        reqCond: () => state.farms.length >= 1,
+        reqCond: () => curSeason === "春" && state.farms.length >= 1,
         title: "莊園新茶豐登 · 江南茶商競價求購",
         cg: CG_BANNERS.farm_harvest,
         desc: `春雨潤澤，${state.clanName}郊外農莊今歲所產雨前新茶與果脯品質冠絕本郡，數名江南大茶商聞訊攜銀登門競價求購！`,
         choices: [
           { title: "【趁春市高價全數售予大茶商】落袋為安厚實家業現銀並磨礪商略", meta: "100% 免費 · 實收銀 +185 兩、商才 +2、聲望 +13", prob: 100, action: "evt_hol_fbt_sell" },
-          { title: "【精選頭批貢茶分贈朝中同僚與洛京宗室】以雅禮廣結上層人脈", meta: "100% 免費 · 政績 +31、聲望 +19、洛京宗室關係 +12、清譽 +8", prob: 100, action: "evt_hol_fbt_tribute" },
+          { title: (socialTier >= 3 || !!state.isRoyalKin || effOff >= 1) ? "【精選頭批貢茶分贈朝中同僚與洛京宗室】以雅禮廣結上層人脈" : "【精選頭批春茶分贈郡城名流與鄉紳世家】以雅禮廣結地方善緣", meta: (socialTier >= 3 || !!state.isRoyalKin || effOff >= 1) ? "100% 免費 · 政績 +31、聲望 +19、洛京宗室關係 +12、清譽 +8" : "100% 免費 · 聲望 +16、友族關係 +10、清譽 +8", prob: 100, action: "evt_hol_fbt_tribute" },
           { title: "【留充府庫並重賞莊頭與辛勤農戶】厚恤佃農令莊園上下歸心", meta: "100% 免費 · 粗糧 +28 擔、後宅和睦 +10、清譽 +10、心情 +10", prob: 100, action: "evt_hol_fbt_store" }
         ]
       },
       {
         id: "evt_hol_colleague_wish", category: "hol", tone: "tradeoff",
-        reqCond: () => Math.max(p.officialRank || 0, p.retiredOfficial?.rank || 0) >= 1 || (state.colleagueBanquetsDone || 0) >= 1,
+        reqCond: () => effOff >= 1,
         title: "同僚密函求助 · 席間所託亟待解圍",
         cg: CG_BANNERS.other_official,
         desc: `一位曾在雅宴把酒言歡的朝中同僚遣心腹遞來密函，言及近期衙署核帳周轉吃緊且遭政敵刁難，懇請${state.clanName}念在同寅之誼伸出援手！`,
@@ -3236,7 +3257,7 @@ const NarrativeEngine = (() => {
       },
       {
         id: "evt_hol_drunk_official_gift", category: "hol", tone: "blessing",
-        reqCond: () => (state.colleagueBanquetsDone || 0) >= 1,
+        reqCond: () => (state.colleagueBanquetsDone || 0) >= 1 && (effOff >= 1 || state.colleagueBanquetMonth === state.date.year * 100 + state.date.month),
         title: "宿醉同僚晨謝 · 遣僕厚贈書畫佳釀",
         cg: CG_BANNERS.other_official,
         desc: `昨日應邀赴宴的朝中同僚酒醒後深感款待之情難忘，今晨特遣心腹管家送來一匣名貴字畫、會稽老酒與謝儀銀封，字裡行間更暗許日後朝議必為${state.clanName}鼎力美言！`,
@@ -3272,7 +3293,7 @@ const NarrativeEngine = (() => {
       },
       {
         id: "evt_hol_private_prison_plea", category: "hol", tone: "crisis",
-        reqCond: () => Math.max(p.officialRank || 0, p.retiredOfficial?.rank || 0) >= 4 || (p.nobilityRank || 0) >= 1,
+        reqCond: () => (Math.max(p.officialRank || 0, p.retiredOfficial?.rank || 0) >= 4 || (p.nobilityRank || 0) >= 1) && state.clans.some(c => c.id !== "clan_bandit" && (c.allied || c.bloodPact || (c.relation || 0) >= 20)),
         title: "豪門私獄急報 · 友族遣使求情撤案",
         cg: CG_BANNERS.other_official,
         desc: `一名交好世家的心腹急匆匆叩門求見：其族中子弟遭藩鎮權貴羅織罪名關入府中私獄，懇請${state.clanName}看在同盟情分上出面為其求情撤案或設法營救！`,
@@ -3392,7 +3413,7 @@ const NarrativeEngine = (() => {
       },
       {
         id: "evt_hol_clan_heirloom_custody", category: "hol", tone: "tradeoff",
-        reqCond: () => (state.mansion.gate_wall || 0) >= 1 || (state.guards || 0) >= 1,
+        reqCond: () => hasWall && hasRebelPref && state.clans.some(c => c.id !== "clan_bandit" && (c.allied || c.bloodPact || (c.relation || 0) >= 15)),
         title: "亂世託寶 · 友族求寄傳家秘寶於塢堡",
         cg: CG_BANNERS.ancestral,
         desc: `連番烽煙驚動鄰郡，一位與本宗素有往來的世家故友連夜遣心腹趕至門前：對方塢堡正遭潰兵流寇窺伺，懇請暫將一匣先祖遺珍寄藏於${state.clanName}戒備森嚴的府庫中以避兵鋒，願奉厚謝！`,
@@ -3452,7 +3473,7 @@ const NarrativeEngine = (() => {
       },
       {
         id: "evt_hol_garrison_raider_siege", category: "hol", tone: "crisis",
-        reqCond: () => (state.fief.troops || 0) >= 40 || !!state.garrisonPrefId,
+        reqCond: () => hasRebelPref && ((state.fief.troops || 0) >= 40 || !!state.garrisonPrefId),
         title: "流寇夜襲駐地 · 烽火告警私兵迎敵",
         cg: CG_BANNERS.war,
         desc: `暮色四合，急促的竹哨與烽煙驟然劃破夜空！一股流竄過境的悍匪見我族田莊商路豐厚，竟趁夜集結百餘馬賊突襲駐防外營，企圖趁亂劫糧奪銀！`,
@@ -3500,7 +3521,7 @@ const NarrativeEngine = (() => {
       },
       {
         id: "evt_hol_imperial_grain_levy", category: "hol", tone: "tradeoff",
-        reqCond: () => state.farms.length >= 1 || (clanRank >= 2 && state.resources.grain >= 45) || (state.warSupportsDone || 0) >= 1,
+        reqCond: () => (socialTier >= 2 || effOff >= 1 || (p.nobilityRank || 0) >= 1 || (state.warSupportsDone || 0) >= 1) && (state.farms.length >= 1 || state.resources.grain >= 45),
         title: "聖旨籌糧 · 禁軍出征急調本郡軍糧",
         cg: CG_BANNERS.edict_gate,
         desc: `洛京傳旨使者策馬直抵門庭：朝廷大軍平叛在即、前線軍糧告急，聖上聽聞${state.clanName}田莊豐實，特下旨命本宗籌措軍糧支援皇家禁軍！`,
@@ -3524,7 +3545,7 @@ const NarrativeEngine = (() => {
       },
       {
         id: "evt_hol_frontier_supply_ambush", category: "hol", tone: "crisis",
-        reqCond: () => (state.warSupportsDone || 0) >= 1 || (state.fief.troops || 0) >= 40,
+        reqCond: () => hasRebelPref && ((state.warSupportsDone || 0) >= 1 || (state.fief.troops || 0) >= 40),
         title: "運糧官道遇伏 · 叛軍遊騎企圖火燒輜重",
         cg: CG_BANNERS.war,
         desc: `我族協助官軍押運軍糧的車隊行至峽谷官道時，山坡林間忽射下漫天火箭！數十名叛軍輕騎呼嘯衝下，意圖焚毀輜重斷絕前線補給！`,
@@ -3548,7 +3569,7 @@ const NarrativeEngine = (() => {
       },
       {
         id: "evt_hol_capping_envoys", category: "hol", tone: "blessing",
-        reqCond: () => (state.grandRitesDone || 0) >= 1 || state.children.some(c => isHomeKid(c) && c.age >= 16),
+        reqCond: () => (state.grandRitesDone || 0) >= 1 || state.children.some(c => isHomeKid(c) && !!c.courtesyName),
         title: "名門賀冠 · 九州世家遣使齊贈賀儀與名帖",
         cg: CG_BANNERS.clan_summit,
         desc: `聞聽${state.clanName}家風嚴謹、子弟及冠成材且門庭禮樂鼎盛，鄰近數家望族特遣執事奉上金玉賀儀與詩箋，登門慶賀並探詢今後聯宗往來之意！`,
@@ -3560,7 +3581,7 @@ const NarrativeEngine = (() => {
       },
       {
         id: "evt_hol_inlaw_clan_feast", category: "hol", tone: "tradeoff",
-        reqCond: () => state.children.some(c => !c.expelled && !!c.marriedClanId) || state.clans.some(c => c.allied || c.bloodPact),
+        reqCond: () => state.children.some(c => c.alive && !c.expelled && !!c.marriedClanId && !c.spouseWidowed) || state.clans.some(c => c.id !== "clan_bandit" && (c.allied || c.bloodPact)),
         title: "親家聯宗議事 · 姻親望族邀共謀亂世商政大局",
         cg: CG_BANNERS.clan_summit,
         desc: `與本宗結有姻親或盟約的世家大族密遣族老赴府議事：眼下諸藩動向未明，親家願與${state.clanName}合資開闢新商路，或於朝堂聯名舉薦互為奧援！`,
@@ -3572,7 +3593,7 @@ const NarrativeEngine = (() => {
       },
       {
         id: "evt_hol_tomb_robbers", category: "hol", tone: "crisis",
-        reqCond: () => (state.mansion?.ancestral_hall || 0) >= 1 || (state.clanTombs || []).length >= 1 || (state.funeralsHeldDone || 0) >= 1,
+        reqCond: () => (state.clanTombs || []).length >= 1 || (state.funeralsHeldDone || 0) >= 1,
         title: "祖塋夜警 · 摸金校尉潛入宗族墓園盜掘碑林",
         cg: CG_BANNERS.ancestral_tomb,
         desc: `守陵老僕連夜策馬奔回報訊：三更時分有一夥手持洛陽鏟的摸金賊潛入${state.clanName}祖塋松林，竟企圖盜掘先人神道碑與陪葬明器，全族聞訊無不震怒！`,
@@ -3620,7 +3641,7 @@ const NarrativeEngine = (() => {
       },
       {
         id: "evt_hol_garden_snow_feast", category: "hol", tone: "blessing",
-        reqCond: () => (state.mansion?.garden || 0) >= 1 || (state.mansion?.stage_hall || 0) >= 1 || (state.seasonalPartiesDone || 0) >= 1,
+        reqCond: () => state.date.season === "冬" && ((state.mansion?.garden || 0) >= 1 || (state.mansion?.stage_hall || 0) >= 1 || (state.seasonalPartiesDone || 0) >= 1),
         title: "踏雪尋梅雅集 · 九州名士慕名齊赴本府宴會閣",
         cg: CG_BANNERS.garden_banquet,
         desc: `府中園林花木正盛，數名九州聞名的詩畫名士與風雅公子攜琴載酒慕名登門，願與${state.clanName}於水榭亭台共開一場流芳文壇的風雅盛會！`,
@@ -3644,7 +3665,7 @@ const NarrativeEngine = (() => {
       },
       {
         id: "evt_hol_imperial_procurement", category: "hol", tone: "blessing",
-        reqCond: () => state.farms.length >= 1,
+        reqCond: () => state.farms.length >= 1 && curSeason === "秋",
         title: "朝廷秋糧官採急令 · 諸郡世家競標直供大單",
         cg: CG_BANNERS.farm_harvest,
         desc: `轉運使司快馬下達急令：北方邊鎮秋防將至，特向本郡殷實世家溢價急採新穀與桑麻，凡如期足額交付者皆賜軍功政績與官採金字憑證！`,
@@ -3685,7 +3706,7 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.canal_caravan,
         desc: `兩淮轉運衙門臨時釋出一批官鹽水運引票，南來北往的巨賈聞風雲集運河碼頭！憑${state.clanName}如今的商望與船路人脈，正可搶佔頭籌！`,
         choices: [
-          { title: "【籌銀 95 兩獨包頭批官鹽引票沿河疾運】趁市高北銷，賺取驚人漕運厚利", meta: "耗銀 95 · 100% 實收銀 +175 兩（淨賺 +160）、商才 +2、商會貢獻 +16、聲望 +15", prob: 100, costSilver: 95, action: "evt_hol_csw_charter" },
+          { title: "【籌銀 95 兩獨包頭批官鹽引票沿河疾運】趁市高北銷，賺取驚人漕運厚利", meta: "耗銀 95 · 100% 實收銀 +175 兩（淨賺 +80）、商才 +2、商會貢獻 +16、聲望 +15", prob: 100, costSilver: 95, action: "evt_hol_csw_charter" },
           { title: "【邀友好望族合股分運鹽引，共享水運之利】有錢同賺鞏固九州商盟根基", meta: "100% 免費 · 分紅實收 +145 兩、隨機望族友好 +18、聲望 +16、清譽 +4", prob: 100, action: "evt_hol_csw_share" },
           { title: "【購下平價官鹽轉撥本郡義倉平價惠民】不逐私利而收民心，清流齊聲讚譽", meta: "100% 免費 · 清譽 +12、政績 +31、朝廷忌憚 -8、聲望 +20", prob: 100, action: "evt_hol_csw_donate" }
         ]
@@ -3695,7 +3716,7 @@ const NarrativeEngine = (() => {
         reqCond: () => (state.mansion.school || 0) >= 1 || (state.mansion.library || 0) >= 1 || (state.academyStudiesDone || 0) >= 1,
         title: "白鹿書院南北學派論戰 · 邀家主登壇折衝",
         cg: CG_BANNERS.academy_courtyard,
-        desc: `春風拂過白鹿講壇，中原理學大儒與江南經世才子因賦稅與科舉策論激辯不下，書院山長素仰${state.clanName}書香清望，特請你登壇主持公論！`,
+        desc: `清風拂過白鹿講壇，中原理學大儒與江南經世才子因賦稅與科舉策論激辯不下，書院山長素仰${state.clanName}書香清望，特請你登壇主持公論！`,
         choices: [
           { title: "【親登講壇融貫南北兩派立言折衝】憑真才實學定鼎士林輿論，名動天下書院", meta: `勝算 ${litProb}% · 免費 · 成功文才 +3、清譽 +12、聲望 +24、在府子嗣文才 +2；平局仍得文才 +1、聲望 +13`, prob: litProb, action: "evt_hol_adc_lead" },
           { title: "【出資 65 兩刻板印行雙方論著以廣文脈】慷慨捐資化解紛爭，兼收兩派好感", meta: "耗銀 65 · 100% 聲望 +22、清譽 +10、政績 +34、出師文生 +1（若已建書院）", prob: 100, costSilver: 65, action: "evt_hol_adc_patron" },
@@ -3704,7 +3725,7 @@ const NarrativeEngine = (() => {
       },
       {
         id: "evt_hol_hunting_ambush", category: "hol", tone: "crisis",
-        reqCond: () => (state.huntsCompleted || 0) >= 1 || (state.fief.troops || 0) >= 30 || (state.guards || 0) >= 2,
+        reqCond: () => !p.pregnancy && (state.date.season === "秋" || state.date.season === "冬") && ((state.huntsCompleted || 0) >= 1 || (state.fief.troops || 0) >= 30 || (state.guards || 0) >= 2),
         title: "秋獮深山驚遇流寇伏兵 · 獵場血戰突圍",
         cg: CG_BANNERS.hunting_ground,
         desc: `楓林深處忽聞尖銳哨響！一夥潛伏於深山圍場外圍的潰兵流寇見${state.clanName}獵隊人馬鮮衣怒馬，竟拉弓圍攏妄圖劫馬擄人！`,
@@ -3719,10 +3740,11 @@ const NarrativeEngine = (() => {
     const romanceEvents = [
       {
         id: "evt_rom_secret_tryst", category: "romance", tone: "crisis",
-        reqCond: () => romPool.some(n => (n.romance || 0) >= 35),
+        reqCond: () => !!unmarriedRom,
+        targetNpcId: unmarriedRom ? unmarriedRom.id : null,
         title: "月下私會走漏 · 世家清流非議",
         cg: CG_BANNERS.chamber,
-        desc: `昨夜你與「${topRom ? topRom.name : "心儀之人"}」於杏花巷月下私會談心，竟被一名好事的文士撞破，今早茶樓裡已傳出風言風語，對家宗族也派人前來探問虛實！`,
+        desc: `昨夜你與「${unmarriedRom ? unmarriedRom.name : "心儀之人"}」於杏花巷月下私會談心，竟被一名好事的文士撞破，今早茶樓裡已傳出風言風語，對家宗族也派人前來探問虛實！`,
         choices: [
           { title: "【坦然護愛明心志】當眾牽住對方手腕大方承認兩情相悅", meta: `勝算 ${chaProb}% · 免費 · 成功對方友誼 +10、愛戀 +11、聲望 +13、心情 +12、其宗族關係 +10；失敗清譽 -8、聲望 -15（對方仍感動友誼 +6、愛戀 +5）`, prob: chaProb, action: "evt_rom_tryst_admit" },
           { title: "【打點茶肆平流言】花 75 兩請說書人改口稱為「夜會論詩」", meta: "耗銀 75 · 100% 圓滿化解流言 · 對方友誼 +6、愛戀 +6 · 清譽 +4", prob: 100, costSilver: 75, action: "evt_rom_tryst_cover" },
@@ -3767,7 +3789,7 @@ const NarrativeEngine = (() => {
       },
       {
         id: "evt_rom_poetry_fame", category: "romance", tone: "tradeoff",
-        reqCond: () => p.stats.lit >= 48 || p.stats.art >= 48 || socialTier >= 1,
+        reqCond: () => !pureLockedGlobal && (p.stats.lit >= 48 || p.stats.art >= 48 || socialTier >= 1),
         title: "情詩流傳坊間 · 異瞳才俊惹相思",
         cg: CG_BANNERS.court,
         desc: `你隨手題在花箋上的一首婉約情詩不知被誰抄了出去，如今竟紅遍${pref.name}青樓茶肆與名門書齋！無數世家公子爭相傳抄寄贈心上人，更有人重金求見你這位異瞳詩仙！`,
@@ -3791,10 +3813,11 @@ const NarrativeEngine = (() => {
       },
       {
         id: "evt_rom_purple_hairpin", category: "romance", tone: "tradeoff",
-        reqCond: () => romPool.some(n => (n.romance || 0) >= 35),
+        reqCond: () => !!unmarriedRom,
+        targetNpcId: unmarriedRom ? unmarriedRom.id : null,
         title: "紫釵為信重逢 · 家族逼婚考驗",
         cg: CG_BANNERS.chamber,
-        desc: `忽得密信急報：「${topRom ? topRom.name : "心上人"}」家中長輩欲強行逼其與陌生權閥聯姻，對方含淚託僕送來一支定情紫玉釵，只留八字「見釵如見人，盼君定奪」！`,
+        desc: `忽得密信急報：「${unmarriedRom ? unmarriedRom.name : "心上人"}」家中長輩欲強行逼其與陌生權閥聯姻，對方含淚託僕送來一支定情紫玉釵，只留八字「見釵如見人，盼君定奪」！`,
         choices: [
           { title: "【攜釵闖府當堂搶親】直赴對家門庭憑風采與深情力挽狂瀾", meta: `勝算 ${chaProb}% · 免費 · 成功對方友誼 +12、愛戀 +12、聲望 +16、情意 +14、心情 +16；失敗受阻健康 -8、聲望 -14（對方仍感念友誼 +6、愛戀 +6）`, prob: chaProb, action: "evt_rom_pin_rescue" },
           { title: "【備厚禮以正禮壓服】親攜 110 兩聘禮上門說服對家長輩退讓", meta: "耗銀 110 · 100% 圓滿化解逼婚 · 對方友誼 +10、愛戀 +11 · 該世家關係 +16 · 聲望 +13", prob: 100, costSilver: 110, action: "evt_rom_pin_dowry" },
@@ -3803,7 +3826,7 @@ const NarrativeEngine = (() => {
       },
       {
         id: "evt_rom_moonlit_visit", category: "romance", tone: "blessing",
-        reqCond: () => romPool.length >= 1,
+        reqCond: () => romPool.length >= 1 && curSeason === "冬",
         title: "雪夜踏月訪梅 · 知己圍爐添香",
         cg: CG_BANNERS.chamber,
         desc: `寒夜初雪紛飛，門外忽然傳來輕輕叩環聲——竟是「${topRom ? topRom.name : "知己"}」披著狐裘、提著一壺溫熱青梅酒踏雪而來，眉眼沾著細雪笑道：「見窗內燈火未熄，特來陪你喝一杯。」`,
@@ -3827,7 +3850,7 @@ const NarrativeEngine = (() => {
       },
       {
         id: "evt_rom_homecoming_joy", category: "romance", tone: "blessing",
-        reqCond: () => spousePool.length >= 1 || state.children.some(c => isClanKid(c) && c.spouseName),
+        reqCond: () => spousePool.length >= 1,
         title: "省親團圓佳訊 · 姻親盛讚門庭",
         cg: CG_BANNERS.mansion,
         desc: `吉日良辰，${mainPartner ? `「${mainPartner.name}」本家親族遣使迎請省親團圓` : "已聯姻成家的子嗣攜姻親回門省親"}，對方族中長輩盛讚${state.clanName}待人溫厚、家風清正，特意回贈禮箱慶賀兩姓之好！`,
@@ -3854,10 +3877,11 @@ const NarrativeEngine = (() => {
       },
       {
         id: "evt_rom_clan_object", category: "romance", tone: "crisis",
-        reqCond: () => romPool.some(n => !n.isSpouse && !n.isSideConsort && (n.romance || 0) >= 45),
+        reqCond: () => !!unmarriedClanRom,
+        targetNpcId: unmarriedClanRom ? unmarriedClanRom.id : null,
         title: "門第阻愛 · 對方族老登門反對",
         cg: CG_BANNERS.court,
-        desc: `你與「${topRom ? topRom.name : "心上人"}」往來漸密的消息傳回對方宗族，對家一位固執的族老竟親自登門，言辭間嫌棄${state.clanName}歷經戰禍根基尚淺，欲強令子弟與你斷絕往來！`,
+        desc: `你與「${unmarriedClanRom ? unmarriedClanRom.name : "心上人"}」往來漸密的消息傳回對方宗族，對家一位固執的族老竟親自登門，言辭間嫌棄${state.clanName}歷經戰禍根基尚淺，欲強令子弟與你斷絕往來！`,
         choices: [
           { title: "【據理陳述興族實績】不卑不亢展露才略與治家宏圖折服族老", meta: `勝算 ${witProb}% · 免費 · 成功對方友誼 +10、愛戀 +11、其世家關係 +15、聲望 +14；失敗遭奚落聲望 -14、心情 -8（對方私下安慰友誼 +5、愛戀 +4）`, prob: witProb, action: "evt_rom_obj_prove" },
           { title: "【備厚禮商契彰顯誠意】奉上 100 兩重禮與互市契書打動長輩", meta: "耗銀 100 · 100% 族老點頭認可 · 對方友誼 +8、愛戀 +10、其世家關係 +16、聲望 +13", prob: 100, costSilver: 100, action: "evt_rom_obj_dowry" },
@@ -3878,6 +3902,7 @@ const NarrativeEngine = (() => {
       },
       {
         id: "evt_rom_rain_shelter", category: "romance", tone: "tradeoff",
+        reqCond: () => !pureLockedGlobal,
         title: "破廟避雨 · 孤燈共裘初動心",
         cg: CG_BANNERS.chamber,
         desc: `行經郊野忽遇傾盆驟雨，你策馬躲入山神古廟避雨，卻見廟中早有一位風姿出眾的公子生起一小堆柴火烤衣，雨幕隔絕塵世，孤燈搖曳間眉目更顯清俊動人。`,
@@ -3901,7 +3926,7 @@ const NarrativeEngine = (() => {
       },
       {
         id: "evt_rom_secret_admirer", category: "romance", tone: "tradeoff",
-        reqCond: () => hasHome && (state.servants || 0) >= 1,
+        reqCond: () => !pureLockedGlobal && hasHome && (state.servants || 0) >= 1,
         title: "無名玉匣 · 神秘仰慕者暗贈花箋",
         cg: CG_BANNERS.mansion,
         desc: `清晨門房送來一只雕花沉香木匣，內盛一塊溫潤墨玉與一箋未署名情詩，字字傾慕你的異瞳風姿與治家氣度，卻偏偏未留門牌姓氏，惹得滿府僕役竊竊猜測。`,
@@ -3913,18 +3938,19 @@ const NarrativeEngine = (() => {
       },
       {
         id: "evt_rom_courtesan_riddle", category: "romance", tone: "tradeoff",
+        reqCond: () => !pureLockedGlobal,
         title: "松竹燈謎 · 清倌設題覓知音",
         cg: CG_BANNERS.court,
         desc: `松竹風月閣今夜懸起百盞走馬宮燈，一位才貌雙絕的清倌於樓頭設下三道高難詩謎，聲稱不看門第財帛，凡能連破三題者即可入雅閣共品新茶、聽其獨奏一曲！`,
         choices: [
           { title: "【提筆揮毫連破三謎】展露世家文采驚艷滿樓賓客，奪得知音之約", meta: `勝算 ${witProb}% · 免費 · 成功結識絕色清倌（友誼 +10、愛戀 +12）、聲望 +14、藝才 +2、情意 +14；偶卡一題仍得文才 +1`, prob: witProb, action: "evt_rom_rid_solve" },
           { title: "【擲銀 70 兩包茶同樂】大度請滿廳雅士共賞絲竹順勢結交風流名士", meta: "耗銀 70 · 100% 結識一名松竹館／雅士人物（友誼 +8、愛戀 +9）、聲望 +13、心情 +12", prob: 100, costSilver: 70, action: "evt_rom_rid_bid" },
-          { title: "【靜坐品茗細聽風聞】不爭風頭，趁滿座熱鬧暗中打聽坊間奇聞線索", meta: "100% 免費 · 計謀 +2、心情 +8，並偶得血仇線索或商道情報", prob: 100, action: "evt_rom_rid_watch" }
+          { title: "【靜坐品茗細聽風聞】不爭風頭，趁滿座熱鬧暗中打聽坊間奇聞線索", meta: state.revenge?.resolved ? "100% 免費 · 計謀 +2、心情 +8，並偶得商道情報" : "100% 免費 · 計謀 +2、心情 +8，並偶得血仇線索或商道情報", prob: 100, action: "evt_rom_rid_watch" }
         ]
       },
       {
         id: "evt_rom_spring_blossom", category: "romance", tone: "blessing",
-        reqCond: () => romPool.length >= 1,
+        reqCond: () => romPool.length >= 1 && (state.date.season === "春" || state.date.month === 3 || state.date.month === 4),
         title: "杏花微雨 · 策馬踏青共折枝",
         cg: CG_BANNERS.mansion,
         desc: `城外十里杏林恰逢花期，微雨洗過青草格外清朗。「${topRom ? topRom.name : "心上人"}」早早牽來兩匹溫馴駿馬在門外相候，笑邀你放下案頭卷宗共赴半日春光。`,
@@ -4068,7 +4094,7 @@ const NarrativeEngine = (() => {
       },
       {
         id: "evt_mar_autumn_retreat", category: "romance", tone: "blessing",
-        reqCond: () => spousePool.length >= 1,
+        reqCond: () => spousePool.length >= 1 && curSeason === "秋",
         title: "秋山紅葉別院 · 婚後二度蜜月",
         cg: CG_BANNERS.spring,
         desc: `霜降楓紅，「${mainPartner ? mainPartner.name : "伴侶"}」早已悄悄備妥城郊溫泉別院的車馬與行李，笑吟吟遞來鎏金手爐邀你拋開三日案牘，躲進紅葉溫泉山谷重溫新婚蜜意。`,
@@ -4153,7 +4179,7 @@ const NarrativeEngine = (() => {
       },
       {
         id: "evt_des_courtesan_secret", category: "romance", tone: "tradeoff",
-        reqCond: () => socialTier >= 1 || state.resources.silver >= 120,
+        reqCond: () => !pureLockedGlobal && (socialTier >= 1 || state.resources.silver >= 120),
         title: "松竹閣密室秘戲圖 · 紅塵秘器暗標局",
         cg: CG_BANNERS.chamber,
         desc: `夜探${pref.name}松竹閣後院，一名西域異商正點起紗燈舉辦隱秘暗標，案上陳列著罕見的羊脂暖玉器、前朝孤本房中養生秘術與數瓶催情奇香，座中幾位蒙面世家公子已暗自舉牌角逐。`,
@@ -4202,17 +4228,19 @@ const NarrativeEngine = (() => {
       // 10 Balanced Passion, Flirtation, Abduction-Crisis & Pre/Post-Marriage Events (4 crisis + 3 tradeoff + 3 blessing)
       {
         id: "evt_pas_bandit_abduct", category: "romance", tone: "crisis",
+        reqCond: () => !p.pregnancy && (state.fief.troops || 0) < 120 && (p.nobilityRank || 0) < 4,
         title: "荒道劫輿 · 悍匪垂涎異瞳美色企圖強擄",
         cg: CG_BANNERS.war,
         desc: `車馬行經${pref.name}城郊荒道，數名持刀山匪忽自密林躍出攔住去路！匪首見你生就雙色異瞳絕世容顏，頓時目露貪婪淫邪，狂笑著喝令手下扯繩套人，企圖將你強擄回山寨充作壓寨玩物！`,
         choices: [
-          { title: "【拔劍血戰斬繩反殺突圍】冷眸一凜親率護衛與暗衛殺出重圍", meta: `勝算 ${combatProb}% · 免費 · 成功武藝 +3、聲望 +16、繳獲銀兩 +140、偶得血仇線索；負傷脫身健康 -14`, prob: combatProb, action: "evt_pas_abd_fight" },
+          { title: "【拔劍血戰斬繩反殺突圍】冷眸一凜親率護衛與暗衛殺出重圍", meta: `勝算 ${combatProb}% · 免費 · 成功武藝 +3、聲望 +16、繳獲銀兩 +140${state.revenge?.resolved ? "" : "、偶得血仇線索"}；負傷脫身健康 -14`, prob: combatProb, action: "evt_pas_abd_fight" },
           { title: "【佯作柔弱暗藏金針迷香反制】以美色誘匪首近身再驟然下藥點穴脫困", meta: `勝算 ${witProb}% · 免費 · 成功計謀 +3、艷名 +4、聲望 +14、春心 +8；驚險逃脫健康 -10、體力 -15`, prob: witProb, action: "evt_pas_abd_wit" },
           { title: "【放響箭急召知己／玄影馳援】發出密訊呼救或棄銀設餌脫險", meta: "100% 脫險 · 有正側室／關注知己時觸發英雄救美深情擁護（友誼 +10、愛戀 +11、情動 +12、春心 +12）；無援則棄銀或耗體力脫身", prob: 100, action: "evt_pas_abd_rescue" }
         ]
       },
       {
         id: "evt_pas_noble_harass", category: "romance", tone: "crisis",
+        reqCond: () => effOff < 5 && (p.nobilityRank || 0) === 0,
         title: "長街調戲 · 豪門紈絝攔路輕薄挑釁",
         cg: CG_BANNERS.market,
         desc: `上燈時分漫步${pref.name}繁華夜市，一名滿身酒氣的豪門紈絝搖著泥金折扇攔住去路，竟大膽伸扇企圖輕挑你下頷，語帶輕佻調戲欲強拉你入畫舫雅間陪飲，引得長街行人紛紛側目！`,
@@ -4224,7 +4252,7 @@ const NarrativeEngine = (() => {
       },
       {
         id: "evt_pas_forced_banquet", category: "romance", tone: "crisis",
-        reqCond: () => socialTier >= 2 || (p.gauges.allure || 0) >= 55,
+        reqCond: () => (socialTier >= 2 || (p.gauges.allure || 0) >= 55) && effOff < 7 && (p.nobilityRank || 0) < 3,
         title: "權貴夜帖強邀 · 假宴逼婚鎖門試探",
         cg: CG_BANNERS.court,
         desc: `${pref.name}一名手握實權的倨傲權貴遣甲士送來夜宴帖子，名曰商議商路，入席後卻屏退侍從鎖上軒門，借酒端詳你絕世容顏，竟威逼利誘欲將你強行留宿內院迫作外室禁臠！`,
@@ -4248,7 +4276,7 @@ const NarrativeEngine = (() => {
       },
       {
         id: "evt_pas_premar_tent", category: "romance", tone: "tradeoff",
-        reqCond: () => spousePool.length === 0 && romPool.length >= 1,
+        reqCond: () => spousePool.length === 0 && romPool.length >= 1 && !p.pregnancy,
         title: "婚前秋獵帳中 · 未婚暗夜借酒試探",
         cg: CG_BANNERS.chamber,
         desc: `尚未成婚的秋山圍獵夜裡，驟雨困住了你與心動對象「${desireTarget ? desireTarget.name : "心上人"}」於同一座錦帳。炭火暖融、烈酒微醺，對方忽地欺身按住你手腕抵落狐裘，眼底暗火翻湧低聲問你婚前可願偷嘗一夕情潮……`,
@@ -4284,7 +4312,7 @@ const NarrativeEngine = (() => {
       },
       {
         id: "evt_pas_spring_massage", category: "romance", tone: "blessing",
-        reqCond: () => romPool.length >= 1,
+        reqCond: () => romPool.length >= 1 && (curSeason === "冬" || curSeason === "春"),
         title: "梅雪野泉 · 心上人水下暗勾足尖纏綿",
         cg: CG_BANNERS.spring,
         desc: `山莊白玉湯池水霧蒸騰、紅梅落瓣。對面倚池閉目的「${desireTarget ? desireTarget.name : "心上人"}」竟悄悄在水波掩映下探出修長腳背，順著你小腿緩緩向上游移勾撩，睜眼時滿目狡黠與灼熱暗火！`,
@@ -4348,9 +4376,9 @@ const NarrativeEngine = (() => {
         reqCond: () => !!anyRetainer,
         title: "門客暖閣暗情 · 傾心敵藩細作險洩機密",
         cg: CG_BANNERS.study,
-        desc: `深夜巡查藏書閣外廊時，竟撞見府中門客「${anyRetainer ? anyRetainer.name : "府中門客"}」正與一名容姿俊艷的敵藩細作在暗燈下低語擁抱！對方原是奉命以色相誘探${state.clanName}商路與防務，卻似也對你家門客動了幾分真情。`,
+        desc: `深夜巡查${(state.mansion.library || 0) >= 1 ? "藏書閣外廊" : "書房外廊"}時，竟撞見府中門客「${anyRetainer ? anyRetainer.name : "府中門客"}」正與一名容姿俊艷的敵藩細作在暗燈下低語擁抱！對方原是奉命以色相誘探${state.clanName}商路與防務，卻似也對你家門客動了幾分真情。`,
         choices: [
-          { title: "【將計就計 · 策反細作反遞假軍情給敵藩】寬言安撫這對苦命鴛鴦，聯手設局反陰敵藩", meta: `勝算 ${witProb}% · 免費 · 成功計謀 +3、聲望 +16、門客好感 +12、獲銀 +115（偶得血仇線索）；識破失銀 -65、聲望 -13`, prob: witProb, action: "evt_cln_ret_counter" },
+          { title: "【將計就計 · 策反細作反遞假軍情給敵藩】寬言安撫這對苦命鴛鴦，聯手設局反陰敵藩", meta: `勝算 ${witProb}% · 免費 · 成功計謀 +3、聲望 +16、門客好感 +12、獲銀 +115${state.revenge?.resolved ? "" : "（偶得血仇線索）"}；識破失銀 -65、聲望 -13`, prob: witProb, action: "evt_cln_ret_counter" },
           { title: "【擲銀 80 兩替細作贖身脫籍 · 成全亂世孽緣】暗助對方假死脫身，換得兩人死心塌地效忠", meta: "耗銀 80 · 100% 化敵為友 · 門客好感 +12、和睦 +10、情意 +12、聲望 +10", prob: 100, costSilver: 80, action: "evt_cln_ret_ransom" },
           { title: "【當場逐出細作並依家法申飭門客】鐵面無私絕不留患，立時清查書齋密檔", meta: "100% 免費保住機密 · 清譽 +8、定力 +6，然門客黯然好感 -12、和睦 -6（嚴明家法免降和睦）", prob: 100, action: "evt_cln_ret_punish" }
         ]
@@ -4405,7 +4433,7 @@ const NarrativeEngine = (() => {
       },
       {
         id: "evt_cln_siege_warmth", category: "romance", tone: "blessing",
-        reqCond: () => romPool.length >= 1,
+        reqCond: () => romPool.length >= 1 && hasWall && curSeason === "冬" && hasRebelPref,
         title: "亂世圍城雪夜 · 孤堡紅爐旁炙熱相擁",
         cg: CG_BANNERS.mansion_fortress,
         desc: `城外遠處隱隱傳來藩鎮夜戰的鼓角與流火，大雪封鎖長街，${state.clanName}塢堡高牆內卻銀炭通紅。「${desireTarget ? desireTarget.name : "心上人"}」親自提著暖壺與狐裘推門而入，望著你被爐火映亮的異瞳低聲嘆道：亂世浮沉，唯此刻緊擁懷中之人才是真實。`,
@@ -4429,7 +4457,7 @@ const NarrativeEngine = (() => {
       },
       {
         id: "evt_cln_spring_shelter", category: "romance", tone: "blessing",
-        reqCond: () => romPool.length >= 1 || (state.mansion.main_hall || 0) >= 1,
+        reqCond: () => curSeason === "冬" && (romPool.length >= 1 || (state.mansion.main_hall || 0) >= 1),
         title: "避亂白玉溫泉莊 · 闔府與知己雪夜沐泉解憂",
         cg: CG_BANNERS.spring,
         desc: `趁著兩藩暫歇議和的難得間隙，你攜闔府族人與親密知己暫赴城郊背山面水的隱秘溫泉別莊休整。白霧嫋嫋、紅梅覆雪，熱泉暖得直透骨髓，彷彿將五季亂世的刀光血影暫且鎖在了山門之外。`,
@@ -4481,7 +4509,7 @@ const NarrativeEngine = (() => {
         reqCond: () => !!swornRom,
         title: "金蘭醉月 · 義兄弟情難自抑吐露愛意",
         cg: CG_BANNERS.chamber,
-        desc: `秋夜廊下對飲三壇陳釀，曾與你焚香結拜為八拜之交的金蘭義兄弟「${swornRom ? swornRom.name : "義兄弟"}」忽然握住你的手腕，借著七分酒意將你抵在朱漆廊柱旁，眼底翻湧著壓抑許久的滾燙深情——他沙啞坦言，自己早已將你放在心尖最深處，願以一生相守，哪怕從金蘭化作枕邊白首！`,
+        desc: `月夜廊下對飲三壇陳釀，曾與你焚香結拜為八拜之交的金蘭義兄弟「${swornRom ? swornRom.name : "義兄弟"}」忽然握住你的手腕，借著七分酒意將你抵在朱漆廊柱旁，眼底翻湧著壓抑許久的滾燙深情——他沙啞坦言，自己早已將你放在心尖最深處，願以一生相守，哪怕從金蘭化作枕邊白首！`,
         choices: [
           { title: "【不再壓抑 · 醉擁義兄傾訴兩情相悅纏綿一夜】順應心動與金蘭義兄弟跨越界線，展開完整深情歡好", meta: "100% 免費 · 觸發完整長篇金蘭動情劇情 · 友誼 +10、愛戀 +16、默契 +12、情動 +12（日後可直接提親結為「金蘭連理」！）", prob: 100, action: "evt_pas_swr_love" },
           { title: "【輕吻額角許諾心意 · 待正禮提親化金蘭為連理】回應愛意卻珍重對方名節，守住處子待明媒正娶", meta: "100% 免費 · 守住處子 · 友誼 +9、愛戀 +10、默契 +12、情意 +14、清譽 +6（提親享金蘭好感減免！）", prob: 100, action: "evt_pas_swr_token" },
@@ -4585,9 +4613,10 @@ const NarrativeEngine = (() => {
     if (!categoryFilter && typeof GameEngine !== "undefined" && GameEngine.getRomanceStage && Math.random() < 0.35) {
       const romStageCands = (state.npcs || []).filter(n => {
         if (!n.alive || !n.met || n.clanId === "clan_bandit" || n.marriedToChildId || n.isPriorGenElder || n.relation === "先代長輩") return false;
+        if (!(n.isSpouse || n.isSideConsort || n.isRetainer) && GameEngine.canAccessNpcStratum && !GameEngine.canAccessNpcStratum(n, state).allowed) return false;
         if (pureLockedGlobal && !n.isSpouse) return false;
         const rs = GameEngine.getRomanceStage(n);
-        return !!rs.nextEventStage;
+        return !!(rs && !rs.isHostileBandit && rs.nextEventStage);
       });
       if (romStageCands.length) {
         const chosenRomNpc = pick(romStageCands);
@@ -4605,9 +4634,10 @@ const NarrativeEngine = (() => {
     if (!categoryFilter && typeof GameEngine !== "undefined" && GameEngine.getFriendshipStage && Math.random() < 0.32) {
       const frdStageCands = (state.npcs || []).filter(n => {
         if (!n.alive || !n.met) return false;
+        if (!(n.isSpouse || n.isSideConsort || n.isRetainer) && GameEngine.canAccessNpcStratum && !GameEngine.canAccessNpcStratum(n, state).allowed) return false;
         if (n.clanId === "clan_bandit" && !(state.revenge && state.revenge.resolved) && (n.affinity || 0) < 85) return false;
         const fs = GameEngine.getFriendshipStage(n);
-        return !!fs.nextEventStage;
+        return !!(fs && !fs.isHostileBandit && fs.nextEventStage);
       });
       if (frdStageCands.length) {
         const chosenFrdNpc = pick(frdStageCands);
@@ -4677,7 +4707,7 @@ const NarrativeEngine = (() => {
         choices: [
           { title: `【揮毫題扇與「${patronName}」結交】借翰墨因緣結識城中雅士`, meta: `100% · 潤筆賞銀 +8 兩、文才 +1、聲望 +6、結識${patronName}(好感 +12)`, prob: 100, action: "evt_work_sp_gift", targetNpcId: patronNpc ? patronNpc.id : null },
           { title: "【婉謝逾格厚賞 · 僅收書肆常例】不卑不亢守住寒門士子風骨", meta: `100% · 實收常例 +4 兩、清譽 +5、定力 +3、${patronName}好感 +10`, prob: 100, action: "evt_work_sp_humble", targetNpcId: patronNpc ? patronNpc.id : null },
-          { title: "【藉題字閒談探聽城中秘聞】順口問起近日藩鎮動向與舊案傳言", meta: "100% · 潤筆 +3 兩、計謀 +1，血仇未雪再獲線索 +1（或聲望 +6）", prob: 100, action: "evt_work_sp_ask" }
+          { title: "【藉題字閒談探聽城中秘聞】順口問起近日藩鎮動向與舊案傳言", meta: `100% · 潤筆 +3 兩、計謀 +1${state.revenge?.resolved ? "、聲望 +6" : "，機率獲市井線索 +1（否則聲望 +6）"}`, prob: 100, action: "evt_work_sp_ask" }
         ]
       },
       {
@@ -4709,7 +4739,7 @@ const NarrativeEngine = (() => {
         desc: `你端著溫茶穿行堂間，鄰桌幾名豪門惡奴喝得滿臉通紅，忽然瞥見你生得藍金異瞳、眉目傾城，竟伸手攔路輕佻拉扯你的袖角，哄笑著要你坐下斟酒作陪！`,
         choices: [
           { title: "【冷臉巧身閃避 · 借滾茶逼退】手腕一傾令滾水濺落對方衣擺，寸步不讓", meta: `${schChaProb}%（計魅檢定）· 成則保住體面獲茶客打賞 +7 兩、定力 +4；敗則打翻茶具賠 -5 兩`, prob: schChaProb, action: "evt_work_td_dodge" },
-          { title: "【強壓慍色抽身周旋 · 暗記家徽】冷靜記下其主家紋飾與酒後狂言", meta: "100% · 艷名 +2、心情 -4 · 計謀 +1，血仇未雪線索 +1（或聲望 +6）", prob: 100, action: "evt_work_td_probe" },
+          { title: "【強壓慍色抽身周旋 · 暗記家徽】冷靜記下其主家紋飾與酒後狂言", meta: `100% · 艷名 +2、心情 -4 · 計謀 +1${state.revenge?.resolved ? "、聲望 +6" : "，機率獲市井線索 +1（否則聲望 +6）"}`, prob: 100, action: "evt_work_td_probe" },
           { title: "【摔壺正色請四座清流茶客評理】寧賠茶器錢也絕不容惡奴玷污清白", meta: "100% · 賠器費 4 兩 · 清譽 +4、定力 +4、護住元陽體面", costSilver: 4, prob: 100, action: "evt_work_td_scold" }
         ]
       },
@@ -4717,9 +4747,9 @@ const NarrativeEngine = (() => {
         id: "evt_work_tavern_rumor", category: "work", gigId: "gig_tavern", tone: "tradeoff",
         title: "清風茶肆 · 隔牆耳聽亂世密語",
         cg: CG_BANNERS.teahouse_salon,
-        desc: `你提銅壺入雅間添炭時，忽聞屏風後兩名外鄉商賈壓低聲音密談，言語間提及下月某郡米鹽行市異動，更夾雜疑似黑風寨銷贓轉手的暗語。`,
+        desc: `你提銅壺入雅間添炭時，忽聞屏風後兩名外鄉商賈壓低聲音密談，言語間提及下月某郡米鹽行市異動，更夾雜疑似${state.revenge?.resolved ? "藩鎮私鹽走私" : "黑風寨銷贓轉手"}的暗語。`,
         choices: [
-          { title: "【佯作撥炭多留半盞茶細聽全貌】冒著怠工受責的風險記全底細", meta: `${schProb}%（計謀檢定）· 成則血仇線索 +1（或商才 +2）並得小利 +5 兩；敗則掌櫃扣銀 -3 兩`, prob: schProb, action: "evt_work_tr_listen" },
+          { title: "【佯作撥炭多留半盞茶細聽全貌】冒著怠工受責的風險記全底細", meta: `${schProb}%（計謀檢定）· 成則得茶資 +5 兩並${state.revenge?.resolved ? "商才 +2" : "機率獲市井線索 +1（否則商才 +2）"}；敗則掌櫃扣銀 -3 兩`, prob: schProb, action: "evt_work_tr_listen" },
           { title: "【點到即止記下商路風聲便退】不惹是非，暗中積累行市見識", meta: "100% · 商才 +1、順手多收茶資 +4 兩（零風險）", prob: 100, action: "evt_work_tr_note" },
           { title: "【把行市風聲轉告茶博士換茶錢】與市井消息靈通之輩互通有無", meta: "100% · 實收茶資賞銀 +6 兩、藝才 +1", prob: 100, action: "evt_work_tr_share" }
         ]
@@ -4743,7 +4773,7 @@ const NarrativeEngine = (() => {
         choices: [
           { title: "【依當鋪行規照實拆穿並壓價】替東家守住銀櫃不吃虧", meta: "100% · 掌櫃喜給分紅 +10 兩、商才 +2，唯見書生落淚略折清譽 -2", prob: 100, action: "evt_work_pf_strict" },
           { title: "【暗指書生另沽舊卷並自墊碎銀濟急】亂世同是落難人，能拉一把是一把", meta: "100% · 花費 4 兩 · 清譽 +6、聲望 +8、心情 +8、幸運 +1", costSilver: 4, prob: 100, action: "evt_work_pf_help" },
-          { title: "【細辨殘玉雲紋套問舊門閥來歷】這枚玉紋竟似前朝失落望族信物", meta: `${schComProb}%（商計檢定）· 成則商才 +2、計謀 +1，並得血仇線索或藏寶圖殘片；敗則商才 +1`, prob: schComProb, action: "evt_work_pf_trace" }
+          { title: "【細辨殘玉雲紋套問舊門閥來歷】這枚玉紋竟似前朝失落望族信物", meta: `${schComProb}%（商計檢定）· 成則商才 +2、計謀 +1，並得${state.revenge?.resolved ? "藏寶圖殘片" : "機率市井線索或藏寶圖殘片"}；敗則商才 +1`, prob: schComProb, action: "evt_work_pf_trace" }
         ]
       },
       {
@@ -5310,7 +5340,7 @@ const NarrativeEngine = (() => {
           },
           {
             title: `【暫不急於登前攀談，於角落靜觀席中人脈往來與言外風聲】先蓄籌碼再圖後效`,
-            meta: `100% · 計謀 +1 · 定力 +4 · 心情 +4（若血仇未雪，有機率聽得黑風寨線索）`,
+            meta: `100% · 計謀 +1 · 定力 +4 · 心情 +4${state.revenge?.resolved ? "" : "（若血仇未雪，有機率聽得黑風寨線索）"}`,
             prob: 100,
             action: "evt_jb_soc_observe"
           }
@@ -5412,7 +5442,7 @@ const NarrativeEngine = (() => {
           choices: [
             {
               title: `【趁夜親率精銳或聯同官哨突襲叛軍渡口走私糧船】出奇制勝立邊防實功`,
-              meta: `${marProb}%（武藝檢定）· 成則軍功 +22、聲望 +13、繳獲銀 +70兩（未雪仇有機會獲血仇線索）；敗則體力 -8、武藝 +1、軍功 +8`,
+              meta: `${marProb}%（武藝檢定）· 成則軍功 +22、聲望 +13、繳獲銀 +70兩${state.revenge?.resolved ? "" : "（未雪仇有機會獲暗網線索）"}；敗則體力 -8、武藝 +1、軍功 +8`,
               prob: marProb,
               action: "evt_jb_tel_act"
             },
@@ -5520,7 +5550,7 @@ const NarrativeEngine = (() => {
           },
           {
             title: `【退坐茶棚點壺粗茶、靜聽坊間三教九流閒話收集暗情】於煙火處聽風辨向`,
-            meta: `100% · 計謀 +1 · 體力 +6 · 心情 +4（治安／當鋪／渡口案於血仇未雪時有機會得黑風寨線索）`,
+            meta: `100% · 計謀 +1 · 體力 +6 · 心情 +4${state.revenge?.resolved ? "" : "（治安／當鋪／渡口案於血仇未雪時有機會得黑風寨線索）"}`,
             prob: 100,
             action: "evt_jb_socnews_listen"
           }

@@ -817,6 +817,150 @@ const NarrativeEngine = (() => {
     };
   }
 
+  // Full 3,000+ character dramatic vernacular narrative for non-consensual violation scenes (abduction, prison, forced marriage trap)
+  // Covers both protagonist-victim and NPC-victim cases with deep psychology, sensory penetration details, dialogue, climax, outflow, and aftermath
+  function buildForcedViolationStory({ state, aggressorNpc, victimObj, victimIsPlayer, sceneKey, contextLabel, topLosesYuanyang, bottomLosesChuzi, conceived, pregChance, receiverPregnant, receiverOverAge }) {
+    const topName = aggressorNpc?.name || "惡徒";
+    const botName = victimObj?.name || (state?.player?.name || "徐寶寶");
+    const topTitle = aggressorNpc?.rank > 0 ? (OFFICIAL_RANKS[aggressorNpc.rank]?.title || "權貴") : (OCCUPATION_CATALOG[aggressorNpc?.occId]?.name || "梟雄");
+    const sceneMap = {
+      abduction_lair: {
+        titleTag: "暗寨遭擄受辱",
+        cg: CG_BANNERS.war,
+        place: "黑松暗寨深處的石砌密室",
+        air: "潮冷松脂味、鐵鏽氣與烈酒的嗆辣氣息",
+        bed: "鋪著粗麻虎皮的硬木長榻",
+        restraint: "雙腕被浸水麻繩反縛在床頭鐵環上，手腕已被磨出一圈暗紅血痕",
+        light: "牆角那盞昏黃油燈在山風縫隙裡劇烈搖曳，將兩道糾纏拉長的影子投在冰冷斑駁的石壁上"
+      },
+      prison_cell: {
+        titleTag: "詔獄暗夜遭辱",
+        cg: CG_BANNERS.court,
+        place: "陰濕幽暗的州府地牢內間",
+        air: "發霉稻草、鐵鎖冷霜與濃重沉香混雜的窒息味道",
+        bed: "冰冷堅硬的青石囚榻與薄薄一層殘破氈布",
+        restraint: "腕間沉重鐵鐐叮噹作響，冰涼鐵鏈死死鎖住行動，叫人退無可退",
+        light: "高牆鐵窗外漏進一縷慘白冷月，混著獄廊外搖晃的紅紗風燈，映得滿室陰森逼人"
+      },
+      forced_bridal: {
+        titleTag: "逼婚別院遭辱",
+        cg: CG_BANNERS.chamber,
+        place: "重門反鎖的朱漆逼婚別院暖閣",
+        air: "濃烈刺鼻的合歡薰香、傾翻的殘酒與冷雨穿窗的濕寒",
+        bed: "垂著暗紅紗帳卻宛如囚籠的雕花拔步大床",
+        restraint: "身中蒙汗軟筋散，四肢酸軟發沉，雙腕更被對方扯下赤紅錦帶緊緊捆在床柱之上",
+        light: "兩支龍鳳喜燭燃得劈啪作響，滴落滾燙燭淚，反襯得滿室荒誕又凌厲"
+      },
+      ambush_manor: {
+        titleTag: "荒宅遇伏遭辱",
+        cg: CG_BANNERS.war,
+        place: "城郊荒廢已久的廢棄山莊偏院",
+        air: "枯葉腐泥、夜露寒霧與男子身上滾燙的酒氣",
+        bed: "覆著薄灰的陳舊梨木羅漢榻",
+        restraint: "雙臂被點住穴道兼以素巾死死反綁，肩背被重重壓在冰冷榻沿上動彈不得",
+        light: "半截殘燭在缺口青瓷碟上幽幽跳動，照亮漫天飛舞的塵埃與男人眼底肆無忌憚的掠奪暗火"
+      }
+    };
+    const sc = sceneMap[sceneKey] || sceneMap.abduction_lair;
+    const clanLabel = state?.clanName || "徐氏";
+    const anyFirstNight = !!(topLosesYuanyang || bottomLosesChuzi);
+    const victimRoleNote = victimIsPlayer
+      ? `身為${clanLabel}家主，${botName}平日裡運籌帷幄、清貴自持，那一雙流轉異彩的眸子何曾受過這等折辱`
+      : `素來清高傲骨的「${botName}」何曾料到竟會落入「${topName}」設下的毒計之中`;
+    const paragraphs = [];
+
+    // Paragraph 1: Environment & trapped atmosphere
+    paragraphs.push(
+      `夜色如墨，寒雨敲打著簷瓦發出急促而冷酷的聲響。${sc.place}內門閂落鎖，空氣裡瀰漫著${sc.air}。${sc.light}。${botName}被重重摔落在${sc.bed}上，${sc.restraint}。門軸發出刺耳的吱呀聲後被反手插緊，${topTitle}「${topName}」披著尚未散盡寒氣的玄色大氅步步逼近，鞋底踩在石磚上的每一下悶響都像敲在繃緊的心弦上。那雙帶著居高臨下侵略慾的眼睛肆無忌憚地從${botName}微亂的髮冠一路滑過白皙修長的頸項，最後停在被扯散衣襟後微微起伏的胸膛上，唇角勾起一抹殘酷又熾熱的冷笑。`
+    );
+
+    // Paragraph 2: Deep 220+ char psychological monologue of humiliation, fury, pride & survival resolve
+    paragraphs.push(
+      `${victimRoleNote}！冰冷的怒意與屈辱像毒蛇般順著脊背猛然竄上心頭，${botName}胸口劇烈起伏，幾乎要將一口銀牙咬碎在唇齒之間。腦海裡一瞬間閃過無數念頭：若此刻自絕經脈硬拚一死，固然可以保全清白，可門庭基業、族中尚待扶持的親眷故友又該託付給誰？仇人仍在眼前猖狂得意，若真就這樣窩囊地死在暗無天日的囚室裡，只會叫親者痛、仇者快！這口蝕骨之恨必須活著嚥下去，哪怕今晚血肉受盡踐踏、清名蒙上塵埃，也要牢牢記住${topName}每一寸嘴臉與每一分折辱。來日只要留得殘軀脫出樊籠，他日定要百倍千倍討還今日血債，叫這衣冠禽獸連本帶利墜入無間地獄！想到此處，${botName}眼底翻湧的淚意竟被一股近乎慘烈的冷靜生生逼回，唯餘下刀鋒般冰冷的恨意死死釘在逼近的身影上。`
+    );
+
+    // Paragraph 3: Confrontation, chin grip & fierce dialogue
+    paragraphs.push(
+      `「怎地，平日裡高高在上的清貴架子呢？如今落在我的掌心裡，倒還敢拿這種想剮了我的眼神瞪人？」${topName}俯身單膝壓上榻沿，大手猛地攥住${botName}清瘦的下頷，指腹粗暴地摩挲過對方泛白卻依舊緊抿的唇瓣，低聲哂笑，「越是這副寧死不屈的硬骨頭，折斷起來才越叫人血脈僨張。」${botName}猛力偏頭想甩開那隻令人作嘔的鐵掌，喉間滾出沙啞卻字字帶血的冷斥：「${topName}，你這卑鄙無恥的小人！用下三濫的手段算計暗算，算什麼英雄好漢？有種今日便一刀殺了我，否則只要我還剩一口氣，來日必將你碎屍萬段！」那聲厲叱非但沒嚇退眼前惡徒，反倒像澆在烈火上的熱油，${topName}瞳孔驟然一暗，低笑著俯頭逼近：「殺你？這般絕色的身骨、這般烈性的脾氣，殺了豈不可惜？今夜我便要親手剝光你一身傲骨，叫你記住是誰徹底佔了你的身子！」`
+    );
+
+    // Paragraph 4: Rough disrobing, cold air, bruises & trembling skin
+    paragraphs.push(
+      `話音未落，嘶啦一聲裂帛脆響震破了室內的死寂。${topName}毫不憐香惜玉地扯斷了${botName}腰間玉帶與中衣繫繩，粗暴地將素色錦袍從肩頭一路褪至肘彎，連同褻褲也狠狠拽過膝頭扔落在地。驟然襲來的夜寒讓${botName}赤裸的脊背激起一層細密戰慄，清瘦修長卻線條勻稱的身軀毫無遮掩地曝露在昏黃燭影之下。被反縛的雙肩被迫向後張開，鎖骨凹陷處隨著急促呼吸劇烈起伏，平坦小腹緊緊繃成一道孤傲卻脆弱的弧線。${topName}喉結劇烈滾動了一下，帶著厚繭的炙熱手掌隨即重重覆上對方光潔的胸膛與腰側，五指收攏時毫不留情地在細膩肌膚上掐出深紅指印。${botName}拚命扭動腰胯想要躲開那雙滾燙如烙鐵的髒手，卻只換來對方更沉的膝蓋強硬頂進雙腿之間，將掙扎的兩條修長大腿死死分開壓在冰冷榻面上。`
+    );
+
+    // Paragraph 5: Rough biting kisses, neck & chest torment, bitter gasps
+    paragraphs.push(
+      `滾燙而帶著酒氣的唇舌蠻橫地封了下來，全然沒有半分溫存，盡是懲罰與佔有的撕咬。${botName}緊緊閉齒抗拒，下唇很快被咬破滲出一絲腥甜血味，${topName}乾脆用指節捏開牙關，滾燙舌尖霸道地長驅直入，追逐攪弄著拚命躲閃的軟舌，逼得喉間溢出一陣陣破碎壓抑的嗚咽。待對方快要窒息缺氧時，${topName}才鬆開紅腫沾血的唇瓣，一路啃咬向下，在白皙頸側、凸起喉結與鎖骨上留下一個又一個深紫發燙的牙印與吮痕。粗糙舌面掃過胸前那兩點因寒意與羞憤而緊繃微立的紅櫻時，牙齒故意重重一碾，激得${botName}渾身劇烈一震，脊背猛地弓離榻面，從齒縫裡漏出一聲極力壓抑卻依舊發顫的痛哼：「唔……放開……別碰我……滾開！」那帶著哭腔卻硬撐著的喘息在空曠暗室裡迴盪，更徹底勾起了施暴者骨子裡的獸性。`
+    );
+
+    // Paragraph 6: Forced crude preparation, cold wine/oil, finger stretching & resistance
+    paragraphs.push(
+      `${topName}單手鉗住${botName}劇烈掙扎的細腰，另一手抓過案上冰涼的殘酒與一盒粗製脂膏，毫無預兆地直接潑灑在兩人之間隱秘緊閉的股縫處。刺骨冷液激得${botName}失聲抽氣，整個身子僵成拉滿的弓弦。「別急，免得等會兒傷得太重、叫你撐不到天亮。」${topName}沙啞低哼著，修長卻生滿繭子的手指毫不講理地抵住那處從未任人輕褻、緊緊縮成一團的柔嫩後穴，憑著蠻力生生擠了進去！驟然被異物強行撬開的撕裂與異樣羞恥瞬間席捲全身，${botName}雙眼驟然瞪圓，脖頸青筋暴起，汗珠順著蒼白額角大顆滑落：「呃啊——！混帳……快拿出去……！」可那兩根冰冷又迅速被體溫捂熱的手指卻肆無忌憚地在緊窒濕滑的內壁裡抽插翻攪、強行撐開收縮抗拒的軟肉，指腹甚至惡意地反覆刮過深處那一塊令身子驟然發麻的隱秘突起，逼得${botName}大腿根止不住地痙攣打顫，又痛又恨得指尖幾乎摳進掌心肉裡。`
+    );
+
+    // Paragraph 7: Concrete penetration sensations for BOTH top inserting and bottom being forcibly penetrated
+    const breakDetail = bottomLosesChuzi
+      ? `那處守身多年的處子秘境從未承受過這等粗大熾熱的侵犯，剛被硬生生抵開半寸，便傳來一陣幾乎要將身軀一分為二的銳利撕痛，一縷溫熱殷紅的落紅隨即順著緊繃穴口滲了出來！`
+      : `那處幽深緊窄的秘徑因極度抗拒而死死收緊，每一寸軟肉都在拼命排斥外來的入侵，卻終究敵不過對方傾盡全身重量的野蠻下壓！`;
+    paragraphs.push(
+      `不等後方徹底適應，${topName}早已按捺不住胯下脹痛欲裂的熾熱慾望，草草抽出沾滿酒液與脂膏的手指，單臂將${botName}兩條踢踹不止的長腿高高折向胸口，把那根青筋盤結、滾燙駭人的粗大男根直接抵在顫抖不止的後穴口，隨後沉腰狠狠一挺，強硬無比地破關直入！${breakDetail}對施暴者${topName}而言，前端剛一擠開那道頑強緊鎖的門戶，便立刻被一股灼熱潮濕、緊到幾乎令人窒息的軟肉死死箍住，層層疊疊的嫩壁因劇痛與驚懼劇烈抽搐絞緊，帶來一陣直衝天靈蓋的酥麻與殘酷征服感，激得他悶哼出聲，不顧身下人慘白臉色，硬生生扶著對方抖動的腰胯一路破開阻礙頂進最深處。而對身下被強行貫穿的${botName}來說，那一瞬間宛如一柄燒紅的鈍鐵被硬生生楔入體內，下身被徹底撐裂塞滿的劇痛、脹滿與冰冷屈辱同時炸開，滾燙粗碩的肉刃頂得五臟六腑都似移了位，每一寸脆弱內壁都被粗暴地刮開貼緊，連胸腔裡的空氣都被這記蠻橫貫穿生生撞碎！`
+    );
+
+    // Paragraph 8: Vivid curses, choked sobs, ragged gasps & involuntary broken moans
+    paragraphs.push(
+      `「呃啊——！！痛……滾出去……你這禽獸……放開我……！」${botName}仰起修長脆弱的脖頸，發出一聲撕心裂肺的痛呼，眼尾終究被劇痛逼出滾燙淚水，順著微紅眼角滑落進鬢髮之間。身下那處被強行填滿的地方火辣辣地發脹作痛，每一次微微喘息都會牽動深埋在體內的粗長凶器，激起更深沉的酸脹與陣陣無力感。${topName}卻伏在耳畔貪婪地嗅著對方汗濕頸項間淡淡的清香，呼吸粗重得像頭失控野獸，咬著對方發紅的耳垂低啞嘲弄：「叫吧，儘管叫大聲些，這地方方圓三里連隻野狗都聽不見！嘴上罵得這般兇狠，底下這張小嘴卻把老子咬得死緊，恨不得吞進肚子裡去！」話剛說完，便毫無憐惜地抽出大半截，再挾著雷霆之勢狠狠撞回最深處！`
+    );
+
+    // Paragraph 9: Relentless rough thrusting, sweat, bruises & psychological torment vs physical sparks
+    paragraphs.push(
+      `啪、啪、啪——密集而沉重的肉體拍擊聲很快充斥了整間暗室。${topName}雙掌死死箍在${botName}泛紅纖韌的腰窩上，每一次沉腰撞擊都又深又重，將那截滾燙炙硬的凶器在緊窒滾熱的甬道裡反覆拖曳碾壓。${topName}只覺體內火氣愈燒愈旺，被對方緊得發瘋的濕熱內壁裹挾吸吮，每一下深撞都爽得脊骨發麻、額角青筋微跳，動作越發狂暴無章。而${botName}被撞得整個人像暴風雨裡的一葉孤舟般不斷向上滑動，又被粗魯地拖回身下重新貫穿。最令${botName}感到絕望又羞憤欲絕的，是經過幾十下狂風驟雨般的撞擊後，起初尖銳的撕痛竟漸漸化作一種無法控制的滾燙酸麻，每當對方粗大前端重重碾過腸壁深處那塊敏感軟點時，一陣觸電般的戰慄便強行衝垮理智，逼得腿心止不住湧出更多黏膩熱液，喉嚨裡竟開始不受控制地泄出細碎羞恥的泣音與哭喘：「唔……別……別撞那裡……啊啊……太深了……會壞掉的……停下……」`
+    );
+
+    // Paragraph 10: Posture shift, heightened sensory heat, ragged moans & humiliation
+    paragraphs.push(
+      `見身下這向來孤高自傲的男人終於在狂暴掠奪下眼波迷離、哭喘連連，${topName}心底那股扭曲的佔有慾更是膨脹到了極致。他低喘著強行將${botName}翻壓成半跪趴伏在榻邊的羞恥姿勢，一手狠狠按住對方汗濕顫抖的後頸將臉壓進粗布枕畔，另一手揪住細韌腰肢抬高臀線，從後方大開大合地展開更猛烈的衝撞！這個角度讓本就深入的肉刃毫無阻礙地一寸寸頂向最幽深的秘處，每一次重擊都讓${botName}膝蓋發軟幾乎癱倒，卻又被那雙鐵鉗般的大手硬生生提著腰繼續承受。滾燙汗珠順著兩人緊貼交錯的胸背肆意滑落，撞擊聲混著濕膩的水聲與壓抑不住的哭吟交織成一場荒誕又香艷的夢魘。「哈啊……唔嗯……滾開……啊啊啊……不要再進來了……」${botName}雙手死死攥緊身下粗糙床褥，指節泛白，嘴裡明明還在咬牙咒罵，聲線卻早已在連綿不絕的深處頂弄裡碎得不成樣子，每一聲尾音都帶著泣顫與令人血脈噴張的媚啞。`
+    );
+
+    // Paragraph 11: Dual climax & deep scalding internal ejaculation
+    paragraphs.push(
+      `狂風驟雨般的掠奪持續了不知多少刻，室內的燭火已然燃去大半。${topName}雙眼赤紅，感受著身下甬道越收越緊、燙得幾乎能灼傷人的瘋狂痙攣，明白自己已然逼近頂點，乾脆伸手繞到前方惡意握住${botName}早已在劇烈刺激與羞憤中被迫半昂起、滲出清液的前端，一邊在後方死命專挑深處敏感點發瘋般連續猛撞，一邊粗魯套弄！前後夾擊的滅頂刺激終於徹底擊潰了身體最後一道防線，${botName}猛地睜大盈滿淚光的眼眸，喉間爆發出一聲絕望又沙啞的高亢泣吟：「呃啊啊——！不要……要……唔啊！！」整具修長身軀如離水之魚般劇烈弓起抽搐，在無法自控的極致羞辱與生理高潮裡，前端一陣陣顫抖著噴濺出幾股熾白濃濁的精液，盡數灑在自己劇烈起伏的平坦小腹與身下凌亂床褥上。與此同時，被內部瘋狂絞緊吸吮的${topName}也再也按捺不住，仰頭發出一聲野獸般低沉粗嘎的嘶吼，死死按住${botName}癱軟的腰臀猛力頂至最盡頭，滾燙腫脹的凶器在最深處劇烈脈動，一股接一股炙熱滾燙、黏稠滾沸的大量精液毫無保留地全數噴射澆灌進了${botName}最隱秘的體內深處！`
+    );
+
+    // Paragraph 12: Withdrawal, semen outflow (with blood if chuzi broken) & smeared skin visual
+    const outflowDetail = bottomLosesChuzi
+      ? `隨著那根沾滿汗水、白濁與一抹刺目落紅的粗大男根緩緩抽出，被徹底撐開紅腫發燙的後穴再也關合不住，一大股濃稠滾燙的乳白精液夾雜著淡紅血絲頓時「汩汩」從微張痙攣的穴口緩緩湧流而出，順著白皙顫抖的大腿內側蜿蜒滑落，將身下粗布浸濕出一大片觸目驚心的曖昧污跡。`
+      : `隨著那根沾滿晶瑩濁液的粗大男根緩緩抽離，被反覆撞擊得紅腫微張的後穴猶在細細抽搐，滿滿一肚子滾燙黏稠的乳白精液隨即「汩汩」從合不攏的穴口緩緩流出，沿著汗濕光潔的股縫與修長大腿內側一路淌落，在身下凌亂褥面上洇開大片刺目的濕痕。`;
+    paragraphs.push(
+      `不知過了多久，室內狂亂粗重的喘息方才漸漸沉寂下來。${topName}意猶未盡地在${botName}汗濕滿是咬痕的肩背上又重重舔咬了一口，才慢條斯理地退開身軀。${outflowDetail}昏黃燭影下，${botName}無力地側蜷在冰冷榻上，修長清瘦的玉體從鎖骨、胸膛到腰側處處皆是青紫指印與暗紅齒痕，汗濕的青絲黏在蒼白臉頰上，小腹與腿間盡數沾滿了方才被迫高潮與外泄留下的黏膩白濁，濃烈的精麝腥味混雜著冷酒與血氣在密室裡久久不散。`
+    );
+
+    // Paragraph 13: Bitter aftermath, virginity & pregnancy outcome, cold oath of blood vengeance
+    const pctText = Math.round((pregChance || 0.2) * 100);
+    const firstTag = anyFirstNight
+      ? `【劫難破身 · ${topLosesYuanyang && bottomLosesChuzi ? "元陽處子雙破" : (bottomLosesChuzi ? `${botName}處子之身慘遭強破` : `${topName}元陽初泄`)}】`
+      : "";
+    let pregText = "";
+    if (conceived) {
+      pregText = `更令人心底發寒的是，就在這場毫無溫情的深處強迫內射之中（受孕判定機率 ${pctText}%），一粒不期而至的命運孽種竟悄然在${botName}腹中落地生根！這段血淚劫難留下的秘嗣，日後必將成為無數恩怨交織的宿命見證。`;
+    } else if (receiverPregnant) {
+      pregText = `（所幸${botName}原已身懷六甲，此番雖受奇恥大辱與驚嚇，腹中舊胎經竭力護持總算未致墜落。）`;
+    } else if (receiverOverAge) {
+      pregText = `（因${botName}已過適孕之齡，此劫雖留滿身傷痕，總算未曾再添孽緣血脈。）`;
+    } else {
+      pregText = `（本次遭強行內射之受孕判定機率為 ${pctText}%，所幸蒼天尚存一線憐憫，此劫並未受孕。）`;
+    }
+    paragraphs.push(
+      `${firstTag}【暗夜奇恥 · 銘心血仇】${topName}冷笑著整好衣冠，臨出門前還丟下一句輕蔑威脅，隨即重新落鎖離去。門閂合上的那一刻，暗室重歸死寂。${botName}咬牙強撐著顫抖發軟的雙臂，一點一點將散落在地的中衣攏回滿是紅痕與污濁的身軀，指尖攥得鮮血淋漓卻再未落下一滴軟弱之淚。窗外冷雨依舊，這一夜的屈辱、痛楚與「${topName}」的名字已化作烙鐵般深印在骨髓裡——此仇不報，誓不為人！${pregText}`
+    );
+
+    return {
+      title: `${sc.titleTag} · ${contextLabel || `${botName}遭${topName}強行凌辱`}`,
+      cg: sc.cg,
+      paragraphs
+    };
+  }
+
   // Ancestor spirit dream events (direct playful homage to House of Legacy's cemetery dreams!)
   const ANCESTOR_DREAMS = [
     "夢中見先祖坐在宗祠供桌前皺眉嘆氣：「今年燒的紙衣裳針腳太粗，雲紋滾邊才時興，莫叫別家先祖笑話咱家寒酸！」",
@@ -1061,7 +1205,7 @@ const NarrativeEngine = (() => {
     const minSpouseAff = lowestPartner ? (lowestPartner.affinity || 0) : 100;
     const isHomeKid = c => !!(c && c.alive && !c.expelled && !c.splitOut && !c.inPalace);
     const isClanKid = c => !!(c && c.alive && !c.expelled);
-    const isRomEligible = n => n.alive && n.met && n.clanId !== "clan_bandit" && !n.marriedToChildId && !n.isPriorGenElder && n.relation !== "先代長輩" && !n.spouseNpcId && !n.fianceNpcId && !(n.bondIntent === "friendship" && !n.isSpouse && !n.isSideConsort) && !(n.isSwornBrother && !n.isSpouse && !n.isSideConsort && n.bondIntent !== "romance" && !n.loveToken && (n.romance || 0) < 35) && (!pureLockedGlobal || n.isSpouse) && (n.isSpouse || n.isSideConsort || (n.romance || 0) >= 20);
+    const isRomEligible = n => n.alive && n.met && !n.abductedByNpcId && !(n.imprisonedMonths > 0) && n.clanId !== "clan_bandit" && !n.marriedToChildId && !n.isPriorGenElder && n.relation !== "先代長輩" && !n.spouseNpcId && !n.fianceNpcId && !(n.bondIntent === "friendship" && !n.isSpouse && !n.isSideConsort) && !(n.isSwornBrother && !n.isSpouse && !n.isSideConsort && n.bondIntent !== "romance" && !n.loveToken && (n.romance || 0) < 35) && (!pureLockedGlobal || n.isSpouse) && (n.isSpouse || n.isSideConsort || (n.romance || 0) >= 20);
     const romPool = state.npcs.filter(isRomEligible).sort((a, b) => (b.romance || 0) - (a.romance || 0) || (b.affinity || 0) - (a.affinity || 0));
     const topRom = romPool[0] || null;
     const secondRom = romPool[1] || null;
@@ -4669,13 +4813,276 @@ const NarrativeEngine = (() => {
       }
     ];
 
+    // Candidates for protagonist life-drama events (forced marriage, framed, abducted, promotion, sworn brotherhood, rescue)
+    const crisisNpcEv = state.npcs.find(n => n.alive && (n.abductedByNpcId || (n.imprisonedMonths || 0) > 0)) || null;
+    const rescueCandPool = state.npcs.filter(n => n.alive && n.clanId !== "clan_bandit" && !n.isPriorGenElder && !n.marriedToChildId && !n.abductedByNpcId && !(n.imprisonedMonths > 0) && (n.met || n.followed || (n.age || 20) <= 42));
+    const rescueCandidateNpc = crisisNpcEv || (rescueCandPool.length ? pick(rescueCandPool) : null);
+    const aggPoolAll = state.npcs.filter(n => n.alive && !n.isSpouse && !n.isSideConsort && !n.isSwornBrother && !n.isRetainer && !n.isPriorGenElder && !n.marriedToChildId && (n.affinity || 0) < 35 && !n.abductedByNpcId && !(n.imprisonedMonths > 0) && (n.role === "攻" || n.role === "互攻"));
+    const banditAggPool = aggPoolAll.filter(n => n.occId === "occ_bandit" || n.occId === "occ_thug" || n.clanId === "clan_bandit");
+    const nobleAggPool = aggPoolAll.filter(n => ["occ_noble", "occ_official", "occ_general"].includes(n.occId));
+    const abductorNpc = banditAggPool.length ? pick(banditAggPool) : (aggPoolAll.length ? pick(aggPoolAll) : null);
+    const framerNpc = nobleAggPool.length ? pick(nobleAggPool) : (aggPoolAll.length ? pick(aggPoolAll) : null);
+    const forcedSuitorNpc = nobleAggPool.find(n => !n.spouseNpcId && !n.fianceNpcId) || nobleAggPool[0] || aggPoolAll[0] || null;
+    const curSwornCntEv = state.npcs.filter(n => n.alive && n.isSwornBrother).length;
+    const swornCandPool = state.npcs.filter(n => n.alive && n.met && !n.isSwornBrother && !n.isSpouse && !n.isSideConsort && !n.isPriorGenElder && !n.marriedToChildId && !n.abductedByNpcId && !(n.imprisonedMonths > 0) && (n.affinity || 0) >= 35 && (n.clanId !== "clan_bandit" || state.revenge?.resolved || (n.affinity || 0) >= 85));
+    const swornCandNpc = swornCandPool.length ? pick(swornCandPool) : null;
+    const rescueAllyNpc = state.npcs.find(n => n.alive && !n.abductedByNpcId && !(n.imprisonedMonths > 0) && (n.isSwornBrother || n.isSpouse || n.isSideConsort || (n.met && (n.affinity || 0) >= 60))) || null;
+
+    // Family member & personal social drama candidates
+    const teenOrAdultChild = state.children.find(c => isHomeKid(c) && c.age >= 14) || null;
+    const outingChild = state.children.find(c => isHomeKid(c) && c.age >= 12 && !c.pregnancy) || null;
+    const childPeerPool = state.npcs.filter(n => n.alive && n.clanId !== "clan_bandit" && !n.isSpouse && !n.isSideConsort && !n.isPriorGenElder && !n.marriedToChildId && !n.abductedByNpcId && !(n.imprisonedMonths > 0) && (n.age || 20) >= 16 && (n.age || 20) <= 32);
+    const childPeerNpc = childPeerPool.length ? pick(childPeerPool) : null;
+    const childLovePeerPool = unmarriedAdultChild ? childPeerPool.filter(n => !n.spouseNpcId && !n.fianceNpcId && !n.pregnancy && !n.loveToken && (n.romance || 0) < 35 && n.name !== unmarriedAdultChild.fatherName && n.name !== unmarriedAdultChild.carrierName && (unmarriedAdultChild.role === "攻" ? n.role !== "攻" : (unmarriedAdultChild.role === "受" ? n.role !== "受" : true))) : [];
+    const childLovePeerNpc = childLovePeerPool.length ? pick(childLovePeerPool) : null;
+    const spouseEventTarget = spousePool.length ? pick(spousePool) : null;
+    const activePalaceConsort = (state.palaceConsorts || []).find(pc => pc.alive !== false) || null;
+    const activeCadetHouse = (state.cadetHouses || []).length ? pick(state.cadetHouses) : null;
+    const activeRetiredElder = (state.retiredElders || []).find(e => e.alive !== false) || null;
+    const aidFriendPool = state.npcs.filter(n => n.alive && n.met && !n.isSpouse && !n.isSideConsort && !n.isPriorGenElder && !n.marriedToChildId && !n.abductedByNpcId && !(n.imprisonedMonths > 0) && n.clanId !== "clan_bandit" && (n.affinity || 0) >= 35);
+    const aidFriendNpc = aidFriendPool.length ? pick(aidFriendPool) : null;
+    const rivalEventPool = state.npcs.filter(n => n.alive && n.met && !n.isSpouse && !n.isSideConsort && !n.isPriorGenElder && !n.marriedToChildId && !n.abductedByNpcId && !(n.imprisonedMonths > 0) && ((n.affinity || 0) <= -15 || n.relation === "血仇宿敵"));
+    const rivalEventNpc = rivalEventPool.length ? pick(rivalEventPool) : null;
+    const moonVowTarget = topRom && !topRom.abductedByNpcId && !(topRom.imprisonedMonths > 0) && (topRom.romance || 0) >= 40 ? topRom : null;
+
+    const lifeDramaEvents = [
+      {
+        id: "evt_life_forced_marriage", category: "chaos", tone: "crisis",
+        reqCond: () => !!forcedSuitorNpc && !mainSpouseObj && (state.date.year > 1 || state.date.month >= 4),
+        targetNpcId: forcedSuitorNpc ? forcedSuitorNpc.id : null,
+        targetNpcId2: rescueAllyNpc ? rescueAllyNpc.id : null,
+        title: "權貴逼婚 · 強壓庚帖欲奪名節",
+        cg: CG_BANNERS.court,
+        desc: `晨霧未散，仗勢欺人的高門權貴「${forcedSuitorNpc ? forcedSuitorNpc.name : "豪強"}」竟率數十名持棍惡僕直闖府門，硬將燙金庚帖拍在正廳案几上！對方傲慢宣稱久慕你異瞳姿容與家業，限定今日點頭應下這樁強壓婚約，否則便要動用官商勢力封死${state.clanName}生路！`,
+        choices: [
+          { title: "【援引大靖律令當堂駁斥 · 借清流輿論逼退惡霸】以禮法與文辯痛斥強婚惡行，令其不敢公然犯眾怒", meta: `勝算 ${witProb}% · 免費 · 成功聲望 +8、清譽 +7、定力 +6；失算遭壓賠銀 -75 兩、清譽 -5`, prob: witProb, action: "evt_lf_fm_wit" },
+          { title: "【拔劍怒撕庚帖 · 拚死護住門楣清白】寧折不彎與惡僕短兵相接，捍衛家主尊嚴", meta: `勝算 ${combatProb}% · 免費 · 成功武藝 +2、聲望 +8、心情 +8；大敗重傷健康 -9（若傷重致命將力竭殉節、由二代承祧！）`, prob: combatProb, action: "evt_lf_fm_defy" },
+          ...(rescueAllyNpc
+            ? [{ title: `【急傳密箋求援「${rescueAllyNpc.name}」聯手反制】請摯交／伴侶火速帶人撐腰震退惡客`, meta: `100% 免費 · 化險為夷 · 「${rescueAllyNpc.name}」友誼 +8、默契 +6、聲望 +6`, prob: 100, action: "evt_lf_fm_ally" }]
+            : [{ title: "【暗送 95 兩重禮託門閥長老出面轉圜退帖】破財消災保住門庭與自身清白", meta: "耗銀 95 · 100% 平安退帖 · 聲望 +4、清譽 +4", prob: 100, costSilver: 95, action: "evt_lf_fm_bribe" }]),
+          { title: "【為保全族暫忍奇恥 · 被迫隨入別院險遭欺辱】不願連累族親隻身赴約，忍辱吞聲留待日後報仇", meta: "100% 免費 · 觸發完整逼婚別院受辱長篇劇情 · 保住全族銀產 · 定力 +6 · 與對方結下血海深仇", prob: 100, action: "evt_lf_fm_submit" }
+        ]
+      },
+      {
+        id: "evt_life_framed", category: "chaos", tone: "crisis",
+        reqCond: () => !!framerNpc && (socialTier >= 1 || (p.officialRank || 0) >= 1 || state.date.year >= 2),
+        targetNpcId: framerNpc ? framerNpc.id : null,
+        title: "政敵構陷 · 偽造罪證下詔獄",
+        cg: CG_BANNERS.court,
+        desc: `大禍從天而降！素懷忌恨的政敵「${framerNpc ? framerNpc.name : "奸佞"}」竟暗中勾結酷吏，偽造你私通逆黨的密信遞交州府，一隊帶刀差役已封鎖${state.clanName}大門，揚言要將你即刻押入陰森地牢嚴刑審問！`,
+        choices: [
+          { title: "【公堂條分縷析拆穿偽筆 · 以律例自證清白】沉著應對反查筆跡墨印，當堂翻案", meta: `勝算 ${lawProb}% · 免費 · 成功洗冤清譽 +8、政績 +7、聲望 +8；失算遭嚴刑健康 -9、聲望 -6（傷重恐瘐死獄中、由二代繼位！）`, prob: lawProb, action: "evt_lf_fr_defend" },
+          { title: "【急調 110 兩族銀打點按察司並請清流作保】重金疏通火速雪冤，免受皮肉之苦", meta: "耗銀 110 · 100% 洗冤脫身 · 聲望 +5、朝廷忌憚 -6", prob: 100, costSilver: 110, action: "evt_lf_fr_bribe" },
+          { title: "【寧死不屈痛斥奸佞 · 血濺公堂驚動巡按】以性命死諫護住族人清譽，威震朝野", meta: `勝算 ${combatProb}% · 免費 · 成功巡按親臨平反聲望 +9、清譽 +8、武藝 +2；大敗遭亂棍重創健康 -9（極高風險當場殉節、由二代承繼！）`, prob: combatProb, action: "evt_lf_fr_resist" },
+          { title: "【為護家小無虞暫且隱忍入獄 · 夜半遭奸人暗室折辱】保全家族產業不致抄沒，含恨忍辱待他日清算", meta: "100% 免費 · 觸發完整詔獄夜半受辱長篇劇情 · 保住族產出獄 · 定力 +6 · 與政敵結下不共戴天之仇", prob: 100, action: "evt_lf_fr_yield" }
+        ]
+      },
+      {
+        id: "evt_life_abducted", category: "chaos", tone: "crisis",
+        reqCond: () => !!abductorNpc && !p.pregnancy && (state.date.year >= 2 || state.date.month >= 5),
+        targetNpcId: abductorNpc ? abductorNpc.id : null,
+        targetNpcId2: rescueAllyNpc ? rescueAllyNpc.id : null,
+        title: "荒郊遭擄 · 賊匪截車押入暗寨",
+        cg: CG_BANNERS.war,
+        desc: `暮色低垂，你乘車行經${pref.name}城郊荒嶺時忽聞林間一聲尖嘯！兇悍惡徒「${abductorNpc ? abductorNpc.name : "悍匪"}」率眾從密林殺出砍翻車夫，將你強行擄入荒山暗寨密室，火光映照下對方目光陰鷙又貪婪，危機已迫在眉睫！`,
+        choices: [
+          { title: "【趁夜掙斷麻繩奪刀血戰突圍】憑自身武藝與血性硬殺出一條血路", meta: `勝算 ${combatProb}% · 免費 · 成功突圍奪贓銀 +120 兩、軍功 +7、武藝 +2、聲望 +8；大敗重創健康 -9（若重傷不支恐當場殞命、由二代繼位！）`, prob: combatProb, action: "evt_lf_ab_fight" },
+          ...(rescueAllyNpc
+            ? [{ title: `【暗留玄玉記號 · 靜待「${rescueAllyNpc.name}」循跡破門馳援】拖延時間待心腹摯交帶兵營救`, meta: `100% 免費 · 險境獲救 · 「${rescueAllyNpc.name}」友誼 +8、默契 +8、聲望 +6`, prob: 100, action: "evt_lf_ab_rescue" }]
+            : [{ title: "【冷靜周旋簽付 120 兩贖金保命脫險】以銀兩換取平安脫困，留得青山在", meta: "耗銀 120 · 100% 平安歸府 · 計謀 +2、定力 +5", prob: 100, costSilver: 120, action: "evt_lf_ab_ransom" }]),
+          { title: "【中軟筋散動彈不得 · 暗室遭惡徒強行凌辱忍命圖報】力竭落入魔掌，牢記血仇待脫身後千倍討還", meta: "100% 免費 · 觸發完整暗寨受辱長篇劇情 · 保全性命脫逃歸府 · 定力 +6 · 記下血海深仇", prob: 100, action: "evt_lf_ab_yield" }
+        ]
+      },
+      {
+        id: "evt_life_promotion_merit", category: "hol", tone: "blessing",
+        reqCond: () => (p.officialRank || 0) >= 1 && (p.officialRank || 0) < 10 && ((p.officialMerit || 0) >= 40 || (p.militaryMerit || 0) >= 40 || p.stats.lit >= 58 || p.stats.mar >= 58),
+        title: "天子特簡 · 政績卓著破格晉升",
+        cg: CG_BANNERS.edict_gate,
+        desc: `快馬自洛京飛報而來：巡察御史密奏稱你在${pref.name}任上政聲清肅、幹練過人，天子覽奏龍顏大悅，特降紅泥中旨破格超擢，准予你直接晉升官階一級並賜內府織錦嘉獎！`,
+        choices: [
+          { title: "【整冠拜受天恩 · 破格晉升官階一級】順勢登臨高位，光耀百年門楣", meta: "100% 免費 · 官階直升 +1 級 · 聲望 +8 · 權勢 +7 · 政績 +6 · 心情 +8", prob: 100, action: "evt_lf_pr_accept" },
+          { title: "【謙辭越級升遷 · 懇請轉賜本郡免稅與清譽御匾】以克己廉明贏得滿朝清流讚譽", meta: "100% 免費 · 清譽 +8 · 聲望 +8 · 朝廷忌憚 -8 · 政績 +7", prob: 100, action: "evt_lf_pr_humble" },
+          { title: "【順勢舉薦朝中故交共沐皇恩 · 並領御賞銀兩】化恩寵為滿朝人脈與實銀", meta: "100% 免費 · 獲御賞白銀 +140 兩 · 聲望 +6 · 權勢 +6 · 結交朝官友誼 +7", prob: 100, action: "evt_lf_pr_favor" }
+        ]
+      },
+      {
+        id: "evt_life_sworn_brother", category: "hol", tone: "blessing",
+        reqCond: () => !!swornCandNpc && curSwornCntEv < 3,
+        targetNpcId: swornCandNpc ? swornCandNpc.id : null,
+        title: "患難同袍 · 焚香歃酒義結金蘭",
+        cg: CG_BANNERS.sworn_oath,
+        desc: `清秋月下，與你素來投契的知交「${swornCandNpc ? swornCandNpc.name : "故友"}」備下兩碗清酒與三炷高香，神色鄭重地舉杯向你笑道：「亂世浮沉，得一肝膽相照之知音難如登天！今日你我不如對月盟誓，義結金蘭為異姓兄弟，此後福禍同當！」`,
+        choices: [
+          { title: "【焚香歃酒對天盟誓 · 正式結為八拜金蘭義兄弟】以生死兄弟相扶持，默契無雙", meta: "100% 免費 · 結為金蘭義兄弟（預設守純友情 · 合擊+20%）· 友誼 +8 · 默契 +8 · 聲望 +6", prob: 100, action: "evt_lf_sw_oath" },
+          ...((swornCandNpc && !pureLockedGlobal && !swornCandNpc.spouseNpcId && !swornCandNpc.fianceNpcId && swornCandNpc.bondIntent !== "friendship")
+            ? [{ title: "【溫聲吐露藏於心底的傾慕 · 願以情緣相許而非兄弟】若心動相印便轉入細水長流的愛戀", meta: "100% 免費 · 切換發展愛戀 · 愛戀 +7 · 友誼 +6 · 默契 +6", prob: 100, action: "evt_lf_sw_romance" }]
+            : []),
+          { title: "【笑讚知己情誼 · 舉杯共飲保留君子清交】淡然致意，彼此照舊以摯友相待", meta: "100% 免費 · 友誼 +6 · 清譽 +5 · 心情 +6", prob: 100, action: "evt_lf_sw_polite" }
+        ]
+      },
+      {
+        id: "evt_life_rescue_npc", category: "chaos", tone: "tradeoff",
+        reqCond: () => !!rescueCandidateNpc,
+        targetNpcId: rescueCandidateNpc ? rescueCandidateNpc.id : null,
+        title: crisisNpcEv ? "險境逢援 · 仗義營救落難故人" : "路見不平 · 荒橋拔刀救人",
+        cg: CG_BANNERS.war,
+        desc: crisisNpcEv
+          ? `探子火速報來急訊：正身陷險境的「${crisisNpcEv.name}」被惡黨看押在${pref.name}近郊據點，今夜戒備稍疏正是營救良機！你望著手中佩劍，決意趁夜親往一搏！`
+          : `黃昏途經${pref.name}城外石橋時，只見數名兇徒正持刀圍困「${rescueCandidateNpc ? rescueCandidateNpc.name : "落難名士"}」欲行劫擄！對方衣袖染塵卻仍死守不退，見你策馬路過不禁投來求援目光！`,
+        choices: [
+          { title: `【拔劍衝陣力戰群惡 · 親手救出「${rescueCandidateNpc ? rescueCandidateNpc.name : "落難者"}」】捨身赴險救人於水火，立下過命大恩`, meta: `勝算 ${combatProb}% · 免費 · 成功救出對方友誼 +9、默契 +8、聲望 +8、武藝 +2；浴血負傷健康 -9（若重創致命恐力竭殉節、由二代繼位！）`, prob: combatProb, action: "evt_lf_rs_fight" },
+          { title: "【暗放響箭疑兵包抄 · 以智謀兵不血刃解圍】聲東擊西驚走惡徒，毫髮無損救人", meta: `勝算 ${witProb}% · 免費 · 成功救出對方友誼 +8、計謀 +2、聲望 +7、清譽 +6；略耗周折花銀 -60 兩仍平安救出`, prob: witProb, action: "evt_lf_rs_scheme" },
+          { title: "【急付 70 兩銀請鄰近巡防官兵火速圍剿解救】以官威與財力穩妥化險", meta: "耗銀 70 · 100% 穩妥救出 · 對方友誼 +7 · 清譽 +6 · 聲望 +6", prob: 100, costSilver: 70, action: "evt_lf_rs_escort" }
+        ]
+      },
+      {
+        id: "evt_fam_child_framed", category: "hol", tone: "crisis",
+        reqCond: () => !!teenOrAdultChild,
+        targetChildId: teenOrAdultChild ? teenOrAdultChild.id : null,
+        targetNpcId: framerNpc ? framerNpc.id : null,
+        title: "子弟蒙冤 · 試場官途遭政敵構陷",
+        cg: CG_BANNERS.court,
+        desc: `族中第 ${teenOrAdultChild ? teenOrAdultChild.generation : 2} 代子弟「${teenOrAdultChild ? teenOrAdultChild.name : "子弟"}」今日神色凝重歸府稟報：嫉恨${state.clanName}崛起的政敵「${framerNpc ? framerNpc.name : "奸佞"}」竟暗中買通考吏與書吏，栽贓其在文會試卷中夾帶私語，若不即刻洗雪恐斷送前程並累及家聲！`,
+        choices: [
+          { title: `【家主親登公堂陳詞雪冤 · 拆穿偽證護住「${teenOrAdultChild ? teenOrAdultChild.name : "子弟"}」】憑律法與威望當堂反制奸佞`, meta: `勝算 ${lawProb}% · 免費 · 成功洗冤子弟親情 +8、清譽 +8、聲望 +8；失算折損清譽 -5、聲望 -5`, prob: lawProb, action: "evt_fm_cf_law" },
+          { title: "【撥銀 85 兩打點按察司與書院清流火速平反】穩妥壓下構陷，保住子弟前程無虞", meta: "耗銀 85 · 100% 平安洗冤 · 子弟親情 +6 · 聲望 +5 · 朝廷忌憚 -5", prob: 100, costSilver: 85, action: "evt_fm_cf_bribe" },
+          { title: `【命「${teenOrAdultChild ? teenOrAdultChild.name : "子弟"}」當眾即席賦策自證真才實學】藉此風波磨礪子弟膽識與急智`, meta: `勝算 ${Math.min(95, Math.max(38, Math.round(35 + ((teenOrAdultChild?.stats?.lit || 45) + (teenOrAdultChild?.stats?.sch || 45)) * 0.42)))}% · 免費 · 成功子弟文才 +3、計謀 +2、親情 +7、聲望 +8；略顯怯場仍增文才 +1、聲望 -4`, prob: Math.min(95, Math.max(38, Math.round(35 + ((teenOrAdultChild?.stats?.lit || 45) + (teenOrAdultChild?.stats?.sch || 45)) * 0.42))), action: "evt_fm_cf_self" }
+        ]
+      },
+      {
+        id: "evt_fam_child_abducted", category: "chaos", tone: "crisis",
+        reqCond: () => !!outingChild && !!abductorNpc,
+        targetChildId: outingChild ? outingChild.id : null,
+        targetNpcId: abductorNpc ? abductorNpc.id : null,
+        targetNpcId2: rescueAllyNpc ? rescueAllyNpc.id : null,
+        title: "子弟遇險 · 遊歷城郊慘遭惡匪擄走",
+        cg: CG_BANNERS.war,
+        desc: `驚變驟起！府中隨從渾身帶傷奔回報信：第 ${outingChild ? outingChild.generation : 2} 代子弟「${outingChild ? outingChild.name : "子弟"}」今午赴郊外踏青遊歷時，竟遭悍匪「${abductorNpc ? abductorNpc.name : "惡徒"}」伏擊擄走押往山腰破廟，賊人遣人丟來勒贖箭書限今夜子時回覆！`,
+        choices: [
+          { title: `【親率府衛夜襲破廟 · 浴血奪回「${outingChild ? outingChild.name : "子弟"}」】身先士卒救子脫險，震懾群賊`, meta: `勝算 ${combatProb}% · 免費 · 成功救回子弟親情 +9、子弟武藝 +2、家主武藝 +2、聲望 +8；激戰負傷健康 -9（傷重恐殉節由二代繼位，仍搶回子弟！）`, prob: combatProb, action: "evt_fm_ca_raid" },
+          ...(rescueAllyNpc
+            ? [{ title: `【火速傳訊「${rescueAllyNpc.name}」聯手包抄破廟救人】借摯交之力前後夾擊平安搶回子弟`, meta: `100% 免費 · 平安救回 · 子弟親情 +8 · 「${rescueAllyNpc.name}」友誼 +8、默契 +6 · 聲望 +6`, prob: 100, action: "evt_fm_ca_ally" }]
+            : []),
+          { title: "【籌銀 110 兩速贖子弟平安歸府 · 再圖日後清剿】以骨肉性命安危為最重，穩妥脫險", meta: "耗銀 110 · 100% 子弟毫髮無損歸府 · 子弟親情 +7 · 後宅和睦 +6 · 定力 +4", prob: 100, costSilver: 110, action: "evt_fm_ca_ransom" }
+        ]
+      },
+      {
+        id: "evt_fam_child_sworn", category: "hol", tone: "blessing",
+        reqCond: () => !!teenOrAdultChild && !!childPeerNpc,
+        targetChildId: teenOrAdultChild ? teenOrAdultChild.id : null,
+        targetNpcId: childPeerNpc ? childPeerNpc.id : null,
+        title: "龍虎同儕 · 族中子弟與名士義結金蘭",
+        cg: CG_BANNERS.sworn_oath,
+        desc: `春風拂院，第 ${teenOrAdultChild ? teenOrAdultChild.generation : 2} 代子弟「${teenOrAdultChild ? teenOrAdultChild.name : "子弟"}」神采飛揚地攜同九州英彥「${childPeerNpc ? childPeerNpc.name : "青年才俊"}」入堂拜見——二人在書院演武切磋間一見如故、志趣相投，特來叩請家主作見證，欲於庭前焚香義結金蘭！`,
+        choices: [
+          { title: "【欣然撥銀 55 兩設酒席見證二人義結金蘭】替下一代廣植患難人脈，兩姓交情益厚", meta: `耗銀 55 · 100% 子弟親情 +7、魅力 +2 · 「${childPeerNpc ? childPeerNpc.name : "才俊"}」友誼 +7 · 家族聲望 +7`, prob: 100, costSilver: 55, action: "evt_fm_cs_feast" },
+          { title: "【親書勉辭贈劍勉勵二人文武互砥】不尚奢靡而重義氣學業，傳為美談", meta: "100% 免費 · 子弟文才 +2、武藝 +2、親情 +6 · 清譽 +6 · 聲望 +6", prob: 100, action: "evt_fm_cs_mentor" },
+          { title: "【叮囑亂世交友須留三分分寸，先觀其行再定深交】老成持重，鍛鍊子弟識人之明", meta: "100% 免費 · 子弟計謀 +2 · 定力 +5 · 聲望 +4", prob: 100, action: "evt_fm_cs_caution" }
+        ]
+      },
+      {
+        id: "evt_fam_child_romance", category: "hol", tone: "tradeoff",
+        reqCond: () => !!unmarriedAdultChild && !!childLovePeerNpc,
+        targetChildId: unmarriedAdultChild ? unmarriedAdultChild.id : null,
+        targetNpcId: childLovePeerNpc ? childLovePeerNpc.id : null,
+        title: "情竇初開 · 成年子弟傾心名士叩請成全",
+        cg: CG_BANNERS.wedding_banquet,
+        desc: `燭影搖紅，已屆婚齡的第 ${unmarriedAdultChild ? unmarriedAdultChild.generation : 2} 代子弟「${unmarriedAdultChild ? unmarriedAdultChild.name : "子弟"}」耳根泛紅地跪於書案前，鼓起勇氣稟告家主：自己與九州才俊「${childLovePeerNpc ? childLovePeerNpc.name : "心儀之人"}」多次雅集同行已互生傾慕、兩情相悅，懇請家主代為下聘成全這段良緣！`,
+        choices: [
+          { title: `【備聘銀 110 兩順水推舟 · 親自主持二人大婚定親】成全小兒女真情，喜結兩姓良緣`, meta: `耗銀 110 · 100% 立即為「${unmarriedAdultChild ? unmarriedAdultChild.name : "子弟"}」與「${childLovePeerNpc ? childLovePeerNpc.name : "佳婿"}」成親 · 親情 +9 · 和睦 +8 · 聲望 +7`, prob: 100, costSilver: 110, action: "evt_fm_cr_marry" },
+          { title: "【溫言嘉許真情，約定待來年功名或家業再進一階便行大禮】既顧全心意亦激勵上進", meta: "100% 免費 · 子弟文才 +2、親情 +5 · 對方友誼 +5 · 清譽 +5", prob: 100, action: "evt_fm_cr_wait" },
+          { title: "【以門第大局為重婉勸先專心族務、暫緩私情】嚴守世家規矩，穩固清望", meta: "100% 免費 · 清譽 +5 · 定力 +5（子弟略感失落親情 -5）", prob: 100, action: "evt_fm_cr_forbid" }
+        ]
+      },
+      {
+        id: "evt_fam_spouse_crisis", category: "hol", tone: "crisis",
+        reqCond: () => !!spouseEventTarget,
+        targetNpcId: spouseEventTarget ? spouseEventTarget.id : null,
+        title: "護短風波 · 枕邊人赴會遭權貴紈絝刁難",
+        cg: CG_BANNERS.garden_banquet,
+        desc: `貼身隨從氣喘吁吁趕回書齋急報：${spouseEventTarget && spouseEventTarget.isSpouse ? "正室" : "側君"}「${spouseEventTarget ? spouseEventTarget.name : "伴侶"}」今日代府中出席城南花會茶席時，竟遭一名目中無人的權閥紈絝言語輕薄、故意潑茶刁難，滿座賓客俱在冷眼旁觀${state.clanName}如何處置！`,
+        choices: [
+          { title: `【策馬親赴茶會護短 · 當眾逼狂徒向「${spouseEventTarget ? spouseEventTarget.name : "伴侶"}」賠罪】不容枕邊人受半點委屈，威震全城`, meta: `勝算 ${combatProb}% · 免費 · 成功伴侶友誼 +8、愛戀 +7、後宅和睦 +7、聲望 +8；略生推擠健康 -6（伴侶仍深感暖意愛戀 +6）`, prob: combatProb, action: "evt_fm_sp_defend" },
+          { title: "【冷眼收集對方商鋪稅弊，三日內暗斷其財路反殺】殺人誅心，讓狂徒家族親自登門磕頭謝罪", meta: `勝算 ${witProb}% · 免費 · 成功計謀 +2、聲望 +8、伴侶友誼 +7、愛戀 +6、後宅和睦 +6；未竟全功仍得計謀 +1`, prob: witProb, action: "evt_fm_sp_scheme" },
+          { title: "【先接枕邊人回暖閣溫言撫慰 · 並斥銀 60 兩增配貼身護衛】體貼安撫為上，杜絕日後再遭騷擾", meta: "耗銀 60 · 100% 伴侶友誼 +6、愛戀 +5 · 後宅和睦 +7 · 心情 +6", prob: 100, costSilver: 60, action: "evt_fm_sp_comfort" }
+        ]
+      },
+      {
+        id: "evt_fam_palace_intrigue", category: "hol", tone: "crisis",
+        reqCond: () => !!activePalaceConsort,
+        title: "深宮暗箭 · 入宮君侍密箋急報後宮構陷",
+        cg: CG_BANNERS.edict_gate,
+        desc: `深夜一隻信鴿悄然落在書齋窗欞——竟是在洛京深宮侍君的本宗子弟「${activePalaceConsort ? activePalaceConsort.name : "宮中族親"}」（${activePalaceConsort ? activePalaceConsort.title : "君侍"}）託心腹送出的密箋！信中稱宮內嫉妒他得寵的對頭暗中設局栽贓巫蠱違禁物，急需本宗裡應外合化解危局！`,
+        choices: [
+          { title: "【連夜籌銀 95 兩打通內廷近侍反栽贓證、助君侍步步高升】財勢通神，反手徹底扳倒宮中對頭", meta: "耗銀 95 · 100% 化解宮變 · 君侍月例永久 +15 兩 · 聲望 +7 · 權勢 +6", prob: 100, costSilver: 95, action: "evt_fm_pi_bribe" },
+          { title: "【調動族中暗探截獲偽物來源，呈交御史臺反殺政敵】以智謀洗清嫌疑並博天子深信", meta: `勝算 ${witProb}% · 免費 · 成功聲望 +8、清譽 +7、朝廷忌憚 -6、計謀 +2；受阻仍保君侍平安僅微損聲望 -4`, prob: witProb, action: "evt_fm_pi_intel" },
+          { title: "【密諭君侍稱病避寵韜光養晦，以靜制動度過風頭】不露鋒芒保得安穩長久", meta: "100% 免費 · 君侍安然無恙 · 定力 +6 · 朝廷忌憚 -5", prob: 100, action: "evt_fm_pi_lowkey" }
+        ]
+      },
+      {
+        id: "evt_fam_cadet_elder_council", category: "hol", tone: "blessing",
+        reqCond: () => !!activeCadetHouse || !!activeRetiredElder,
+        title: activeRetiredElder ? "元老垂訓 · 先代長輩臨軒共議族計" : "分房敬宗 · 別房房主歸宗獻策反哺",
+        cg: CG_BANNERS.ancestral,
+        desc: activeRetiredElder
+          ? `清晨宗祠香煙裊裊，致仕頤養的先代元老「${activeRetiredElder.name}」拄杖步入正堂，將多年歷練總結的朝野權謀與治家秘冊交至你手中，並細細垂詢族中後輩近況，言辭殷切充滿期許！`
+          : `紅塵萬里不斷宗脈！昔年析產立戶的同姓別房「${activeCadetHouse ? activeCadetHouse.houseName : "別房"}」房主「${activeCadetHouse ? (activeCadetHouse.currentHeadName || activeCadetHouse.founderName) : "族親"}」率車隊滿載土儀歸宗祭祖，更願與大宗聯手拓展跨郡商路！`,
+        choices: [
+          { title: "【焚香奉茶恭聽治家錦囊與朝野秘策】虛心受教增益智略，滿族交口稱賢", meta: "100% 免費 · 計謀 +2 · 文才 +2 · 聲望 +7 · 清譽 +6", prob: 100, action: "evt_fm_ce_wisdom" },
+          { title: "【聯手大宗與別房共闢新商路分潤紅利】宗族同心合力生財，銀庫充盈", meta: "100% 免費 · 獲聯營紅利銀 +145 兩 · 商才 +2 · 聲望 +5", prob: 100, action: "evt_fm_ce_trade" },
+          { title: "【撥銀 50 兩設宗祠闔族家宴賞賜後輩】趁長輩與別房歸聚大開家宴，凝聚闔族人心", meta: "耗銀 50 · 100% 在府子嗣親情各 +6 · 後宅和睦 +8 · 聲望 +7 · 心情 +7", prob: 100, costSilver: 50, action: "evt_fm_ce_feast" }
+        ]
+      },
+      {
+        id: "evt_life_friend_betrayal_or_aid", category: "hol", tone: "tradeoff",
+        reqCond: () => !!aidFriendNpc,
+        targetNpcId: aidFriendNpc ? aidFriendNpc.id : null,
+        title: "雪中送炭 · 摯交遭債主逼門急求援手",
+        cg: CG_BANNERS.market,
+        desc: `細雨初歇，向來重情義的知交「${aidFriendNpc ? aidFriendNpc.name : "故友"}」竟罕見地神色窘迫登門拜訪——原來對方家中遭黑心票號設套連環算利，債主限三日內交出急銀，否則便要查封祖產，情急之下特來懇請你拉上一把！`,
+        choices: [
+          { title: `【二話不說撥銀 90 兩替「${aidFriendNpc ? aidFriendNpc.name : "摯友"}」清償急債】患難見真情，從此生死相託`, meta: "耗銀 90 · 100% 對方友誼 +9、默契 +8 · 清譽 +7 · 聲望 +7（載入生平義舉事蹟）", prob: 100, costSilver: 90, action: "evt_lf_fa_pay" },
+          { title: "【親攜帳冊與律條直赴票號拆穿高利騙局】憑商才與口才不花一文逼退奸商", meta: `勝算 ${comProb}% · 免費 · 成功對方友誼 +8、商才 +2、聲望 +6；未談妥仍替對方緩期一月（友誼 +4）`, prob: comProb, action: "evt_lf_fa_audit" },
+          { title: "【婉言近來家庫吃緊，僅奉茶安撫致歉】明哲保身不擔外債，惟難免令故人失望", meta: "100% 免費 · 定力 +4（對方略覺寒心友誼 -5）", prob: 100, action: "evt_lf_fa_decline" }
+        ]
+      },
+      {
+        id: "evt_life_romance_moonlit_vow", category: "romance", tone: "blessing",
+        reqCond: () => !!moonVowTarget,
+        targetNpcId: moonVowTarget ? moonVowTarget.id : null,
+        title: "月下共誓 · 心上人執手細訴長相守",
+        cg: CG_BANNERS.chamber,
+        desc: `銀月懸於花影之間，與你情意日深的「${moonVowTarget ? moonVowTarget.name : "心上人"}」獨自候在迴廊石階旁，見你走近便輕輕握住你微涼的手指，眼波在月光下流轉著說不盡的溫柔與眷戀，低聲道亂世風雨難測，唯有此刻掌心相貼方覺此生無憾。`,
+        choices: [
+          { title: `【執手共誓細水長流 · 與「${moonVowTarget ? moonVowTarget.name : "心上人"}」互許不離不棄】深情相約，將真心刻入歲月`, meta: "100% 免費 · 友誼 +7 · 愛戀 +8 · 默契 +7 · 情意 +7 · 心情 +8（載入情緣生平事蹟）", prob: 100, action: "evt_lf_mv_vow" },
+          { title: "【趁月色濃情攜手入暖閣纏綿一夜】抵死纏綿細品彼此溫度，展開完整長篇歡好", meta: "100% 免費 · 觸發完整三千字深情歡好劇情 · 友誼 +6 · 愛戀 +9 · 情動 +7", prob: 100, action: "evt_lf_mv_night" },
+          { title: "【於花箋對題雙絕句互贈珍藏】風雅清絕，留下傳世情詩佳話", meta: "100% 免費 · 文才 +2 · 藝才 +2 · 友誼 +6 · 愛戀 +6 · 清譽 +5", prob: 100, action: "evt_lf_mv_poem" }
+        ]
+      },
+      {
+        id: "evt_life_rival_reconcile_duel", category: "chaos", tone: "tradeoff",
+        reqCond: () => !!rivalEventNpc,
+        targetNpcId: rivalEventNpc ? rivalEventNpc.id : null,
+        title: "宿敵狹路 · 恩怨積深今朝定分曉",
+        cg: CG_BANNERS.war,
+        desc: `長街暮色沉沉，竟與積怨已深的宿敵「${rivalEventNpc ? rivalEventNpc.name : "仇家"}」在朱雀橋頭狹路相逢！對方冷笑按劍攔在馬前，周圍行人紛紛避讓，這筆糾纏許久的舊帳眼看就在今朝了斷！`,
+        choices: [
+          { title: `【拔劍迎戰「${rivalEventNpc ? rivalEventNpc.name : "宿敵"}」 · 橋頭快意恩仇】憑武藝當街擊潰宿敵揚眉吐氣`, meta: `勝算 ${combatProb}% · 免費 · 成功武藝 +2、軍功 +7、聲望 +8；大敗重傷健康 -9（傷重致命恐當場殉節、由二代繼位！）`, prob: combatProb, action: "evt_lf_rd_duel" },
+          { title: "【暗遞其貪墨不法密卷予巡城司 · 借王法送仇家下獄】不費一兵一卒讓宿敵身陷囹圄三月", meta: `勝算 ${witProb}% · 免費 · 成功宿敵收押下獄 3 月、計謀 +2、聲望 +7、清譽 +6；未能坐實反遭反咬聲望 -5`, prob: witProb, action: "evt_lf_rd_jail" },
+          { title: "【舉壺相邀橋畔小樓談判 · 試圖化干戈為玉帛】亂世多一敵不如多一助，展現世家器量", meta: `勝算 ${chaProb}% · 免費 · 成功化解血仇宿怨、對方好感大幅回暖（友誼 +9）、清譽 +7、聲望 +7；談判破裂不歡而散心情 -5`, prob: chaProb, action: "evt_lf_rd_peace" }
+        ]
+      }
+    ];
+
     const rawPool = categoryFilter === "market"
       ? marketEvents
       : (categoryFilter === "chaos"
-        ? chaosEvents
+        ? [...chaosEvents, ...lifeDramaEvents.filter(e => e.category === "chaos")]
         : (categoryFilter === "hol"
-          ? holEvents
-          : (categoryFilter === "romance" ? romanceEvents : [...chaosEvents, ...marketEvents, ...holEvents, ...romanceEvents])));
+          ? [...holEvents, ...lifeDramaEvents.filter(e => e.category === "hol")]
+          : (categoryFilter === "romance"
+            ? [...romanceEvents, ...lifeDramaEvents.filter(e => e.category === "romance")]
+            : [...chaosEvents, ...marketEvents, ...holEvents, ...romanceEvents, ...lifeDramaEvents])));
 
     // Filter out events whose clan-stage preconditions are not yet met
     const isVeryEarlyPenniless = state.date.year === 1 && state.date.month <= 3 && state.resources.silver < 80 && state.shops.length === 0 && state.farms.length === 0;
@@ -4727,7 +5134,7 @@ const NarrativeEngine = (() => {
     // Check if an eligible met NPC has reached a new unseen Romance Stage (20 / 45 / 70 / 90)
     if (!categoryFilter && typeof GameEngine !== "undefined" && GameEngine.getRomanceStage && Math.random() < 0.35) {
       const romStageCands = (state.npcs || []).filter(n => {
-        if (!n.alive || !n.met || n.marriedToChildId || n.isPriorGenElder || n.relation === "先代長輩") return false;
+        if (!n.alive || !n.met || n.abductedByNpcId || (n.imprisonedMonths || 0) > 0 || n.marriedToChildId || n.isPriorGenElder || n.relation === "先代長輩") return false;
         if (!(n.isSpouse || n.isSideConsort || n.isRetainer || n.isSwornBrother) && GameEngine.canAccessNpcStratum && !GameEngine.canAccessNpcStratum(n, state).allowed) return false;
         if (pureLockedGlobal && !n.isSpouse) return false;
         const rs = GameEngine.getRomanceStage(n);
@@ -4748,7 +5155,7 @@ const NarrativeEngine = (() => {
     // Check if an eligible met NPC has reached a new unseen Friendship Stage (20 / 45 / 70 / 90)
     if (!categoryFilter && typeof GameEngine !== "undefined" && GameEngine.getFriendshipStage && Math.random() < 0.32) {
       const frdStageCands = (state.npcs || []).filter(n => {
-        if (!n.alive || !n.met || n.marriedToChildId || n.isPriorGenElder || n.relation === "先代長輩") return false;
+        if (!n.alive || !n.met || n.abductedByNpcId || (n.imprisonedMonths || 0) > 0 || n.marriedToChildId || n.isPriorGenElder || n.relation === "先代長輩") return false;
         if (!(n.isSpouse || n.isSideConsort || n.isRetainer || n.isSwornBrother) && GameEngine.canAccessNpcStratum && !GameEngine.canAccessNpcStratum(n, state).allowed) return false;
         if (n.clanId === "clan_bandit" && !(state.revenge && state.revenge.resolved) && (n.affinity || 0) < 85) return false;
         const fs = GameEngine.getFriendshipStage(n);
@@ -6327,6 +6734,7 @@ const NarrativeEngine = (() => {
     buildNpcIntimacyLog,
     buildColleagueHomeDrunkEvent,
     buildDrunkBanquetNpcStory,
+    buildForcedViolationStory,
     ANCESTOR_DREAMS,
     generateLetter,
     generateChildLetter,

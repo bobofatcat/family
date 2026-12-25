@@ -1859,6 +1859,14 @@ const GameUI = (() => {
                       <div class="stat-mini"><span>魅</span><strong>${c.stats.cha}</strong></div>
                       <div class="stat-mini"><span>運</span><strong>${c.stats.luc}</strong></div>
                     </div>
+                    ${Array.isArray(c.deeds) && c.deeds.length ? `
+                      <div style="margin-bottom:7px; padding:6px 9px; border-radius:7px; background:rgba(229,193,123,0.08); border:1px solid rgba(229,193,123,0.28); font-size:12px; color:var(--text-main);">
+                        <div style="color:var(--gold-bright); font-weight:600; margin-bottom:3px;">子弟生平紀事（近 ${c.deeds.length} 則）</div>
+                        <div style="max-height:74px; overflow-y:auto; display:flex; flex-direction:column; gap:2px;">
+                          ${c.deeds.slice().reverse().map(d => `<div><span style="color:var(--gold); margin-right:5px;">${esc(d.dateStr)}</span>${esc(d.text)}</div>`).join("")}
+                        </div>
+                      </div>
+                    ` : ""}
                     ${!c.zhuazhouDone && c.age >= 1 && c.age <= 5 ? `
                       <div class="child-row-group">
                         <div class="child-row-label"><span>周歲抓周大禮（50兩 · 擇吉物啟迪）</span></div>
@@ -4368,6 +4376,7 @@ const GameUI = (() => {
     else if (uiState.peopleScope === "friend_route") list = list.filter(n => { const rsd = GameEngine.getRomanceStage(n); return rsd.isFriendshipOnly || rsd.isPlatonicSworn; });
     else if (uiState.peopleScope === "npc_married") list = list.filter(n => GameEngine.isNpcTakenByOther(n, st));
     else if (uiState.peopleScope === "has_deeds") list = list.filter(n => Array.isArray(n.deeds) && n.deeds.some(d => d && d.dateStr !== "初載"));
+    else if (uiState.peopleScope === "crisis") list = list.filter(n => !!(n.abductedByNpcId || (n.imprisonedMonths || 0) > 0 || n.forcedMarriage));
     else if (uiState.peopleScope === "sworn") list = list.filter(n => n.isSwornBrother);
     else if (uiState.peopleScope === "retainer") list = list.filter(n => n.isRetainer);
     else if (uiState.peopleScope === "virgin") list = list.filter(n => n.virginity && n.virginity.yuanyang && n.virginity.chuzi);
@@ -4410,6 +4419,7 @@ const GameUI = (() => {
           <option value="friend_route" ${uiState.peopleScope === "friend_route" ? "selected" : ""}>純友情路線</option>
           <option value="npc_married" ${uiState.peopleScope === "npc_married" ? "selected" : ""}>他族已婚／訂婚</option>
           <option value="has_deeds" ${uiState.peopleScope === "has_deeds" ? "selected" : ""}>近有生平事蹟</option>
+          <option value="crisis" ${uiState.peopleScope === "crisis" ? "selected" : ""}>遇險待援（遭擄／冤獄／迫婚）</option>
           <option value="sworn" ${uiState.peopleScope === "sworn" ? "selected" : ""}>金蘭義兄弟</option>
           <option value="pregnant" ${uiState.peopleScope === "pregnant" ? "selected" : ""}>有孕之人</option>
           <option value="retainer" ${uiState.peopleScope === "retainer" ? "selected" : ""}>家族門客</option>
@@ -4511,6 +4521,9 @@ const GameUI = (() => {
                     <span class="pill">${n.met ? n.relation : "素昧平生"}</span>
                     ${rsDir.externalPartner ? `<span class="pill ${rsDir.externalPartner.type === "spouse" ? "pill-gold" : "pill-cyan"}">${esc(rsDir.externalPartner.label)} · ${esc(rsDir.externalPartner.partnerName)}</span>` : (!isTabooDir && !rsDir.isHostileBandit && rsDir.isFriendshipOnly ? `<span class="pill pill-cyan">純友情</span>` : (!isTabooDir && !rsDir.isHostileBandit && rsDir.isPlatonicSworn ? `<span class="pill pill-cyan">金蘭守友情</span>` : ""))}
                     ${respDeedDirMeta ? `<span class="pill ${respDeedDirMeta.respondKind === "comfort" ? "pill-cyan" : "pill-jade"}">${respDeedDirMeta.respondKind === "comfort" ? "近事可慰問" : "近事可致賀"}</span>` : ""}
+                    ${n.abductedByNpcId ? `<span class="pill pill-crimson">遭擄待救</span>` : ""}
+                    ${(n.imprisonedMonths || 0) > 0 ? `<span class="pill pill-crimson">身陷冤獄 (${n.imprisonedMonths}月)</span>` : ""}
+                    ${n.forcedMarriage ? `<span class="pill pill-crimson">被迫聯姻</span>` : ""}
                     ${n.met && !isTabooDir && !fsDir.isHostileBandit && fsDir.nextEventStage ? `<span class="pill pill-cyan">交誼可觸發</span>` : ""}
                     ${!acc.allowed ? `<span class="pill pill-crimson">需第 ${acc.reqTier} 階·${esc(acc.reqStratum.title)}</span>` : ""}
                   </div>
@@ -4596,7 +4609,11 @@ const GameUI = (() => {
     const marriedYears = (isMarriedPartner && npc.marriedYear) ? Math.max(1, st.date.year - npc.marriedYear + 1) : 0;
     const accD = GameEngine.canAccessNpcStratum(npc, st);
     const stratumLocked = !npc.met && !accD.allowed;
-    const canChooseIntent = !isTaboo && !pureLockedOther && !rsNpc.isHostileBandit && !isMarriedPartner && !isTakenOther;
+    const crisisLockD = GameEngine.getNpcCrisisLockReason ? GameEngine.getNpcCrisisLockReason(npc, st) : null;
+    const isCaptiveOrJailed = !!crisisLockD;
+    const isBloodEnemyD = GameEngine.isBloodFeudEnemy ? GameEngine.isBloodFeudEnemy(npc) : false;
+    const interactLocked = stratumLocked || isCaptiveOrJailed;
+    const canChooseIntent = !isTaboo && !pureLockedOther && !rsNpc.isHostileBandit && !isBloodEnemyD && !isMarriedPartner && !isTakenOther;
     const npcOwnKids = (st.npcChildren || []).filter(nc => nc.alive && ((Array.isArray(npc.childrenIds) && npc.childrenIds.includes(nc.id)) || nc.fatherName === npc.name || nc.carrierName === npc.name));
     const curRetCnt = st.npcs.filter(n => n.alive && n.isRetainer).length;
     const maxRetCnt = GameEngine.getMaxRetainers();
@@ -4614,6 +4631,10 @@ const GameUI = (() => {
             <span class="pill ${vNpc.pillClass}">${esc(vNpc.label)}</span>
             <span class="pill pill-gold">${npc.met ? npc.relation : "素昧平生"}</span>
             ${extPartner ? `<span class="pill ${extPartner.type === "spouse" ? "pill-gold" : "pill-cyan"}">${esc(extPartner.label)} · ${esc(extPartner.partnerName)}</span>` : ""}
+            ${npc.abductedByNpcId ? `<span class="pill pill-crimson">遭擄待救</span>` : ""}
+            ${(npc.imprisonedMonths || 0) > 0 ? `<span class="pill pill-crimson">身陷冤獄 (${npc.imprisonedMonths}月)</span>` : ""}
+            ${npc.forcedMarriage ? `<span class="pill pill-crimson">被迫聯姻</span>` : ""}
+            ${isBloodEnemyD ? `<span class="pill pill-crimson">血海深仇 · 禁止情緣</span>` : ""}
             ${npc.loveToken ? `<span class="pill pill-plum">定情·${esc(npc.loveToken)}</span>` : ""}
             ${npc.isSwornBrother ? `<span class="pill pill-cyan">金蘭義兄弟 · 合擊+20%${(!pureLockedOther && !isFriendOnly) ? " · 可相愛成親(門檻-5)" : ""}</span>` : ""}
             ${isSoulmate ? `<span class="pill pill-gold">靈魂知己 · 合擊+20%</span>` : ""}
@@ -4638,6 +4659,31 @@ const GameUI = (() => {
                     : `<strong>先室故情：</strong>前伴侶「${esc(npc.widowedFromNpcName)}」已故，如今孤身在世`)}
               </div>
               ${extPartner ? `<button class="btn btn-sm btn-gold" onclick="GameUI.openNpcDetail('${extPartner.partnerId}')">查看伴侶詳情</button>` : ""}
+            </div>
+          ` : ""}
+          ${(isCaptiveOrJailed || npc.forcedMarriage) ? `
+            <div style="margin-bottom:10px; padding:10px 13px; border-radius:9px; background:rgba(198,62,78,0.16); border:1px solid rgba(226,95,112,0.62); color:#ffd8dd;">
+              <div style="font-weight:700; color:#ff9aa6; margin-bottom:6px; font-size:14.5px;">險境急報 · 待君出手相援</div>
+              ${npc.abductedByNpcId ? `
+                <div style="font-size:13.2px; line-height:1.6; margin-bottom:7px;">「${esc(npc.name)}」目前正遭「${esc(crisisLockD?.captorName || "惡徒")}」擄走囚禁（預計仍困 ${npc.abductedMonths || 1} 月），期間無法照常拜訪、雅約或議親！</div>
+                <div style="display:flex; gap:7px; flex-wrap:wrap; margin-bottom:${(npc.imprisonedMonths || 0) > 0 || npc.forcedMarriage ? "8px" : "0"};">
+                  <button class="btn btn-sm btn-crimson" ${st.player.stamina < 8 ? "disabled" : ""} onclick="GameEngine.rescueAbductedNpc('${npc.id}','force')">夜闖暗寨營救 (-8體力 · 有死戰風險 · 友誼+9)</button>
+                  <button class="btn btn-sm btn-gold" ${st.resources.silver < 100 || st.player.stamina < 4 ? "disabled" : ""} onclick="GameEngine.rescueAbductedNpc('${npc.id}','ransom')">斥銀 100 兩贖回脫險 (-4體力 · 友誼+8)</button>
+                </div>
+              ` : ""}
+              ${(npc.imprisonedMonths || 0) > 0 ? `
+                <div style="font-size:13.2px; line-height:1.6; margin-bottom:7px;">「${esc(npc.name)}」遭「${esc(crisisLockD?.framerName || "政敵")}」偽證構陷，正收押於州府地牢（尚餘 ${npc.imprisonedMonths} 月），無法外出會面！</div>
+                <div style="display:flex; gap:7px; flex-wrap:wrap; margin-bottom:${npc.forcedMarriage ? "8px" : "0"};">
+                  <button class="btn btn-sm btn-jade" ${st.player.stamina < 7 ? "disabled" : ""} onclick="GameEngine.clearFramedNpc('${npc.id}','law')">公堂陳詞洗雪冤獄 (-7體力 · 友誼+9·清譽+8)</button>
+                  <button class="btn btn-sm btn-gold" ${st.resources.silver < 90 || st.player.stamina < 4 ? "disabled" : ""} onclick="GameEngine.clearFramedNpc('${npc.id}','bribe')">花銀 90 兩疏通保釋 (-4體力 · 友誼+8)</button>
+                </div>
+              ` : ""}
+              ${npc.forcedMarriage && npc.spouseNpcId ? `
+                <div style="font-size:13.2px; line-height:1.6; margin-bottom:7px;">「${esc(npc.name)}」乃遭家族與權勢逼迫方與「${esc(extPartner?.partnerName || "權貴")}」聯姻成婚，心中鬱鬱寡歡。</div>
+                <div style="display:flex; gap:7px; flex-wrap:wrap;">
+                  <button class="btn btn-sm btn-primary" ${st.resources.silver < 90 || st.player.stamina < 7 ? "disabled" : ""} onclick="GameEngine.liberateForcedMarriageNpc('${npc.id}')">仗義退帖解除迫婚 (90兩 · -7體力 · 重歸自由 · 友誼+9)</button>
+                </div>
+              ` : ""}
             </div>
           ` : ""}
           ${stratumLocked ? `<div style="margin-bottom:8px; padding:8px 12px; border-radius:8px; background:rgba(218,92,108,0.14); border:1px solid rgba(218,92,108,0.45); font-size:13.5px; color:#ffc7cf;"><strong>門第懸殊 · 門房拒帖：</strong>你現為第 ${accD.curTier} 階「${esc(accD.curStratum.title)}」，尚未具備平起平坐之門第。須晉升第 ${accD.reqTier} 階「${esc(accD.reqStratum.title)}」（${esc(accD.reqStratum.reqDesc)}）後方可主動遞帖拜會或贈禮結交！</div>` : ""}
@@ -4788,19 +4834,19 @@ const GameUI = (() => {
         </div>
       ` : ""}
 
-      ${!isTaboo && !pureLockedOther && !rsNpc.isHostileBandit && !isFriendOnly ? `
+      ${!isTaboo && !pureLockedOther && !rsNpc.isHostileBandit && !isBloodEnemyD && !isFriendOnly ? `
         <div class="sub-card" style="margin-bottom:14px; border-color:${stratumLocked ? "rgba(218,92,108,0.38)" : "rgba(216,133,172,0.45)"}; background:rgba(185,68,118,0.06); ${stratumLocked ? "opacity:0.78;" : ""}">
           <h4>紅塵雅約 · 細水長流雙人出遊 ${stratumLocked ? `<span class="pill pill-crimson">門第未及 · 需${esc(accD.reqStratum.title)}</span>` : (npc.datedThisMonth ? '<span class="pill">本月已同遊</span>' : '<span class="pill pill-plum">本月可約</span>')} ${npc.loveToken ? `<span class="pill pill-gold">已結信物：${esc(npc.loveToken)}（情誼+15%）</span>` : ""}</h4>
           <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
-            ${ROMANTIC_DATE_SPOTS.map(sp => `<button class="btn btn-sm" ${stratumLocked || npc.datedThisMonth || st.resources.silver < sp.cost || st.player.stamina < sp.stamina ? "disabled" : ""} onclick="GameEngine.romanticDate('${npc.id}','${sp.id}')" title="${esc(sp.desc)}">${sp.name} (${sp.cost}兩 · ${sp.stamina}體力)</button>`).join("")}
+            ${ROMANTIC_DATE_SPOTS.map(sp => `<button class="btn btn-sm" ${interactLocked || npc.datedThisMonth || st.resources.silver < sp.cost || st.player.stamina < sp.stamina ? "disabled" : ""} onclick="GameEngine.romanticDate('${npc.id}','${sp.id}')" title="${esc(sp.desc)}">${sp.name} (${sp.cost}兩 · ${sp.stamina}體力)</button>`).join("")}
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             ${(() => {
               const anySp = st.npcs.some(x => x.alive && (x.isSpouse || x.isSideConsort));
               const trystLabel = (npc.isSpouse || npc.isSideConsort) ? "避人私奔半日遊" : (anySp ? "紅牆暗香偷會" : "婚前暗夜密約");
-              return `<button class="btn btn-sm btn-plum" ${stratumLocked || npc.trystThisMonth || (npc.romance || 0) < 20 || st.resources.silver < 20 || st.player.stamina < 7 ? "disabled" : ""} onclick="GameEngine.arrangePrivateTryst('${npc.id}')">${npc.trystThisMonth ? "本月已赴密約" : `${trystLabel} (20兩 · 7體力 · 需愛戀20)`}</button>`;
+              return `<button class="btn btn-sm btn-plum" ${interactLocked || npc.trystThisMonth || (npc.romance || 0) < 20 || st.resources.silver < 20 || st.player.stamina < 7 ? "disabled" : ""} onclick="GameEngine.arrangePrivateTryst('${npc.id}')">${npc.trystThisMonth ? "本月已赴密約" : `${trystLabel} (20兩 · 7體力 · 需愛戀20)`}</button>`;
             })()}
-            ${!npc.loveToken ? `<button class="btn btn-sm btn-gold" ${stratumLocked || (npc.romance || 0) < 45 || npc.affinity < 35 || (st.resources.affectionPts || 0) < 30 ? "disabled" : ""} onclick="GameEngine.exchangeLoveToken('${npc.id}')">互換定情信物 (需愛戀45·友誼35 · -30情意)</button>` : ""}
+            ${!npc.loveToken ? `<button class="btn btn-sm btn-gold" ${interactLocked || (npc.romance || 0) < 45 || npc.affinity < 35 || (st.resources.affectionPts || 0) < 30 ? "disabled" : ""} onclick="GameEngine.exchangeLoveToken('${npc.id}')">互換定情信物 (需愛戀45·友誼35 · -30情意)</button>` : ""}
           </div>
         </div>
       ` : ""}
@@ -4813,7 +4859,7 @@ const GameUI = (() => {
             ${BETROTHAL_RITES.map(rt => {
               const done = rites.includes(rt.id);
               const prevDone = !rt.reqRite || rites.includes(rt.reqRite);
-              const canDo = !stratumLocked && !done && prevDone && npc.affinity >= 35 && (npc.romance || 0) >= 35;
+              const canDo = !interactLocked && !done && prevDone && npc.affinity >= 35 && (npc.romance || 0) >= 35;
               return `<button class="btn btn-sm ${done ? "btn-jade active" : (canDo ? "btn-gold" : "")}" ${!canDo ? "disabled" : ""} title="${esc(rt.desc)}" onclick="GameEngine.prepareBetrothalRite('${npc.id}','${rt.id}')">${done ? `${rt.step}. ${rt.name.split(" · ")[0]} (已禮成)` : `${rt.step}. ${rt.name} (${rt.cost}兩 · ${rt.stamina}體力)`}</button>`;
             }).join("")}
           </div>
@@ -4828,7 +4874,7 @@ const GameUI = (() => {
             ${SIDE_CONSORT_RITES.map(rt => {
               const done = sideRites.includes(rt.id);
               const prevDone = !rt.reqRite || sideRites.includes(rt.reqRite);
-              const canDo = !stratumLocked && !done && prevDone && npc.affinity >= 30 && (npc.romance || 0) >= 30;
+              const canDo = !interactLocked && !done && prevDone && npc.affinity >= 30 && (npc.romance || 0) >= 30;
               return `<button class="btn btn-sm ${done ? "btn-jade active" : (canDo ? "btn-plum" : "")}" ${!canDo ? "disabled" : ""} title="${esc(rt.desc)}" onclick="GameEngine.prepareSideConsortRite('${npc.id}','${rt.id}')">${done ? `${rt.step}. ${rt.name.split(" · ")[0]} (已禮成)` : `${rt.step}. ${rt.name} (${rt.cost}兩 · ${rt.stamina}體力)`}</button>`;
             }).join("")}
           </div>
@@ -4840,17 +4886,17 @@ const GameUI = (() => {
         ${!isFriendOnly && chBanner ? `<div style="margin-bottom:10px; padding:9px 12px; border-radius:8px; font-size:13.8px; line-height:1.6; ${chBanner.status === "pure" ? "background:rgba(79,168,130,0.14); border:1px solid rgba(79,168,130,0.45); color:#c9f5df;" : (chBanner.status === "premarital_same" ? "background:rgba(185,68,118,0.16); border:1px solid rgba(216,133,172,0.5); color:#ffd8ea;" : "background:rgba(210,85,95,0.16); border:1px solid rgba(210,85,95,0.55); color:#ffd2d6;")}"><strong>婚嫁受方處子禮法 · ${esc(chBanner.shortTag)}：</strong>${esc(chBanner.detail)}</div>` : ""}
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button class="btn btn-sm ${npc.followed ? "active" : (stratumLocked ? "" : "btn-primary")}" ${stratumLocked && !npc.followed ? "disabled" : ""} onclick="GameEngine.toggleFollowNpc('${npc.id}')">${npc.followed ? "取消關注" : (npc.met ? "加入關注" : (stratumLocked ? `門第未及 (需${esc(accD.reqStratum.title)})` : "投帖結識並關注"))}</button>
-          <button class="btn btn-sm" ${stratumLocked || npc.visitedThisMonth ? "disabled" : ""} onclick="GameEngine.visitNpc('${npc.id}')">${isFriendOnly ? (samePref ? "知交拜訪 (同郡+25% · 專增友誼)" : "跨郡知交拜訪 (專增友誼)") : (samePref ? "登門拜訪 (同郡+25%)" : "跨郡傳帖拜訪")}</button>
-          ${curFestDetail && !isTaboo && !rsNpc.isHostileBandit ? `<button class="btn btn-sm btn-plum" ${stratumLocked || festInviteDoneDetail ? "disabled" : ""} onclick="GameUI.openFestivalInviteModal('${npc.id}')">${festInviteDoneDetail ? `本月已邀人過${esc(curFestDetail.name)}` : (isTakenOther ? `邀共度${esc(curFestDetail.name)} (摯友同遊)` : `邀共度${esc(curFestDetail.name)} (可把酒)`)}</button>` : ""}
+          <button class="btn btn-sm" ${interactLocked || npc.visitedThisMonth ? "disabled" : ""} onclick="GameEngine.visitNpc('${npc.id}')">${isCaptiveOrJailed ? (npc.abductedByNpcId ? "遭擄中 · 請先營救" : "冤獄中 · 請先洗冤") : (isFriendOnly ? (samePref ? "知交拜訪 (同郡+25% · 專增友誼)" : "跨郡知交拜訪 (專增友誼)") : (samePref ? "登門拜訪 (同郡+25%)" : "跨郡傳帖拜訪"))}</button>
+          ${curFestDetail && !isTaboo && !rsNpc.isHostileBandit ? `<button class="btn btn-sm btn-plum" ${interactLocked || festInviteDoneDetail ? "disabled" : ""} onclick="GameUI.openFestivalInviteModal('${npc.id}')">${festInviteDoneDetail ? `本月已邀人過${esc(curFestDetail.name)}` : (isTakenOther ? `邀共度${esc(curFestDetail.name)} (摯友同遊)` : `邀共度${esc(curFestDetail.name)} (可把酒)`)}</button>` : ""}
           ${!isTaboo && !rsNpc.isHostileBandit && !isMarriedPartner ? `
-            <button class="btn btn-sm" ${stratumLocked ? "disabled" : ""} onclick="GameEngine.setPersonalAction('bond', '${npc.id}', 'friendship'); GameUI.closeModal();">設為日常知交（專行友情）</button>
+            <button class="btn btn-sm" ${interactLocked ? "disabled" : ""} onclick="GameEngine.setPersonalAction('bond', '${npc.id}', 'friendship'); GameUI.closeModal();">設為日常知交（專行友情）</button>
           ` : ""}
-          ${!isTaboo && !pureLockedOther && !rsNpc.isHostileBandit && !isFriendOnly ? `
-            <button class="btn btn-sm" ${stratumLocked ? "disabled" : ""} onclick="GameEngine.setPersonalAction('bond', '${npc.id}', 'romance'); GameUI.closeModal();">${isMarriedPartner ? "設為朝夕相伴對象" : "設為增進愛戀對象"}</button>
-            <button class="btn btn-sm btn-gold" ${stratumLocked || (st.resources.affectionPts || 0) < 9 ? "disabled" : ""} onclick="GameEngine.sendAffection('${npc.id}')">傾心傳情 (-9情意 · 愛戀+7·友誼+4)</button>
-            <button class="btn btn-sm btn-plum" ${stratumLocked ? "disabled" : ""} onclick="GameUI.openIntimacyModal('${npc.id}')">紅燭暖閣 · 歡好纏綿 (需愛戀25)</button>
-            ${!npc.isSpouse && !hasMainSpouse ? `<button class="btn btn-sm btn-primary" ${stratumLocked ? "disabled" : ""} onclick="GameEngine.proposeMarriage('${npc.id}', true)">${isPromotingSide ? `深情扶正為正室 (愛戀${mainReqRom}·友誼${mainReqFriend} · ${mainCost}兩)` : (npc.isSwornBrother ? `金蘭定白首 · 提親立為正室 (愛戀${mainReqRom}·友誼${mainReqFriend} · ${mainCost}兩)` : `提親立為正室 (愛戀${mainReqRom}·友誼${mainReqFriend} · ${mainCost}兩)`)}</button>` : ""}
-            ${!npc.isSpouse && !npc.isSideConsort && st.modeId !== "pure_love" ? `<button class="btn btn-sm btn-plum" ${stratumLocked ? "disabled" : ""} onclick="GameEngine.proposeMarriage('${npc.id}', false)">${npc.isSwornBrother ? "金蘭定情 · 納為側君" : "納為側君"} (愛戀${sideReqRom}·友誼${sideReqFriend} · ${sideCost}兩)</button>` : ""}
+          ${!isTaboo && !pureLockedOther && !rsNpc.isHostileBandit && !isBloodEnemyD && !isFriendOnly ? `
+            <button class="btn btn-sm" ${interactLocked ? "disabled" : ""} onclick="GameEngine.setPersonalAction('bond', '${npc.id}', 'romance'); GameUI.closeModal();">${isMarriedPartner ? "設為朝夕相伴對象" : "設為增進愛戀對象"}</button>
+            <button class="btn btn-sm btn-gold" ${interactLocked || (st.resources.affectionPts || 0) < 9 ? "disabled" : ""} onclick="GameEngine.sendAffection('${npc.id}')">傾心傳情 (-9情意 · 愛戀+7·友誼+4)</button>
+            <button class="btn btn-sm btn-plum" ${interactLocked ? "disabled" : ""} onclick="GameUI.openIntimacyModal('${npc.id}')">紅燭暖閣 · 歡好纏綿 (需愛戀25)</button>
+            ${!npc.isSpouse && !hasMainSpouse ? `<button class="btn btn-sm btn-primary" ${interactLocked ? "disabled" : ""} onclick="GameEngine.proposeMarriage('${npc.id}', true)">${isPromotingSide ? `深情扶正為正室 (愛戀${mainReqRom}·友誼${mainReqFriend} · ${mainCost}兩)` : (npc.isSwornBrother ? `金蘭定白首 · 提親立為正室 (愛戀${mainReqRom}·友誼${mainReqFriend} · ${mainCost}兩)` : `提親立為正室 (愛戀${mainReqRom}·友誼${mainReqFriend} · ${mainCost}兩)`)}</button>` : ""}
+            ${!npc.isSpouse && !npc.isSideConsort && st.modeId !== "pure_love" ? `<button class="btn btn-sm btn-plum" ${interactLocked ? "disabled" : ""} onclick="GameEngine.proposeMarriage('${npc.id}', false)">${npc.isSwornBrother ? "金蘭定情 · 納為側君" : "納為側君"} (愛戀${sideReqRom}·友誼${sideReqFriend} · ${sideCost}兩)</button>` : ""}
             ${(() => {
               if (!npc.isSpouse && !npc.isSideConsort) return "";
               const divPregBlock = !!(npc.pregnancy || (st.player.pregnancy && st.player.pregnancy.fatherId === npc.id));
@@ -4861,7 +4907,7 @@ const GameUI = (() => {
             if (isTaboo || npc.isSpouse || npc.isSideConsort || npc.isSwornBrother) return "";
             const reqSwornAff = (npc.clanId === "clan_bandit" && !st.revenge.resolved) ? 85 : 65;
             const curSwornCnt = st.npcs.filter(n => n.alive && n.isSwornBrother).length;
-            return `<button class="btn btn-sm btn-gold" ${stratumLocked || curSwornCnt >= 3 || npc.affinity < reqSwornAff ? "disabled" : ""} onclick="GameEngine.swearBrotherhood('${npc.id}')">${curSwornCnt >= 3 ? "金蘭譜已滿 (3/3)" : `義結金蘭 · 異姓兄弟 (友誼${reqSwornAff} · 80兩)`}</button>`;
+            return `<button class="btn btn-sm btn-gold" ${interactLocked || curSwornCnt >= 3 || npc.affinity < reqSwornAff ? "disabled" : ""} onclick="GameEngine.swearBrotherhood('${npc.id}')">${curSwornCnt >= 3 ? "金蘭譜已滿 (3/3)" : `義結金蘭 · 異姓兄弟 (友誼${reqSwornAff} · 80兩)`}</button>`;
           })()}
           ${(() => {
             if (npc.isRetainer || npc.isSpouse || npc.isSideConsort || npc.marriedToChildId || npc.isPriorGenElder || npc.relation === "先代長輩") return "";

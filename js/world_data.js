@@ -259,7 +259,7 @@ const INNATE_GIFTS = {
   "琴仙轉世": { desc: "風雅絕塵，藝才進境 +25%，宴席與雅集好感 +20%", effect: { artGrow: 0.25, socialBonus: 0.2 } },
   "神機妙算": { desc: "智計過人，暗查血仇與策論交鋒優勢顯著", effect: { schGrow: 0.25, clueBonus: 0.2 } },
   "奇骨貫頂": { desc: "天生官相，仕途晉升政績加快 20%", effect: { meritBonus: 0.2 } },
-  "貴人之相": { desc: "氣度華貴，每月家族聲望自然增長 +4", effect: { repBonus: 4 } },
+  "貴人之相": { desc: "氣度華貴，每月家族聲望自然增長 +3", effect: { repBonus: 3 } },
   "體有異香": { desc: "肌膚自帶清幽暗香，魅力 +6，極易引動他人愛慕", effect: { chaBonus: 6, romanceBonus: 0.2 } },
   "聲如鶯啼": { desc: "語聲清越婉轉，歡好與談心時好感倍增", effect: { romanceBonus: 0.25 } },
   "巧舌如簧": { desc: "擅辭令辯駁，朝堂策論與世家說項勝算 +10%", effect: { debateBonus: 10 } },
@@ -611,11 +611,11 @@ const SHOP_TYPES = [
 
 // Cross-shop merchant guild synergy bonuses inspired by ancient Jiangnan & Shanxi merchant clans
 const SHOP_SYNERGIES = [
-  { id: "syn_silk_tea", name: "絲茶聯運商幫", reqText: "錦繡布行 ＋ 清風茶肆", reqAll: ["shop_cloth", "shop_tea"], profitBonus: 0.08, repBonus: 6, grainBonus: 0, affBonus: 0, troopDiscount: 0, desc: "全商鋪月利 +8% · 每月額外聲望 +6" },
+  { id: "syn_silk_tea", name: "絲茶聯運商幫", reqText: "錦繡布行 ＋ 清風茶肆", reqAll: ["shop_cloth", "shop_tea"], profitBonus: 0.08, repBonus: 3, grainBonus: 0, affBonus: 0, troopDiscount: 0, desc: "全商鋪月利 +8% · 每月額外聲望 +3" },
   { id: "syn_grain_bank", name: "糧匯互保錢號", reqText: "糧肉鋪 ＋ 通匯錢莊", reqAll: ["shop_grain", "shop_bank"], profitBonus: 0.10, repBonus: 0, grainBonus: 10, affBonus: 0, troopDiscount: 0, desc: "全商鋪月利 +10% · 每月額外存糧 +10 擔" },
   { id: "syn_book_perfume", name: "雅韻風月文市", reqText: "翰墨書肆 ＋ 玉露香粉店／松竹館", reqAll: ["shop_book"], reqAny: ["shop_perfume", "shop_bamboo"], profitBonus: 0.08, repBonus: 0, grainBonus: 0, affBonus: 4, troopDiscount: 0, desc: "全商鋪月利 +8% · 每月額外情意 +4" },
   { id: "syn_smith_grain", name: "軍需鐵糧補給", reqText: "玄鐵鐵匠鋪 ＋ 糧肉鋪", reqAll: ["shop_smith", "shop_grain"], profitBonus: 0.08, repBonus: 0, grainBonus: 0, affBonus: 0, troopDiscount: 0.15, desc: "全商鋪月利 +8% · 私兵護院月餉 -15%" },
-  { id: "syn_jade_silk", name: "錦玉華服商號", reqText: "錦繡布行 ＋ 琳瑯珠寶行", reqAll: ["shop_cloth", "shop_jewelry"], profitBonus: 0.08, repBonus: 8, grainBonus: 0, affBonus: 3, troopDiscount: 0, desc: "全商鋪月利 +8% · 每月額外聲望 +8 · 情意 +3" }
+  { id: "syn_jade_silk", name: "錦玉華服商號", reqText: "錦繡布行 ＋ 琳瑯珠寶行", reqAll: ["shop_cloth", "shop_jewelry"], profitBonus: 0.08, repBonus: 4, grainBonus: 0, affBonus: 3, troopDiscount: 0, desc: "全商鋪月利 +8% · 每月額外聲望 +4 · 情意 +3" }
 ];
 
 // Ceremonial generational epithets inscribed in the Clan Hall of Ancestors (once per head)
@@ -658,7 +658,7 @@ const CLAN_DOCTRINES = [
 const CLAN_STIPEND_POLICIES = [
   { id: "stipend_frugal", name: "節儉積蓄 · 閉門生息", reqTreasury: 0, keepInterest: 1.0, desc: "族庫義莊月息 100% 留存滾存，穩積萬世銀底。" },
   { id: "stipend_scholars", name: "義莊資學 · 科舉膏火", reqTreasury: 300, keepInterest: 0.65, desc: "需族庫≥300兩 · 撥三成半月息資助族學膏火：在世子嗣每月文才+1/計謀+1，全族科舉勝算 +5%。" },
-  { id: "stipend_relief", name: "宗族義賑 · 仁德廣布", reqTreasury: 300, keepInterest: 0.60, desc: "需族庫≥300兩 · 撥四成月息施糧濟貧：每月聲望+12/清譽+3/和睦+4，亂匪夜劫風險再降 25%。" },
+  { id: "stipend_relief", name: "宗族義賑 · 仁德廣布", reqTreasury: 300, keepInterest: 0.60, desc: "需族庫≥300兩 · 撥四成月息施糧濟貧：每月聲望+6/清譽+3/和睦+4，亂匪夜劫風險再降 25%。" },
   { id: "stipend_war", name: "塢堡練軍 · 義勇賞格", reqTreasury: 300, keepInterest: 0.60, desc: "需族庫≥300兩 · 撥四成月息犒賞義勇：每月私兵士氣+5/軍功+15，沙場戰力永久 +8。" }
 ];
 
@@ -710,27 +710,27 @@ const REVENGE_ACTS = [
   {
     act: 1, title: "第一卷 · 廢墟殘牌", clueReq: 1,
     summary: "在殘破祖宅的瓦礫與茶肆流言中，你發現當年截殺車隊的「黑風寨」匪徒身佩軍中制式短弩，絕非尋常流寇。",
-    rewardRep: 60, rewardSilver: 200
+    rewardRep: 16, rewardSilver: 90
   },
   {
     act: 2, title: "第二卷 · 鬼童蹤跡", clueReq: 3,
     summary: "順著暗市線索查出當夜帶隊劫殺的頭目正是盤踞山林的「鬼童丸」，他手裡竟握有你族當年的地契與半塊兵符。",
-    rewardRep: 120, rewardSilver: 380
+    rewardRep: 24, rewardSilver: 140
   },
   {
     act: 3, title: "第三卷 · 湘楚軍師", clueReq: 6,
     summary: "逼問匪眾後得知真正調度截殺路線的幕後軍師乃長沙黑風寨的「茶朔洵」，此人與京中權貴密信往來長達五年。",
-    rewardRep: 220, rewardSilver: 600
+    rewardRep: 32, rewardSilver: 200
   },
   {
     act: 4, title: "第四卷 · 朝堂密卷", clueReq: 10,
     summary: "結合大理寺舊檔與暗市帳冊，真相昭然若揭：當年你族掌握了朝中貪墨軍餉與勾結叛軍的鐵證，才遭借匪之手滅門封口。",
-    rewardRep: 380, rewardSilver: 1000
+    rewardRep: 42, rewardSilver: 260
   },
   {
     act: 5, title: "終卷 · 血債血償", clueReq: 15,
     summary: "平定黑風匪巢、於金殿呈上血證昭雪滿門！先祖牌位重入太廟配享，家族沉冤得雪，世家威名響徹九州。",
-    rewardRep: 800, rewardSilver: 2500
+    rewardRep: 60, rewardSilver: 320
   }
 ];
 
@@ -891,11 +891,11 @@ const WORLD_TRENDS = [
 
 // Seasonal traditional Chinese clan festivals (interactive once per festival month)
 const SEASONAL_FESTIVALS = {
-  1: { id: "fest_lantern", name: "上元燈會", cost: 80, desc: "火樹銀花夜，攜心儀之人或族人賞花燈猜燈謎，增進情緣與聲望。", rep: 15, mood: 15, aff: 8 },
-  3: { id: "fest_qingming", name: "清明祭祖", cost: 60, desc: "修葺祖墳、焚香告慰先考先父英靈，穩固家族風水與後宅和睦。", rep: 20, mood: 10, aff: 4 },
-  5: { id: "fest_dragonboat", name: "端午賽舟", cost: 75, desc: "江岸競渡、懸艾草佩香囊，驅除瘴癘傷病並提振族中武風。", rep: 15, mood: 12, aff: 6 },
-  8: { id: "fest_midautumn", name: "中秋團圓宴", cost: 110, desc: "明月當空共品桂花釀，犒賞正室側君、門客與子嗣，合族融融。", rep: 22, mood: 18, aff: 10 },
-  12: { id: "fest_newyear", name: "除夕守歲派歲銀", cost: 130, desc: "歲末給全府僕役、門客與子嗣發放壓歲紅封，祈願來年門庭更盛。", rep: 22, mood: 16, aff: 8 }
+  1: { id: "fest_lantern", name: "上元燈會", cost: 80, desc: "火樹銀花夜，攜心儀之人或族人賞花燈猜燈謎，增進情緣與聲望。", rep: 10, mood: 15, aff: 8 },
+  3: { id: "fest_qingming", name: "清明祭祖", cost: 60, desc: "修葺祖墳、焚香告慰先考先父英靈，穩固家族風水與後宅和睦。", rep: 12, mood: 10, aff: 4 },
+  5: { id: "fest_dragonboat", name: "端午賽舟", cost: 75, desc: "江岸競渡、懸艾草佩香囊，驅除瘴癘傷病並提振族中武風。", rep: 10, mood: 12, aff: 6 },
+  8: { id: "fest_midautumn", name: "中秋團圓宴", cost: 110, desc: "明月當空共品桂花釀，犒賞正室側君、門客與子嗣，合族融融。", rep: 14, mood: 18, aff: 10 },
+  12: { id: "fest_newyear", name: "除夕守歲派歲銀", cost: 130, desc: "歲末給全府僕役、門客與子嗣發放壓歲紅封，祈願來年門庭更盛。", rep: 14, mood: 16, aff: 8 }
 };
 
 // First-birthday ceremony (Zhuazhou) items for young clan children (age 1-5)
@@ -1026,7 +1026,7 @@ const CLAN_HEIRLOOMS = [
     name: "傳世玄玉家主印",
     cost: 450,
     reqText: "家族聲望達 500 以上",
-    desc: "墨玉精雕盤龍族印，永鎮宗祠：每月固定聲望 +8、清譽 +2，且與九州各世家外交修好與會盟成效 +20%。"
+    desc: "墨玉精雕盤龍族印，永鎮宗祠：每月固定聲望 +5、清譽 +2，且與九州各世家外交修好與會盟成效 +20%。"
   },
   {
     id: "hl_inkstone",
@@ -1056,25 +1056,25 @@ const CARAVAN_ROUTES = [
   {
     id: "route_canal", name: "江南漕運絲茶線", path: "丹陽 ⇄ 廣陵",
     capital: 120, minReturn: 175, maxReturn: 225, baseSafe: 76,
-    repGain: 12, comGain: 1, meritGain: 0, grainBonus: 0, treasureChance: 0,
+    repGain: 8, comGain: 1, meritGain: 0, grainBonus: 0, treasureChance: 0,
     desc: "沿江南運河往來丹陽與廣陵，水路安穩、本小利穩，最宜初興世家穩定生財。"
   },
   {
     id: "route_shu", name: "蜀道錦藥古棧線", path: "蜀郡 ⇄ 南郡",
     capital: 220, minReturn: 335, maxReturn: 420, baseSafe: 66,
-    repGain: 20, comGain: 2, meritGain: 0, grainBonus: 12, treasureChance: 0.12,
+    repGain: 12, comGain: 2, meritGain: 0, grainBonus: 12, treasureChance: 0.12,
     desc: "翻越巴蜀棧道販運蜀錦與滇南靈藥，獲利豐厚並順帶購回粗糧 +12 擔。"
   },
   {
     id: "route_north", name: "河東精鐵軍需線", path: "太原 ⇄ 三川",
     capital: 320, minReturn: 510, maxReturn: 640, baseSafe: 56,
-    repGain: 28, comGain: 2, meritGain: 20, grainBonus: 6, treasureChance: 0.18,
+    repGain: 16, comGain: 2, meritGain: 20, grainBonus: 6, treasureChance: 0.18,
     desc: "深入河東藩鎮押運精鐵軍械與草料，風險頗高然厚利兼得軍功 +20（宜備護院暗衛）。"
   },
   {
     id: "route_sea", name: "南海海舶明玉線", path: "南海 ⇄ 會稽",
     capital: 420, minReturn: 690, maxReturn: 880, baseSafe: 50,
-    repGain: 28, comGain: 2, meritGain: 0, grainBonus: 0, treasureChance: 0.35,
+    repGain: 16, comGain: 2, meritGain: 0, grainBonus: 0, treasureChance: 0.35,
     desc: "結伴海舶南下番禺販運明珠翡翠與異香，暴利驚人，更有高機率淘回藏寶殘片或稀世秘器！"
   }
 ];
@@ -1090,7 +1090,7 @@ const COURT_FACTIONS = [
     id: "fac_qingliu", name: "清流文官派 · 翰林御史集團",
     perk: "每月清譽 +3、全族科舉勝算 +4%、朝堂策論戰力 +8。",
     actionName: "聯名清議舉薦 (40兩 · 10體力)",
-    actionDesc: "聯絡翰林與言官同僚互相舉譽：政績 +32、聲望 +25、清譽 +4、朝廷忌憚 -5。"
+    actionDesc: "聯絡翰林與言官同僚互相舉譽：政績 +28、聲望 +14、清譽 +4、朝廷忌憚 -5。"
   },
   {
     id: "fac_junzhen", name: "藩鎮軍勳派 · 節度將門集團",
@@ -1111,17 +1111,17 @@ const IMPERIAL_TRIBUTES = [
   {
     id: "trib_grain", name: "開倉輸糧 · 賑濟京畿",
     costLabel: "存糧 60 擔 · 15 體力",
-    desc: "於亂世荒年捐出六十擔存糧解京畿民困：聲望 +38、清譽 +10、政績 +34、朝廷忌憚 -12。"
+    desc: "於亂世荒年捐出六十擔存糧解京畿民困：聲望 +20、清譽 +10、政績 +30、朝廷忌憚 -12。"
   },
   {
     id: "trib_silver", name: "捐輸軍餉 · 勤王助邊",
     costLabel: "白銀 380 兩 · 15 體力",
-    desc: "慷慨捐銀三百八十兩充作朔邊軍餉：軍功 +40、聲望 +36、權勢 +8、朝廷忌憚 -10。"
+    desc: "慷慨捐銀三百八十兩充作朔邊軍餉：軍功 +30、聲望 +18、權勢 +8、朝廷忌憚 -10。"
   },
   {
     id: "trib_troops", name: "撥遣義勇 · 戍邊勤王",
     costLabel: "撥出私兵 40 名（需現有≥60） · 15 體力",
-    desc: "抽調四十名精銳私兵北上勤王協防：軍功 +50、聲望 +44、權勢 +10、朝廷忌憚 -15。"
+    desc: "抽調四十名精銳私兵北上勤王協防：軍功 +34、聲望 +22、權勢 +10、朝廷忌憚 -12。"
   }
 ];
 
@@ -1129,11 +1129,11 @@ const IMPERIAL_TRIBUTES = [
 const CLAN_ANTIQUES = [
   {
     id: "ant_lanting", name: "《蘭亭序唐摹本》", cost: 280, category: "法帖",
-    desc: "貞觀御府雙鉤廓填墨寶，懸於書齋：家主攻讀經史進度 +10%、每月聲望 +3。"
+    desc: "貞觀御府雙鉤廓填墨寶，懸於書齋：家主攻讀經史進度 +10%、每月聲望 +2。"
   },
   {
     id: "ant_bronze", name: "《商周青銅四羊方尊》", cost: 320, category: "禮器",
-    desc: "古樸厚重之三代禮器，陳設宗祠正廳：每月聲望 +4、清譽 +1。"
+    desc: "古樸厚重之三代禮器，陳設宗祠正廳：每月聲望 +2、清譽 +1。"
   },
   {
     id: "ant_qin", name: "《焦尾古琴 · 冰絃》", cost: 260, category: "名琴",
@@ -1141,7 +1141,7 @@ const CLAN_ANTIQUES = [
   },
   {
     id: "ant_scroll", name: "《江山千里青綠圖》", cost: 340, category: "名畫",
-    desc: "石青石綠設色長卷，觀之忘憂：每月心情 +2、後宅和睦 +2、聲望 +3。"
+    desc: "石青石綠設色長卷，觀之忘憂：每月心情 +2、後宅和睦 +2、聲望 +2。"
   },
   {
     id: "ant_sword", name: "《前朝錯金越王古劍》", cost: 360, category: "古兵",
@@ -1149,7 +1149,7 @@ const CLAN_ANTIQUES = [
   },
   {
     id: "ant_jade", name: "《漢代雙龍白玉璧》", cost: 380, category: "古玉",
-    desc: "和田羊脂玉雕穀紋雙龍璧，鎮宅生財：全體商鋪與農莊月利 +4%、每月聲望 +3。"
+    desc: "和田羊脂玉雕穀紋雙龍璧，鎮宅生財：全體商鋪與農莊月利 +4%、每月聲望 +2。"
   }
 ];
 
@@ -1157,7 +1157,7 @@ const CLAN_ANTIQUES = [
 const CLAN_ASSEMBLY_AGENDAS = [
   {
     id: "asm_scholars", name: "興學考課 · 督課子嗣與門生",
-    desc: "全體在世子嗣文才 +3、計謀 +2，在學門生修業進度 +3，家主文才 +2、聲望 +35。"
+    desc: "全體在世子嗣文才 +3、計謀 +2，在學門生修業進度 +3，家主文才 +2、聲望 +18。"
   },
   {
     id: "asm_audit", name: "清查帳目 · 整頓商鋪與農莊",
@@ -1169,7 +1169,7 @@ const CLAN_ASSEMBLY_AGENDAS = [
   },
   {
     id: "asm_defense", name: "整軍備荒 · 固守塢堡與私兵",
-    desc: "合族籌備亂世戰備粗糧 +28 擔、私兵士氣 +12、軍功 +30、武藝 +2、聲望 +30。"
+    desc: "合族籌備亂世戰備粗糧 +28 擔、私兵士氣 +12、軍功 +28、武藝 +2、聲望 +16。"
   }
 ];
 
@@ -1197,7 +1197,7 @@ const CLAN_TONICS = [
 const FIEF_BUILDINGS = [
   {
     id: "fief_granary", name: "封邑常平義倉", baseCost: 220, maxLv: 3,
-    desc: "每級每月穩產粗糧 +14 擔、家族聲望 +8，荒年旱災守住萬世糧本。"
+    desc: "每級每月穩產粗糧 +14 擔、家族聲望 +2，荒年旱災守住萬世糧本。"
   },
   {
     id: "fief_market", name: "封邑官督榷場", baseCost: 260, maxLv: 3,
@@ -1209,7 +1209,7 @@ const FIEF_BUILDINGS = [
   },
   {
     id: "fief_academy", name: "封邑文昌官學", baseCost: 240, maxLv: 3,
-    desc: "每級每月政績 +12、聲望 +10、清譽 +1，全族科舉高中勝算每級 +1%。"
+    desc: "每級每月政績 +12、聲望 +3、清譽 +1，全族科舉高中勝算每級 +1%。"
   }
 ];
 
@@ -1217,11 +1217,11 @@ const FIEF_BUILDINGS = [
 const GRAND_TOURNAMENTS = [
   {
     id: "tour_literary", name: "九州清流詩畫大典", cost: 60, stamina: 15,
-    desc: "會聚九州文壇泰斗與翰林名士，較量文才、藝才與魅力（藏書典籍、傳家硯、蘭亭序與古琴皆有加分）；奪魁賞銀 180 兩、聲望 +32、清譽 +8 並結交名流！"
+    desc: "會聚九州文壇泰斗與翰林名士，較量文才、藝才與魅力（藏書典籍、傳家硯、蘭亭序與古琴皆有加分）；奪魁賞銀 180 兩、聲望 +18、清譽 +8 並結交名流！"
   },
   {
     id: "tour_martial", name: "九州演武論劍盛會", cost: 60, stamina: 15,
-    desc: "邀集十三郡藩鎮將門與豪傑比武論兵，較量武藝、計謀與神兵寶馬（兵法典籍、龍淵劍與越王古劍皆有加分）；奪魁賞銀 180 兩、聲望 +32、軍功 +34 並結交將門！"
+    desc: "邀集十三郡藩鎮將門與豪傑比武論兵，較量武藝、計謀與神兵寶馬（兵法典籍、龍淵劍與越王古劍皆有加分）；奪魁賞銀 180 兩、聲望 +18、軍功 +28 並結交將門！"
   }
 ];
 
@@ -1253,19 +1253,19 @@ const CLAN_CRAFTS = [
 const CHILD_GRAND_TOURS = [
   {
     id: "ctour_academy", name: "名院游學", cost: 70, stamina: 10,
-    desc: "赴嶽麓與白鹿洞名儒講院聽講切磋：子嗣文才 +5、藝才 +3、家族聲望 +25。"
+    desc: "赴嶽麓與白鹿洞名儒講院聽講切磋：子嗣文才 +3、藝才 +2、家族聲望 +14。"
   },
   {
     id: "ctour_border", name: "邊鎮歷練", cost: 70, stamina: 10,
-    desc: "赴朔邊節度大營觀陣習武：子嗣武藝 +5、計謀 +3、家族軍功 +20。"
+    desc: "赴朔邊節度大營觀陣習武：子嗣武藝 +3、計謀 +2、家族軍功 +20。"
   },
   {
     id: "ctour_guild", name: "漕運商歷", cost: 70, stamina: 10,
-    desc: "隨江南大商幫歷練貨殖採辦：子嗣商才 +5、計謀 +2，並替家族帶回紅利 +110 兩（淨賺 +40 兩）。"
+    desc: "隨江南大商幫歷練貨殖採辦：子嗣商才 +3、計謀 +2，並替家族帶回紅利 +110 兩（淨賺 +40 兩）。"
   },
   {
     id: "ctour_court", name: "京華雅集", cost: 70, stamina: 10,
-    desc: "赴洛京與金陵名門雅集廣結善緣：子嗣魅力 +3、藝才 +3、幸運 +2，隨機友族關係 +10、家族聲望 +30。"
+    desc: "赴洛京與金陵名門雅集廣結善緣：子嗣魅力 +2、藝才 +2、幸運 +2，隨機友族關係 +10、家族聲望 +16。"
   }
 ];
 
@@ -1274,7 +1274,7 @@ const IMPERIAL_PLAQUES = [
   {
     id: "plaque_virtue", name: "「仁德傳家」御匾", cost: 180,
     reqText: "家主清譽 ≥ 75 且完成至少 1 次朝廷捐輸",
-    desc: "天子嘉許仁善門風：每月永久聲望 +6、清譽 +2、朝廷忌憚額外 -1。"
+    desc: "天子嘉許仁善門風：每月永久聲望 +4、清譽 +2、朝廷忌憚額外 -1。"
   },
   {
     id: "plaque_scholar", name: "「書香簪纓」御匾", cost: 220,
@@ -1289,7 +1289,7 @@ const IMPERIAL_PLAQUES = [
   {
     id: "plaque_commerce", name: "「陶朱遺風」御匾", cost: 220,
     reqText: "名下商鋪 ≥ 4 間或跨郡商隊凱旋 ≥ 2 次",
-    desc: "金字勅匾譽滿商途：全體商鋪與農莊月利永久 +5%、每月聲望 +5。"
+    desc: "金字勅匾譽滿商途：全體商鋪與農莊月利永久 +5%、每月聲望 +3。"
   },
   {
     id: "plaque_harmony", name: "「芝蘭玉樹」御匾", cost: 180,
@@ -1299,7 +1299,7 @@ const IMPERIAL_PLAQUES = [
   {
     id: "plaque_legacy", name: "「萬世門閥」御匾", cost: 300,
     reqText: "家族位階達 6 階（名門望族）或已傳承至第 2 代以上",
-    desc: "金龍御匾鎮守門庭百代：每月聲望 +12、權勢 +2，光耀天下九州！"
+    desc: "金龍御匾鎮守門庭百代：每月聲望 +6、權勢 +2，光耀天下九州！"
   }
 ];
 
@@ -1313,12 +1313,12 @@ const BETROTHAL_RITES = [
   {
     id: "rite_naji", step: 2, name: "納吉納徵 · 下定玉璧", cost: 120, stamina: 8, reqAff: 45, reqRite: "rite_nacai",
     affDiscount: 6, silverCredit: 80,
-    desc: "卜得吉兆並送去羊脂玉璧與蜀錦作大定：友誼 +8、愛戀 +10、默契 +8、聲望 +14、宗族關係 +15，累計降提親門檻 -10 並折抵大婚聘禮 80 兩！"
+    desc: "卜得吉兆並送去羊脂玉璧與蜀錦作大定：友誼 +8、愛戀 +10、默契 +8、聲望 +10、宗族關係 +12，累計降提親門檻 -10 並折抵大婚聘禮 80 兩！"
   },
   {
     id: "rite_qingqi", step: 3, name: "請期親迎 · 擇吉頒帖", cost: 90, stamina: 8, reqAff: 45, reqRite: "rite_naji",
     affDiscount: 0, silverCredit: 0,
-    desc: "擇定黃道吉日並發放合巹大婚請柬：友誼 +6、愛戀 +10、和睦 +10、聲望 +16，且成親當日觸發「十里紅妝盛典」（額外聲望 +28、清譽 +10、親家關係 +8）！"
+    desc: "擇定黃道吉日並發放合巹大婚請柬：友誼 +6、愛戀 +10、和睦 +10、聲望 +12，且成親當日觸發「十里紅妝盛典」（額外聲望 +16、清譽 +10、親家關係 +8）！"
   }
 ];
 
@@ -1326,7 +1326,7 @@ const BETROTHAL_RITES = [
 const ANCESTRAL_TOMBS = [
   {
     id: "tomb_stele", name: "先祖神道碑林", cost: 160, stamina: 10,
-    desc: "刻石銘記罹難先祖與歷代族人功業：每月永久聲望 +5、清譽 +2，且每多一座宗祠故去牌位額外月增聲望 +1（上限 +8）！"
+    desc: "刻石銘記罹難先祖與歷代族人功業：每月永久聲望 +3、清譽 +2，且每多一座宗祠故去牌位額外月增聲望 +1（上限 +6）！"
   },
   {
     id: "tomb_cypress", name: "千歲松柏祖陵", cost: 220, stamina: 10,
@@ -1345,24 +1345,24 @@ const ANCESTRAL_TOMBS = [
 // 4 Permanent Multi-Generation Clan Mountain Mines & Salt Pans (inspired by House of Legacy mine exploration)
 const CLAN_MINES = [
   {
-    id: "mine_salt", name: "河東解池鹽場", cost: 420, stamina: 15, baseProfit: 85, repMonthly: 8,
+    id: "mine_salt", name: "河東解池鹽場", cost: 420, stamina: 15, baseProfit: 85, repMonthly: 4,
     meritMonthly: 0, combatBonus: 0, affMonthly: 0,
-    desc: "亂世硬通貨官鹽重地：每月穩產淨銀 +85 兩（受商才與財神廟加成）、聲望 +8！"
+    desc: "亂世硬通貨官鹽重地：每月穩產淨銀 +85 兩（受商才與財神廟加成）、聲望 +4！"
   },
   {
-    id: "mine_iron", name: "太原赤鐵礦山", cost: 460, stamina: 15, baseProfit: 75, repMonthly: 4,
+    id: "mine_iron", name: "太原赤鐵礦山", cost: 460, stamina: 15, baseProfit: 75, repMonthly: 2,
     meritMonthly: 12, combatBonus: 6, affMonthly: 0,
-    desc: "鑄甲造兵之根本：每月穩產淨銀 +75 兩、軍功 +12、聲望 +4，沙場決戰戰力永久 +6！"
+    desc: "鑄甲造兵之根本：每月穩產淨銀 +75 兩、軍功 +12、聲望 +2，沙場決戰戰力永久 +6！"
   },
   {
-    id: "mine_copper", name: "丹陽青銅鑄錢礦", cost: 520, stamina: 15, baseProfit: 105, repMonthly: 6,
+    id: "mine_copper", name: "丹陽青銅鑄錢礦", cost: 520, stamina: 15, baseProfit: 105, repMonthly: 3,
     meritMonthly: 0, combatBonus: 0, affMonthly: 0,
-    desc: "江南鑄錢銅料富脈：每月穩產淨銀 +105 兩（受商才與財神廟加成）、聲望 +6！"
+    desc: "江南鑄錢銅料富脈：每月穩產淨銀 +105 兩（受商才與財神廟加成）、聲望 +3！"
   },
   {
-    id: "mine_jade", name: "藍田暖玉深脈", cost: 640, stamina: 15, baseProfit: 115, repMonthly: 15,
+    id: "mine_jade", name: "藍田暖玉深脈", cost: 640, stamina: 15, baseProfit: 115, repMonthly: 7,
     meritMonthly: 0, combatBonus: 0, affMonthly: 5,
-    desc: "貢御羊脂美玉名礦：每月穩產淨銀 +115 兩、聲望 +15、情意 +5，高門爭相求購！"
+    desc: "貢御羊脂美玉名礦：每月穩產淨銀 +115 兩、聲望 +7、情意 +5，高門爭相求購！"
   }
 ];
 
@@ -1400,9 +1400,9 @@ const IMPERIAL_EDICTS = [
     desc: "朝廷重開九州關津通商互市：商鋪與山場礦脈月利 +18%，跨郡商隊押運淨利 +20%！"
   },
   {
-    id: "edict_strict_censor", name: "御史肅貪詔", shortEffect: "清譽≥65月聲望+20/忌憚-2 · 商利微緊-8%",
+    id: "edict_strict_censor", name: "御史肅貪詔", shortEffect: "清譽≥65月聲望+5/忌憚-2 · 商利微緊-8%",
     examBonus: 2, martialExamBonus: 0, meritMult: 1.10, fiefMult: 1.0, farmMult: 1.0, shopMult: 0.92, upkeepMult: 1.0, troopCostMult: 1.0, hereditaryFief: false, censorBonus: true,
-    desc: "都察院奉旨嚴整吏治：清譽達 65 以上之清流門閥每月額外增聲望 +20、消忌 -2、政績 +10%，然市井查稅稍緊（商利 -8%）！"
+    desc: "都察院奉旨嚴整吏治：清譽達 65 以上之清流門閥每月額外增聲望 +5、消忌 -2、政績 +10%，然市井查稅稍緊（商利 -8%）！"
   }
 ];
 
@@ -1411,33 +1411,33 @@ const MINISTRY_DIRECTIVES = [
   {
     id: "min_personnel", ministry: "吏部 · 銓選任免",
     desc: "掌天下文官考課與空缺補授，可擇「唯才是舉」拔擢清流並助族官晉升，或「廣植門生」結黨收禮擴張權勢。",
-    optA: { id: "merit", label: "唯才是舉 · 拔擢清流", summary: "清譽+8 · 政績+34 · 聲望+32 · 隨機在官族親晉升一階" },
+    optA: { id: "merit", label: "唯才是舉 · 拔擢清流", summary: "清譽+8 · 政績+28 · 聲望+18 · 隨機在官族親晉升一階" },
     optB: { id: "patronage", label: "廣植門生 · 結黨布子", summary: "謝禮+160兩 · 權勢+10 · 友族關係+15（清譽-4 · 忌憚+6）" }
   },
   {
     id: "min_revenue", ministry: "戶部 · 九州核賦",
     desc: "總領各郡錢糧稅賦攤派，可擇「奏免苛賦」與民休息博取萬世清望，或「嚴徵攤派」截留羨餘充盈銀糧。",
-    optA: { id: "remit", label: "奏免苛賦 · 休養生息", summary: "聲望+38 · 清譽+10 · 政績+30 · 忌憚-8 · 和睦+5" },
+    optA: { id: "remit", label: "奏免苛賦 · 休養生息", summary: "聲望+20 · 清譽+10 · 政績+26 · 忌憚-8 · 和睦+5" },
     optB: { id: "levy", label: "嚴徵攤派 · 充盈府庫", summary: "白銀+170兩 · 粗糧+22擔 · 權勢+6（清譽-6 · 忌憚+6）" }
   },
   {
     id: "min_war", ministry: "兵部 · 調兵征討",
     desc: "節制天下禁軍與邊鎮兵馬，可擇「調遣禁軍」直接重創九州最強叛鎮，或「移撥軍械」強化自家封邑軍備。",
-    optA: { id: "campaign", label: "調遣禁軍 · 討伐叛鎮", summary: "最強叛郡叛力-18 · 軍功+44 · 聲望+36 · 士氣+8" },
-    optB: { id: "garrison", label: "移撥軍械 · 固守封疆", summary: "粗糧+28擔 · 私兵士氣+12 · 軍功+28（忌憚+4）" }
+    optA: { id: "campaign", label: "調遣禁軍 · 討伐叛鎮", summary: "最強叛郡叛力-18 · 軍功+32 · 聲望+18 · 士氣+8" },
+    optB: { id: "garrison", label: "移撥軍械 · 固守封疆", summary: "粗糧+28擔 · 私兵士氣+12 · 軍功+26（忌憚+4）" }
   },
   {
     id: "min_justice", ministry: "刑部 · 覆審大案",
     desc: "掌天下刑名覆審與朝堂彈章，可擇「明鏡平反」清流昭雪並追查血仇，或「抄沒政敵」重創敵對世家。",
-    optA: { id: "impartial", label: "明鏡高懸 · 鐵面平反", summary: "清譽+10 · 政績+32 · 聲望+30 · 忌憚-10 · 血仇線索+1" },
+    optA: { id: "impartial", label: "明鏡高懸 · 鐵面平反", summary: "清譽+10 · 政績+28 · 聲望+16 · 忌憚-10 · 血仇線索+1" },
     optB: { id: "suppress", label: "嚴辦政敵 · 抄沒權豪", summary: "敵族威勢-12 · 充公+130兩 · 權勢+8（清譽-4 · 忌憚+5）" }
   }
 ];
 
 // Royal Succession candidates backed via Royal Court Diplomacy (inspired by House of Legacy royal politics)
 const ROYAL_HEIR_CANDIDATES = [
-  { id: "heir_eldest", name: "仁德嫡長皇子", desc: "清流擁戴、守禮重文：政績 +34、清譽 +8、洛京宗室關係 +15、忌憚 -8、聲望 +30。" },
-  { id: "heir_martial", name: "英武藩鎮皇子", desc: "禁軍推重、銳意平藩：軍功 +38、私兵士氣 +10、權勢 +8、洛京宗室關係 +12、聲望 +28。" }
+  { id: "heir_eldest", name: "仁德嫡長皇子", desc: "清流擁戴、守禮重文：政績 +30、清譽 +8、洛京宗室關係 +14、忌憚 -8、聲望 +16。" },
+  { id: "heir_martial", name: "英武藩鎮皇子", desc: "禁軍推重、銳意平藩：軍功 +32、私兵士氣 +10、權勢 +8、洛京宗室關係 +12、聲望 +15。" }
 ];
 
 // Cross-year Specialty Trade Supply Contract rules with friendly Nine-Provinces clans
@@ -1447,7 +1447,7 @@ const TRADE_CONTRACT_CONFIG = {
   maxActive: 2,
   minRelation: 25,
   maturityBonus: 120,
-  maturityRep: 18,
+  maturityRep: 12,
   maturityRel: 8
 };
 
@@ -1455,15 +1455,15 @@ const TRADE_CONTRACT_CONFIG = {
 const BRANCH_LORD_ORDERS = [
   {
     id: "order_trade", name: "外郡商路拓銷",
-    desc: "令所有坐鎮外郡之別房房主聯手批售名產：每處房主別院賺回紅利 +75 兩（上限 240）、聲望 +14（上限 36），家主商才 +1、各房主商才 +2！"
+    desc: "令所有坐鎮外郡之別房房主聯手批售名產：每處房主別院賺回紅利 +75 兩（上限 240）、聲望 +8（上限 20），家主商才 +1、各房主商才 +2！"
   },
   {
     id: "order_charity", name: "別房施粥廣善",
-    desc: "令外郡別房於當地開倉施粥修橋：每處房主別院增聲望 +18（上限 40）、清譽 +5、和睦 +4、消忌 -4，各房主文才與魅力各 +2！"
+    desc: "令外郡別房於當地開倉施粥修橋：每處房主別院增聲望 +10（上限 24）、清譽 +5、和睦 +4、消忌 -4，各房主文才與魅力各 +2！"
   },
   {
     id: "order_intel", name: "外郡密網查案",
-    desc: "令各郡別房暗中串聯商隊與官府探聽情報：每處房主別院增政績 +18（上限 40）、軍功 +16（上限 36），血仇未雪再得線索 +1，各房主計謀 +3！"
+    desc: "令各郡別房暗中串聯商隊與官府探聽情報：每處房主別院增政績 +14（上限 34）、軍功 +14（上限 32），血仇未雪再得線索 +1，各房主計謀 +2！"
   }
 ];
 
@@ -1485,18 +1485,18 @@ const PREFECTURE_DISASTERS = [
 
 // 6 Famous Nine-Provinces Academies for annual master apprenticeship (House of Legacy famous academies)
 const FAMOUS_ACADEMIES = [
-  { id: "acad_bailu", name: "白鹿書院", prefId: "pref_danyang", prefName: "丹陽郡", mainStat: "lit", secStat: "sch", mainGain: 4, secGain: 2, cost: 75, rep: 12, desc: "江南名儒講學聖地，專精經史策論（文才 +4、計謀 +2、聲望 +12）。" },
-  { id: "acad_yuelu", name: "岳麓書院", prefId: "pref_changsha", prefName: "長沙郡", mainStat: "sch", secStat: "mar", mainGain: 4, secGain: 2, cost: 75, rep: 12, desc: "湖湘實學兼修兵略，歷練權變韜略（計謀 +4、武藝 +2、聲望 +12）。" },
-  { id: "acad_huanhua", name: "浣花書院", prefId: "pref_shu", prefName: "蜀郡", mainStat: "art", secStat: "cha", mainGain: 4, secGain: 2, cost: 75, rep: 12, desc: "巴蜀詩畫絲竹雅壇，陶冶絕代風華（藝才 +4、魅力 +2、聲望 +12）。" },
-  { id: "acad_tianyi", name: "天一書院", prefId: "pref_kuaiji", prefName: "會稽郡", mainStat: "com", secStat: "lit", mainGain: 4, secGain: 2, cost: 75, rep: 12, desc: "浙東藏書與計然貨殖學派，深研商道算學（商才 +4、文才 +2、聲望 +12）。" },
-  { id: "acad_qinglian", name: "青蓮書院", prefId: "pref_capital", prefName: "洛京", mainStat: "lit", secStat: "cha", mainGain: 3, secGain: 3, cost: 85, rep: 18, cleanRep: 4, desc: "京華清流禮樂學宮，兼增清譽與雅望（文才 +3、魅力 +3、清譽 +4、聲望 +18）。" },
-  { id: "acad_yunlin", name: "雲林武院", prefId: "pref_taiyuan", prefName: "太原郡", mainStat: "mar", secStat: "com", mainGain: 4, secGain: 2, cost: 85, rep: 15, merit: 20, desc: "河東將門騎射軍略學堂，磨礪戰陣英氣（武藝 +4、商才 +2、軍功 +20、聲望 +15）。" }
+  { id: "acad_bailu", name: "白鹿書院", prefId: "pref_danyang", prefName: "丹陽郡", mainStat: "lit", secStat: "sch", mainGain: 2, secGain: 1, cost: 75, rep: 8, desc: "江南名儒講學聖地，專精經史策論（文才 +2、計謀 +1、聲望 +8）。" },
+  { id: "acad_yuelu", name: "岳麓書院", prefId: "pref_changsha", prefName: "長沙郡", mainStat: "sch", secStat: "mar", mainGain: 2, secGain: 1, cost: 75, rep: 8, desc: "湖湘實學兼修兵略，歷練權變韜略（計謀 +2、武藝 +1、聲望 +8）。" },
+  { id: "acad_huanhua", name: "浣花書院", prefId: "pref_shu", prefName: "蜀郡", mainStat: "art", secStat: "cha", mainGain: 2, secGain: 1, cost: 75, rep: 8, desc: "巴蜀詩畫絲竹雅壇，陶冶絕代風華（藝才 +2、魅力 +1、聲望 +8）。" },
+  { id: "acad_tianyi", name: "天一書院", prefId: "pref_kuaiji", prefName: "會稽郡", mainStat: "com", secStat: "lit", mainGain: 2, secGain: 1, cost: 75, rep: 8, desc: "浙東藏書與計然貨殖學派，深研商道算學（商才 +2、文才 +1、聲望 +8）。" },
+  { id: "acad_qinglian", name: "青蓮書院", prefId: "pref_capital", prefName: "洛京", mainStat: "lit", secStat: "cha", mainGain: 2, secGain: 2, cost: 85, rep: 12, cleanRep: 4, desc: "京華清流禮樂學宮，兼增清譽與雅望（文才 +2、魅力 +2、清譽 +4、聲望 +12）。" },
+  { id: "acad_yunlin", name: "雲林武院", prefId: "pref_taiyuan", prefName: "太原郡", mainStat: "mar", secStat: "com", mainGain: 2, secGain: 1, cost: 85, rep: 10, merit: 20, desc: "河東將門騎射軍略學堂，磨礪戰陣英氣（武藝 +2、商才 +1、軍功 +20、聲望 +10）。" }
 ];
 
 // 4 Classical Play Scripts staged by the Clan's Private Opera Troupe (House of Legacy Stage Hall & Troupe)
 const CLAN_OPERA_SCRIPTS = [
   { id: "script_hero", name: "《平亂忠義傳》", cost: 45, desc: "鐵馬金戈軍鎮熱血戲本：軍功 +25、私兵士氣 +8、聲望 +18、豪俠賞銀 +90 兩。" },
-  { id: "script_romance", name: "《畫舫紅梅記》", cost: 45, desc: "風雅情緣絲竹戲本：全體正側室與關注知己好感 +6、情意 +12、後宅和睦 +10、聲望 +16。" },
+  { id: "script_romance", name: "《畫舫紅梅記》", cost: 45, desc: "風雅情緣絲竹戲本：全體正側室與關注知己好感 +6、情意 +16、後宅和睦 +10、聲望 +16。" },
   { id: "script_scholar", name: "《寒門狀元錄》", cost: 45, desc: "清流科舉勵志戲本：政績 +30、清譽 +6、全體在世子嗣文才各 +1、聲望 +20。" },
   { id: "script_merchant", name: "《絲路萬金行》", cost: 45, desc: "市井貨殖名商戲本：戲票與名門打賞實收 +155 兩、商才 +2、友好世家關係 +8、聲望 +14。" }
 ];
@@ -1539,7 +1539,7 @@ const CADET_HOUSE_CONFIG = {
   stamina: 15,
   minAge: 18,
   maxHouses: 6,
-  monthlyRepPerHouse: 5
+  monthlyRepPerHouse: 3
 };
 
 // Caravan Escort Agency & Armed Escort parameters (House of Legacy Escort Agency)
@@ -1580,9 +1580,9 @@ const CLAN_HUNT_GROUNDS = [
     maxSilver: 245,
     minGrain: 24,
     maxGrain: 38,
-    marGain: 3,
-    meritGain: 35,
-    repGain: 22,
+    marGain: 2,
+    meritGain: 26,
+    repGain: 14,
     moraleGain: 8,
     rareChance: 0.28,
     desc: "深入崇山圍場合圍猛虎紫貂，獵皮藥材售銀豐厚，且有機會拾得藏寶圖殘片或靈藥。"
@@ -1598,9 +1598,9 @@ const CLAN_HUNT_GROUNDS = [
     maxSilver: 360,
     minGrain: 28,
     maxGrain: 44,
-    marGain: 3,
-    meritGain: 38,
-    repGain: 26,
+    marGain: 2,
+    meritGain: 32,
+    repGain: 16,
     moraleGain: 10,
     rareChance: 0.45,
     desc: "隨洛京天子與宗室王孫於皇家南苑較射奪彩，拔得頭籌即獲御賜厚賞與宗室盛讚。"
@@ -1616,19 +1616,19 @@ const FARM_FOCUS_MODES = [
 
 // Monthly Court Colleague Banquet Tiers (House of Legacy Official Colleague Hospitality)
 const COLLEAGUE_BANQUET_STYLES = [
-  { id: "tea_poetry", name: "清茶論政 · 詩賦酬唱", costSilver: 0, stamina: 10, affGain: 8, meritGain: 16, repGain: 8, cleanRepGain: 4, influenceGain: 0, wantedRelief: 2, clanRelGain: 4, desc: "免費 · 清雅論政增友誼 +8、政績 +16、聲望 +8、清譽 +4、文才 +1" },
-  { id: "fine_wine", name: "錦席佳釀 · 備禮解需", costSilver: 65, stamina: 10, affGain: 12, meritGain: 28, repGain: 14, cleanRepGain: 2, influenceGain: 3, wantedRelief: 5, clanRelGain: 10, desc: "65兩 · 滿足同僚所需：友誼 +12、政績 +28、聲望 +14、忌憚 -5" },
-  { id: "secret_pact", name: "密室厚結 · 官場奧援", costSilver: 120, stamina: 12, affGain: 14, meritGain: 38, repGain: 20, cleanRepGain: 0, influenceGain: 8, wantedRelief: 8, clanRelGain: 15, desc: "120兩 · 厚結朝堂奧援：友誼 +14、政績 +38、聲望 +20、權勢 +8、忌憚 -8" }
+  { id: "tea_poetry", name: "清茶論政 · 詩賦酬唱", costSilver: 0, stamina: 10, affGain: 8, meritGain: 16, repGain: 6, cleanRepGain: 4, influenceGain: 0, wantedRelief: 2, clanRelGain: 4, desc: "免費 · 清雅論政增友誼 +8、政績 +16、聲望 +6、清譽 +4、文才 +1" },
+  { id: "fine_wine", name: "錦席佳釀 · 備禮解需", costSilver: 65, stamina: 10, affGain: 12, meritGain: 26, repGain: 10, cleanRepGain: 2, influenceGain: 3, wantedRelief: 5, clanRelGain: 10, desc: "65兩 · 滿足同僚所需：友誼 +12、政績 +26、聲望 +10、忌憚 -5" },
+  { id: "secret_pact", name: "密室厚結 · 官場奧援", costSilver: 120, stamina: 12, affGain: 14, meritGain: 32, repGain: 14, cleanRepGain: 0, influenceGain: 8, wantedRelief: 8, clanRelGain: 14, desc: "120兩 · 厚結朝堂奧援：友誼 +14、政績 +32、聲望 +14、權勢 +8、忌憚 -8" }
 ];
 
 // Mansion Decorative Gardens & Environment Score Items (House of Legacy Environment System)
 const MANSION_GARDENS = [
-  { id: "gdn_screen_wall", name: "琉璃影壁照牆", cost: 140, envScore: 2, repMonthly: 4, cleanMonthly: 0, moodMonthly: 2, healthMonthly: 0, harmonyMonthly: 1, affMonthly: 0, lifespanBonus: 0, desc: "環境值 +2 · 藏風聚氣遮蔽內宅，每月聲望 +4、心情 +2、和睦 +1" },
-  { id: "gdn_archway", name: "貞孝世家牌坊", cost: 220, envScore: 2, repMonthly: 7, cleanMonthly: 1, moodMonthly: 0, healthMonthly: 0, harmonyMonthly: 1, affMonthly: 0, lifespanBonus: 0, desc: "環境值 +2 · 巍峨石坊彰顯門第，每月聲望 +7、清譽 +1、和睦 +1" },
-  { id: "gdn_pavilion", name: "曲水四角涼亭", cost: 200, envScore: 2, repMonthly: 3, cleanMonthly: 0, moodMonthly: 6, healthMonthly: 1, harmonyMonthly: 3, affMonthly: 1, lifespanBonus: 0, desc: "環境值 +2 · 曲水環亭賞月品茗，每月心情 +6、和睦 +3、情意 +1、聲望 +3" },
-  { id: "gdn_ginkgo", name: "百年古銀杏林", cost: 260, envScore: 3, repMonthly: 3, cleanMonthly: 0, moodMonthly: 3, healthMonthly: 3, harmonyMonthly: 2, affMonthly: 0, lifespanBonus: 3, desc: "環境值 +3 · 金葉滿庭寓意長壽，家主與在世族人壽元 +3、每月健康 +3、聲望 +3" },
-  { id: "gdn_pine_cypress", name: "青松翠柏傲雪苑", cost: 240, envScore: 3, repMonthly: 4, cleanMonthly: 1, moodMonthly: 2, healthMonthly: 2, harmonyMonthly: 2, affMonthly: 0, lifespanBonus: 2, desc: "環境值 +3 · 歲寒松柏氣節長青，家主壽元 +2、每月清譽 +1、健康 +2、聲望 +4" },
-  { id: "gdn_lotus_pond", name: "白玉荷花雅池", cost: 300, envScore: 4, repMonthly: 5, cleanMonthly: 0, moodMonthly: 5, healthMonthly: 3, harmonyMonthly: 4, affMonthly: 4, lifespanBonus: 0, desc: "環境值 +4 · 碧荷映月怡神養情，每月情意 +4、和睦 +4、健康 +3、聲望 +5" }
+  { id: "gdn_screen_wall", name: "琉璃影壁照牆", cost: 140, envScore: 2, repMonthly: 2, cleanMonthly: 0, moodMonthly: 2, healthMonthly: 0, harmonyMonthly: 1, affMonthly: 0, lifespanBonus: 0, desc: "環境值 +2 · 藏風聚氣遮蔽內宅，每月聲望 +2、心情 +2、和睦 +1" },
+  { id: "gdn_archway", name: "貞孝世家牌坊", cost: 220, envScore: 2, repMonthly: 4, cleanMonthly: 1, moodMonthly: 0, healthMonthly: 0, harmonyMonthly: 1, affMonthly: 0, lifespanBonus: 0, desc: "環境值 +2 · 巍峨石坊彰顯門第，每月聲望 +4、清譽 +1、和睦 +1" },
+  { id: "gdn_pavilion", name: "曲水四角涼亭", cost: 200, envScore: 2, repMonthly: 2, cleanMonthly: 0, moodMonthly: 6, healthMonthly: 1, harmonyMonthly: 3, affMonthly: 1, lifespanBonus: 0, desc: "環境值 +2 · 曲水環亭賞月品茗，每月心情 +6、和睦 +3、情意 +1、聲望 +2" },
+  { id: "gdn_ginkgo", name: "百年古銀杏林", cost: 260, envScore: 3, repMonthly: 2, cleanMonthly: 0, moodMonthly: 3, healthMonthly: 3, harmonyMonthly: 2, affMonthly: 0, lifespanBonus: 3, desc: "環境值 +3 · 金葉滿庭寓意長壽，家主與在世族人壽元 +3、每月健康 +3、聲望 +2" },
+  { id: "gdn_pine_cypress", name: "青松翠柏傲雪苑", cost: 240, envScore: 3, repMonthly: 2, cleanMonthly: 1, moodMonthly: 2, healthMonthly: 2, harmonyMonthly: 2, affMonthly: 0, lifespanBonus: 2, desc: "環境值 +3 · 歲寒松柏氣節長青，家主壽元 +2、每月清譽 +1、健康 +2、聲望 +2" },
+  { id: "gdn_lotus_pond", name: "白玉荷花雅池", cost: 300, envScore: 4, repMonthly: 3, cleanMonthly: 0, moodMonthly: 5, healthMonthly: 3, harmonyMonthly: 4, affMonthly: 4, lifespanBonus: 0, desc: "環境值 +4 · 碧荷映月怡神養情，每月情意 +4、和睦 +4、健康 +3、聲望 +3" }
 ];
 
 // Clan Private Brewery Vintages & Western Merchant Haggle Trade (House of Legacy Brewery & Haggle)
@@ -1666,24 +1666,24 @@ const HOUSE_RENT_POLICIES = [
 
 // Clan Stables & Nine-Provinces Horse Market Thoroughbreds (House of Legacy Stables & Horse Gifting)
 const CLAN_HORSES = [
-  { id: "horse_chitu", name: "胭脂汗血寶駒", cost: 140, marGain: 5, chaGain: 3, lucGain: 0, schGain: 0, repGain: 8, desc: "西域赤鬃汗血馬，贈予家主、子嗣或門客伴侶永久增武藝 +5、魅力 +3、聲望 +8，並加持圍獵、從軍與押鏢勝算！" },
-  { id: "horse_wuzhui", name: "烏騅鐵騎戰馬", cost: 180, marGain: 8, chaGain: 0, lucGain: 0, schGain: 2, repGain: 12, desc: "通體墨黑鐵蹄如雷的沙場駿騎，永久增武藝 +8、計謀 +2、聲望 +12，武試、從軍與沙場決戰如虎添翼！" },
-  { id: "horse_dilu", name: "的盧青驄駿馬", cost: 220, marGain: 6, chaGain: 0, lucGain: 6, schGain: 0, repGain: 15, desc: "躍檀溪絕世名馬，永久增武藝 +6、氣運 +6、聲望 +15，遠遊、押鏢與亂世行旅化險為夷！" },
-  { id: "horse_jueying", name: "絕影千里龍駒", cost: 320, marGain: 10, chaGain: 5, lucGain: 4, schGain: 0, repGain: 24, desc: "踏雪無痕之傳世龍駒，永久增武藝 +10、魅力 +5、氣運 +4、全族聲望 +24，冠絕九州馬廄！" }
+  { id: "horse_chitu", name: "胭脂汗血寶駒", cost: 140, marGain: 3, chaGain: 2, lucGain: 0, schGain: 0, repGain: 6, desc: "西域赤鬃汗血馬，贈予家主、子嗣或門客伴侶永久增武藝 +3、魅力 +2、聲望 +6，並加持圍獵、從軍與押鏢勝算！" },
+  { id: "horse_wuzhui", name: "烏騅鐵騎戰馬", cost: 180, marGain: 5, chaGain: 0, lucGain: 0, schGain: 2, repGain: 8, desc: "通體墨黑鐵蹄如雷的沙場駿騎，永久增武藝 +5、計謀 +2、聲望 +8，武試、從軍與沙場決戰如虎添翼！" },
+  { id: "horse_dilu", name: "的盧青驄駿馬", cost: 220, marGain: 4, chaGain: 0, lucGain: 4, schGain: 0, repGain: 10, desc: "躍檀溪絕世名馬，永久增武藝 +4、氣運 +4、聲望 +10，遠遊、押鏢與亂世行旅化險為夷！" },
+  { id: "horse_jueying", name: "絕影千里龍駒", cost: 320, marGain: 6, chaGain: 3, lucGain: 3, schGain: 0, repGain: 14, desc: "踏雪無痕之傳世龍駒，永久增武藝 +6、魅力 +3、氣運 +3、全族聲望 +14，冠絕九州馬廄！" }
 ];
 
 // Annual Fief Corvee Land Reclamation & Refugee Army Conscription Projects (House of Legacy Fief Governance)
 const FIEF_PROJECTS = [
-  { id: "fproj_level_land", name: "徵調民夫夷山闢田", cost: 75, stamina: 12, desc: "於封邑徵調民夫平山墾荒：永久提升封邑月入 +35 兩、名下所有農莊各添佃戶 +3 戶、聲望 +24！" },
-  { id: "fproj_dig_lake", name: "開鑿翠湖植林養地", cost: 85, stamina: 12, desc: "於封邑挖湖引水並栽種松竹林場：永久提升環境值 +2、清譽 +6、心情 +14、入倉粗糧 +22 擔！" },
-  { id: "fproj_recruit_refugees", name: "搜尋流民收編入營", cost: 45, stamina: 12, desc: "安撫封地流民並收編精壯 25–45 人免費補充私兵軍營（滿編則轉為士氣 +12、軍功 +40）、清譽 +6、聲望 +22！" }
+  { id: "fproj_level_land", name: "徵調民夫夷山闢田", cost: 75, stamina: 12, desc: "於封邑徵調民夫平山墾荒：永久提升封邑月入 +35 兩、名下所有農莊各添佃戶 +3 戶、聲望 +14！" },
+  { id: "fproj_dig_lake", name: "開鑿翠湖植林養地", cost: 85, stamina: 12, desc: "於封邑挖湖引水並栽種松竹林場：永久提升環境值 +2、清譽 +6、心情 +14、入倉粗糧 +22 擔、聲望 +12！" },
+  { id: "fproj_recruit_refugees", name: "搜尋流民收編入營", cost: 45, stamina: 12, desc: "安撫封地流民並收編精壯 25–45 人免費補充私兵軍營（滿編則轉為士氣 +12、軍功 +28）、清譽 +6、聲望 +12！" }
 ];
 
 // All-Male Imperial Palace Consort Selection Ranks (House of Legacy Royal Selection)
 const IMPERIAL_SELECTION_RANKS = [
-  { id: "sel_tier1", minScore: 92, title: "一甲 · 玉階貴君", monthlySilver: 95, monthlyRep: 24, wantedRelief: 2, crownRel: 16, initRep: 48, influence: 12, desc: "姿容絕世、藝才冠絕京華，直入椒房宮苑榮封玉階貴君，每月恩賞 95 兩並立享皇親資格！" },
-  { id: "sel_tier2", minScore: 76, title: "二甲 · 蘭臺承恩郎", monthlySilver: 60, monthlyRep: 15, wantedRelief: 1, crownRel: 12, initRep: 36, influence: 8, desc: "風華秀逸、詩畫皆精，蒙聖上親點為蘭臺承恩郎，每月恩賞 60 兩、聲望 +15 並消忌 -1！" },
-  { id: "sel_tier3", minScore: 60, title: "三甲 · 御前清譽侍讀", monthlySilver: 35, monthlyRep: 10, wantedRelief: 1, crownRel: 10, initRep: 26, influence: 4, desc: "氣度清雅入選御前伴讀侍君，每月恩賞 35 兩、聲望 +10 並穩固與洛京宗室情誼！" }
+  { id: "sel_tier1", minScore: 92, title: "一甲 · 玉階貴君", monthlySilver: 95, monthlyRep: 10, wantedRelief: 2, crownRel: 16, initRep: 24, influence: 12, desc: "姿容絕世、藝才冠絕京華，直入椒房宮苑榮封玉階貴君，每月恩賞 95 兩、聲望 +10 並立享皇親資格！" },
+  { id: "sel_tier2", minScore: 76, title: "二甲 · 蘭臺承恩郎", monthlySilver: 60, monthlyRep: 6, wantedRelief: 1, crownRel: 12, initRep: 18, influence: 8, desc: "風華秀逸、詩畫皆精，蒙聖上親點為蘭臺承恩郎，每月恩賞 60 兩、聲望 +6 並消忌 -1！" },
+  { id: "sel_tier3", minScore: 60, title: "三甲 · 御前清譽侍讀", monthlySilver: 35, monthlyRep: 4, wantedRelief: 1, crownRel: 10, initRep: 14, influence: 4, desc: "氣度清雅入選御前伴讀侍君，每月恩賞 35 兩、聲望 +4 並穩固與洛京宗室情誼！" }
 ];
 
 // Seasonal Clan Mansion & City Temple Worship Shrines (House of Legacy Wen / Wu / Wealth Shrines)
@@ -1695,9 +1695,9 @@ const TEMPLE_SHRINES = [
 
 // Governor Prefecture Civic Construction & Shop Zoning Projects (House of Legacy Governor Mechanics)
 const PREFECTURE_CIVIC_PROJECTS = [
-  { id: "civic_housing", name: "官府營建民生民房", cost: 85, stamina: 12, desc: "以郡守之名於城郊營建磚瓦民宅安頓流民（85 兩）：本郡繁榮度 +1（永久加成本郡商鋪收益 +4%）、政績 +38、清譽 +10、聲望 +28，且名下農莊佃戶各 +3！" },
-  { id: "civic_zoning", name: "規劃商鋪招標拍賣", cost: 65, stamina: 12, desc: "於郡城通衢劃定新市坊公開招標旺鋪（65 兩）：收回競標契稅 +185–265 兩、政績 +34、聲望 +26、隨機世家友好 +12，並推升本郡繁榮度 +1！" },
-  { id: "civic_repair", name: "一鍵修繕城防公署", cost: 75, stamina: 12, desc: "督工修葺郡署城垣、義倉與溝渠（75 兩）：即時平息本郡天災流禍（若有）、軍功 +45、政績 +36、清譽 +8、朝廷忌憚 -8，並推升本郡繁榮度 +1！" }
+  { id: "civic_housing", name: "官府營建民生民房", cost: 85, stamina: 12, desc: "以郡守之名於城郊營建磚瓦民宅安頓流民（85 兩）：本郡繁榮度 +1（永久加成本郡商鋪收益 +4%）、政績 +32、清譽 +10、聲望 +16，且名下農莊佃戶各 +3！" },
+  { id: "civic_zoning", name: "規劃商鋪招標拍賣", cost: 65, stamina: 12, desc: "於郡城通衢劃定新市坊公開招標旺鋪（65 兩）：收回競標契稅 +185–265 兩、政績 +30、聲望 +14、隨機世家友好 +12，並推升本郡繁榮度 +1！" },
+  { id: "civic_repair", name: "一鍵修繕城防公署", cost: 75, stamina: 12, desc: "督工修葺郡署城垣、義倉與溝渠（75 兩）：即時平息本郡天災流禍（若有）、軍功 +30、政績 +30、清譽 +8、朝廷忌憚 -8，並推升本郡繁榮度 +1！" }
 ];
 
 // Hired Clan School Headmasters for Private Clan Academy (House of Legacy Private School Tutors)
@@ -1727,9 +1727,9 @@ const GOVERNANCE_CASES = [
 
 // Clan Apothecary Self-Crafted Practical Medicine Recipes (House of Legacy Medicine & Herbalism)
 const APOTHECARY_RECIPES = [
-  { id: "rx_heal", name: "自煉金瘡玉露膏", itemId: "med_heal", qty: 2, silverCost: 40, grainCost: 5, stamina: 8, desc: "採摘藥圃活血奇草熬製（40兩 · 5擔糧）：穩定入庫「金瘡玉露膏」×2、健康 +6、聲望 +20（具杏林妙手者額外多得 ×1）！" },
-  { id: "rx_fetus", name: "自煎紫蘇安胎飲", itemId: "med_fetus", qty: 2, silverCost: 45, grainCost: 6, stamina: 8, desc: "配製太醫院安胎古方（45兩 · 6擔糧）：穩定入庫「紫蘇安胎飲」×2、後宅和睦 +5、聲望 +25（杏林妙手額外多得 ×1）！" },
-  { id: "rx_fertility", name: "秘配麒麟送子湯", itemId: "med_fertility", qty: 1, silverCost: 65, grainCost: 6, stamina: 10, desc: "以鹿茸溫陽秘藥慢火煎煮（65兩 · 6擔糧）：入庫「麒麟送子湯」×1、情意 +10、聲望 +25（杏林妙手額外多得 ×1）！" },
+  { id: "rx_heal", name: "自煉金瘡玉露膏", itemId: "med_heal", qty: 2, silverCost: 40, grainCost: 5, stamina: 8, desc: "採摘藥圃活血奇草熬製（40兩 · 5擔糧）：穩定入庫「金瘡玉露膏」×2、健康 +6、聲望 +10（具杏林妙手者額外多得 ×1）！" },
+  { id: "rx_fetus", name: "自煎紫蘇安胎飲", itemId: "med_fetus", qty: 2, silverCost: 45, grainCost: 6, stamina: 8, desc: "配製太醫院安胎古方（45兩 · 6擔糧）：穩定入庫「紫蘇安胎飲」×2、後宅和睦 +5、聲望 +12（杏林妙手額外多得 ×1）！" },
+  { id: "rx_fertility", name: "秘配麒麟送子湯", itemId: "med_fertility", qty: 1, silverCost: 65, grainCost: 6, stamina: 10, desc: "以鹿茸溫陽秘藥慢火煎煮（65兩 · 6擔糧）：入庫「麒麟送子湯」×1、情意 +10、聲望 +12（杏林妙手額外多得 ×1）！" },
   { id: "rx_aphrodisiac", name: "暗製合歡醉春散", itemId: "med_aphrodisiac", qty: 2, silverCost: 55, grainCost: 4, stamina: 8, desc: "以西域異花秘製紅燭薰香（55兩 · 4擔糧）：入庫「合歡醉春散」×2、情意 +12、春心 +6（杏林妙手額外多得 ×1）！" }
 ];
 
@@ -1738,49 +1738,52 @@ const COURTESY_NAMES = ["子淵", "明遠", "景行", "清晏", "玄度", "懷�
 
 // Three Clan Funeral & Epitaph Burial Tiers for deceased non-expelled ancestors (House of Legacy Tomb Burial & Rites)
 const FUNERAL_TIERS = [
-  { id: "fun_humble", name: "素車薄葬 · 廉儉歸塋", cost: 40, stamina: 8, rep: 22, cleanRep: 8, harmony: 8, condolenceMin: 30, condolenceMax: 55, wantedRelief: 0, relBonus: 0, desc: "恪守薄葬清風，宗親扶柩歸塋並刻簡明墓誌：收親朋賻儀 30–55 兩、聲望 +22、清譽 +8、和睦 +8，且永享月聲望 +2！" },
-  { id: "fun_grand", name: "高門禮葬 · 設壇受弔", cost: 110, stamina: 12, rep: 28, cleanRep: 10, harmony: 12, condolenceMin: 120, condolenceMax: 190, wantedRelief: 0, relBonus: 8, desc: "依公卿禮制搭設素棚受九州世家弔唁並請名士撰寫墓誌銘：實收賻銀 120–190 兩（每多一家友好世家 +10 兩）、聲望 +28、清譽 +10、和睦 +12、友好世家關係 +8！" },
-  { id: "fun_imperial", name: "國士哀榮 · 神道刻碑", cost: 220, stamina: 16, rep: 42, cleanRep: 14, harmony: 12, condolenceMin: 240, condolenceMax: 340, wantedRelief: 8, relBonus: 10, reqRankOrTier: true, desc: "須族階達縣中大戶(3階)、官居五品(含致仕)、封爵或皇親：立石翁仲神道碑受百官名流齊弔，實收賻儀 240–340 兩+、聲望 +42、清譽 +14、和睦 +12、忌憚 -8、友好世家關係 +10！" }
+  { id: "fun_humble", name: "素車薄葬 · 廉儉歸塋", cost: 40, stamina: 8, rep: 12, cleanRep: 8, harmony: 8, condolenceMin: 30, condolenceMax: 55, wantedRelief: 0, relBonus: 0, desc: "恪守薄葬清風，宗親扶柩歸塋並刻簡明墓誌：收親朋賻儀 30–55 兩、聲望 +12、清譽 +8、和睦 +8，且永享月聲望 +1！" },
+  { id: "fun_grand", name: "高門禮葬 · 設壇受弔", cost: 110, stamina: 12, rep: 16, cleanRep: 10, harmony: 12, condolenceMin: 120, condolenceMax: 190, wantedRelief: 0, relBonus: 8, desc: "依公卿禮制搭設素棚受九州世家弔唁並請名士撰寫墓誌銘：實收賻銀 120–190 兩（每多一家友好世家 +10 兩）、聲望 +16、清譽 +10、和睦 +12、友好世家關係 +8！" },
+  { id: "fun_imperial", name: "國士哀榮 · 神道刻碑", cost: 220, stamina: 16, rep: 24, cleanRep: 14, harmony: 12, condolenceMin: 240, condolenceMax: 340, wantedRelief: 8, relBonus: 10, reqRankOrTier: true, desc: "須族階達縣中大戶(3階)、官居五品(含致仕)、封爵或皇親：立石翁仲神道碑受百官名流齊弔，實收賻儀 240–340 兩+、聲望 +24、清譽 +14、和睦 +12、忌憚 -8、友好世家關係 +10！" }
 ];
 
 // Four Seasonal Mansion Parties & Clan Family Feasts (House of Legacy Banquet Pavilion)
 const SEASONAL_PARTIES = [
-  { id: "party_blossom", name: "春園賞花宴", season: "春", cost: 75, stamina: 10, rep: 22, desc: "曲水流觴賞海棠桃花：藝才 +1、情意 +16、心情 +16、和睦 +10、聲望 +22，並結交兩位名士（春季應景額外聲望 +8、好感 +4）！" },
-  { id: "party_lotus", name: "夏夜賞荷詩會", season: "夏", cost: 75, stamina: 10, rep: 25, desc: "碧水荷風吟詩論道：文才 +1、清譽 +8、心情 +14、聲望 +25，全體在府子嗣文才 +1（夏季應景額外聲望 +8、清譽 +4）！" },
-  { id: "party_chrysanthemum", name: "重陽賞菊雅集", season: "秋", cost: 85, stamina: 10, rep: 28, desc: "登高飲菊花酒聯宗會友：健康 +10、和睦 +10、聲望 +28、隨機友好世家關係 +14（秋季應景額外聲望 +8、世家關係 +6）！" },
-  { id: "party_family_feast", name: "闔府團圓家宴", season: "冬", cost: 90, stamina: 10, rep: 24, desc: "暖鍋紅爐犒賞闔府：全體正側室、金蘭義兄弟、門客與在府子嗣好感親情 +10、和睦 +12、心情 +16、聲望 +24（冬季應景額外健康 +8、聲望 +8）！" }
+  { id: "party_blossom", name: "春園賞花宴", season: "春", cost: 75, stamina: 10, rep: 14, desc: "曲水流觴賞海棠桃花：藝才 +1、情意 +16、心情 +16、和睦 +10、聲望 +14，並結交兩位名士（春季應景額外聲望 +5、好感 +4）！" },
+  { id: "party_lotus", name: "夏夜賞荷詩會", season: "夏", cost: 75, stamina: 10, rep: 15, desc: "碧水荷風吟詩論道：文才 +1、清譽 +8、心情 +14、聲望 +15，全體在府子嗣文才 +1（夏季應景額外聲望 +5、清譽 +4）！" },
+  { id: "party_chrysanthemum", name: "重陽賞菊雅集", season: "秋", cost: 85, stamina: 10, rep: 16, desc: "登高飲菊花酒聯宗會友：健康 +10、和睦 +10、聲望 +16、隨機友好世家關係 +14（秋季應景額外聲望 +5、世家關係 +6）！" },
+  { id: "party_family_feast", name: "闔府團圓家宴", season: "冬", cost: 90, stamina: 10, rep: 15, desc: "暖鍋紅爐犒賞闔府：全體正側室、金蘭義兄弟、門客與在府子嗣好感親情 +10、和睦 +12、心情 +16、聲望 +15（冬季應景額外健康 +8、聲望 +5）！" }
 ];
 
 // Four Seasonal Imperial & Guild Farm Procurement Contracts (House of Legacy Estate Supply & Army Grain Procurement)
 const FARM_PROCUREMENT_ORDERS = [
-  { id: "proc_army_grain", name: "邊鎮軍糧急單", matchFocus: "grain", grainCost: 20, silverCost: 0, stamina: 10, baseSilver: 135, rep: 20, cleanRep: 6, milMerit: 40, offMerit: 0, desc: "交付 20 擔精糧直運邊關軍倉：實收軍餉折銀 +135 兩（名下有「水田種植」農莊溢價 +25% 達 169 兩）、軍功 +40、聲望 +20、清譽 +6！" },
-  { id: "proc_silk_mulberry", name: "江南織造桑麻單", matchFocus: "livestock", grainCost: 12, silverCost: 25, stamina: 10, baseSilver: 160, rep: 18, cleanRep: 2, milMerit: 0, offMerit: 15, desc: "交付 12 擔糧草與 25 兩採辦鮮繭桑麻直供織造局：實收貨銀 +160 兩（有「桑漁養殖」農莊 +25% 達 200 兩）、商才 +2、聲望 +18、商會貢獻 +12！" },
-  { id: "proc_imperial_tea", name: "京華貢茶鮮果單", matchFocus: "craft", grainCost: 10, silverCost: 30, stamina: 10, baseSilver: 190, rep: 22, cleanRep: 4, milMerit: 0, offMerit: 35, desc: "交付 10 擔糧與 30 兩包辦名茶鮮果直呈洛京：實收御賜折銀 +190 兩（有「茶果手工」農莊 +25% 達 238 兩）、政績 +35、藝才 +1、聲望 +22！" },
-  { id: "proc_famine_seed", name: "州郡義倉良種單", matchFocus: "grain", grainCost: 15, silverCost: 0, stamina: 10, baseSilver: 110, rep: 25, cleanRep: 10, milMerit: 0, offMerit: 45, wantedRelief: 5, desc: "交付 15 擔上等稻麥良種賑濟州郡春耕：實收官府補貼 +110 兩（有「水田種植」農莊 +25% 達 138 兩）、清譽 +10、政績 +45、忌憚 -5、聲望 +25！" }
+  { id: "proc_army_grain", name: "邊鎮軍糧急單", matchFocus: "grain", grainCost: 20, silverCost: 0, stamina: 10, baseSilver: 135, rep: 12, cleanRep: 6, milMerit: 30, offMerit: 0, desc: "交付 20 擔精糧直運邊關軍倉：實收軍餉折銀 +135 兩（名下有「水田種植」農莊溢價 +25% 達 169 兩）、軍功 +30、聲望 +12、清譽 +6！" },
+  { id: "proc_silk_mulberry", name: "江南織造桑麻單", matchFocus: "livestock", grainCost: 12, silverCost: 25, stamina: 10, baseSilver: 160, rep: 10, cleanRep: 2, milMerit: 0, offMerit: 15, desc: "交付 12 擔糧草與 25 兩採辦鮮繭桑麻直供織造局：實收貨銀 +160 兩（有「桑漁養殖」農莊 +25% 達 200 兩）、商才 +2、聲望 +10、商會貢獻 +12！" },
+  { id: "proc_imperial_tea", name: "京華貢茶鮮果單", matchFocus: "craft", grainCost: 10, silverCost: 30, stamina: 10, baseSilver: 190, rep: 14, cleanRep: 4, milMerit: 0, offMerit: 28, desc: "交付 10 擔糧與 30 兩包辦名茶鮮果直呈洛京：實收御賜折銀 +190 兩（有「茶果手工」農莊 +25% 達 238 兩）、政績 +28、藝才 +1、聲望 +14！" },
+  { id: "proc_famine_seed", name: "州郡義倉良種單", matchFocus: "grain", grainCost: 15, silverCost: 0, stamina: 10, baseSilver: 110, rep: 16, cleanRep: 10, milMerit: 0, offMerit: 32, wantedRelief: 5, desc: "交付 15 擔上等稻麥良種賑濟州郡春耕：實收官府補貼 +110 兩（有「水田種植」農莊 +25% 達 138 兩）、清譽 +10、政績 +32、忌憚 -5、聲望 +16！" }
 ];
 
 // Three Seasonal Clan Spy Counter-Operations unlocked by the Intelligence Forecast Board
 const SPY_COUNTER_OPS = [
-  { id: "sop_intercept_trade", name: "截胡敵族商機", cost: 40, stamina: 10, desc: "依暗樁情報搶先截獲鄰郡特產大單（40兩 · 10體力）：實收回銀 +150–195 兩、商才 +2、計謀 +1、聲望 +14！" },
-  { id: "sop_guard_estates", name: "暗護族產預警", cost: 45, stamina: 10, desc: "提前佈防阻斷宵小與政敵羅織暗算（45兩 · 10體力）：朝廷忌憚 -10、家主定力 +8、清譽 +6、私兵士氣 +6、聲望 +16！" },
-  { id: "sop_counter_rival", name: "反制強閥謀算", cost: 55, stamina: 12, desc: "針對預警榜首非同盟強閥拆招反擊（55兩 · 12體力）：削弱其威勢 -10（若九州盡盟則改清剿黑市獲銀 +120）、政績 +40、計謀 +2、聲望 +20！" }
+  { id: "sop_intercept_trade", name: "截胡敵族商機", cost: 40, stamina: 10, desc: "依暗樁情報搶先截獲鄰郡特產大單（40兩 · 10體力）：實收回銀 +150–195 兩、商才 +2、計謀 +1、聲望 +12！" },
+  { id: "sop_guard_estates", name: "暗護族產預警", cost: 45, stamina: 10, desc: "提前佈防阻斷宵小與政敵羅織暗算（45兩 · 10體力）：朝廷忌憚 -10、家主定力 +8、清譽 +6、私兵士氣 +6、聲望 +12！" },
+  { id: "sop_counter_rival", name: "反制強閥謀算", cost: 55, stamina: 12, desc: "針對預警榜首非同盟強閥拆招反擊（55兩 · 12體力）：削弱其威勢 -10（若九州盡盟則改清剿黑市獲銀 +120）、政績 +30、計謀 +2、聲望 +14！" }
 ];
 
 // Three Seasonal Grand Canal Barge Fleet Charters (House of Legacy Waterway Salt/Silk/Grain Logistics)
 const CANAL_FLEET_ROUTES = [
-  { id: "canal_salt", name: "淮揚官鹽漕運船隊", costSilver: 140, costGrain: 0, stamina: 12, minReturn: 235, maxReturn: 295, rep: 18, comGain: 2, bonusDesc: "持有「淮揚官鹽池」礦脈時水運利潤再 +20%", desc: "籌銀 140 兩包船直運淮揚官鹽北上：安抵實收 235–295 兩（淨利 95–155 兩+）、商才 +2、聲望 +18！" },
-  { id: "canal_silk", name: "江南綢緞北上貢船", costSilver: 180, costGrain: 0, stamina: 12, minReturn: 300, maxReturn: 365, rep: 22, offMerit: 35, bonusDesc: "商會達理事以上或擁有綢緞錦繡莊時利潤再 +20%", desc: "籌銀 180 兩滿載蘇杭錦緞沿大運河北上進京：實收 300–365 兩（淨利 120–185 兩+）、政績 +35、聲望 +22！" },
-  { id: "canal_grain", name: "荊襄軍糧水運總幫", costSilver: 40, costGrain: 25, stamina: 12, minReturn: 195, maxReturn: 245, rep: 25, milMerit: 45, cleanRep: 8, bonusDesc: "坐擁至少 1 處外郡別院接應時利潤再 +20%", desc: "撥糧 25 擔並備船費 40 兩沿江直運軍鎮大倉：實收回銀 195–245 兩+、軍功 +45、清譽 +8、聲望 +25！" }
+  { id: "canal_salt", name: "淮揚官鹽漕運船隊", costSilver: 140, costGrain: 0, stamina: 12, minReturn: 235, maxReturn: 295, rep: 12, comGain: 2, bonusDesc: "持有「淮揚官鹽池」礦脈時水運利潤再 +20%", desc: "籌銀 140 兩包船直運淮揚官鹽北上：安抵實收 235–295 兩（淨利 95–155 兩+）、商才 +2、聲望 +12！" },
+  { id: "canal_silk", name: "江南綢緞北上貢船", costSilver: 180, costGrain: 0, stamina: 12, minReturn: 300, maxReturn: 365, rep: 14, offMerit: 28, bonusDesc: "商會達理事以上或擁有綢緞錦繡莊時利潤再 +20%", desc: "籌銀 180 兩滿載蘇杭錦緞沿大運河北上進京：實收 300–365 兩（淨利 120–185 兩+）、政績 +28、聲望 +14！" },
+  { id: "canal_grain", name: "荊襄軍糧水運總幫", costSilver: 40, costGrain: 25, stamina: 12, minReturn: 195, maxReturn: 245, rep: 16, milMerit: 32, cleanRep: 8, bonusDesc: "坐擁至少 1 處外郡別院接應時利潤再 +20%", desc: "撥糧 25 擔並備船費 40 兩沿江直運軍鎮大倉：實收回銀 195–245 兩+、軍功 +32、清譽 +8、聲望 +16！" }
 ];
 
 // Three Seasonal Aristocratic Antique Appraisal & Literary Tea Salons
 const APPRAISAL_SALONS = [
-  { id: "app_calligraphy", name: "蘭亭古畫鑑藏雅集", costSilver: 55, stamina: 10, desc: "設案品評歷代法帖名畫（55兩 · 10體力）：文才 +2、藝才 +2、清譽 +8、聲望 +24（每多 1 件藏品再 +5）、隨機望族友好 +12！" },
-  { id: "app_auction", name: "九州珍玩名流鑑賣會", costSilver: 75, stamina: 12, desc: "邀九州藏家赴府鑑寶拍賣抽佣（75兩 · 12體力）：實收潤銀 +170–225 兩（每多 1 件藏品再 +18 兩）、商才 +2、聲望 +20，並結識兩位名流好感 +12！" },
-  { id: "app_tea_debate", name: "名山清茗論道茶會", costSilver: 50, stamina: 10, desc: "煮雪烹茶與清流大儒論道（50兩 · 10體力）：計謀 +2、心情 +14、忌憚 -8、政績 +40、聲望 +20，且全體在府學齡子嗣文才與藝才各 +1！" }
+  { id: "app_calligraphy", name: "蘭亭古畫鑑藏雅集", costSilver: 55, stamina: 10, desc: "設案品評歷代法帖名畫（55兩 · 10體力）：文才 +2、藝才 +2、清譽 +8、聲望 +12（每多 1 件藏品再 +2）、隨機望族友好 +12！" },
+  { id: "app_auction", name: "九州珍玩名流鑑賣會", costSilver: 75, stamina: 12, desc: "邀九州藏家赴府鑑寶拍賣抽佣（75兩 · 12體力）：實收潤銀 +170–225 兩（每多 1 件藏品再 +18 兩）、商才 +2、聲望 +14，並結識兩位名流好感 +12！" },
+  { id: "app_tea_debate", name: "名山清茗論道茶會", costSilver: 50, stamina: 10, desc: "煮雪烹茶與清流大儒論道（50兩 · 10體力）：計謀 +2、心情 +14、忌憚 -8、政績 +30、聲望 +14，且全體在府學齡子嗣文才與藝才各 +1！" }
 ];
 
 // ==================== JINGBAO COMPREHENSIVE NEWSPAPER CORPORA ====================
+
+// Monthly cap on Jingbao intelligence clue events triggered or actively tracked
+const JINGBAO_LEAD_MONTHLY_CAP = 2;
 
 // Front-page lead editorials covering politics, diplomacy, and social reform
 const JINGBAO_EDITORIALS = [
@@ -1788,50 +1791,68 @@ const JINGBAO_EDITORIALS = [
     id: "ed_telegraph_reform",
     topic: "時政革新",
     title: "論速設州郡電報驛線以通軍政商情",
-    body: "近歲九州戰雲未歇，邊報每因山川阻隔延誤旬日，致使糧價劇震而救災遲緩。本館以為，宜仿沿江商埠舊例，官民合股架設州郡電報快線，上可達天聽以安軍心，下可明市價以抑奸商囤積，實乃亂世自強之要圖。"
+    body: "近歲九州戰雲未歇，邊報每因山川阻隔延誤旬日，致使糧價劇震而救災遲緩。本館以為，宜仿沿江商埠舊例，官民合股架設州郡電報快線，上可達天聽以安軍心，下可明市價以抑奸商囤積，實乃亂世自強之要圖。",
+    minTier: 2,
+    statAny: [{ key: "lit", min: 56 }, { key: "sch", min: 56 }],
+    leadHook: "報館與士林正就「官民合辦電報驛線」徵集望族策論，具郡中望戶以上門第且通曉文策者可投書清議或赴席共商。"
   },
   {
     id: "ed_salt_commerce",
     topic: "商政時評",
     title: "論放寬鹽鐵商幫轉運以蘇民困",
-    body: "國庫空虛固當籌餉，然重關疊稅徒使小商歇業、米鹽騰貴。觀廣陵會稽諸郡，凡許世家商會與官倉互保聯運者，市面皆穩而賦入反增。與其竭澤而漁，莫若輕關疏流，令百貨暢行而四民安業。"
+    body: "國庫空虛固當籌餉，然重關疊稅徒使小商歇業、米鹽騰貴。觀廣陵會稽諸郡，凡許世家商會與官倉互保聯運者，市面皆穩而賦入反增。與其竭澤而漁，莫若輕關疏流，令百貨暢行而四民安業。",
+    minTier: 1,
+    statAny: [{ key: "com", min: 48 }, { key: "sch", min: 50 }],
+    leadHook: "沿江商會正據此社論聯名擬議鹽鐵互保章程，已立門戶且精於商略者可循線入席建言、把握商政風向。"
   },
   {
     id: "ed_diplomacy_envoy",
     topic: "邦交策論",
     title: "論諸藩會盟通使與域外互市利弊",
-    body: "五季分崩，列鎮擁兵自重，外邦商舶亦頻叩江海關津。若一味閉關自守，則孤立無援；若漫無章法割利求和，則喪權失體。唯有修明內政、整飭水陸商道，於平等互市之中廣結善鄰，方能進退裕如。"
+    body: "五季分崩，列鎮擁兵自重，外邦商舶亦頻叩江海關津。若一味閉關自守，則孤立無援；若漫無章法割利求和，則喪權失體。唯有修明內政、整飭水陸商道，於平等互市之中廣結善鄰，方能進退裕如。",
+    minTier: 2,
+    statAny: [{ key: "lit", min: 56 }, { key: "sch", min: 56 }],
+    leadHook: "郡城清議壇正辯諸藩通使與外港互市之得失，具郡望門第與過人見識者可赴辯或撰論投報。"
   },
   {
     id: "ed_exam_merit",
     topic: "社會革新",
     title: "論科舉兼重實學算術以拔寒門英才",
-    body: "昔日取士偏重章句詞賦，及至臨民治水、籌算倉儲，往往束手無策。近聞朝野清議皆倡於童試鄉試增策問水利、鹽政與律法實務，使寒門真才憑真本事立身，破除膏粱壟斷之弊。"
+    body: "昔日取士偏重章句詞賦，及至臨民治水、籌算倉儲，往往束手無策。近聞朝野清議皆倡於童試鄉試增策問水利、鹽政與律法實務，使寒門真才憑真本事立身，破除膏粱壟斷之弊。",
+    minTier: 0,
+    statAny: [{ key: "lit", min: 42 }],
+    leadHook: "報館特闢「寒門實學徵論」專欄，不論出身布衣或士紳，凡文才紮實者皆可撰文投書或赴書院共議。"
   },
   {
     id: "ed_steamer_canal",
     topic: "交通興利",
     title: "論沿江輪船與大運河漕幫並興之策",
-    body: "大江南北商貨日繁，舊式木帆每受風汛阻滯，而新式官督商辦輪船晝夜兼程，三日可抵千里。若能劃分幹線與支河航路，令輪船運急貨、漕船載重糧，既免船工失業之虞，又開九州富庶之局。"
+    body: "大江南北商貨日繁，舊式木帆每受風汛阻滯，而新式官督商辦輪船晝夜兼程，三日可抵千里。若能劃分幹線與支河航路，令輪船運急貨、漕船載重糧，既免船工失業之虞，又開九州富庶之局。",
+    minTier: 1,
+    statAny: [{ key: "com", min: 48 }],
+    leadHook: "漕幫與商輪局將於碼頭茶樓協商分線章程，初立門戶且精曉貨殖者可往參與議論、搶佔水運人脈。"
   },
   {
     id: "ed_relief_granary",
     topic: "民生社論",
     title: "論整頓常平義倉並倡紳商義賑之風",
-    body: "歲有豐歉，亂世尤甚。近日數郡傳聞旱蝗，市井米價一日三漲。本館呼籲各州郡官署公開倉儲帳冊，更望城中大戶與商號踴躍設棚施粥、平價糶糧，凡義舉者本報必登名表揚，以勵清風。"
+    body: "歲有豐歉，亂世尤甚。近日數郡傳聞旱蝗，市井米價一日三漲。本館呼籲各州郡官署公開倉儲帳冊，更望城中大戶與商號踴躍設棚施粥、平價糶糧，凡義舉者本報必登名表揚，以勵清風。",
+    minTier: 0,
+    statAny: [{ key: "lit", min: 40 }, { key: "com", min: 42 }],
+    leadHook: "坊間義倉籌備會正廣徵懂帳理與民情之士共議平糶章程，不拘門第，有學識商才者皆可投效。"
   }
 ];
 
-// Grounded street-level society & municipal news stories (all-male world)
+// Grounded street-level society & municipal news stories (all-male world) with realistic clue hooks
 const JINGBAO_SOCIETY_NEWS = [
-  { tag: "巷議民生", title: "城南茶肆書生辨詩折服豪商", body: "昨日城南水畔茶樓聚眾鬥詩，一名布衣書生以三首詠亂世流民之七律令滿座動容，連原本傲慢的富商東家亦起立敬茶，當場解囊贈銀助其赴試，傳為街頭佳話。" },
-  { tag: "坊市奇聞", title: "當鋪老掌櫃慧眼識破贗品古硯", body: "西市老字號當鋪日前來了一名自稱前朝遺老之客，兜售所謂御賜端溪名硯，卻被老掌櫃一眼點出落款刀工破綻。本報特此提醒諸位藏家，亂世流當珍玩宜細辨真偽。" },
-  { tag: "醫道善行", title: "濟世藥堂連夜施藥平息秋燥時疾", body: "入季以來碼頭搬運腳夫多染風熱咳嗽，城西老郎中聯同兩名年輕學徒連夜熬製清肺草湯免費施予三百餘碗，街坊聯名送去「仁心妙手」木匾一面。" },
-  { tag: "戲園趣聞", title: "丹桂戲樓頭牌清衣一曲《長安雪》滿堂彩", body: "昨晚丹桂戲樓夜場座無虛席，頭牌男旦水袖翻飛、唱腔清越，樓上雅座諸位名流爭擲香囊與賞銀，散場後長街燈火直到二更方歇。" },
-  { tag: "商埠雜記", title: "碼頭輪船新開夜航引來滿岸看客", body: "廣陵渡口近來試開掛燈夜航商輪，汽笛聲響徹江面，兩岸茶棚小販與書生紛至沓來觀奇，連帶渡口宵夜餛飩攤一夜多賣出二百碗。" },
-  { tag: "治安警訊", title: "巡防營破獲偽造銀票案提醒坊市核印", body: "郡城巡防兵丁昨夜於城北客棧查獲一夥私刻錢莊印信之徒。各商號掌櫃與百姓收兌大額銀票時，務必對光查驗暗紋防偽，切莫貪快吃虧。" },
-  { tag: "文壇軼事", title: "書院學子於酒樓辯論鹽鐵策論至夜半", body: "數名準備赴考之寒門舉子昨夜在青雲酒樓圍爐夜話，就均田與商稅爭得面紅耳赤，掌櫃聽得入神竟免去整桌溫酒之資，笑言「預祝諸君早登金榜」。" },
-  { tag: "市井暖聞", title: "寒夜老乞丐歸還遺落帳冊獲布莊留用", body: "布莊夥計日前趕路不慎遺落年終總帳，幸得街角老乞丐原封拾還並守候兩個時辰。布莊東家感激其義，不僅贈以棉袍十兩，更破例收其入庫房照看門戶。" }
+  { id: "soc_tea_poem", tag: "巷議民生", title: "城南茶肆書生辨詩折服豪商", body: "昨日城南水畔茶樓聚眾鬥詩，一名布衣書生以三首詠亂世流民之七律令滿座動容，連原本傲慢的富商東家亦起立敬茶，當場解囊贈銀助其赴試，傳為街頭佳話。", statAny: [{ key: "lit", min: 40 }], leadHook: "茶肆東家興致未減，放話數日內續設平價詩擂，文才出眾者不論出身皆可登台一試身手。" },
+  { id: "soc_pawn_inkstone", tag: "坊市奇聞", title: "當鋪老掌櫃慧眼識破贗品古硯", body: "西市老字號當鋪日前來了一名自稱前朝遺老之客，兜售所謂御賜端溪名硯，卻被老掌櫃一眼點出落款刀工破綻。本報特此提醒諸位藏家，亂世流當珍玩宜細辨真偽。", statAny: [{ key: "com", min: 40 }, { key: "sch", min: 40 }], leadHook: "西市當鋪近來常有亂世流當舊物待鑑，眼力精明、通曉行情者可往店中掌眼淘珍。" },
+  { id: "soc_herb_charity", tag: "醫道善行", title: "濟世藥堂連夜施藥平息秋燥時疾", body: "入季以來碼頭搬運腳夫多染風熱咳嗽，城西老郎中聯同兩名年輕學徒連夜熬製清肺草湯免費施予三百餘碗，街坊聯名送去「仁心妙手」木匾一面。", statAny: [{ key: "lit", min: 38 }, { key: "sch", min: 38 }], skillBypass: "杏林妙手", leadHook: "藥堂施藥人手吃緊，正尋識文理、懂藥性或能助記藥帳者搭手相助，最易積攢坊間清望。" },
+  { id: "soc_opera_star", tag: "戲園趣聞", title: "丹桂戲樓頭牌清衣一曲《長安雪》滿堂彩", body: "昨晚丹桂戲樓夜場座無虛席，頭牌男旦水袖翻飛、唱腔清越，樓上雅座諸位名流爭擲香囊與賞銀，散場後長街燈火直到二更方歇。", statAny: [{ key: "art", min: 40 }], leadHook: "丹桂戲樓近兩夜尚有加演場次，通曉音律詞牌者赴園品戲頗易與戲班名伶或雅客投契。" },
+  { id: "soc_night_steamer", tag: "商埠雜記", title: "碼頭輪船新開夜航引來滿岸看客", body: "廣陵渡口近來試開掛燈夜航商輪，汽笛聲響徹江面，兩岸茶棚小販與書生紛至沓來觀奇，連帶渡口宵夜餛飩攤一夜多賣出二百碗。", statAny: [{ key: "com", min: 40 }, { key: "sch", min: 40 }], leadHook: "碼頭夜航初試帶來短途急貨與小商門路，精於籌算者赴渡口察看頗有撿漏良機。" },
+  { id: "soc_fake_bill", tag: "治安警訊", title: "巡防營破獲偽造銀票案提醒坊市核印", body: "郡城巡防兵丁昨夜於城北客棧查獲一夥私刻錢莊印信之徒。各商號掌櫃與百姓收兌大額銀票時，務必對光查驗暗紋防偽，切莫貪快吃虧。", statAny: [{ key: "sch", min: 40 }, { key: "com", min: 40 }], leadHook: "坊間仍有零星假票暗流未清，心細明察者若助商鋪核查票印，既得酬銀又恐牽出暗線風聲。" },
+  { id: "soc_academy_debate", tag: "文壇軼事", title: "書院學子於酒樓辯論鹽鐵策論至夜半", body: "數名準備赴考之寒門舉子昨夜在青雲酒樓圍爐夜話，就均田與商稅爭得面紅耳赤，掌櫃聽得入神竟免去整桌溫酒之資，笑言「預祝諸君早登金榜」。", statAny: [{ key: "lit", min: 40 }], leadHook: "舉子們相約旬內再聚青雲酒樓續論時務，文才相當者前往旁聽切磋，最利開拓策論眼界。" },
+  { id: "soc_beggar_ledger", tag: "市井暖聞", title: "寒夜老乞丐歸還遺落帳冊獲布莊留用", body: "布莊夥計日前趕路不慎遺落年終總帳，幸得街角老乞丐原封拾還並守候兩個時辰。布莊東家感激其義，不僅贈以棉袍十兩，更破例收其入庫房照看門戶。", statAny: [{ key: "com", min: 38 }, { key: "sch", min: 38 }], leadHook: "布莊東家因這樁義舉大開善門，近正招募可靠懂帳之人協助清點換季存布，酬勞頗厚。" }
 ];
 
 // Steamer / river-shipping timetable definitions

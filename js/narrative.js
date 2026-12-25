@@ -602,13 +602,13 @@ const NarrativeEngine = (() => {
       ? [
           {
             title: `【順水推舟 · 留宿暖閣與${colleagueNpc.name}醉夜纏綿】放任酒意燃情，共度銷魂春宵並深結朝堂密契`,
-            meta: "100% 免費 · 展開 3000+ 字完整醉酒親密過程（15%受孕判定） · 友誼 +9、愛戀 +13、政績 +35、權勢 +6（未婚清譽 -4）",
+            meta: "100% 免費 · 展開 3000+ 字完整醉酒親密過程（15%受孕判定） · 友誼 +9、愛戀 +13、政績 +31、權勢 +6（未婚清譽 -4）",
             prob: 100,
             action: "evt_hbd_yield"
           },
           {
             title: `【巧言調笑周旋 · 趁醉套取朝堂秘辛而不失分寸】借機試探同僚底牌，既保清白又賺實利`,
-            meta: `勝算 ${witProb}% · 免費 · 零緋聞 · 成功獲政績 +45、朝廷忌憚 -6、清譽 +4；小挫僅定力 +5`,
+            meta: `勝算 ${witProb}% · 免費 · 零緋聞 · 成功獲政績 +34、朝廷忌憚 -6、清譽 +4；小挫僅定力 +5`,
             prob: witProb,
             action: "evt_hbd_intercept"
           },
@@ -622,13 +622,13 @@ const NarrativeEngine = (() => {
       : [
           {
             title: `【默許偏閣春色 · 暗中屏退僕役成全這場醉夜秘情】任由${colleagueNpc.name}與${tLabel}「${tName}」沉淪酒意，以此換取莫大朝堂奧援`,
-            meta: "100% 免費 · 展開 3000+ 字完整 NPC 醉酒親密過程（含元陽處子與 15% 受孕判定） · 政績 +45、權勢 +8、同僚友誼 +12（和睦 -8、清譽 -6）",
+            meta: "100% 免費 · 展開 3000+ 字完整 NPC 醉酒親密過程（含元陽處子與 15% 受孕判定） · 政績 +34、權勢 +8、同僚友誼 +12（和睦 -8、清譽 -6）",
             prob: 100,
             action: "evt_hbd_yield"
           },
           {
             title: `【家主挺身接管 · 護回${tName}並由自己陪${colleagueNpc.name}留宿暖閣】護住家人名節，親自承接同僚醉後熾熱索求`,
-            meta: "100% 免費 · 護住家人清白並觸發主角 × 同僚 3000+ 字醉酒纏綿 · 家人親情／好感 +12、後宅和睦 +8、同僚友誼 +9、愛戀 +13、政績 +35",
+            meta: "100% 免費 · 護住家人清白並觸發主角 × 同僚 3000+ 字醉酒纏綿 · 家人親情／好感 +12、後宅和睦 +8、同僚友誼 +9、愛戀 +13、政績 +31",
             prob: 100,
             action: "evt_hbd_intercept"
           },
@@ -944,7 +944,7 @@ const NarrativeEngine = (() => {
           body: `父親大人膝下敬稟：兒「${child.name}」近日${placeLabel}之際，於詩會茶席結識了「${targetClan.name}（${targetClan.tier}）」一位氣度溫雅、才貌出眾的同齡俊彥，彼此傾蓋如故、頗有相知之意。兒不敢私專終身大事，特修飛鴿家書稟呈尊親，懇請家主裁奪並代為遣媒提親！`,
           choices: [
             { label: `核准良緣 · 備聘 150 兩與「${targetClan.name}」締親`, effectText: "耗銀 150 · 正式與該望族完婚並收高門奩儀回禮 · 親情 +10 · 和睦 +6", type: "child_match_approve" },
-            { label: "先遣媒官查訪家風並與對族通好", effectText: "免費 · 對族關係 +10 · 該子魅力 +2 · 親情 +8 · 聲望 +20", type: "child_match_visit" },
+            { label: "先遣媒官查訪家風並與對族通好", effectText: "免費 · 對族關係 +10 · 該子魅力 +2 · 親情 +8 · 聲望 +8", type: "child_match_visit" },
             { label: "勉其先立功業，婚事待日後再議", effectText: "免費 · 該子文才/計謀各 +2 · 親情 +4 · 體力 +8", type: "child_match_delay" }
           ],
           read: false,
@@ -958,7 +958,7 @@ const NarrativeEngine = (() => {
         body: `父親大人膝下敬稟：兒「${child.name}」自奉命坐鎮「${info.prefName}別院」以來，每日巡視庫房商棧、打點地方紳商，不敢有絲毫懈怠。近來本郡市井買賣漸旺，兒已將盈餘細細入帳，並探得幾處低價糧源，特遣信鴿飛書請示家主裁斷，並問祖宅尊親安好！`,
         choices: [
           { label: "批紅嘉勉並收下別房回寄盈餘銀", effectText: "親情 +12 · 該子商才 +2 · 白銀 +95 兩 · 後宅和睦 +6", type: "child_praise" },
-          { label: "撥銀 60 兩令其就地擴倉囤糧拓市", effectText: "耗銀 60 · 該子計謀 +3/商才 +2 · 聲望 +40 · 粗糧 +20 擔", type: "child_expand" },
+          { label: "撥銀 60 兩令其就地擴倉囤糧拓市", effectText: "耗銀 60 · 該子計謀 +3/商才 +2 · 聲望 +12 · 粗糧 +20 擔", type: "child_expand" },
           { label: "溫言回書叮囑保重身體莫忘歸省", effectText: "親情 +10 · 心情 +10 · 體力 +8", type: "child_comfort" }
         ]
       }
@@ -966,9 +966,9 @@ const NarrativeEngine = (() => {
         subject: `外放族嗣官書 · ${offTitle || "在官"}任上密稟`,
         body: `父親大人尊鑒：兒「${child.name}」忝居「${offTitle || "朝官"}」之職，承蒙${state.clanName}家學訓誨，任上審理詞訟、籌辦糧賦皆力求清正。近日朝中諸部頗多風聲，兒特修密箋稟明官場動向，盼得家主指點迷津！`,
         choices: [
-          { label: "親筆回書面授清廉為官與權衡之道", effectText: "該子文才 +2/計謀 +2 · 家主政績 +35 · 清譽 +6 · 忌憚 -5", type: "child_court" },
-          { label: "附銀 60 兩助其於任上施粥修渠博望", effectText: "耗銀 60 · 親情 +12 · 聲望 +50 · 政績 +45 · 清譽 +8", type: "child_expand" },
-          { label: "簡覆平安保重，叮囑切莫操勞過度", effectText: "親情 +8 · 心情 +8 · 體力 +8", type: "child_comfort" }
+          { label: "親筆回書面授清廉為官與權衡之道", effectText: "該子文才 +2/計謀 +2 · 家主政績 +26 · 清譽 +6 · 忌憚 -5", type: "child_court" },
+          { label: "附銀 60 兩助其於任上施粥修渠博望", effectText: "耗銀 60 · 親情 +12 · 聲望 +14 · 政績 +30 · 清譽 +8", type: "child_expand" },
+          { label: "簡覆平安保重，叮囑切莫操勞過度", effectText: "親情 +10 · 心情 +10 · 體力 +8", type: "child_comfort" }
         ]
       };
     return {
@@ -1056,7 +1056,7 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.war,
         desc: `三更鼓響，夜霧中殘垣外忽有黑影晃動——竟是當年劫殺${state.clanName}的「黑風寨」探子摸到${pref.name}祖宅附近打探虛實！若能趁機生擒審問，必能挖出滅門慘案的關鍵線索。`,
         choices: [
-          { title: "【提劍夜擒】親自領人設伏生擒探子逼供", meta: `勝算 ${combatProb}% · 成功獲血仇線索 +1、聲望 +16、繳獲銀兩 +140；失敗健康 -14`, prob: combatProb, action: "evt_bandit_fight" },
+          { title: "【提劍夜擒】親自領人設伏生擒探子逼供", meta: `勝算 ${combatProb}% · 成功獲血仇線索 +1、聲望 +13、繳獲銀兩 +140；失敗健康 -14`, prob: combatProb, action: "evt_bandit_fight" },
           { title: "【將計就計】暗中放走並尾隨追蹤其暗線", meta: `勝算 ${witProb}% · 成功獲血仇線索 +1、計謀 +3、零受傷風險`, prob: witProb, action: "evt_bandit_track" },
           { title: "【重金報官】花 90 兩打點衙門捕快連夜清剿", meta: "耗銀 90 · 100% 穩妥平安 · 聲望 +8", prob: 100, costSilver: 90, action: "evt_bandit_bribe" }
         ]
@@ -1070,7 +1070,7 @@ const NarrativeEngine = (() => {
         choices: [
           { title: "【細查機關】憑眼力與學識小心拆解暗扣開匣", meta: `勝算 ${witProb}% · 成功獲銀兩 +240、古籍 1 冊、血仇線索 +1`, prob: witProb, action: "evt_ruins_open" },
           { title: "【請巧匠啟封】花 60 兩延請城中鎖匠穩妥打開", meta: "耗銀 60 · 100% 穩妥獲得銀兩 +190 與聲望 +9", prob: 100, costSilver: 60, action: "evt_ruins_safe" },
-          { title: "【敬稟先祖】先於宗祠供奉暗匣，靜候來日", meta: "100% 免費 · 家族聲望 +11 · 心情 +10", prob: 100, action: "evt_ruins_shrine" }
+          { title: "【敬稟先祖】先於宗祠供奉暗匣，靜候來日", meta: "100% 免費 · 家族聲望 +10 · 心情 +10", prob: 100, action: "evt_ruins_shrine" }
         ]
       },
       {
@@ -1080,7 +1080,7 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.court,
         desc: `${pref.name}幾家衣冠望族在畫舫擺下夜宴，藩鎮幕僚與數位名公子皆在座。席間有人故意提及${state.clanName}當年遇匪傾覆之舊事，語帶試探，滿座賓客目光齊齊望向你。`,
         choices: [
-          { title: "【從容賦詩論政】以文才與氣度折服滿座名流", meta: `勝算 ${witProb}% · 成功聲望 +25、文才 +3`, prob: witProb, action: "evt_banquet_wit" },
+          { title: "【從容賦詩論政】以文才與氣度折服滿座名流", meta: `勝算 ${witProb}% · 成功聲望 +16、文才 +3`, prob: witProb, action: "evt_banquet_wit" },
           { title: "【豪爽敬酒結交】出資 80 兩廣撒帖箋結識才俊", meta: "耗銀 80 · 100% 結識 2 位不同名士（好感各 +10）· 魅力 +2", prob: 100, costSilver: 80, action: "evt_banquet_social" },
           { title: "【冷眼靜觀其變】不動聲色記下各派權貴往來", meta: "100% 免費 · 計謀 +2 · 心情 +5", prob: 100, action: "evt_banquet_watch" }
         ]
@@ -1092,7 +1092,7 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.chaos,
         desc: `北地藩鎮交兵，數十名衣衫襤褸的流民扶老攜幼逃至${pref.name}，聚在祖宅外叩門哀求一口熱粥與容身之處。十六國以降，大族皆靠收容流民壯大塢堡部曲，然眼前府中糧草亦須精打細算。`,
         choices: [
-          { title: "【開倉施粥納丁】撥出 15 擔糧草收留青壯流民", meta: "需糧草≥15 · 免費收得忠誠男僕 +1（未滿上限時）、農莊添佃、聲望 +20、清譽 +6", prob: 100, action: "evt_refugee_accept" },
+          { title: "【開倉施粥納丁】撥出 15 擔糧草收留青壯流民", meta: "需糧草≥15 · 免費收得忠誠男僕 +1（未滿上限時）、農莊添佃、聲望 +14、清譽 +6", prob: 100, action: "evt_refugee_accept" },
           { title: "【教其尋活謀生】分給指路乾糧並薦往城中做工", meta: "100% 免費 · 聲望 +9 · 商才 +2 · 偶得流民口中黑風寨情報", prob: 100, action: "evt_refugee_guide" },
           { title: "【緊閉塢堡自保】亂世自顧不暇，婉言謝絕", meta: "100% 免費 · 糧草無損 · 定力 +4（清譽 -2）", prob: 100, action: "evt_refugee_close" }
         ]
@@ -1103,8 +1103,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.chaos,
         desc: `鄰郡節度使火併落敗，一隊滿身血污的散兵游勇流竄至${pref.name}城郊，竟拿著斷槍堵住街口與祖宅門前，狂妄喝令交出「過路軍糧與犒賞銀」，否則便要縱火搶掠！`,
         choices: [
-          { title: "【持兵迎戰驅寇】率護院與鄰里強硬擊退潰兵", meta: `勝算 ${combatProb}% · 成功獲軍功 +35、繳獲銀兩 +130、聲望 +18；失敗健康 -15`, prob: combatProb, action: "evt_deserter_fight" },
-          { title: "【虛張聲勢智退】假託本地強藩旗號與官府巡營嚇退", meta: `勝算 ${witProb}% · 成功無損退敵、計謀 +3、聲望 +11；失敗被奪少許糧銀`, prob: witProb, action: "evt_deserter_bluff" },
+          { title: "【持兵迎戰驅寇】率護院與鄰里強硬擊退潰兵", meta: `勝算 ${combatProb}% · 成功獲軍功 +31、繳獲銀兩 +130、聲望 +13；失敗健康 -15`, prob: combatProb, action: "evt_deserter_fight" },
+          { title: "【虛張聲勢智退】假託本地強藩旗號與官府巡營嚇退", meta: `勝算 ${witProb}% · 成功無損退敵、計謀 +3、聲望 +10；失敗被奪少許糧銀`, prob: witProb, action: "evt_deserter_bluff" },
           { title: "【破財消災打發】塞 60 兩碎銀或少許粗糧息事寧人", meta: "耗銀 60（銀不足則扣糧 10 擔）· 100% 平安無事", prob: 100, action: "evt_deserter_pay" }
         ]
       },
@@ -1116,7 +1116,7 @@ const NarrativeEngine = (() => {
         desc: `駐守此方的節度使為備戰沙陀與南藩，下令各戶徵發丁壯與軍餉。軍府都虞候見你儀表不凡、字跡工整，倒提出可讓你入幕暫充十日「節度掌書記」以代兵役。`,
         choices: [
           { title: "【入幕充任掌書記】親赴軍府整理糧冊軍報折抵兵役", meta: `勝算 ${witProb}% · 100% 免費 · 成功得犒銀 +120、軍功 +30、政績 +25並結識一名武將`, prob: witProb, action: "evt_draft_scribe" },
-          { title: "【自薦校場比試】以武藝折服都虞候免去族中攤派", meta: `勝算 ${combatProb}% · 免費 · 成功武藝 +3、軍功 +40、聲望 +16`, prob: combatProb, action: "evt_draft_martial" },
+          { title: "【自薦校場比試】以武藝折服都虞候免去族中攤派", meta: `勝算 ${combatProb}% · 免費 · 成功武藝 +3、軍功 +33、聲望 +13`, prob: combatProb, action: "evt_draft_martial" },
           { title: "【出資免役銀】繳納 80 兩免役銀安穩留守祖宅", meta: "耗銀 80 · 100% 平安免役 · 心情 +4", prob: 100, costSilver: 80, action: "evt_draft_pay" }
         ]
       },
@@ -1127,7 +1127,7 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.chamber,
         desc: `你獨自穿過長街坊市時，幾名藩鎮權貴家的囂張豪奴瞧見你那雙流光溢彩的異瞳與傾城容貌，竟淫笑著圍上前伸手欲扯衣袖，叫囂著要把你「請回府中做清倌侍酒」！`,
         choices: [
-          { title: "【冷眼抽手迎擊】當街教訓囂張惡奴立威", meta: `勝算 ${combatProb}% · 成功聲望 +16、武藝 +2、清譽 +5；失敗擦傷健康 -10`, prob: combatProb, action: "evt_beauty_fight" },
+          { title: "【冷眼抽手迎擊】當街教訓囂張惡奴立威", meta: `勝算 ${combatProb}% · 成功聲望 +13、武藝 +2、清譽 +5；失敗擦傷健康 -10`, prob: combatProb, action: "evt_beauty_fight" },
           { title: "【高聲借勢周旋】巧借名流俠客出手解圍", meta: `勝算 ${chaProb}% · 免費 · 觸發名士英雄救美！立即結識一位未遇才俊（好感 +12）並贈壓驚銀 50 兩`, prob: chaProb, action: "evt_beauty_rescue" },
           { title: "【急智脫身避禍】借人群雜巷甩開惡奴歸宅", meta: "100% 免費 · 平安脫身 · 計謀 +2 · 艷名 +2", prob: 100, action: "evt_beauty_escape" }
         ]
@@ -1150,9 +1150,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.court,
         desc: `破廟廊下遇見一位衣冠南渡的垂暮老儒，其家族同樣毀於五季兵災。老儒臨終前見你氣度清貴、猶守禮數，顫抖著將一卷前朝孤本與舊宅暗藏銀契交託於你，只求清明時替他燒柱清香。`,
         choices: [
-          { title: "【鄭重立誓應承】替老儒安葬並供奉牌位、接下遺物", meta: "100% 免費 · 獲隨機典籍 1 冊、遺銀 +95、聲望 +14、清譽 +6", prob: 100, action: "evt_oldscholar_accept" },
+          { title: "【鄭重立誓應承】替老儒安葬並供奉牌位、接下遺物", meta: "100% 免費 · 獲隨機典籍 1 冊、遺銀 +95、聲望 +12、清譽 +6", prob: 100, action: "evt_oldscholar_accept" },
           { title: "【細查孤本夾頁】研讀老儒書卷中夾藏的前朝秘聞", meta: `勝算 ${witProb}% · 免費 · 文才 +3、計謀 +2，並有高機率挖出黑風寨幕後線索`, prob: witProb, action: "evt_oldscholar_study" },
-          { title: "【變賣殘契賑濟】將舊契交予牙行折現並分贈同廟難民", meta: "100% 免費 · 得銀 +60、聲望 +18、幸運 +2", prob: 100, action: "evt_oldscholar_charity" }
+          { title: "【變賣殘契賑濟】將舊契交予牙行折現並分贈同廟難民", meta: "100% 免費 · 得銀 +60、聲望 +13、幸運 +2", prob: 100, action: "evt_oldscholar_charity" }
         ]
       },
       {
@@ -1164,7 +1164,7 @@ const NarrativeEngine = (() => {
         choices: [
           { title: "【趁亂上書申冤】趁新朝清查舊黨之機遞狀追查滅門黑手", meta: `勝算 ${witProb}% · 免費 · 中原改元！成功獲血仇線索 +2、政績 +30`, prob: witProb, action: "evt_coup_petition" },
           { title: "【暗中低買高賣】緊盯新朝易主造成的物價劇震套利", meta: `勝算 ${comProb}% · 免費 · 中原改元！成功賺取暴利 +180 兩、商才 +3`, prob: comProb, action: "evt_coup_profit" },
-          { title: "【緊守塢堡觀變】不站隊不招禍，專心整頓族中防務", meta: "100% 免費 · 中原改元！定力 +8、聲望 +11、平安度過動盪", prob: 100, action: "evt_coup_wait" }
+          { title: "【緊守塢堡觀變】不站隊不招禍，專心整頓族中防務", meta: "100% 免費 · 中原改元！定力 +8、聲望 +10、平安度過動盪", prob: 100, action: "evt_coup_wait" }
         ]
       },
       {
@@ -1175,7 +1175,7 @@ const NarrativeEngine = (() => {
         choices: [
           { title: "【慧眼辨偽套利】憑商才挑出足色官銅錢反手平抑獲利", meta: `勝算 ${comProb}% · 免費 · 成功賺銀 +160、商才 +3；失敗損失少量現銀`, prob: comProb, action: "evt_coin_arb" },
           { title: "【以工換糧保值】趁機替糧行核帳換取實物糧草", meta: "100% 免費 · 獲得糧草 +28 擔、商才 +1", prob: 100, action: "evt_coin_grain" },
-          { title: "【倡議同業拒劣】聯名正派商賈穩住坊市秩序", meta: "100% 免費 · 聲望 +16、清譽 +5、魅力 +1", prob: 100, action: "evt_coin_civic" }
+          { title: "【倡議同業拒劣】聯名正派商賈穩住坊市秩序", meta: "100% 免費 · 聲望 +13、清譽 +5、魅力 +1", prob: 100, action: "evt_coin_civic" }
         ]
       },
       {
@@ -1184,8 +1184,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.mansion,
         desc: `連月烽火伴隨大旱，${pref.name}城外爆發時疫，醫館藥價飛漲十倍。街頭哀鴻遍野，府中門戶與周邊鄰里亦岌岌可危。`,
         choices: [
-          { title: "【熬藥煮艾抗疫】親自動手採艾煎湯分發鄰里並護住家宅", meta: `勝算 ${witProb}% · 免費 · 成功聲望 +22、清譽 +8，並結識當地一位坐堂郎中或道士`, prob: witProb, action: "evt_plague_aid" },
-          { title: "【出資捐藥賑災】花 70 兩採辦草藥交予善堂救治災民", meta: "耗銀 70 · 100% 聲望 +32、清譽 +10、幸運 +2", prob: 100, costSilver: 70, action: "evt_plague_donate" },
+          { title: "【熬藥煮艾抗疫】親自動手採艾煎湯分發鄰里並護住家宅", meta: `勝算 ${witProb}% · 免費 · 成功聲望 +15、清譽 +8，並結識當地一位坐堂郎中或道士`, prob: witProb, action: "evt_plague_aid" },
+          { title: "【出資捐藥賑災】花 70 兩採辦草藥交予善堂救治災民", meta: "耗銀 70 · 100% 聲望 +19、清譽 +10、幸運 +2", prob: 100, costSilver: 70, action: "evt_plague_donate" },
           { title: "【焚香閉門防疫】深居簡出以艾草燻宅，嚴防病氣入內", meta: "100% 免費 · 健康 +6、全家平安無恙", prob: 100, action: "evt_plague_seal" }
         ]
       },
@@ -1219,8 +1219,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.court,
         desc: `見${state.clanName}漸有起色，郡中嫉妒的豪強竟花錢僱傭長舌潑皮在茶館散播謠言，污衊你家「勾結山匪、出身不正」，意圖敗壞你家清譽與商路！`,
         choices: [
-          { title: "【撰文登報反殺】揮毫寫就犀利檄文當眾揭穿對手醜聞", meta: `勝算 ${witProb}% · 免費 · 成功聲望 +25、文才 +3、清譽 +8；失敗清譽 -5`, prob: witProb, action: "evt_sabotage_essay" },
-          { title: "【暗查幕後主使】順藤摸瓜揪出收錢造謠的潑皮反制", meta: `勝算 ${combatProb}% · 免費 · 成功奪回賠償銀 +120、計謀 +2、聲望 +16`, prob: combatProb, action: "evt_sabotage_strike" },
+          { title: "【撰文登報反殺】揮毫寫就犀利檄文當眾揭穿對手醜聞", meta: `勝算 ${witProb}% · 免費 · 成功聲望 +16、文才 +3、清譽 +8；失敗清譽 -5`, prob: witProb, action: "evt_sabotage_essay" },
+          { title: "【暗查幕後主使】順藤摸瓜揪出收錢造謠的潑皮反制", meta: `勝算 ${combatProb}% · 免費 · 成功奪回賠償銀 +120、計謀 +2、聲望 +13`, prob: combatProb, action: "evt_sabotage_strike" },
           { title: "【冷靜專注內修】清者自清，閉門精進不與宵小糾纏", meta: "100% 免費 · 定力 +6、心情 +4（聲望微降 -5）", prob: 100, action: "evt_sabotage_ignore" }
         ]
       },
@@ -1230,7 +1230,7 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.chamber,
         desc: `途經松竹館後巷，忽聞琴弦崩斷與急促呼救——一名醉酒的藩鎮軍官竟欲強闖雅閣玷污一位尚守清白處子之身的絕色清倌！館中龜奴噤若寒蟬，無人敢出頭。`,
         choices: [
-          { title: "【挺身拔刀解圍】出手護下清倌並喝退醉酒軍官", meta: `勝算 ${combatProb}% · 免費 · 成功結識松竹館花魁（好感 +12）＋謝銀 90 兩＋聲望 +14`, prob: combatProb, action: "evt_courtesan_save" },
+          { title: "【挺身拔刀解圍】出手護下清倌並喝退醉酒軍官", meta: `勝算 ${combatProb}% · 免費 · 成功結識松竹館花魁（好感 +12）＋謝銀 90 兩＋聲望 +12`, prob: combatProb, action: "evt_courtesan_save" },
           { title: "【巧計引開醉漢】假報巡城御史將至智解雅閣之危", meta: `勝算 ${witProb}% · 免費 · 成功結識花魁（好感 +12）＋計謀 +2`, prob: witProb, action: "evt_courtesan_wit" },
           { title: "【暗記軍官徽號】先避鋒芒，記下其所屬藩鎮以備日後利用", meta: "100% 免費 · 獲血仇或朝堂線索 +1、計謀 +2", prob: 100, action: "evt_courtesan_note" }
         ]
@@ -1242,7 +1242,7 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.court,
         desc: `一名身著素袍卻氣度威嚴的朝廷微服巡察使在茶肆與你比鄰而坐，閒聊間問起「亂世之中，世家究應保境安民，抑或逐鹿中原」，言辭直指人心。`,
         choices: [
-          { title: "【慷慨陳策安民】暢談屯田塢堡、賑濟流民與平匪良策", meta: `勝算 ${witProb}% · 免費 · 大獲賞識！政績 +45、聲望 +22、結識一名朝廷官員`, prob: witProb, action: "evt_envoy_policy" },
+          { title: "【慷慨陳策安民】暢談屯田塢堡、賑濟流民與平匪良策", meta: `勝算 ${witProb}% · 免費 · 大獲賞識！政績 +34、聲望 +15、結識一名朝廷官員`, prob: witProb, action: "evt_envoy_policy" },
           { title: "【呈遞滅門冤狀】趁機將黑風寨勾結貪官之線索面呈密使", meta: "100% 免費 · 血仇線索 +2、清譽 +6", prob: 100, action: "evt_envoy_appeal" },
           { title: "【韜光養晦應對】不露鋒芒僅談風月詩書，免捲政爭", meta: "100% 免費 · 藝才 +2、定力 +5、賞銀 +60", prob: 100, action: "evt_envoy_humble" }
         ]
@@ -1254,9 +1254,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.mansion,
         desc: `修補宗祠屋樑時，一隻藏於斗拱暗槽百年的油布竹筒墜落在地，裡頭竟是前朝大儒手註的《治族兵略與經義要旨》，墨跡如新！`,
         choices: [
-          { title: "【傳授族中子嗣】以殘卷為族學教材悉心講授（無子嗣則自悟）", meta: "100% 免費 · 全體子嗣六維各 +4（若暫無子嗣則主角文才 +3、計謀 +3）", prob: 100, action: "evt_prodigy_teach" },
+          { title: "【傳授族中子嗣】以殘卷為族學教材悉心講授（無子嗣則自悟）", meta: "100% 免費 · 全體子嗣六維各 +2（若暫無子嗣則主角文才 +3、計謀 +3）", prob: 100, action: "evt_prodigy_teach" },
           { title: "【親身研讀兵略】由家主獨自徹夜精研行軍守堡之法", meta: "100% 免費 · 武藝 +3、計謀 +3、私兵士氣大振", prob: 100, action: "evt_prodigy_self" },
-          { title: "【抄錄獻予書院】留副本自存、將抄本贈與郡城書院揚名", meta: "100% 免費 · 聲望 +27、文才 +2、清譽 +6", prob: 100, action: "evt_prodigy_share" }
+          { title: "【抄錄獻予書院】留副本自存、將抄本贈與郡城書院揚名", meta: "100% 免費 · 聲望 +17、文才 +2、清譽 +6", prob: 100, action: "evt_prodigy_share" }
         ]
       },
       // 10 Balanced Chaotic-Era Politics Affecting Everyday Family Life Events (4 crisis + 3 tradeoff + 3 blessing)
@@ -1267,7 +1267,7 @@ const NarrativeEngine = (() => {
         desc: `鄰藩易帥後軍費驟急，稅吏竟在${pref.name}各處街口架起木棚強收「過門柴米捐」與「灶戶頭稅」，一日之間柴炭米價暴漲三成，連祖宅廚房日常采買都捉襟見肘！`,
         choices: [
           { title: "【以糧易物繞開苛捐稅卡】憑商才串聯城郊莊戶暗中以貨易貨省下重稅", meta: `勝算 ${comProb}% · 免費 · 成功省賺銀 +130、糧草 +12 擔、商才 +2；遭稅吏盤查罰銀 -65`, prob: comProb, action: "evt_pol_tax_barter" },
-          { title: "【聯名坊鄰上書衙門減苛捐】援引舊例替滿街商民陳情抗議苛稅", meta: `勝算 ${lawProb}% · 免費 · 成功減免苛捐！聲望 +25、清譽 +10、政績 +30；碰壁繳捐 -60 兩`, prob: lawProb, action: "evt_pol_tax_petition" },
+          { title: "【聯名坊鄰上書衙門減苛捐】援引舊例替滿街商民陳情抗議苛稅", meta: `勝算 ${lawProb}% · 免費 · 成功減免苛捐！聲望 +16、清譽 +10、政績 +30；碰壁繳捐 -60 兩`, prob: lawProb, action: "evt_pol_tax_petition" },
           { title: "【乖乖納稅 70 兩並縮衣節食】先繳清本宅灶戶捐保平安，暫忍時艱", meta: "耗銀 70 · 100% 平安無事 · 定力 +6、免遭稅差上門滋擾", prob: 100, costSilver: 70, action: "evt_pol_tax_pay" }
         ]
       },
@@ -1278,8 +1278,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.edict_gate,
         desc: `北疆戰報十萬火急，節度使連夜張貼黃榜強徵全城壯丁修築外郭城牆與壕溝！軍卒沿街拍門點卯，連${state.clanName}外院僕役與附近佃農都被列上夫役花名冊！`,
         choices: [
-          { title: "【亮出功名官身依法免役】憑世家門第與官階文牒前往軍府力保闔府男丁", meta: `勝算 ${lawProb}% · 免費 · 成功全府免役並護鄰里！聲望 +22、和睦 +10、政績 +25；遭刁難耗銀 -65`, prob: lawProb, action: "evt_pol_crv_exempt" },
-          { title: "【出銀 80 兩繳納代役雇夫銀】花錢免去府中僕役與族人冒寒服苦役之苦", meta: "耗銀 80 · 100% 闔府感念 · 後宅和睦 +12、心情 +10、聲望 +11", prob: 100, costSilver: 80, action: "evt_pol_crv_buy" },
+          { title: "【亮出功名官身依法免役】憑世家門第與官階文牒前往軍府力保闔府男丁", meta: `勝算 ${lawProb}% · 免費 · 成功全府免役並護鄰里！聲望 +15、和睦 +10、政績 +25；遭刁難耗銀 -65`, prob: lawProb, action: "evt_pol_crv_exempt" },
+          { title: "【出銀 80 兩繳納代役雇夫銀】花錢免去府中僕役與族人冒寒服苦役之苦", meta: "耗銀 80 · 100% 闔府感念 · 後宅和睦 +12、心情 +10、聲望 +10", prob: 100, costSilver: 80, action: "evt_pol_crv_buy" },
           { title: "【依令派外院人手輪值應卯】不與軍府硬碰，備妥乾糧暖衣遣人應役數日", meta: "100% 免費 · 零銀耗 · 軍功 +20、定力 +5，然耗糧 -10 擔、心情 -8", prob: 100, action: "evt_pol_crv_send" }
         ]
       },
@@ -1289,7 +1289,7 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.edict_gate,
         desc: `洛京又傳禁軍兵變，${pref.name}城守驚恐之下立即下令緊閉四門三日、架設拒馬嚴查出入！城外運菜送炭車隊全被堵在護城河外，城內米鋪頃刻搶購一空！`,
         choices: [
-          { title: "【憑官脈私印開門通商運糧】疏通城門校尉憑手令帶回新鮮菜米並平價分鄰", meta: `勝算 ${lawProb}% · 免費 · 成功進糧 +22 擔、聲望 +25、清譽 +8、政績 +25；被拒折體力 -15`, prob: lawProb, action: "evt_pol_gat_pass" },
+          { title: "【憑官脈私印開門通商運糧】疏通城門校尉憑手令帶回新鮮菜米並平價分鄰", meta: `勝算 ${lawProb}% · 免費 · 成功進糧 +22 擔、聲望 +16、清譽 +8、政績 +25；被拒折體力 -15`, prob: lawProb, action: "evt_pol_gat_pass" },
           { title: "【夜走水門暗渡緊俏物資】冒險藉夜色從水關小船運入柴炭油鹽賺取差價", meta: `勝算 ${witProb}% · 免費 · 成功賺銀 +145、糧草 +10 擔、計謀 +2；遭巡卒截查罰銀 -75`, prob: witProb, action: "evt_pol_gat_smuggle" },
           { title: "【緊閉宅門清點地窖存糧度日】全府改吃粗粥靜待城門解禁", meta: "100% 免費 · 零銀耗 · 定力 +6，然耗存糧 -12 擔、心情 -6", prob: 100, action: "evt_pol_gat_ration" }
         ]
@@ -1301,7 +1301,7 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.other_official,
         desc: `朝堂換主後密探遍佈長街茶樓，凡昔日與前朝舊臣有過詩箋往來者皆遭嚴查抄家！有風聞稱捕頭正拿著舊年書院名冊挨戶比對，府中書房尚存不少舊時往來尺牘！`,
         choices: [
-          { title: "【連夜細篩銷毀敏感舊箋 · 巧置清白帳冊】不動聲色抹去風險痕跡反保無虞", meta: `勝算 ${witProb}% · 免費 · 成功化險為夷！計謀 +3、忌憚 -8、聲望 +16；疏漏遭盤問忌憚 +6、心情 -8`, prob: witProb, action: "evt_pol_prg_burn" },
+          { title: "【連夜細篩銷毀敏感舊箋 · 巧置清白帳冊】不動聲色抹去風險痕跡反保無虞", meta: `勝算 ${witProb}% · 免費 · 成功化險為夷！計謀 +3、忌憚 -8、聲望 +13；疏漏遭盤問忌憚 +6、心情 -8`, prob: witProb, action: "evt_pol_prg_burn" },
           { title: "【遣使 85 兩拜會新朝清流大老作保】及早尋得朝堂靠山為闔族出具保結", meta: "耗銀 85 · 100% 徹底安穩 · 朝廷忌憚 -10、政績 +25、結識朝官好感 +12", prob: 100, costSilver: 85, action: "evt_pol_prg_patron" },
           { title: "【下令闔府禁足七日噤聲避禍】全族杜門謝客靜待風頭過去", meta: "100% 免費 · 平安躲過清查 · 定力 +6，然商路停滯微損聲望 -12、心情 -8", prob: 100, action: "evt_pol_prg_hush" }
         ]
@@ -1312,9 +1312,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.tax_street,
         desc: `為防商賈囤積資敵，軍府宣布本郡實行「官鹽綿布憑帖配給」，無論豪門寒戶皆須至街口木棚排隊核對戶籍方能領取平價官鹽與棉布，暗市黑票價格已翻了三倍！`,
         choices: [
-          { title: "【親持族籍按規領取並幫鄰里核冊】守法排隊之餘替不識字坊鄰代填配給冊", meta: "100% 免費 · 領得物資折銀 +55、糧草 +10 擔、清譽 +8、聲望 +14", prob: 100, action: "evt_pol_slt_queue" },
+          { title: "【親持族籍按規領取並幫鄰里核冊】守法排隊之餘替不識字坊鄰代填配給冊", meta: "100% 免費 · 領得物資折銀 +55、糧草 +10 擔、清譽 +8、聲望 +12", prob: 100, action: "evt_pol_slt_queue" },
           { title: "【趁亂收購轉售多餘鹽布配額】憑精明商才暗中調劑餘缺大賺差價", meta: `勝算 ${comProb}% · 免費 · 成功賺銀 +165、商才 +2（清譽 -4）；遭稽查罰銀 -60、清譽 -6`, prob: comProb, action: "evt_pol_slt_black" },
-          { title: "【將自家多餘布票轉贈孤寡貧戶】亂世留餘德，雪中送炭贏盡滿城口碑", meta: "100% 免費 · 聲望 +25、清譽 +12、幸運 +2、和睦 +8", prob: 100, action: "evt_pol_slt_share" }
+          { title: "【將自家多餘布票轉贈孤寡貧戶】亂世留餘德，雪中送炭贏盡滿城口碑", meta: "100% 免費 · 聲望 +16、清譽 +12、幸運 +2、和睦 +8", prob: 100, action: "evt_pol_slt_share" }
         ]
       },
       {
@@ -1323,8 +1323,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.chaos,
         desc: `鄰州昨夜被北軍攻破，大批攜細軟南逃的士紳與手藝匠戶湧入${pref.name}！一時城中客棧民居一房難求，米價飆升卻也帶來不少急尋落腳處的能工巧匠。`,
         choices: [
-          { title: "【騰出偏院民居平價賃予南逃士紳】既賺穩妥房租又順勢廣交落難名門", meta: "100% 免費 · 收租銀 +125、聲望 +16、結識一位落難名士（好感 +12）", prob: 100, action: "evt_pol_ref_rent" },
-          { title: "【出銀 65 兩趁機羅致南來巧匠書記】替自家商號莊園收編一流好手", meta: "耗銀 65 · 100% 商才 +3、文才 +2、聲望 +20、幸運 +1", prob: 100, costSilver: 65, action: "evt_pol_ref_hire" },
+          { title: "【騰出偏院民居平價賃予南逃士紳】既賺穩妥房租又順勢廣交落難名門", meta: "100% 免費 · 收租銀 +125、聲望 +13、結識一位落難名士（好感 +12）", prob: 100, action: "evt_pol_ref_rent" },
+          { title: "【出銀 65 兩趁機羅致南來巧匠書記】替自家商號莊園收編一流好手", meta: "耗銀 65 · 100% 商才 +3、文才 +2、聲望 +14、幸運 +1", prob: 100, costSilver: 65, action: "evt_pol_ref_hire" },
           { title: "【緊盯糧市趁高拋售少許餘糧】亂世順勢理財，落袋為安充實族庫", meta: "需存糧≥10（扣存糧至多 12 擔）· 100% 實收銀 +115 兩、商才 +2（清譽微降 -2）", prob: 100, action: "evt_pol_ref_watch" }
         ]
       },
@@ -1334,7 +1334,7 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.market,
         desc: `新任兵馬使下令每晚戌時敲鼓即行嚴格宵禁，長街夜市與松竹館戲樓皆被迫提前熄燈收攤，巡夜火把徹夜不絕，連夜間拜訪親友與酒樓聚會都處處受限！`,
         choices: [
-          { title: "【憑官身或世家名望申領「夜行腰牌」】正大光明取得巡防營特批通行權", meta: `勝算 ${lawProb}% · 免費 · 成功獲夜行特權！聲望 +20、權勢 +8、心情 +12；未批仍得定力 +4`, prob: lawProb, action: "evt_pol_crf_pass" },
+          { title: "【憑官身或世家名望申領「夜行腰牌」】正大光明取得巡防營特批通行權", meta: `勝算 ${lawProb}% · 免費 · 成功獲夜行特權！聲望 +14、權勢 +8、心情 +12；未批仍得定力 +4`, prob: lawProb, action: "evt_pol_crf_pass" },
           { title: "【順勢早歸暖閣與家人秉燭夜話】少了長街應酬，反倒多了闔府溫馨相聚時光", meta: "100% 免費 · 後宅和睦 +12、健康 +8、體力 +18、正側室好感各 +8", prob: 100, action: "evt_pol_crf_home" },
           { title: "【耗銀 60 兩打點巡夜什長開後門】花錢買個方便，暗夜商旅與私會暢通無阻", meta: "耗銀 60 · 100% 商才 +2、計謀 +2、春心 +10（清譽 -3）", prob: 100, costSilver: 60, action: "evt_pol_crf_bribe" }
         ]
@@ -1346,8 +1346,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.edict_gate,
         desc: `城門皇榜前鼓樂齊鳴！新登基的中原天子為收攬天下民心，降下大赦恩詔：減免九州今年三成秋稅，並停徵坊市商鋪苛捐半年！長街商販奔走相告，百業驟然回春！`,
         choices: [
-          { title: "【趁免稅良機加開貨運擴充營利】順勢盤活家族商號大賺一筆免稅紅利", meta: "100% 免費 · 銀兩 +175、商才 +2、聲望 +18", prob: 100, action: "evt_pol_amn_expand" },
-          { title: "【減免自家佃戶租息與民同慶】將朝廷恩澤轉惠莊園農戶，美名傳遍一郡", meta: "100% 免費 · 聲望 +34、清譽 +12、後宅和睦 +12、政績 +30", prob: 100, action: "evt_pol_amn_feast" },
+          { title: "【趁免稅良機加開貨運擴充營利】順勢盤活家族商號大賺一筆免稅紅利", meta: "100% 免費 · 銀兩 +175、商才 +2、聲望 +13", prob: 100, action: "evt_pol_amn_expand" },
+          { title: "【減免自家佃戶租息與民同慶】將朝廷恩澤轉惠莊園農戶，美名傳遍一郡", meta: "100% 免費 · 聲望 +20、清譽 +12、後宅和睦 +12、政績 +30", prob: 100, action: "evt_pol_amn_feast" },
           { title: "【趁物價回穩大舉囤備米糧藥材】未雨綢繆儲足亂世過冬口糧與傷藥", meta: "100% 免費 · 糧草 +32 擔、獲「金瘡玉露膏」×1、心情 +14", prob: 100, action: "evt_pol_amn_stock" }
         ]
       },
@@ -1359,7 +1359,7 @@ const NarrativeEngine = (() => {
         choices: [
           { title: "【把自家商貨投入太平互市搶頭彩】搶占南北重新通商的第一波厚利", meta: "100% 免費 · 銀兩 +185、商才 +3、心情 +14", prob: 100, action: "evt_pol_trc_trade" },
           { title: "【攜親友伴侶暢遊大集賞燈結緣】難得亂世偷閒，遍逛百戲茶攤廣結名士", meta: "100% 免費 · 結識未遇名士（好感 +12）、情意 +14、後宅和睦 +12、心情 +18", prob: 100, action: "evt_pol_trc_social" },
-          { title: "【趁工料平價全面修補塢堡農渠】趁休戰空窗夯實家宅根基與軍備", meta: "100% 免費 · 聲望 +22、私兵士氣 +10、健康 +10、定力 +8", prob: 100, action: "evt_pol_trc_repair" }
+          { title: "【趁工料平價全面修補塢堡農渠】趁休戰空窗夯實家宅根基與軍備", meta: "100% 免費 · 聲望 +15、私兵士氣 +10、健康 +10、定力 +8", prob: 100, action: "evt_pol_trc_repair" }
         ]
       },
       {
@@ -1369,8 +1369,8 @@ const NarrativeEngine = (() => {
         desc: `新調任${pref.name}的清廉郡守剛一上任便雷厲風行整治貪吏，更開官倉向全城百姓平價糶米並修整街巷治安，米價頃刻回落，連帶家家戶戶的生活頓時寬裕安穩了許多！`,
         choices: [
           { title: "【平價買足官倉新米充盈家庫】趁官米價廉省下大筆家庭米糧開支", meta: "100% 免費 · 糧草 +36 擔、省銀 +70、心情 +14", prob: 100, action: "evt_pol_rlf_buy" },
-          { title: "【遣僕助官府維護施粥治安結交清官】鼎力襄助新任清官贏得官場青眼", meta: "100% 免費 · 政績 +32、聲望 +25、清譽 +10、結識清流官員（好感 +12）", prob: 100, action: "evt_pol_rlf_assist" },
-          { title: "【賦詩立碑頌揚德政凝聚鄉誼】以清流筆墨廣傳仁政美名並安撫闔府", meta: "100% 免費 · 文才 +2、藝才 +2、聲望 +27、後宅和睦 +12", prob: 100, action: "evt_pol_rlf_praise" }
+          { title: "【遣僕助官府維護施粥治安結交清官】鼎力襄助新任清官贏得官場青眼", meta: "100% 免費 · 政績 +31、聲望 +16、清譽 +10、結識清流官員（好感 +12）", prob: 100, action: "evt_pol_rlf_assist" },
+          { title: "【賦詩立碑頌揚德政凝聚鄉誼】以清流筆墨廣傳仁政美名並安撫闔府", meta: "100% 免費 · 文才 +2、藝才 +2、聲望 +17、後宅和睦 +12", prob: 100, action: "evt_pol_rlf_praise" }
         ]
       }
     ];
@@ -1383,7 +1383,7 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.mansion,
         desc: `晨霧未散，${pref.name}東街早市熱氣騰騰，剛出籠的胡麻炊餅與濃白羊湯香氣撲鼻。忽有兩名潑皮故意往湯碗裡扔死蟲想賴帳吃霸王餐，年邁攤主老漢急得直搓手。`,
         choices: [
-          { title: "【當眾拆穿賴帳】細察湯面冷熱戳穿潑皮伎倆替老漢解圍", meta: `勝算 ${witProb}% · 免費 · 獲謝禮粗糧 +12 擔、聲望 +11、清譽 +5、免費飽餐體力 +15`, prob: witProb, action: "evt_food_help" },
+          { title: "【當眾拆穿賴帳】細察湯面冷熱戳穿潑皮伎倆替老漢解圍", meta: `勝算 ${witProb}% · 免費 · 獲謝禮粗糧 +12 擔、聲望 +10、清譽 +5、免費飽餐體力 +15`, prob: witProb, action: "evt_food_help" },
           { title: "【買碗熱湯暖胃】花 15 兩與攤主老漢坐談早市風聞", meta: "耗銀 15 · 100% 體力 +18、心情 +14、健康 +6並打聽一則坊市商機", prob: 100, costSilver: 15, action: "evt_food_eat" },
           { title: "【幫算早市流水】順手教老漢分記炊餅與柴米帳目", meta: "100% 免費 · 得謝銀 +35、商才 +2、粗糧 +5 擔", prob: 100, action: "evt_food_ledger" }
         ]
@@ -1394,7 +1394,7 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.court,
         desc: `午後茶館高朋滿座，說書先生醒木一拍，正講到五季某豪門當年運糧道被黑風寨劫掠的奇案，台下茶客議論紛紛，更有一位搖扇公子悄悄朝你投來探究目光。`,
         choices: [
-          { title: "【即席對句題詞】替茶肆補寫一段精妙評書讚詞贏滿堂彩", meta: `勝算 ${witProb}% · 免費 · 文才 +2、藝才 +2、聲望 +16，並獲茶客打賞 +65 兩`, prob: witProb, action: "evt_tea_poem" },
+          { title: "【即席對句題詞】替茶肆補寫一段精妙評書讚詞贏滿堂彩", meta: `勝算 ${witProb}% · 免費 · 文才 +2、藝才 +2、聲望 +13，並獲茶客打賞 +65 兩`, prob: witProb, action: "evt_tea_poem" },
           { title: "【靜坐記下暗話】免費蹭茶細聽台下商旅與說書人的暗語", meta: "100% 免費 · 血仇線索 +1（若已雪恨則計謀 +3、心情 +8）", prob: 100, action: "evt_tea_listen" },
           { title: "【打賞交好說書人】賞 25 兩茶錢請先生散場後單獨敘談", meta: "耗銀 25 · 100% 結識一名茶館說書人（好感 +12）並獲計謀 +2", prob: 100, costSilver: 25, action: "evt_tea_tip" }
         ]
@@ -1405,8 +1405,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.mansion,
         desc: `當鋪高櫃前，一名衣衫洗得發白的年輕書生正為老父籌藥錢，含淚想活當一枚成色極佳的雙魚羊脂玉珮，狡猾夥計卻惡意壓價只肯給二十兩。`,
         choices: [
-          { title: "【公道代估玉價】以世家眼力報出實價迫使當鋪按規矩作價", meta: `勝算 ${comProb}% · 免費 · 聲望 +14、清譽 +6、商才 +2，並結識一位落魄名士`, prob: comProb, action: "evt_pawn_fair" },
-          { title: "【出資 60 兩相助】不收利息借錢替書生解燃眉之急", meta: "耗銀 60 · 100% 獲書生感恩贈古籍 1 冊、聲望 +22、清譽 +10", prob: 100, costSilver: 60, action: "evt_pawn_aid" },
+          { title: "【公道代估玉價】以世家眼力報出實價迫使當鋪按規矩作價", meta: `勝算 ${comProb}% · 免費 · 聲望 +12、清譽 +6、商才 +2，並結識一位落魄名士`, prob: comProb, action: "evt_pawn_fair" },
+          { title: "【出資 60 兩相助】不收利息借錢替書生解燃眉之急", meta: "耗銀 60 · 100% 獲書生感恩贈古籍 1 冊、聲望 +15、清譽 +10", prob: 100, costSilver: 60, action: "evt_pawn_aid" },
           { title: "【暗查典當帳簿】趁隙留神流當區有無自家當年被劫之物", meta: "100% 免費 · 偶得血仇線索 +1 或計謀 +2", prob: 100, action: "evt_pawn_peek" }
         ]
       },
@@ -1427,7 +1427,7 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.court,
         desc: `護城河畔老柳樹下圍滿市井閒人，一名白鬚棋客擺出玄妙象棋殘局，叫陣十文起押、破局者可得全桌彩頭。圍觀者無不皺眉搖頭。`,
         choices: [
-          { title: "【凝神落子破局】憑計謀與棋理連棄雙車絕殺殘局", meta: `勝算 ${witProb}% · 免費 · 贏得彩頭銀 +105 兩、計謀 +3、聲望 +11`, prob: witProb, action: "evt_chess_solve" },
+          { title: "【凝神落子破局】憑計謀與棋理連棄雙車絕殺殘局", meta: `勝算 ${witProb}% · 免費 · 贏得彩頭銀 +105 兩、計謀 +3、聲望 +10`, prob: witProb, action: "evt_chess_solve" },
           { title: "【觀棋暗悟兵法】站在人圈外靜觀數局，默推攻守奇正", meta: "100% 免費 · 計謀 +2、文才 +1、定力 +5", prob: 100, action: "evt_chess_watch" },
           { title: "【以茶邀奕結交】請老棋客與同好茶攤切磋三盤", meta: "耗銀 20 · 100% 藝才 +3、心情 +12，並結識一名文雅才俊", prob: 100, costSilver: 20, action: "evt_chess_social" }
         ]
@@ -1438,7 +1438,7 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.chamber,
         desc: `今夜郡城難得開宵禁，長街掛滿走馬燈與紙燈籠，糖葫蘆、香料袋、泥人與雕花玉梳攤沿河排開，熱鬧非凡。忽見一名走失的商賈幼童在燈影下抽泣。`,
         choices: [
-          { title: "【護送幼童尋親】牽起孩童沿街高喚助其與焦急生父團聚", meta: "100% 免費 · 獲重謝銀 +80 兩、聲望 +16、清譽 +6、幸運 +1", prob: 100, action: "evt_night_child" },
+          { title: "【護送幼童尋親】牽起孩童沿街高喚助其與焦急生父團聚", meta: "100% 免費 · 獲重謝銀 +80 兩、聲望 +13、清譽 +6、幸運 +1", prob: 100, action: "evt_night_child" },
           { title: "【燈下挑揀小物】花 30 兩在貨郎擔上淘揀精緻香囊與零嘴", meta: "耗銀 30 · 100% 獲「艾草香囊」1 枚、心情 +15、體力 +10", prob: 100, costSilver: 30, action: "evt_night_shop" },
           { title: "【提燈漫步賞夜】身披夜風欣賞人間煙火，暫忘亂世憂勞", meta: `勝算 ${chaProb}% · 免費 · 心情 +12、魅力 +1，極易在橋頭偶遇陌生佳公子`, prob: chaProb, action: "evt_night_stroll" }
         ]
@@ -1449,8 +1449,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.war,
         desc: `西市肉案前，幾名橫行霸道的豪門家丁強提了兩扇豬肉便欲揚長而去，還一腳踹翻老實屠夫的肉案，引得整條街商販敢怒不敢言。`,
         choices: [
-          { title: "【出手制住惡奴】當街扭住領頭家丁逼其照價賠銀道歉", meta: `勝算 ${combatProb}% · 免費 · 武藝 +2、聲望 +18、屠夫硬塞謝禮粗糧 +15 擔；失敗健康 -8`, prob: combatProb, action: "evt_butcher_fight" },
-          { title: "【號召行會評理】高聲引律法聚起街鄰壓力迫使其乖乖付帳", meta: `勝算 ${witProb}% · 免費 · 清譽 +7、聲望 +16、文才 +1`, prob: witProb, action: "evt_butcher_law" },
+          { title: "【出手制住惡奴】當街扭住領頭家丁逼其照價賠銀道歉", meta: `勝算 ${combatProb}% · 免費 · 武藝 +2、聲望 +13、屠夫硬塞謝禮粗糧 +15 擔；失敗健康 -8`, prob: combatProb, action: "evt_butcher_fight" },
+          { title: "【號召行會評理】高聲引律法聚起街鄰壓力迫使其乖乖付帳", meta: `勝算 ${witProb}% · 免費 · 清譽 +7、聲望 +13、文才 +1`, prob: witProb, action: "evt_butcher_law" },
           { title: "【暗跟惡奴歸處】悄然尾隨查清哪家惡霸縱容家丁橫行", meta: "100% 免費 · 計謀 +2，並查得一筆商路或血仇暗線", prob: 100, action: "evt_butcher_tail" }
         ]
       },
@@ -1471,7 +1471,7 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.mansion,
         desc: `清晨城門藥材早市上，一名滿腳泥濘的採藥山農正小心翼翼打開油紙，露出一株品相奇異的深山紫芝，卻被兩個藥販子哄騙說成不值錢的枯木菇。`,
         choices: [
-          { title: "【識藥戳破騙局】當場點破紫芝真價助山農免受奸商坑騙", meta: `勝算 ${witProb}% · 免費 · 山農感激相贈「金瘡玉露膏」1 份＋聲望 +14＋清譽 +6`, prob: witProb, action: "evt_herb_truth" },
+          { title: "【識藥戳破騙局】當場點破紫芝真價助山農免受奸商坑騙", meta: `勝算 ${witProb}% · 免費 · 山農感激相贈「金瘡玉露膏」1 份＋聲望 +12＋清譽 +6`, prob: witProb, action: "evt_herb_truth" },
           { title: "【實價 50 兩收購】按公道市價收下紫芝並請老郎中入藥", meta: "耗銀 50 · 100% 獲「紫蘇安胎飲」與「金瘡玉露膏」各 1 份，健康 +8", prob: 100, costSilver: 50, action: "evt_herb_buy" },
           { title: "【幫農辨草曬藥】順手幫山農分揀藥草賺些辛苦茶錢", meta: "100% 免費 · 賺銀 +45 兩、健康 +5、文才 +1", prob: 100, action: "evt_herb_sort" }
         ]
@@ -1482,7 +1482,7 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.court,
         desc: `文昌書肆門前掛出三十盞彩繪紗燈，每燈各題一聯經史典故謎題，掌櫃笑稱凡能連破三燈者，免單贈書外再奉筆墨彩銀！書生與仕宦子弟已圍得水洩不通。`,
         choices: [
-          { title: "【連破三燈奪魁】從容提筆解開壓軸孤本典故謎底", meta: `勝算 ${witProb}% · 免費 · 獲彩銀 +90 兩、隨機典籍 1 冊、文才 +2、聲望 +16`, prob: witProb, action: "evt_riddle_win" },
+          { title: "【連破三燈奪魁】從容提筆解開壓軸孤本典故謎底", meta: `勝算 ${witProb}% · 免費 · 獲彩銀 +90 兩、隨機典籍 1 冊、文才 +2、聲望 +13`, prob: witProb, action: "evt_riddle_win" },
           { title: "【以畫代謎雅戲】揮墨在白燈籠上繪就墨竹引滿街喝彩", meta: `勝算 ${chaProb}% · 免費 · 藝才 +3、魅力 +2，並結識一位溫潤書生名士`, prob: chaProb, action: "evt_riddle_art" },
           { title: "【記謎歸家自習】將奇僻典故抄回祖宅研讀精進科舉學識", meta: "100% 免費 · 文才 +2、心情 +6", prob: 100, action: "evt_riddle_copy" }
         ]
@@ -1495,7 +1495,7 @@ const NarrativeEngine = (() => {
         desc: `你在東市茶寮歇腳時，兩位嗓門爽朗的官媒恰在鄰桌翻看各郡門第婚書，乍見你雙色異瞳、風儀絕塵，登時眼睛一亮湊上前來殷勤問起你的家世與擇偶條件。`,
         choices: [
           { title: "【從容遞帖攀談】借官媒之口打探城中德才兼備之未婚名士", meta: "100% 免費 · 立即結識一位未遇佳公子（好感 +12），並開通媒官紅線七折優惠！", prob: 100, action: "evt_match_chat" },
-          { title: "【贈茶言明門風】略表「重情守禮」之意樹立清貴世家形象", meta: "100% 免費 · 聲望 +11、清譽 +5、魅力 +2", prob: 100, action: "evt_match_dignity" },
+          { title: "【贈茶言明門風】略表「重情守禮」之意樹立清貴世家形象", meta: "100% 免費 · 聲望 +10、清譽 +5、魅力 +2", prob: 100, action: "evt_match_dignity" },
           { title: "【委婉謝絕離去】眼下專注興復家業，暫不談兒女私情", meta: "100% 免費 · 定力 +6、商才 +1", prob: 100, action: "evt_match_decline" }
         ]
       },
@@ -1505,7 +1505,7 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.mansion,
         desc: `城西十里驛道酒旗外，一名滿頭大汗的商隊腳夫匆匆換馬時，不慎從革囊跌出一封蓋著赤色火漆的加急商信，信角還夾著半張轉運憑證。`,
         choices: [
-          { title: "【疾步追還原主】原封不動交還腳夫並替其繫牢革囊", meta: "100% 免費 · 獲東家厚謝銀 +85 兩、聲望 +14、清譽 +6", prob: 100, action: "evt_courier_return" },
+          { title: "【疾步追還原主】原封不動交還腳夫並替其繫牢革囊", meta: "100% 免費 · 獲東家厚謝銀 +85 兩、聲望 +12、清譽 +6", prob: 100, action: "evt_courier_return" },
           { title: "【幫補受潮貨單】替急得冒汗的腳夫重謄被雨淋花之清單", meta: `勝算 ${comProb}% · 免費 · 獲潤筆銀 +75 兩、商才 +2、文才 +1`, prob: comProb, action: "evt_courier_help" },
           { title: "【細辨火漆印紋】先記下憑證商號名諱再交予驛站代轉", meta: "100% 免費 · 計謀 +2，偶得黑風寨銷贓商號線索 +1", prob: 100, action: "evt_courier_trace" }
         ]
@@ -1516,7 +1516,7 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.chamber,
         desc: `街角老字號杏花酒肆新啟一壇陳年竹葉青，酒香飄出半條長街！掌櫃擺出青瓷小盞廣邀過路賓客免費試飲，若能為新酒題一雅名並寫招牌，願奉重禮。`,
         choices: [
-          { title: "【提筆題匾命名】為新酒題字「碧雪春」並親書招牌", meta: `勝算 ${witProb}% · 免費 · 獲潤筆銀 +95 兩、藝才 +2、聲望 +14`, prob: witProb, action: "evt_wine_name" },
+          { title: "【提筆題匾命名】為新酒題字「碧雪春」並親書招牌", meta: `勝算 ${witProb}% · 免費 · 獲潤筆銀 +95 兩、藝才 +2、聲望 +12`, prob: witProb, action: "evt_wine_name" },
           { title: "【細品清酒解憂】淺酌兩盞佳釀與鄰桌酒客暢談江湖趣聞", meta: "100% 免費 · 心情 +18、體力 +15，偶遇結識一位豪爽名士", prob: 100, action: "evt_wine_drink" },
           { title: "【建言酒肆行銷】替掌櫃出點子分裝小壇外賣賺取策劃佣銀", meta: `勝算 ${comProb}% · 免費 · 獲策劃銀 +85 兩、商才 +3`, prob: comProb, action: "evt_wine_plan" }
         ]
@@ -1528,8 +1528,8 @@ const NarrativeEngine = (() => {
         desc: `穿過青石窄巷時，一個衣衫補丁卻眼神機靈的街頭小報童氣喘吁吁追上來，雙手高高舉起你方才不慎從腰帶滑落的族紋木牌，連呼「這位絕色公子留步」。`,
         choices: [
           { title: "【贈餅納作耳目】分他些許粗糧或誇讚厚勉，囑其日後常來報信", meta: "100% 免費 · 獲血仇或坊市線索 +1（若已雪恨則藏寶殘片 +1 或銀 +60）、清譽 +5", prob: 100, action: "evt_orphan_eyes" },
-          { title: "【賞銀 20 兩啟蒙】賞些銅錢並教他認寫十個常用大字", meta: "耗銀 20 · 100% 聲望 +18、清譽 +8、幸運 +2、心情 +12", prob: 100, costSilver: 20, action: "evt_orphan_teach" },
-          { title: "【記其勤懇招用】若祖宅男僕尚有空缺則引進府中做小廝管飽", meta: "100% 免費 · 祖宅男僕 +1（若已滿則獲銀 +50、聲望 +11）", prob: 100, action: "evt_orphan_hire" }
+          { title: "【賞銀 20 兩啟蒙】賞些銅錢並教他認寫十個常用大字", meta: "耗銀 20 · 100% 聲望 +13、清譽 +8、幸運 +2、心情 +12", prob: 100, costSilver: 20, action: "evt_orphan_teach" },
+          { title: "【記其勤懇招用】若祖宅男僕尚有空缺則引進府中做小廝管飽", meta: "100% 免費 · 祖宅男僕 +1（若已滿則獲銀 +50、聲望 +10）", prob: 100, action: "evt_orphan_hire" }
         ]
       }
     ];
@@ -1544,7 +1544,7 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.war,
         desc: `深夜梆子剛過，${pref.name}商街忽起濃煙火光——自家或相鄰貨棧不慎打翻油燈走水！火勢借風蔓延，若不急時處置，庫房貨品與周邊商譽必遭重創。`,
         choices: [
-          { title: "【率眾搶救貨倉】冒煙火領僕衛與街鄰潑水救貨", meta: `勝算 ${combatProb}% · 免費 · 成功保住家財並獲聲望 +14、武藝 +1；失敗嗆傷健康 -12、折損銀兩或糧草`, prob: combatProb, action: "evt_hol_fire_fight" },
+          { title: "【率眾搶救貨倉】冒煙火領僕衛與街鄰潑水救貨", meta: `勝算 ${combatProb}% · 免費 · 成功保住家財並獲聲望 +12、武藝 +1；失敗嗆傷健康 -12、折損銀兩或糧草`, prob: combatProb, action: "evt_hol_fire_fight" },
           { title: "【急撥救火修繕銀】花 95 兩僱水龍隊撲救並撫卹夥計", meta: "耗銀 95 · 100% 保住產業與口碑 · 聲望 +9 · 清譽 +4", prob: 100, costSilver: 95, action: "evt_hol_fire_pay" },
           { title: "【棄貨保人撤離】果斷斷尾求生，先保全員性命無傷", meta: "100% 免費 · 無人員受傷，然折損現銀 12%（至多 140 兩）與心情 -8", prob: 100, action: "evt_hol_fire_cut" }
         ]
@@ -1556,7 +1556,7 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.mansion,
         desc: `核對季度糧冊時，你察覺管事莊頭報上的田租與實際收成頗有出入，坊間更隱約傳出其暗中私藏新糧倒賣的風聲。然無憑無據貿然撤換，亦恐引動佃戶人心浮動。`,
         choices: [
-          { title: "【密查田契實帳】憑商才與計謀暗核倉廩抓現行", meta: `勝算 ${comProb}% · 免費 · 成功追回贓銀 +135 兩、糧 +18 擔、商才 +2；失敗冤枉良才聲望 -15、心情 -8`, prob: comProb, action: "evt_hol_steward_audit" },
+          { title: "【密查田契實帳】憑商才與計謀暗核倉廩抓現行", meta: `勝算 ${comProb}% · 免費 · 成功追回贓銀 +135 兩、糧 +18 擔、商才 +2；失敗冤枉良才聲望 -13、心情 -8`, prob: comProb, action: "evt_hol_steward_audit" },
           { title: "【敲山震虎責退】不動聲色令其補交差額並降職察看", meta: "100% 免費 · 追回些許糧草 +10 擔、計謀 +1，然難絕後患（心情 -4）", prob: 100, action: "evt_hol_steward_warn" },
           { title: "【重整族規嚴懲】耗銀 50 兩另聘清廉帳房徹底清查", meta: "耗銀 50 · 100% 追回糧 +22 擔、清譽 +6、聲望 +9", prob: 100, costSilver: 50, action: "evt_hol_steward_clean" }
         ]
@@ -1568,9 +1568,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.court,
         desc: `木秀於林，風必摧之！嫉妒${state.clanName}崛起的政敵暗中勾結御史，竟以「結交豪強、擴張過速」為由聯章彈劾於你，朝堂上下流言四起，稍有不慎便會折損聲望與政績！`,
         choices: [
-          { title: "【據理上疏反駁】憑文才、計謀與朝堂權勢逐條辯駁", meta: `勝算 ${lawProb}% · 免費 · 成功反噬對手政績 +32、聲望 +20；失敗政績 -35、聲望 -20、忌憚 +6`, prob: lawProb, action: "evt_hol_impeach_defend" },
+          { title: "【據理上疏反駁】憑文才、計謀與朝堂權勢逐條辯駁", meta: `勝算 ${lawProb}% · 免費 · 成功反噬對手政績 +31、聲望 +14；失敗政績 -35、聲望 -15、忌憚 +6`, prob: lawProb, action: "evt_hol_impeach_defend" },
           { title: "【重金疏通清流】花 120 兩託人遞帖請朝中名士作保撤案", meta: "耗銀 120 · 100% 化險為夷 · 忌憚 -4 · 平安落幕", prob: 100, costSilver: 120, action: "evt_hol_impeach_lobby" },
-          { title: "【主動自請罰俸】低調上書引咎自謙，以退為進避過鋒芒", meta: "100% 免費 · 聲望 -22、政績 -20，然清譽 +4、忌憚歸穩", prob: 100, action: "evt_hol_impeach_bow" }
+          { title: "【主動自請罰俸】低調上書引咎自謙，以退為進避過鋒芒", meta: "100% 免費 · 聲望 -16、政績 -20，然清譽 +4、忌憚歸穩", prob: 100, action: "evt_hol_impeach_bow" }
         ]
       },
       {
@@ -1580,9 +1580,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.war,
         desc: `五季藩鎮軍費告急，駐軍竟巧立名目向${pref.name}大戶強徵「夜明稅」與「山林氣息錢」，稅吏手持虎符與軍棍登門催繳，滿街商賈苦不堪言！`,
         choices: [
-          { title: "【援例據理力爭】以律法功名與藩府書吏周旋豁免", meta: `勝算 ${lawProb}% · 免費 · 成功全額免稅、聲望 +18、清譽 +6；失敗遭報復扣銀且忌憚 +6`, prob: lawProb, action: "evt_hol_tax_argue" },
+          { title: "【援例據理力爭】以律法功名與藩府書吏周旋豁免", meta: `勝算 ${lawProb}% · 免費 · 成功全額免稅、聲望 +13、清譽 +6；失敗遭報復扣銀且忌憚 +6`, prob: lawProb, action: "evt_hol_tax_argue" },
           { title: "【照章納稅消災】忍痛繳納苛捐（按現銀計，銀少則納糧 12 擔）", meta: `需銀 ${taxAmt} 兩（不足扣糧 12 擔）· 100% 平安打發稅吏，心情 -6`, prob: 100, action: "evt_hol_tax_pay" },
-          { title: "【暗聯商會拖延】聯合商賈陽奉陰違拖過徵稅期限", meta: `勝算 ${comProb}% · 免費 · 成功保住家財、商才 +2；失敗被罰銀 55 兩與聲望 -15`, prob: comProb, action: "evt_hol_tax_stall" }
+          { title: "【暗聯商會拖延】聯合商賈陽奉陰違拖過徵稅期限", meta: `勝算 ${comProb}% · 免費 · 成功保住家財、商才 +2；失敗被罰銀 55 兩與聲望 -13`, prob: comProb, action: "evt_hol_tax_stall" }
         ]
       },
       {
@@ -1592,9 +1592,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.court,
         desc: `郡中一名橫行鄉里的豪強覬覦你家祖宅旁的一塊肥沃舊地界，竟偽造前朝斷契搶先將${state.clanName}告上縣衙公堂，妄圖趁你勢單力薄強佔祖產！`,
         choices: [
-          { title: "【親登公堂對簿】細查偽契破綻當堂揭穿豪強誣告", meta: `勝算 ${lawProb}% · 免費 · 勝訴獲賠銀 +115 兩、聲望 +20、清譽 +8；敗訴賠銀 65 兩、聲望 -18`, prob: lawProb, action: "evt_hol_law_argue" },
+          { title: "【親登公堂對簿】細查偽契破綻當堂揭穿豪強誣告", meta: `勝算 ${lawProb}% · 免費 · 勝訴獲賠銀 +115 兩、聲望 +14、清譽 +8；敗訴賠銀 65 兩、聲望 -14`, prob: lawProb, action: "evt_hol_law_argue" },
           { title: "【花錢和解息訟】出銀 85 兩請地方鄉紳出面調停撤訴", meta: "耗銀 85 · 100% 保住祖地界 · 省心免訟累", prob: 100, costSilver: 85, action: "evt_hol_law_settle" },
-          { title: "【忍痛退讓地角】割捨邊角荒地免捲官司消耗精力", meta: "100% 免費 · 平安撤案，然聲望 -22、心情 -10、定力 +5", prob: 100, action: "evt_hol_law_yield" }
+          { title: "【忍痛退讓地角】割捨邊角荒地免捲官司消耗精力", meta: "100% 免費 · 平安撤案，然聲望 -16、心情 -10、定力 +5", prob: 100, action: "evt_hol_law_yield" }
         ]
       },
       {
@@ -1604,9 +1604,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.court,
         desc: `天使捧詔而至！朝廷大軍正與割據叛鎮血戰，前線軍糧告急，特下旨令各郡世家大族量力捐輸糧草或軍餉，事成後按功行賞，抗旨推諉者則恐惹天顏不悅。`,
         choices: [
-          { title: "【慷慨輸糧助軍】捐出 25 擔存糧支持平叛義師", meta: "需糧草≥25 · 100% 軍功 +38、聲望 +32、清譽 +8、權勢 +6", prob: 100, action: "evt_hol_levy_grain" },
-          { title: "【捐銀 120 兩代糧】出資助餉並順道結交押糧軍官", meta: "耗銀 120 · 100% 軍功 +34、政績 +35、聲望 +25", prob: 100, costSilver: 120, action: "evt_hol_levy_silver" },
-          { title: "【哭窮呈報災情】上表詳陳遭匪滅門尚未復原懇請寬免", meta: "100% 免費 · 保住全數銀糧，然聲望 -18、朝堂忌憚 +4", prob: 100, action: "evt_hol_levy_plead" }
+          { title: "【慷慨輸糧助軍】捐出 25 擔存糧支持平叛義師", meta: "需糧草≥25 · 100% 軍功 +32、聲望 +19、清譽 +8、權勢 +6", prob: 100, action: "evt_hol_levy_grain" },
+          { title: "【捐銀 120 兩代糧】出資助餉並順道結交押糧軍官", meta: "耗銀 120 · 100% 軍功 +31、政績 +31、聲望 +16", prob: 100, costSilver: 120, action: "evt_hol_levy_silver" },
+          { title: "【哭窮呈報災情】上表詳陳遭匪滅門尚未復原懇請寬免", meta: "100% 免費 · 保住全數銀糧，然聲望 -14、朝堂忌憚 +4", prob: 100, action: "evt_hol_levy_plead" }
         ]
       },
       {
@@ -1616,9 +1616,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.mansion,
         desc: `連日暴雨衝垮下游江堤，數百畝良田化為澤國。郡衙撥下一批賑災銀糧委託地方清流世家協同發放，然官場慣例多有中飽私囊者，如何抉擇盡在一念之間。`,
         choices: [
-          { title: "【親身清廉賑災】親赴堤壩施粥築堤絕不貪墨分文", meta: "耗體力 20 · 100% 清譽 +12、聲望 +32、政績 +32（需自貼粗糧 10 擔，不足則折損體力）", prob: 100, action: "evt_hol_dike_honest" },
-          { title: "【暗中截留油水】趁帳目混亂暗扣二成賑款充實私囊", meta: "100% 免費 · 暴得銀兩 +220 兩，然清譽 -12、忌憚 +10、聲望 -18", prob: 100, action: "evt_hol_dike_skim" },
-          { title: "【以工代賑統籌】憑商才組織災民修堤換糧兼顧公私", meta: `勝算 ${comProb}% · 免費 · 成功得酬銀 +75 兩、聲望 +18、商才 +2；失敗僅保無過`, prob: comProb, action: "evt_hol_dike_plan" }
+          { title: "【親身清廉賑災】親赴堤壩施粥築堤絕不貪墨分文", meta: "耗體力 20 · 100% 清譽 +12、聲望 +19、政績 +31（需自貼粗糧 10 擔，不足則折損體力）", prob: 100, action: "evt_hol_dike_honest" },
+          { title: "【暗中截留油水】趁帳目混亂暗扣二成賑款充實私囊", meta: "100% 免費 · 暴得銀兩 +220 兩，然清譽 -12、忌憚 +10、聲望 -14", prob: 100, action: "evt_hol_dike_skim" },
+          { title: "【以工代賑統籌】憑商才組織災民修堤換糧兼顧公私", meta: `勝算 ${comProb}% · 免費 · 成功得酬銀 +75 兩、聲望 +13、商才 +2；失敗僅保無過`, prob: comProb, action: "evt_hol_dike_plan" }
         ]
       },
       {
@@ -1628,8 +1628,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.war,
         desc: `一隻染血信鴿落入庭院——鄰郡望族突遭叛軍流寇合圍，族中子弟正浴血死守塢堡卻糧盡彈絕，飛書懇請${state.clanName}雪中送炭接濟糧草或出謀解圍！`,
         choices: [
-          { title: "【調糧援救友族】急送 20 擔存糧馳援突圍", meta: "需糧草≥20 · 100% 該世家關係 +16、聲望 +25、獲謝銀 +110 兩與清譽 +6", prob: 100, action: "evt_hol_sos_grain" },
-          { title: "【飛書獻計解圍】連夜擬定圍魏救趙奇策助其反殺", meta: `勝算 ${witProb}% · 免費 · 成功該世家關係 +15、計謀 +3、聲望 +16；失敗未能奏效`, prob: witProb, action: "evt_hol_sos_wit" },
+          { title: "【調糧援救友族】急送 20 擔存糧馳援突圍", meta: "需糧草≥20 · 100% 該世家關係 +16、聲望 +16、獲謝銀 +110 兩與清譽 +6", prob: 100, action: "evt_hol_sos_grain" },
+          { title: "【飛書獻計解圍】連夜擬定圍魏救趙奇策助其反殺", meta: `勝算 ${witProb}% · 免費 · 成功該世家關係 +15、計謀 +3、聲望 +13；失敗未能奏效`, prob: witProb, action: "evt_hol_sos_wit" },
           { title: "【亂世自顧不暇】回信婉拒，堅守自家塢堡不冒險", meta: "100% 免費 · 銀糧無損，然該世家關係 -16、聲望 -10", prob: 100, action: "evt_hol_sos_refuse" }
         ]
       },
@@ -1640,7 +1640,7 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.court,
         desc: `深夜心腹密使潛入書房，呈上一封無印火漆密函：擁兵自重的強藩直言「當今天子軟弱難掌社稷，欲取而代之」，重金許諾若${state.clanName}暗中配合，他日裂土封侯！`,
         choices: [
-          { title: "【密奏告發謀逆】連夜呈送朝廷御史台揭發藩王野心", meta: "100% 免費 · 政績 +36、聲望 +22、清譽 +8，然與武藩交惡（關係 -16）", prob: 100, action: "evt_hol_usurp_report" },
+          { title: "【密奏告發謀逆】連夜呈送朝廷御史台揭發藩王野心", meta: "100% 免費 · 政績 +32、聲望 +15、清譽 +8，然與武藩交惡（關係 -16）", prob: 100, action: "evt_hol_usurp_report" },
           { title: "【暗收金銀觀望】不動聲色收下藩王重禮卻暫不立字據", meta: "100% 免費 · 獲密銀 +180 兩、計謀 +2，然忌憚 +12、清譽 -10", prob: 100, action: "evt_hol_usurp_bribe" },
           { title: "【當場焚函明志】燒毀密信稱從未見過，絕不捲入皇位血爭", meta: "100% 免費 · 定力 +10、心情 +6、平安避禍", prob: 100, action: "evt_hol_usurp_burn" }
         ]
@@ -1652,8 +1652,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.court,
         desc: `數名剛直御史掌握了某貪墨權臣剋扣軍餉的鐵證，登門邀約${state.clanName}共同署名聯章彈劾。此役成則名揚天下、大快人心，敗則必遭權臣殘酷反撲！`,
         choices: [
-          { title: "【提筆聯署彈劾】挺身與清流合力於金殿揭發貪官", meta: `勝算 ${lawProb}% · 免費 · 成功政績 +38、聲望 +29、清譽 +10；失敗遭反噬聲望 -20、忌憚 +8`, prob: lawProb, action: "evt_hol_joint_join" },
-          { title: "【暗通消息賣情】私下派人向權臣通風報信換取封口重金", meta: "100% 免費 · 獲封口銀 +180 兩，然清譽 -12、聲望 -20", prob: 100, action: "evt_hol_joint_leak" },
+          { title: "【提筆聯署彈劾】挺身與清流合力於金殿揭發貪官", meta: `勝算 ${lawProb}% · 免費 · 成功政績 +32、聲望 +18、清譽 +10；失敗遭反噬聲望 -15、忌憚 +8`, prob: lawProb, action: "evt_hol_joint_join" },
+          { title: "【暗通消息賣情】私下派人向權臣通風報信換取封口重金", meta: "100% 免費 · 獲封口銀 +180 兩，然清譽 -12、聲望 -15", prob: 100, action: "evt_hol_joint_leak" },
           { title: "【婉謝保持中立】稱族小力微不便涉險，靜觀朝堂風雲", meta: "100% 免費 · 平安無事 · 定力 +5", prob: 100, action: "evt_hol_joint_stay" }
         ]
       },
@@ -1675,7 +1675,7 @@ const NarrativeEngine = (() => {
           return `暮色微雨中，族中${isSibling ? "同輩兄弟" : "已成年的"}「${adultSon ? adultSon.name : "子嗣"}」紅著眼眶領回一名生就雙色異瞳的粉雕玉琢稚童跪在宗祠外請罪——原是他先前在外游歷時與心上人暗結珠胎誕下的${isSibling ? "私生幼姪" : "私生幼孫"}，如今外室染病無力撫養，懇請家主網開一面准其認祖歸宗！`;
         })(),
         choices: [
-          { title: "【明媒認宗 · 寫入正譜】堂堂正正迎入宗祠寫入族譜培育", meta: "100% 免費 · 立即新增一名異瞳私生子入族（可抓周、讀書、傳位）＋聲望 +11＋心情 +16，然清譽 -4（有正側室時和睦 -6）", prob: 100, action: "evt_hol_bastard_open" },
+          { title: "【明媒認宗 · 寫入正譜】堂堂正正迎入宗祠寫入族譜培育", meta: "100% 免費 · 立即新增一名異瞳私生子入族（可抓周、讀書、傳位）＋聲望 +10＋心情 +16，然清譽 -4（有正側室時和睦 -6）", prob: 100, action: "evt_hol_bastard_open" },
           { title: "【暫養外院 · 予銀撫育】撥 60 兩妥善安置後再徐圖入譜", meta: "耗銀 60 · 100% 迎入子嗣並免除流言與後宅失和，孕父／子嗣好感提升", prob: 100, costSilver: 60, action: "evt_hol_bastard_quiet" },
           { title: "【恪守門風 · 贈銀斷緣】為護清譽與後宅安寧，婉拒認親", meta: "100% 免費 · 清譽 +5、後宅和睦 +6，不收私生子（孕父／子嗣好感下降）", prob: 100, action: "evt_hol_bastard_refuse" }
         ]
@@ -1687,8 +1687,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.war,
         desc: `烈日當空，北風忽捲來漫天黑雲——成群飛蝗撲向${pref.name}城郊稻田！佃農們敲鑼驅趕卻杯水車薪，若不立即發動人手挖溝焚蝗，本季收成恐將顆粒無收！`,
         choices: [
-          { title: "【親率佃農滅蝗】捲起衣袖下田指揮挖溝點火撲殺蝗群", meta: `勝算 ${combatProb}% · 免費 · 成功護住良田獲糧 +20 擔、聲望 +18、清譽 +6；失敗勞累健康 -10、折糧 18 擔`, prob: combatProb, action: "evt_hol_locust_lead" },
-          { title: "【重金雇夫捕蝗】花 85 兩僱請城中流民連夜捕蝗炒食", meta: "耗銀 85 · 100% 化解蝗患保住糧倉 · 聲望 +14 · 清譽 +5", prob: 100, costSilver: 85, action: "evt_hol_locust_hire" },
+          { title: "【親率佃農滅蝗】捲起衣袖下田指揮挖溝點火撲殺蝗群", meta: `勝算 ${combatProb}% · 免費 · 成功護住良田獲糧 +20 擔、聲望 +13、清譽 +6；失敗勞累健康 -10、折糧 18 擔`, prob: combatProb, action: "evt_hol_locust_lead" },
+          { title: "【重金雇夫捕蝗】花 85 兩僱請城中流民連夜捕蝗炒食", meta: "耗銀 85 · 100% 化解蝗患保住糧倉 · 聲望 +12 · 清譽 +5", prob: 100, costSilver: 85, action: "evt_hol_locust_hire" },
           { title: "【搶收未熟青禾】能保幾成算幾成，免得傷及族人身子", meta: "100% 免費 · 全員平安，然存糧損失 16 擔、心情 -8", prob: 100, action: "evt_hol_locust_cut" }
         ]
       },
@@ -1699,9 +1699,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.ancestral_tomb,
         desc: `守墓老僕連滾帶爬奔回祖宅稟報：昨夜月黑風高，一夥持洛陽鏟的摸金校尉竟摸上${state.clanName}山麓祖墳欲盜掘陪葬玉器，墓碑外土已被翻動！`,
         choices: [
-          { title: "【提兵上山擒賊】親率護院火速包圍山坳生擒盜墓賊", meta: `勝算 ${combatProb}% · 免費 · 成功繳獲贓銀 +125 兩、聲望 +20、武藝 +2；失敗受驚受傷健康 -12、聲望 -15`, prob: combatProb, action: "evt_hol_tomb_fight" },
-          { title: "【花銀修墳設哨】出資 80 兩請官府通緝並加固石碑墓室", meta: "耗銀 80 · 100% 安撫先靈 · 聲望 +11 · 清譽 +5", prob: 100, costSilver: 80, action: "evt_hol_tomb_pay" },
-          { title: "【低調掩土祭奠】息事寧人悄悄修平墓土免傳壞名聲", meta: "100% 免費 · 避免流血，然心情 -12、聲望 -18", prob: 100, action: "evt_hol_tomb_quiet" }
+          { title: "【提兵上山擒賊】親率護院火速包圍山坳生擒盜墓賊", meta: `勝算 ${combatProb}% · 免費 · 成功繳獲贓銀 +125 兩、聲望 +14、武藝 +2；失敗受驚受傷健康 -12、聲望 -13`, prob: combatProb, action: "evt_hol_tomb_fight" },
+          { title: "【花銀修墳設哨】出資 80 兩請官府通緝並加固石碑墓室", meta: "耗銀 80 · 100% 安撫先靈 · 聲望 +10 · 清譽 +5", prob: 100, costSilver: 80, action: "evt_hol_tomb_pay" },
+          { title: "【低調掩土祭奠】息事寧人悄悄修平墓土免傳壞名聲", meta: "100% 免費 · 避免流血，然心情 -12、聲望 -14", prob: 100, action: "evt_hol_tomb_quiet" }
         ]
       },
       {
@@ -1711,8 +1711,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.court,
         desc: `本屆秋闈放榜後爆出驚天醜聞：某副主考竟收受權貴賄賂，暗中將一名落榜紈絝改為中舉！你恰巧握有當時謄錄試卷的關鍵旁證，正反兩派皆連夜派人登門遊說。`,
         choices: [
-          { title: "【鐵面作證雪冤】呈上鐵證揭發科場徇私護住寒門學子", meta: `勝算 ${lawProb}% · 免費 · 成功政績 +34、聲望 +22、清譽 +10；失敗遭考官同黨報復忌憚 +8、聲望 -18`, prob: lawProb, action: "evt_hol_exam_truth" },
-          { title: "【收受封口重金】閉口不談此事換取權貴暗中奉上的謝銀", meta: "100% 免費 · 獲封口銀 +210 兩，然清譽 -12、朝堂忌憚 +10、聲望 -22", prob: 100, action: "evt_hol_exam_bribe" },
+          { title: "【鐵面作證雪冤】呈上鐵證揭發科場徇私護住寒門學子", meta: `勝算 ${lawProb}% · 免費 · 成功政績 +31、聲望 +15、清譽 +10；失敗遭考官同黨報復忌憚 +8、聲望 -14`, prob: lawProb, action: "evt_hol_exam_truth" },
+          { title: "【收受封口重金】閉口不談此事換取權貴暗中奉上的謝銀", meta: "100% 免費 · 獲封口銀 +210 兩，然清譽 -12、朝堂忌憚 +10、聲望 -16", prob: 100, action: "evt_hol_exam_bribe" },
           { title: "【託病稱不知情】遠離科場是非渦流，專心經營自家門庭", meta: "100% 免費 · 平安抽身 · 定力 +6", prob: 100, action: "evt_hol_exam_silent" }
         ]
       },
@@ -1737,7 +1737,7 @@ const NarrativeEngine = (() => {
         choices: [
           { title: "【親赴書院問道】攜筆墨親赴講壇研習經史並結識賢才", meta: "100% 免費 · 文才 +3、計謀 +2，並結識一位溫潤書生名士（好感 +12）", prob: 100, action: "evt_hol_acad_self" },
           { title: "【遣子嗣入院旁聽】帶族中幼童少年赴書院開闊眼界（無子則自修）", meta: "100% 免費 · 全體子嗣文才與藝才各 +5（若尚無子嗣則主角文才 +3、藝才 +3）", prob: 100, action: "evt_hol_acad_kids" },
-          { title: "【以詩會友奪彩】在書院文會吟詩作賦贏取山長筆墨賞銀", meta: "100% 免費 · 聲望 +20、銀兩 +75 兩、藝才 +2", prob: 100, action: "evt_hol_acad_poem" }
+          { title: "【以詩會友奪彩】在書院文會吟詩作賦贏取山長筆墨賞銀", meta: "100% 免費 · 聲望 +14、銀兩 +75 兩、藝才 +2", prob: 100, action: "evt_hol_acad_poem" }
         ]
       },
       {
@@ -1748,8 +1748,8 @@ const NarrativeEngine = (() => {
         desc: `府中馬廄竟出了一樁奇聞！前幾日你家或鄰坊兩匹駿馬夜半私奔入山，三日後竟踏著月色雙雙歸來，身後還活蹦亂跳跟著一匹毛色如雪、神駿異常的小千里駒！`,
         choices: [
           { title: "【納入馬廄馴養】若尚未擁有良駒則留作坐騎，已有則售予豪族", meta: "100% 免費 · 獲「照夜玉獅子」良駒 1 匹（若已有良駒則高價售出淨賺 +210 兩！）", prob: 100, action: "evt_hol_foal_keep" },
-          { title: "【贈馬結交望族】將雪白寶駒作為厚禮贈予友邦世家換取情誼", meta: "100% 免費 · 隨機友族關係 +16、聲望 +22、清譽 +6", prob: 100, action: "evt_hol_foal_gift" },
-          { title: "【編入私兵騎隊】交予演武場教頭馴作軍馬提振私兵氣勢", meta: "100% 免費 · 私兵士氣 +15、武藝 +2、軍功 +25", prob: 100, action: "evt_hol_foal_army" }
+          { title: "【贈馬結交望族】將雪白寶駒作為厚禮贈予友邦世家換取情誼", meta: "100% 免費 · 隨機友族關係 +16、聲望 +15、清譽 +6", prob: 100, action: "evt_hol_foal_gift" },
+          { title: "【編入私兵騎隊】交予演武場教頭馴作軍馬提振私兵氣勢", meta: "100% 免費 · 私兵士氣 +10、武藝 +2、軍功 +25", prob: 100, action: "evt_hol_foal_army" }
         ]
       },
       {
@@ -1760,7 +1760,7 @@ const NarrativeEngine = (() => {
         desc: `你在茶樓論及亂世興家之道時，鄰桌一名布衣奇士聽得拍案叫絕，起身長揖道：「久聞家主歷劫不折、仁義素著，在下願拜入貴府充當門客，分文安家銀不取，不知可願收留？」`,
         choices: [
           { title: "【倒履相迎收門客】立即禮聘入府為門客（免 150 兩安家銀！）", meta: "100% 免費 · 立即免費獲忠誠門客 1 名（席滿則自動加開客舍 +1 或贈 120 兩＋典籍）", prob: 100, action: "evt_hol_ret_accept" },
-          { title: "【結為布衣至交】不以主僕相稱，引為平輩知己長久往來", meta: "100% 免費 · 結識高才名士（好感 +12）、聲望 +16、文才 +2", prob: 100, action: "evt_hol_ret_friend" },
+          { title: "【結為布衣至交】不以主僕相稱，引為平輩知己長久往來", meta: "100% 免費 · 結識高才名士（好感 +12）、聲望 +13、文才 +2", prob: 100, action: "evt_hol_ret_friend" },
           { title: "【請教經商兵略】促膝長談一夜盡得對方平生絕學心得", meta: "100% 免費 · 文才 +2、商才 +2、計謀 +2、心情 +12", prob: 100, action: "evt_hol_ret_learn" }
         ]
       },
@@ -1772,7 +1772,7 @@ const NarrativeEngine = (() => {
         desc: `聽聞${state.clanName}近來歷經風波，一名素來敬重你氣節的豪爽公子竟親自押送兩車新米與雪花紋銀登門相贈，朗聲笑道：「亂世相扶本是男兒本分，這點薄禮權作結交之資！」`,
         choices: [
           { title: "【慨然收禮結金蘭】接下厚意並與對方焚香結拜互為臂助", meta: "100% 免費 · 銀兩 +160、糧草 +30 擔、結識並好感 +12", prob: 100, action: "evt_hol_res_accept" },
-          { title: "【僅受半數顯風骨】只收米糧與半數銀錢以示世家清高氣節", meta: "100% 免費 · 銀兩 +85、糧草 +20 擔、聲望 +22、清譽 +8", prob: 100, action: "evt_hol_res_half" },
+          { title: "【僅受半數顯風骨】只收米糧與半數銀錢以示世家清高氣節", meta: "100% 免費 · 銀兩 +85、糧草 +20 擔、聲望 +15、清譽 +8", prob: 100, action: "evt_hol_res_half" },
           { title: "【設席對飲訴衷腸】留宿暖閣把酒言歡深化彼此情誼", meta: "100% 免費 · 結識佳客好感 +12、情意 +14、心情 +18、藝才 +2", prob: 100, action: "evt_hol_res_wine" }
         ]
       },
@@ -1783,9 +1783,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.war,
         desc: `鄰縣戰敗潰兵裹挾數百流民湧入${pref.name}城外，竟趁著夜色舉火撲向${state.clanName}祖宅塢堡，高喊開門獻出糧銀，門樓火把映紅半邊天！`,
         choices: [
-          { title: "【登牆死守擊潰匪軍】親率護院與私兵憑高放箭殺退來敵", meta: `勝算 ${combatProb}% · 免費 · 成功繳獲贓銀 +125 兩、軍功 +45、聲望 +25；失敗負傷健康 -14、失銀 85 兩與糧 15 擔`, prob: combatProb, action: "evt_hol_siege_fight" },
+          { title: "【登牆死守擊潰匪軍】親率護院與私兵憑高放箭殺退來敵", meta: `勝算 ${combatProb}% · 免費 · 成功繳獲贓銀 +125 兩、軍功 +34、聲望 +16；失敗負傷健康 -14、失銀 85 兩與糧 15 擔`, prob: combatProb, action: "evt_hol_siege_fight" },
           { title: "【擲銀遣退免動干戈】城頭擲出 95 兩買路銀驅離流民潰兵", meta: "耗銀 95 · 100% 保住宅院與全員安康 · 定力 +5 · 心情 -6", prob: 100, costSilver: 95, action: "evt_hol_siege_ransom" },
-          { title: "【退入暗窖保全性命】掩護族眾暫避密室，任由外院倉糧受損", meta: "100% 免費 · 零傷亡，然存糧折損 22 擔、聲望 -20、心情 -10", prob: 100, action: "evt_hol_siege_evac" }
+          { title: "【退入暗窖保全性命】掩護族眾暫避密室，任由外院倉糧受損", meta: "100% 免費 · 零傷亡，然存糧折損 22 擔、聲望 -15、心情 -10", prob: 100, action: "evt_hol_siege_evac" }
         ]
       },
       {
@@ -1795,9 +1795,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.war,
         desc: `亂世大災之後必有大疫！${pref.name}城中忽起寒熱時疫，藥鋪湯劑一帖難求，街坊人心惶惶。若坐視疫氣蔓延，不僅百姓遭殃，府中下人亦恐受牽連！`,
         choices: [
-          { title: "【辨證配藥設棚濟世】憑學識醫理煎煮辟瘟湯分發鄉鄰", meta: `勝算 ${medProb}%（杏林妙手 +15%）· 免費 · 成功聲望 +27、清譽 +12、文才 +2；失敗染疫健康 -14、心情 -10`, prob: medProb, action: "evt_hol_plague_herb" },
-          { title: "【重金購藥分發坊鄰】撥銀 90 兩採辦艾草靈藥救治染疫者", meta: "耗銀 90 · 100% 遏止疫病波及府邸 · 聲望 +20 · 清譽 +10 · 健康 +6", prob: 100, costSilver: 90, action: "evt_hol_plague_buy" },
-          { title: "【封門薰艾嚴防疫氣】緊閉府門十日謝絕往來保自家平安", meta: "100% 免費 · 健康無損，然心情 -8、聲望 -15、清譽 -5", prob: 100, action: "evt_hol_plague_seal" }
+          { title: "【辨證配藥設棚濟世】憑學識醫理煎煮辟瘟湯分發鄉鄰", meta: `勝算 ${medProb}%（杏林妙手 +15%）· 免費 · 成功聲望 +17、清譽 +12、文才 +2；失敗染疫健康 -14、心情 -10`, prob: medProb, action: "evt_hol_plague_herb" },
+          { title: "【重金購藥分發坊鄰】撥銀 90 兩採辦艾草靈藥救治染疫者", meta: "耗銀 90 · 100% 遏止疫病波及府邸 · 聲望 +14 · 清譽 +10 · 健康 +6", prob: 100, costSilver: 90, action: "evt_hol_plague_buy" },
+          { title: "【封門薰艾嚴防疫氣】緊閉府門十日謝絕往來保自家平安", meta: "100% 免費 · 健康無損，然心情 -8、聲望 -13、清譽 -5", prob: 100, action: "evt_hol_plague_seal" }
         ]
       },
       {
@@ -1807,9 +1807,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.court,
         desc: `兵部急檄馳抵${pref.name}！朝廷討伐叛鎮傷亡慘重、亟待補充兵馬，特下旨命各家名門大族點派精壯族兵或出資募勇赴前線效力！`,
         choices: [
-          { title: "【點兵赴陣立戰功】親率護院私兵響應王師奔赴前線殺敵", meta: `勝算 ${combatProb}% · 免費 · 成功軍功 +38、聲望 +22、賞銀 +110 兩、忌憚 -6；失敗受傷健康 -10、折兵損望`, prob: combatProb, action: "evt_hol_conscript_send" },
-          { title: "【出銀募勇代族應徵】撥銀 110 兩招募精壯壯丁充作官軍", meta: "耗銀 110 · 100% 獲軍功 +45、政績 +40、聲望 +16、忌憚 -8", prob: 100, costSilver: 110, action: "evt_hol_conscript_hire" },
-          { title: "【援例上表乞免丁役】稱家族劫後初復人丁單薄懇請豁免", meta: `勝算 ${lawProb}% · 免費 · 成功免役兼得聲望 +8、計謀 +2；失敗遭參抗旨忌憚 +12、聲望 -20、罰銀 60`, prob: lawProb, action: "evt_hol_conscript_exempt" }
+          { title: "【點兵赴陣立戰功】親率護院私兵響應王師奔赴前線殺敵", meta: `勝算 ${combatProb}% · 免費 · 成功軍功 +32、聲望 +15、賞銀 +110 兩、忌憚 -6；失敗受傷健康 -10、折兵損望`, prob: combatProb, action: "evt_hol_conscript_send" },
+          { title: "【出銀募勇代族應徵】撥銀 110 兩招募精壯壯丁充作官軍", meta: "耗銀 110 · 100% 獲軍功 +34、政績 +33、聲望 +13、忌憚 -8", prob: 100, costSilver: 110, action: "evt_hol_conscript_hire" },
+          { title: "【援例上表乞免丁役】稱家族劫後初復人丁單薄懇請豁免", meta: `勝算 ${lawProb}% · 免費 · 成功免役兼得聲望 +8、計謀 +2；失敗遭參抗旨忌憚 +12、聲望 -15、罰銀 60`, prob: lawProb, action: "evt_hol_conscript_exempt" }
         ]
       },
       {
@@ -1819,9 +1819,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.court,
         desc: `城中忽起惡毒流言，稱${state.clanName}竟暗中假扮盜匪洗劫鄰郡世家商隊！查證之下原是忌妒你家崛起的敵對勢力在背後偽造書信、挑撥你與友族交惡！`,
         choices: [
-          { title: "【查筆跡當堂拆穿】蒐羅證據在各族家主面前揭破離間詭計", meta: `勝算 ${witProb}% · 免費 · 成功友族關係 +16、聲望 +25、計謀 +3；失敗未能自清關係 -16、聲望 -18`, prob: witProb, action: "evt_hol_slander_expose" },
-          { title: "【備禮設席把酒釋疑】花 85 兩親攜名茶厚禮登門向友族開誠布公", meta: "耗銀 85 · 100% 化解嫌隙 · 友族關係 +16 · 聲望 +14 · 清譽 +6", prob: 100, costSilver: 85, action: "evt_hol_slander_gift" },
-          { title: "【將計就計反手挑唆】暗施反間令敵族內訌並迫其賠罪讓利", meta: `勝算 ${witProb}% · 免費 · 成功獲賠銀 +140 兩、計謀 +3、聲望 +11（清譽 -6）；失敗反噬忌憚 +10、聲望 -18`, prob: witProb, action: "evt_hol_slander_counter" }
+          { title: "【查筆跡當堂拆穿】蒐羅證據在各族家主面前揭破離間詭計", meta: `勝算 ${witProb}% · 免費 · 成功友族關係 +16、聲望 +16、計謀 +3；失敗未能自清關係 -16、聲望 -14`, prob: witProb, action: "evt_hol_slander_expose" },
+          { title: "【備禮設席把酒釋疑】花 85 兩親攜名茶厚禮登門向友族開誠布公", meta: "耗銀 85 · 100% 化解嫌隙 · 友族關係 +16 · 聲望 +12 · 清譽 +6", prob: 100, costSilver: 85, action: "evt_hol_slander_gift" },
+          { title: "【將計就計反手挑唆】暗施反間令敵族內訌並迫其賠罪讓利", meta: `勝算 ${witProb}% · 免費 · 成功獲賠銀 +140 兩、計謀 +3、聲望 +10（清譽 -6）；失敗反噬忌憚 +10、聲望 -14`, prob: witProb, action: "evt_hol_slander_counter" }
         ]
       },
       {
@@ -1831,7 +1831,7 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.court,
         desc: `${pref.name}名門在長街搭起十丈紅綢擂台舉辦「比武招親」，各郡豪俊公子紛紛登台角藝，彩頭竟有紋銀百兩與美男才俊青眼，台下人聲鼎沸！`,
         choices: [
-          { title: "【登台亮劍奪魁】親身躍上紅綢擂台以武會友力壓群雄", meta: `勝算 ${combatProb}% · 免費 · 成功結識絕色俊彥（好感 +12）＋彩銀 +110 兩＋聲望 +20＋武藝 +2；失敗擦傷健康 -10、武藝 +1`, prob: combatProb, action: "evt_hol_match_fight" },
+          { title: "【登台亮劍奪魁】親身躍上紅綢擂台以武會友力壓群雄", meta: `勝算 ${combatProb}% · 免費 · 成功結識絕色俊彥（好感 +12）＋彩銀 +110 兩＋聲望 +14＋武藝 +2；失敗擦傷健康 -10、武藝 +1`, prob: combatProb, action: "evt_hol_match_fight" },
           { title: "【台下品茗觀戰】從容觀摩各派身手並結交看台名門子弟", meta: "100% 免費 · 零風險結識世家名流（好感 +12）· 藝才 +1 · 心情 +6", prob: 100, action: "evt_hol_match_watch" },
           { title: "【暗盤眼光押彩】細察各家拳腳破綻順勢下注勝負贏取彩金", meta: `勝算 ${witProb}% · 免費 · 成功淨賺彩銀 +135 兩、計謀 +2；失敗輸銀 50 兩、清譽 -4`, prob: witProb, action: "evt_hol_match_bet" }
         ]
@@ -1843,7 +1843,7 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.court,
         desc: `護院急報：近幾日有數名口音陌生的神秘客商在${state.clanName}塢堡與封地校場外徘徊窺探，疑似朝廷或敵對藩鎮派來密查我族私兵虛實的細作！`,
         choices: [
-          { title: "【開門設宴呈清冊】坦蕩邀入大堂驗看合法民團名冊以消猜忌", meta: `勝算 ${witProb}% · 免費 · 成功忌憚 -10、政績 +35、聲望 +14；失敗遭挑刺忌憚 +10、聲望 -20`, prob: witProb, action: "evt_hol_spy_entertain" },
+          { title: "【開門設宴呈清冊】坦蕩邀入大堂驗看合法民團名冊以消猜忌", meta: `勝算 ${witProb}% · 免費 · 成功忌憚 -10、政績 +31、聲望 +12；失敗遭挑刺忌憚 +10、聲望 -15`, prob: witProb, action: "evt_hol_spy_entertain" },
           { title: "【暗贈茶敬封口】派心腹密塞 100 兩紋銀請探子美言回報", meta: "耗銀 100 · 100% 平安平息猜忌（忌憚 -6），然清譽 -6", prob: 100, costSilver: 100, action: "evt_hol_spy_bribe" },
           { title: "【擒拿細作繳腰牌】暗中扣押探子逼問幕後主使並驅出境", meta: `勝算 ${combatProb}% · 免費 · 成功計謀 +3、獲線索或贓銀 +100 兩（忌憚微增 +4）；失敗走脫招怨忌憚 +12、健康 -8`, prob: combatProb, action: "evt_hol_spy_expel" }
         ]
@@ -1855,7 +1855,7 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.court,
         desc: `春風和煦，數家清流望族聯名發來燙金請柬，邀你赴城郊蘭亭參加「曲水流觴」文會詩社，不僅匯聚當世才俊名士，亦容各家攜子弟隨席切磋！`,
         choices: [
-          { title: "【七步成詩驚四座】執毫賦詩力壓滿席贏盡清流美譽", meta: "100% 免費 · 聲望 +22、文才 +3、藝才 +2，並結識書卷名士（好感 +12）", prob: 100, action: "evt_hol_poetry_shine" },
+          { title: "【七步成詩驚四座】執毫賦詩力壓滿席贏盡清流美譽", meta: "100% 免費 · 聲望 +15、文才 +3、藝才 +2，並結識書卷名士（好感 +12）", prob: 100, action: "evt_hol_poetry_shine" },
           { title: "【攜族中子嗣赴宴】帶領後輩見識名士風采開拓眼界", meta: "100% 免費 · 全體在世子嗣文才 +3、藝才 +3、魅力 +3（無子則主角魅力 +3、心情 +15）", prob: 100, action: "evt_hol_poetry_kids" },
           { title: "【藉詩會暗聯商盟】與同席家主把盞暢談順勢拓展世家交情", meta: "100% 免費 · 隨機友族關係 +15、獲潤筆禮銀 +85 兩、情意 +12", prob: 100, action: "evt_hol_poetry_network" }
         ]
@@ -1867,9 +1867,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.mansion,
         desc: `行經長街賭坊外，見一名氣度不凡的俊雅公子被數名打手團團圍住逼債，神情狼狽卻仍傲骨錚錚——原是遭莊家設局欠下賭債無法脫身，見你經過不禁投來求助目光。`,
         choices: [
-          { title: "【仗義代償解困】出銀 75 兩替其贖回借據並以禮相待", meta: "耗銀 75 · 100% 結識高才名士（好感 +12）、聲望 +25、清譽 +10、其所屬世家關係 +15", prob: 100, costSilver: 75, action: "evt_hol_grescue_pay" },
-          { title: "【當場拆穿老千局】憑眼力與智計戳破賭坊灌鉛骰子震懾眾人", meta: `勝算 ${witProb}% · 免費 · 成功免費救人（好感 +12）＋罰賠銀 +70 兩＋聲望 +22＋計謀 +3；失敗略起衝突健康 -6，仍結緣 +12`, prob: witProb, action: "evt_hol_grescue_wit" },
-          { title: "【贈言勸誡歸正途】出面說和寬限還期並勸其戒賭發奮", meta: "100% 免費 · 清譽 +8、聲望 +11、心情 +10、幸運 +2", prob: 100, action: "evt_hol_grescue_advice" }
+          { title: "【仗義代償解困】出銀 75 兩替其贖回借據並以禮相待", meta: "耗銀 75 · 100% 結識高才名士（好感 +12）、聲望 +16、清譽 +10、其所屬世家關係 +15", prob: 100, costSilver: 75, action: "evt_hol_grescue_pay" },
+          { title: "【當場拆穿老千局】憑眼力與智計戳破賭坊灌鉛骰子震懾眾人", meta: `勝算 ${witProb}% · 免費 · 成功免費救人（好感 +12）＋罰賠銀 +70 兩＋聲望 +15＋計謀 +3；失敗略起衝突健康 -6，仍結緣 +12`, prob: witProb, action: "evt_hol_grescue_wit" },
+          { title: "【贈言勸誡歸正途】出面說和寬限還期並勸其戒賭發奮", meta: "100% 免費 · 清譽 +8、聲望 +10、心情 +10、幸運 +2", prob: 100, action: "evt_hol_grescue_advice" }
         ]
       },
       {
@@ -1879,9 +1879,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.mansion,
         desc: `${pref.name}最繁華的十字街口騰出一間臨街旺鋪，衙門公開張榜競標，城中數家世家商號皆遣掌櫃前來叫價角逐，籌碼節節攀升！`,
         choices: [
-          { title: "【砸銀奪標搶商機】出銀 130 兩力壓群族搶下旺鋪經營權", meta: "耗銀 130 · 100% 既有商鋪免費升一級（若尚無商鋪則轉租淨收 +190 兩）· 聲望 +25 · 商才 +2", prob: 100, costSilver: 130, action: "evt_hol_bid_win" },
-          { title: "【佯攻抬價坑敵族】故作勢在必得誘使敵對商閥高位接盤", meta: `勝算 ${comProb}% · 免費 · 成功賺取退讓費 +125 兩、計謀 +3、聲望 +11；失敗弄巧成拙聲望 -15、心情 -8`, prob: comProb, action: "evt_hol_bid_bluff" },
-          { title: "【順水做情讓友族】主動退出競標把旺鋪讓予友邦世家承租", meta: "100% 免費 · 友族關係 +16、聲望 +14、獲謝禮 +55 兩", prob: 100, action: "evt_hol_bid_ally" }
+          { title: "【砸銀奪標搶商機】出銀 130 兩力壓群族搶下旺鋪經營權", meta: "耗銀 130 · 100% 既有商鋪免費升一級（若尚無商鋪則轉租淨收 +190 兩）· 聲望 +16 · 商才 +2", prob: 100, costSilver: 130, action: "evt_hol_bid_win" },
+          { title: "【佯攻抬價坑敵族】故作勢在必得誘使敵對商閥高位接盤", meta: `勝算 ${comProb}% · 免費 · 成功賺取退讓費 +125 兩、計謀 +3、聲望 +10；失敗弄巧成拙聲望 -13、心情 -8`, prob: comProb, action: "evt_hol_bid_bluff" },
+          { title: "【順水做情讓友族】主動退出競標把旺鋪讓予友邦世家承租", meta: "100% 免費 · 友族關係 +16、聲望 +12、獲謝禮 +55 兩", prob: 100, action: "evt_hol_bid_ally" }
         ]
       },
       {
@@ -1890,8 +1890,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.court,
         desc: `漫步${pref.name}市集時，你親眼撞見某豪族紈絝少爺縱僕毆打菜農、強搶商販貨物，更有知情茶客悄悄塞來此人平日魚肉鄉里的罪證字條！`,
         choices: [
-          { title: "【具狀揭發為民除害】親赴郡衙實名舉報惡少作奸犯科罪行", meta: `勝算 ${lawProb}% · 免費 · 成功聲望 +25、清譽 +12、政績 +45、賞銀 +85 兩；失敗遭豪門反撲聲望 -20、忌憚 +6`, prob: lawProb, action: "evt_hol_villain_report" },
-          { title: "【密遞罪證索封口銀】暗中派人持證找其族長私下了結", meta: `勝算 ${witProb}% · 免費 · 成功獲封口銀 +190 兩、計謀 +2（清譽 -10）；失敗招怨清譽 -12、忌憚 +10、聲望 -22`, prob: witProb, action: "evt_hol_villain_blackmail" },
+          { title: "【具狀揭發為民除害】親赴郡衙實名舉報惡少作奸犯科罪行", meta: `勝算 ${lawProb}% · 免費 · 成功聲望 +16、清譽 +12、政績 +34、賞銀 +85 兩；失敗遭豪門反撲聲望 -15、忌憚 +6`, prob: lawProb, action: "evt_hol_villain_report" },
+          { title: "【密遞罪證索封口銀】暗中派人持證找其族長私下了結", meta: `勝算 ${witProb}% · 免費 · 成功獲封口銀 +190 兩、計謀 +2（清譽 -10）；失敗招怨清譽 -12、忌憚 +10、聲望 -16`, prob: witProb, action: "evt_hol_villain_blackmail" },
           { title: "【多一事不如少一事】不動聲色悄然離去免惹豪門禍端", meta: "100% 免費 · 平安無事 · 定力 +5，然清譽微降 -3", prob: 100, action: "evt_hol_villain_skip" }
         ]
       },
@@ -1902,8 +1902,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.court,
         desc: `京城急報傳來：某位曾與你家有數面之緣的世家重臣遭聖上震怒下旨滿門抄斬！其倖存家僕趁夜叩開後門，哀求暫借偏院藏身並懇請家主替其申冤求赦！`,
         choices: [
-          { title: "【冒險庇護上疏求赦】暗中收留並聯絡清流具表替其無辜旁支請赦", meta: `勝算 ${lawProb}% · 免費 · 成功聲望 +29、清譽 +12、謝銀 +135 兩並結識忠義名士（好感 +12）；失敗遭牽連忌憚 +12、聲望 -18、罰銀 70`, prob: lawProb, action: "evt_hol_purge_shelter" },
-          { title: "【匿名贈銀助其南渡】塞予 95 兩盤纏助其換裝連夜出城遠遁", meta: "耗銀 95 · 100% 無牽連之憂 · 聲望 +20 · 清譽 +10 · 幸運 +2", prob: 100, costSilver: 95, action: "evt_hol_purge_fund" },
+          { title: "【冒險庇護上疏求赦】暗中收留並聯絡清流具表替其無辜旁支請赦", meta: `勝算 ${lawProb}% · 免費 · 成功聲望 +18、清譽 +12、謝銀 +135 兩並結識忠義名士（好感 +12）；失敗遭牽連忌憚 +12、聲望 -14、罰銀 70`, prob: lawProb, action: "evt_hol_purge_shelter" },
+          { title: "【匿名贈銀助其南渡】塞予 95 兩盤纏助其換裝連夜出城遠遁", meta: "耗銀 95 · 100% 無牽連之憂 · 聲望 +14 · 清譽 +10 · 幸運 +2", prob: 100, costSilver: 95, action: "evt_hol_purge_fund" },
           { title: "【焚信劃界明哲保身】即刻燒毀舊日往來書札謝絕入門以免滅門之禍", meta: "100% 免費 · 朝堂忌憚 -8、定力 +6，然清譽 -8、心情 -10", prob: 100, action: "evt_hol_purge_cut" }
         ]
       },
@@ -1914,8 +1914,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.court,
         desc: `宮中內侍宣讀口諭：洛京宗室有意與近年聲名鵲起的${state.clanName}結為秦晉世交，欲賜下宗室旁支儀仗聯誼。應承則須耗銀備厚禮，推辭則恐拂逆天顏！`,
         choices: [
-          { title: "【備禮接旨結宗室】奉上 100 兩厚禮與洛京宗室深締盟好", meta: "耗銀 100 · 100% 洛京宗室關係 +16、聲望 +29、政績 +40、忌憚 -10", prob: 100, costSilver: 100, action: "evt_hol_rmatch_accept" },
-          { title: "【婉詞辭謝保自主】以「先靈未安、專志興家」為由巧妙回絕", meta: `勝算 ${chaProb}% · 免費 · 成功得體周全聲望 +16、清譽 +8、魅力 +2；失敗惹宗室不悅關係 -16、忌憚 +8、聲望 -15`, prob: chaProb, action: "evt_hol_rmatch_tact" },
+          { title: "【備禮接旨結宗室】奉上 100 兩厚禮與洛京宗室深締盟好", meta: "耗銀 100 · 100% 洛京宗室關係 +16、聲望 +18、政績 +33、忌憚 -10", prob: 100, costSilver: 100, action: "evt_hol_rmatch_accept" },
+          { title: "【婉詞辭謝保自主】以「先靈未安、專志興家」為由巧妙回絕", meta: `勝算 ${chaProb}% · 免費 · 成功得體周全聲望 +13、清譽 +8、魅力 +2；失敗惹宗室不悅關係 -16、忌憚 +8、聲望 -13`, prob: chaProb, action: "evt_hol_rmatch_tact" },
           { title: "【以詩畫玉匣轉結文交】改贈名家書畫化賜婚為清雅世交", meta: "100% 免費 · 洛京宗室關係 +10、聲望 +9、藝才 +2、心情 +6", prob: 100, action: "evt_hol_rmatch_gift" }
         ]
       },
@@ -1926,7 +1926,7 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.court,
         desc: `朝廷欽差御史突襲巡按${pref.name}，手持金牌查核各大世家與官員的稅賦帳冊！若被查出帳目紕漏或隱匿田產，輕則重罰補稅，重則參劾貪墨！`,
         choices: [
-          { title: "【敞開實帳任憑核查】自信帳目清白，請欽差逐頁核對田契商冊", meta: `勝算 ${comProb}% · 免費 · 成功清廉獲讚聲望 +22、清譽 +10、政績 +45、忌憚 -8；失敗核出疏漏罰銀 80 兩、忌憚 +8、聲望 -20`, prob: comProb, action: "evt_hol_audit_open" },
+          { title: "【敞開實帳任憑核查】自信帳目清白，請欽差逐頁核對田契商冊", meta: `勝算 ${comProb}% · 免費 · 成功清廉獲讚聲望 +15、清譽 +10、政績 +34、忌憚 -8；失敗核出疏漏罰銀 80 兩、忌憚 +8、聲望 -15`, prob: comProb, action: "evt_hol_audit_open" },
           { title: "【連夜延帳房平冊款待】花 90 兩請老帳房核平細節並禮敬隨員", meta: "耗銀 90 · 100% 順利過關 · 聲望 +9 · 忌憚 -5", prob: 100, costSilver: 90, action: "evt_hol_audit_feast" },
           { title: "【託病拖延暗毀舊冊】試圖趁夜偷換有瑕疵的舊年商稅流水帳", meta: `勝算 ${witProb}% · 免費 · 成功瞞天過海計謀 +2（清譽 -4）；失敗當場敗露罰銀 100 兩、忌憚 +12、清譽 -12`, prob: witProb, action: "evt_hol_audit_delay" }
         ]
@@ -1938,7 +1938,7 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.war,
         desc: `氣喘吁吁的夥計騎著快馬奔回報信：咱家行經山谷官道的商隊突遭蒙面匪徒截道劫貨，對方竟扯下了咱家的商隊隊旗，夥計與貨車眼看就要落入賊手！`,
         choices: [
-          { title: "【急調護院馳援反殺】親自領人抄小路奇襲山谷奪回商貨", meta: `勝算 ${combatProb}% · 免費 · 成功奪貨兼繳贓銀 +135 兩、聲望 +20、武藝 +2（並追出線索）；失敗負傷健康 -12、失銀 80 兩`, prob: combatProb, action: "evt_hol_caravan_charge" },
+          { title: "【急調護院馳援反殺】親自領人抄小路奇襲山谷奪回商貨", meta: `勝算 ${combatProb}% · 免費 · 成功奪貨兼繳贓銀 +135 兩、聲望 +14、武藝 +2（並追出線索）；失敗負傷健康 -12、失銀 80 兩`, prob: combatProb, action: "evt_hol_caravan_charge" },
           { title: "【急籌買路銀贖貨】派人攜 85 兩過山銀火速贖回人車貨箱", meta: "耗銀 85 · 100% 人貨雙全保住商譽 · 聲望 +8 · 商才 +1", prob: 100, costSilver: 85, action: "evt_hol_caravan_ransom" },
           { title: "【傳令棄車保人撤退】留得青山在，先令夥計棄貨逃生回城", meta: "100% 免費 · 全員平安無傷，然貨損折銀 75 兩與糧 12 擔、心情 -8", prob: 100, action: "evt_hol_caravan_abandon" }
         ]
@@ -1950,9 +1950,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.mansion,
         desc: `一支滿載香料明玉的西域大商隊停駐${pref.name}客棧，胡商首領因不諳中原商律久久談不妥買賣，久聞${state.clanName}家主才智過人，特備禮登門求助說合！`,
         choices: [
-          { title: "【居間說合促成巨單】憑商才與口才替胡商議定兩全合約", meta: `勝算 ${comProb}% · 免費 · 成功獲豐厚佣銀 +160 兩、商才 +3、聲望 +18；未盡全功仍得茶敬 +45 兩、商才 +1`, prob: comProb, action: "evt_hol_west_broker" },
-          { title: "【七十兩淘購西域奇珍】趁胡商急於脫手，花 70 兩低價買下壓箱秘寶", meta: "耗銀 70 · 100% 隨機獲未收藏紅塵秘器 1 件（已滿則獲麒麟送子湯＋金瘡玉露膏）· 聲望 +16", prob: 100, costSilver: 70, action: "evt_hol_west_buy" },
-          { title: "【贈輿圖結異域善緣】免費繪贈官道水陸圖助其一路平安", meta: "100% 免費 · 聲望 +16、清譽 +8、幸運 +2、情意 +12", prob: 100, action: "evt_hol_west_guide" }
+          { title: "【居間說合促成巨單】憑商才與口才替胡商議定兩全合約", meta: `勝算 ${comProb}% · 免費 · 成功獲豐厚佣銀 +160 兩、商才 +3、聲望 +13；未盡全功仍得茶敬 +45 兩、商才 +1`, prob: comProb, action: "evt_hol_west_broker" },
+          { title: "【七十兩淘購西域奇珍】趁胡商急於脫手，花 70 兩低價買下壓箱秘寶", meta: "耗銀 70 · 100% 隨機獲未收藏紅塵秘器 1 件（已滿則獲麒麟送子湯＋金瘡玉露膏）· 聲望 +13", prob: 100, costSilver: 70, action: "evt_hol_west_buy" },
+          { title: "【贈輿圖結異域善緣】免費繪贈官道水陸圖助其一路平安", meta: "100% 免費 · 聲望 +13、清譽 +8、幸運 +2、情意 +12", prob: 100, action: "evt_hol_west_guide" }
         ]
       },
       {
@@ -1962,9 +1962,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.war,
         desc: `鄰近州縣百姓久苦叛軍橫徵暴斂，昨夜竟萬眾齊心揭竿而起，裡應外合將盤踞城頭的流寇殺得大敗而逃！捷報傳遍街巷，各方義士與豪傑紛紛歡慶！`,
         choices: [
-          { title: "【領兵助剿清殘匪】率護院協助義民追擊潰寇擴大戰果", meta: "100% 免費 · 軍功 +34、聲望 +22、賞銀 +95 兩、私兵士氣 +10", prob: 100, action: "evt_hol_revolt_join" },
-          { title: "【設棚安民復市集】協助鄉民修葺街市並分發茶水安定人心", meta: "100% 免費 · 聲望 +27、清譽 +12、政績 +25、心情 +12", prob: 100, action: "evt_hol_revolt_comfort" },
-          { title: "【結納義軍奇才俊彥】設席款待參與光復城池的豪俠與書生", meta: "100% 免費 · 結識未識豪傑名士（好感 +12）、聲望 +11、魅力 +2", prob: 100, action: "evt_hol_revolt_recruit" }
+          { title: "【領兵助剿清殘匪】率護院協助義民追擊潰寇擴大戰果", meta: "100% 免費 · 軍功 +31、聲望 +15、賞銀 +95 兩、私兵士氣 +10", prob: 100, action: "evt_hol_revolt_join" },
+          { title: "【設棚安民復市集】協助鄉民修葺街市並分發茶水安定人心", meta: "100% 免費 · 聲望 +17、清譽 +12、政績 +25、心情 +12", prob: 100, action: "evt_hol_revolt_comfort" },
+          { title: "【結納義軍奇才俊彥】設席款待參與光復城池的豪俠與書生", meta: "100% 免費 · 結識未識豪傑名士（好感 +12）、聲望 +10、魅力 +2", prob: 100, action: "evt_hol_revolt_recruit" }
         ]
       },
       {
@@ -1975,8 +1975,8 @@ const NarrativeEngine = (() => {
         desc: `秋高氣爽，府中僕役在院內晾曬舊書齋藏書時，竟從先朝舊箱底抖落數冊朝廷明令查禁的兵讖奇書！偏巧牆外有鄰坊探頭張望，若傳入御史耳中恐成大禍！`,
         choices: [
           { title: "【連夜密焚嚴封口】趁夜悄悄焚毀禁書並敲打知情僕役", meta: `勝算 ${witProb}% · 免費 · 成功化險為夷計謀 +3、定力 +5；失敗煙味走風遭議忌憚 +8、清譽 -6`, prob: witProb, action: "evt_hol_books_burn" },
-          { title: "【坦蕩上繳郡衙表忠】主動將舊箱禁書封送官府以示清白", meta: "100% 免費 · 朝堂忌憚 -10、清譽 +10、聲望 +14，唯心痛藏書心情 -6", prob: 100, action: "evt_hol_books_turnin" },
-          { title: "【暗藏密室研讀奇策】冒險留存抄錄其兵略奇謀再毀原冊", meta: `勝算 ${witProb}% · 免費 · 成功文才 +3、計謀 +3（忌憚微增 +5）；失敗官差搜查罰銀 90 兩、忌憚 +12、聲望 -18`, prob: witProb, action: "evt_hol_books_hide" }
+          { title: "【坦蕩上繳郡衙表忠】主動將舊箱禁書封送官府以示清白", meta: "100% 免費 · 朝堂忌憚 -10、清譽 +10、聲望 +12，唯心痛藏書心情 -6", prob: 100, action: "evt_hol_books_turnin" },
+          { title: "【暗藏密室研讀奇策】冒險留存抄錄其兵略奇謀再毀原冊", meta: `勝算 ${witProb}% · 免費 · 成功文才 +3、計謀 +3（忌憚微增 +5）；失敗官差搜查罰銀 90 兩、忌憚 +12、聲望 -14`, prob: witProb, action: "evt_hol_books_hide" }
         ]
       },
       {
@@ -1986,8 +1986,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.war,
         desc: `入夏兩月滴雨未降，${pref.name}城郊稻田龜裂成紋、溪澗見底！佃農望天長嘆，若不立即鑿井引水或籌資抗旱，秋收恐將大幅減產！`,
         choices: [
-          { title: "【親率佃農連夜鑿井】捲袖下田領眾深掘水井引泉灌禾", meta: `勝算 ${combatProb}% · 免費 · 成功搶救新糧 +20 擔、聲望 +20、清譽 +8；失敗中暑健康 -10、折糧 18 擔`, prob: combatProb, action: "evt_hol_drought_dig" },
-          { title: "【撥銀購水車賑旱戶】出資 95 兩購置翻車水具並賑濟佃農", meta: "耗銀 95 · 100% 保住農莊收成 · 聲望 +18 · 清譽 +10 · 政績 +15", prob: 100, costSilver: 95, action: "evt_hol_drought_fund" },
+          { title: "【親率佃農連夜鑿井】捲袖下田領眾深掘水井引泉灌禾", meta: `勝算 ${combatProb}% · 免費 · 成功搶救新糧 +20 擔、聲望 +14、清譽 +8；失敗中暑健康 -10、折糧 18 擔`, prob: combatProb, action: "evt_hol_drought_dig" },
+          { title: "【撥銀購水車賑旱戶】出資 95 兩購置翻車水具並賑濟佃農", meta: "耗銀 95 · 100% 保住農莊收成 · 聲望 +13 · 清譽 +10 · 政績 +15", prob: 100, costSilver: 95, action: "evt_hol_drought_fund" },
           { title: "【縮衣節食緊守倉糧】省減府邸開銷靜待天降甘霖", meta: "100% 免費 · 身體無恙，然存糧折損 15 擔、心情 -10、聲望 -12", prob: 100, action: "evt_hol_drought_ration" }
         ]
       },
@@ -1998,9 +1998,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.mansion,
         desc: `市井突傳某大錢莊捲款潛逃，整條長街瞬間爆發擠兌恐慌！各家商號往來票據一時難兌，連你家合作的商夥與債主也慌忙湧上門來催討現銀！`,
         choices: [
-          { title: "【亮銀現兌穩定商信】當街搬出雪花現銀從容兌付並低收恐慌票據", meta: `勝算 ${comProb}% · 免費 · 成功商譽大振聲望 +25、套利淨賺 +115 兩、商才 +3；失敗周轉吃虧折銀 95 兩、聲望 -18`, prob: comProb, action: "evt_hol_bank_stabilize" },
-          { title: "【出銀百兩聯商平市】撥銀 100 兩與各大世家商會聯手墊資止慌", meta: "耗銀 100 · 100% 平息風潮 · 聲望 +20 · 清譽 +8 · 友族關係 +15", prob: 100, costSilver: 100, action: "evt_hol_bank_inject" },
-          { title: "【緊閉帳房靜觀其變】暫停票據往來免受波及，認賠小額呆帳", meta: "100% 免費 · 避過大劫，然認賠壞帳 50 兩、聲望 -22", prob: 100, action: "evt_hol_bank_freeze" }
+          { title: "【亮銀現兌穩定商信】當街搬出雪花現銀從容兌付並低收恐慌票據", meta: `勝算 ${comProb}% · 免費 · 成功商譽大振聲望 +16、套利淨賺 +115 兩、商才 +3；失敗周轉吃虧折銀 95 兩、聲望 -14`, prob: comProb, action: "evt_hol_bank_stabilize" },
+          { title: "【出銀百兩聯商平市】撥銀 100 兩與各大世家商會聯手墊資止慌", meta: "耗銀 100 · 100% 平息風潮 · 聲望 +14 · 清譽 +8 · 友族關係 +15", prob: 100, costSilver: 100, action: "evt_hol_bank_inject" },
+          { title: "【緊閉帳房靜觀其變】暫停票據往來免受波及，認賠小額呆帳", meta: "100% 免費 · 避過大劫，然認賠壞帳 50 兩、聲望 -16", prob: 100, action: "evt_hol_bank_freeze" }
         ]
       },
       {
@@ -2010,8 +2010,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.chamber,
         desc: `近日連著三夜三更時分，府中偏室珍藏的一口前朝古琴竟無風自鳴，發出幽幽清響！僕役們嚇得面如土色，紛紛私語說是屋宅鬧鬼，人心浮動！`,
         choices: [
-          { title: "【秉燭夜探查明真相】親自帶劍夜守藏寶室細查琴箱玄機", meta: `勝算 ${witProb}% · 免費 · 成功於琴腹暗格尋獲前朝藏銀 +120 兩、藝才 +3、聲望 +16；失敗受涼受驚健康 -8、心情 -10`, prob: witProb, action: "evt_hol_guqin_inspect" },
-          { title: "【請道士安宅兼修琴】花 65 兩延請遊方道士誦經定心並重整琴弦", meta: "耗銀 65 · 100% 闔府心安 · 後宅和睦 +10 · 聲望 +11 · 幸運 +2", prob: 100, costSilver: 65, action: "evt_hol_guqin_daoist" },
+          { title: "【秉燭夜探查明真相】親自帶劍夜守藏寶室細查琴箱玄機", meta: `勝算 ${witProb}% · 免費 · 成功於琴腹暗格尋獲前朝藏銀 +120 兩、藝才 +3、聲望 +13；失敗受涼受驚健康 -8、心情 -10`, prob: witProb, action: "evt_hol_guqin_inspect" },
+          { title: "【請道士安宅兼修琴】花 65 兩延請遊方道士誦經定心並重整琴弦", meta: "耗銀 65 · 100% 闔府心安 · 後宅和睦 +10 · 聲望 +10 · 幸運 +2", prob: 100, costSilver: 65, action: "evt_hol_guqin_daoist" },
           { title: "【轉售古玩商省麻煩】乾脆將古琴脫手賣予好奇的西域骨董商", meta: "100% 免費 · 立即套現 +95 兩、心情 +4，然清流嘆惋聲望 -12", prob: 100, action: "evt_hol_guqin_sell" }
         ]
       },
@@ -2022,7 +2022,7 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.war,
         desc: `城郊碼頭昨夜兩幫私鹽梟火併死傷狼藉，勝出的一方竟派心腹密訪${state.clanName}，願以極低暗盤價分出一成私鹽渠道，換取你家商號與車馬庇護！`,
         choices: [
-          { title: "【密報鹽運使立大功】將鹽梟貨棧暗址呈報官府清剿私鹽", meta: `勝算 ${lawProb}% · 免費 · 成功獲賞銀 +110 兩、政績 +45、聲望 +25、清譽 +10；失敗遭鹽梟報復健康 -10、聲望 -15`, prob: lawProb, action: "evt_hol_salt_report" },
+          { title: "【密報鹽運使立大功】將鹽梟貨棧暗址呈報官府清剿私鹽", meta: `勝算 ${lawProb}% · 免費 · 成功獲賞銀 +110 兩、政績 +34、聲望 +16、清譽 +10；失敗遭鹽梟報復健康 -10、聲望 -13`, prob: lawProb, action: "evt_hol_salt_report" },
           { title: "【暗股分利走私暴賺】趁亂暗中吃下一批無本私鹽轉賣鄰郡", meta: `勝算 ${comProb}% · 免費 · 成功暴賺 +230 兩、商才 +2（清譽 -12、忌憚 +8）；失敗遭巡檢人贓俱獲罰銀 90 兩、忌憚 +12、清譽 -12`, prob: comProb, action: "evt_hol_salt_deal" },
           { title: "【嚴詞拒見恪守商規】當場逐客絕不沾染殺頭私鹽勾當", meta: "100% 免費 · 清譽 +6、定力 +6、聲望 +8", prob: 100, action: "evt_hol_salt_refuse" }
         ]
@@ -2034,9 +2034,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.mansion,
         desc: `一名勢利眼的前朝舊親突攜管家登門，趾高氣揚地掏出昔年父輩戲言的口頭庚帖，當著街坊面高聲宣稱「貴族既已家道中落，這門娃娃親就此作罷」，言語極盡輕慢！`,
         choices: [
-          { title: "【冷笑接書立志雪恥】接過退婚書朗聲立誓「三十年河東、莫欺少年窮」", meta: "100% 免費 · 定力 +12、聲望 +18、文才 +2、武藝 +2、清譽 +6（怒意心情 -4）", prob: 100, action: "evt_hol_betroth_vow" },
-          { title: "【援引禮律索賠顏面】當場據理力爭逼其奉上毀約賠禮銀兩", meta: `勝算 ${lawProb}% · 免費 · 成功逼出賠銀 +145 兩、聲望 +16、計謀 +2；失敗反遭譏諷聲望 -20、心情 -12`, prob: lawProb, action: "evt_hol_betroth_sue" },
-          { title: "【從容大度退還信物】含笑拱手祝其前程似錦，氣度折服滿街看客", meta: `勝算 ${chaProb}% · 免費 · 成功聲望 +25、清譽 +10，並引來仰慕你的世家俊彥結交（好感 +12）；未果仍得聲望 +9`, prob: chaProb, action: "evt_hol_betroth_grace" }
+          { title: "【冷笑接書立志雪恥】接過退婚書朗聲立誓「三十年河東、莫欺少年窮」", meta: "100% 免費 · 定力 +12、聲望 +13、文才 +2、武藝 +2、清譽 +6（怒意心情 -4）", prob: 100, action: "evt_hol_betroth_vow" },
+          { title: "【援引禮律索賠顏面】當場據理力爭逼其奉上毀約賠禮銀兩", meta: `勝算 ${lawProb}% · 免費 · 成功逼出賠銀 +145 兩、聲望 +13、計謀 +2；失敗反遭譏諷聲望 -15、心情 -12`, prob: lawProb, action: "evt_hol_betroth_sue" },
+          { title: "【從容大度退還信物】含笑拱手祝其前程似錦，氣度折服滿街看客", meta: `勝算 ${chaProb}% · 免費 · 成功聲望 +16、清譽 +10，並引來仰慕你的世家俊彥結交（好感 +12）；未果仍得聲望 +9`, prob: chaProb, action: "evt_hol_betroth_grace" }
         ]
       },
       {
@@ -2046,9 +2046,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.court,
         desc: `昔日剛直敢言的一代清流名臣因觸怒權奸被判流放二千里，囚車恰巧途經${pref.name}城外長亭，昔日門生故吏皆避之唯恐不及，唯見其立於寒風中傲骨凜然。`,
         choices: [
-          { title: "【贈銀棉衣雪中送炭】備銀 65 兩與厚裘赴驛站送行結為忘年交", meta: "耗銀 65 · 100% 結識清流重臣（好感 +12）、聲望 +27、清譽 +12、政績 +35", prob: 100, costSilver: 65, action: "evt_hol_exile_gift" },
-          { title: "【長亭對酌請教治策】提一壺熱酒促膝長談盡得朝堂興衰心法", meta: "100% 免費 · 文才 +3、計謀 +3、聲望 +16、心情 +10", prob: 100, action: "evt_hol_exile_talk" },
-          { title: "【暗託車行護送沿途】請相熟商隊暗中照拂免其一路受衙役折辱", meta: "100% 免費 · 聲望 +18、清譽 +10、幸運 +2、情意 +12", prob: 100, action: "evt_hol_exile_guide" }
+          { title: "【贈銀棉衣雪中送炭】備銀 65 兩與厚裘赴驛站送行結為忘年交", meta: "耗銀 65 · 100% 結識清流重臣（好感 +12）、聲望 +17、清譽 +12、政績 +31", prob: 100, costSilver: 65, action: "evt_hol_exile_gift" },
+          { title: "【長亭對酌請教治策】提一壺熱酒促膝長談盡得朝堂興衰心法", meta: "100% 免費 · 文才 +3、計謀 +3、聲望 +13、心情 +10", prob: 100, action: "evt_hol_exile_talk" },
+          { title: "【暗託車行護送沿途】請相熟商隊暗中照拂免其一路受衙役折辱", meta: "100% 免費 · 聲望 +13、清譽 +10、幸運 +2、情意 +12", prob: 100, action: "evt_hol_exile_guide" }
         ]
       },
       {
@@ -2058,9 +2058,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.court,
         desc: `一位白髮仙姿的隱世大儒路過${state.clanName}門庭，見你眉目不凡、歷劫猶存世家風骨，撫鬚讚道：「此子氣度乃名門之後，理應耕讀傳家金榜題名，或從軍報國功蔭子孫！」`,
         choices: [
-          { title: "【恭請留居指點舉業】延入書齋請教三日文章經義與策論秘訣", meta: "100% 免費 · 文才 +3、藝才 +2、聲望 +20、心情 +12", prob: 100, action: "evt_hol_hermit_study" },
-          { title: "【虛心討教兵略陣圖】請大儒講授前朝平叛陣法與守堡之道", meta: "100% 免費 · 武藝 +3、軍功 +35、聲望 +16、私兵士氣 +8", prob: 100, action: "evt_hol_hermit_martial" },
-          { title: "【敬領耕讀傳家墨寶】將大儒親題匾額高懸宗祠庇蔭族中後輩", meta: "100% 免費 · 聲望 +25、清譽 +10，全體子嗣文才 +3、計謀 +3（無子則幸運 +2、情意 +14）", prob: 100, action: "evt_hol_hermit_blessing" }
+          { title: "【恭請留居指點舉業】延入書齋請教三日文章經義與策論秘訣", meta: "100% 免費 · 文才 +3、藝才 +2、聲望 +14、心情 +12", prob: 100, action: "evt_hol_hermit_study" },
+          { title: "【虛心討教兵略陣圖】請大儒講授前朝平叛陣法與守堡之道", meta: "100% 免費 · 武藝 +3、軍功 +31、聲望 +13、私兵士氣 +8", prob: 100, action: "evt_hol_hermit_martial" },
+          { title: "【敬領耕讀傳家墨寶】將大儒親題匾額高懸宗祠庇蔭族中後輩", meta: "100% 免費 · 聲望 +16、清譽 +10，全體子嗣文才 +3、計謀 +3（無子則幸運 +2、情意 +14）", prob: 100, action: "evt_hol_hermit_blessing" }
         ]
       },
       {
@@ -2070,9 +2070,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.court,
         desc: `${pref.name}官府巡查地方戶籍，嘉許${state.clanName}於五季烽火中修繕殘宅、安撫鄉里之功，特頒下「減免歲賦並賜官倉新米」的嘉獎榜文，街頭百姓交口稱讚！`,
         choices: [
-          { title: "【領受免賦賞銀】實打實收下官府免稅銀兩與獎勵新米", meta: "100% 免費 · 銀兩 +150、糧草 +25 擔、聲望 +16", prob: 100, action: "evt_hol_edict_take" },
-          { title: "【請賜宗祠匾額】將賞銀折為官府親題「義門遺風」金匾", meta: "100% 免費 · 聲望 +34、清譽 +10、心情 +14", prob: 100, action: "evt_hol_edict_plaque" },
-          { title: "【轉贈鄉鄰孤寡】把所賜官米分發給城中貧苦百姓積福", meta: "100% 免費 · 聲望 +25、清譽 +12、幸運 +3", prob: 100, action: "evt_hol_edict_share" }
+          { title: "【領受免賦賞銀】實打實收下官府免稅銀兩與獎勵新米", meta: "100% 免費 · 銀兩 +150、糧草 +25 擔、聲望 +13", prob: 100, action: "evt_hol_edict_take" },
+          { title: "【請賜宗祠匾額】將賞銀折為官府親題「義門遺風」金匾", meta: "100% 免費 · 聲望 +20、清譽 +10、心情 +14", prob: 100, action: "evt_hol_edict_plaque" },
+          { title: "【轉贈鄉鄰孤寡】把所賜官米分發給城中貧苦百姓積福", meta: "100% 免費 · 聲望 +16、清譽 +12、幸運 +3", prob: 100, action: "evt_hol_edict_share" }
         ]
       },
       {
@@ -2082,9 +2082,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.mansion,
         desc: `聞知${state.clanName}如今門庭漸興，幾名當年避禍未曾露面的遠房旁支族親忽攜舊族譜登門，聲稱祖宅舊田亦有他們一份，吵嚷著要在宗祠分家產，引來坊鄰圍觀！`,
         choices: [
-          { title: "【憑宗法族譜當堂折服】出示重立門庭契據與先祖遺訓嚴詞駁斥", meta: `勝算 ${lawProb}% · 免費 · 成功立威震懾聲望 +25、定力 +8、清譽 +8；失敗遭糾纏聲望 -20、心情 -10`, prob: lawProb, action: "evt_hol_br_law" },
-          { title: "【酌給安家銀劃清界線】撥銀 90 兩立下永不干預宗產的族約送走遠親", meta: "耗銀 90 · 100% 永絕後患 · 聲望 +14、清譽 +6、和睦 +8", prob: 100, costSilver: 90, action: "evt_hol_br_settle" },
-          { title: "【暫讓外院息事寧人】怕家醜外揚只得默許旁支暫居外院領月例", meta: "100% 免費 · 暫平爭端，然聲望 -18、銀兩 -55、心情 -10", prob: 100, action: "evt_hol_br_yield" }
+          { title: "【憑宗法族譜當堂折服】出示重立門庭契據與先祖遺訓嚴詞駁斥", meta: `勝算 ${lawProb}% · 免費 · 成功立威震懾聲望 +16、定力 +8、清譽 +8；失敗遭糾纏聲望 -15、心情 -10`, prob: lawProb, action: "evt_hol_br_law" },
+          { title: "【酌給安家銀劃清界線】撥銀 90 兩立下永不干預宗產的族約送走遠親", meta: "耗銀 90 · 100% 永絕後患 · 聲望 +12、清譽 +6、和睦 +8", prob: 100, costSilver: 90, action: "evt_hol_br_settle" },
+          { title: "【暫讓外院息事寧人】怕家醜外揚只得默許旁支暫居外院領月例", meta: "100% 免費 · 暫平爭端，然聲望 -14、銀兩 -55、心情 -10", prob: 100, action: "evt_hol_br_yield" }
         ]
       },
       {
@@ -2094,9 +2094,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.court,
         desc: `本地幾家舊商幫眼紅${state.clanName}商路坐大，竟暗中串聯行會卡斷貨源並壓低收購價，揚言若不交出三成商利便讓你的商號斷貨歇業！`,
         choices: [
-          { title: "【另闢跨郡直採破壟斷】憑商才智謀繞過本地行會直連產地商隊", meta: `勝算 ${comProb}% · 免費 · 成功大破封殺！銀兩 +145、商才 +3、聲望 +22；失敗貨損折銀 -75、心情 -8`, prob: comProb, action: "evt_hol_gld_break" },
-          { title: "【重金宴請行會大老和解】耗銀 95 兩設席分潤，換取商幫解禁並入會", meta: "耗銀 95 · 100% 重開貨源 · 商才 +2、聲望 +11、友族關係 +15", prob: 100, costSilver: 95, action: "evt_hol_gld_bribe" },
-          { title: "【暫縮門面靜候風頭過】先減半出貨保住本錢，待來月再圖反擊", meta: "100% 免費 · 折損周轉銀 -60、聲望 -15，定力 +5", prob: 100, action: "evt_hol_gld_cut" }
+          { title: "【另闢跨郡直採破壟斷】憑商才智謀繞過本地行會直連產地商隊", meta: `勝算 ${comProb}% · 免費 · 成功大破封殺！銀兩 +145、商才 +3、聲望 +15；失敗貨損折銀 -75、心情 -8`, prob: comProb, action: "evt_hol_gld_break" },
+          { title: "【重金宴請行會大老和解】耗銀 95 兩設席分潤，換取商幫解禁並入會", meta: "耗銀 95 · 100% 重開貨源 · 商才 +2、聲望 +10、友族關係 +15", prob: 100, costSilver: 95, action: "evt_hol_gld_bribe" },
+          { title: "【暫縮門面靜候風頭過】先減半出貨保住本錢，待來月再圖反擊", meta: "100% 免費 · 折損周轉銀 -60、聲望 -13，定力 +5", prob: 100, action: "evt_hol_gld_cut" }
         ]
       },
       {
@@ -2106,9 +2106,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.mansion,
         desc: `深夜清查書房時，發現一名貼身管事僕役竟將府中商路密帳抄錄下來，企圖高價賣予敵對世家，若不即時處置，家族機密將盡落敵手！`,
         choices: [
-          { title: "【將計就計換假帳反釣大魚】暗換假帳誘使敵族上鉤反蝕一把", meta: `勝算 ${witProb}% · 免費 · 成功反賺賠損 +135 兩、計謀 +3、聲望 +20；識破反遭洩密失銀 -80、聲望 -18`, prob: witProb, action: "evt_hol_srv_trap" },
-          { title: "【嚴刑送官整肅家法】撥銀 65 兩打點捕快收押內鬼並重查全府底細", meta: "耗銀 65 · 100% 杜絕內患 · 聲望 +16、定力 +8、和睦 +6", prob: 100, costSilver: 65, action: "evt_hol_srv_purge" },
-          { title: "【暗中逐出不張揚家醜】悄悄奪回帳冊將其驅離郡城免惹笑柄", meta: "100% 免費 · 零銀耗，然餘黨難清聲望 -15、清譽 -5、心情 -8", prob: 100, action: "evt_hol_srv_hush" }
+          { title: "【將計就計換假帳反釣大魚】暗換假帳誘使敵族上鉤反蝕一把", meta: `勝算 ${witProb}% · 免費 · 成功反賺賠損 +135 兩、計謀 +3、聲望 +14；識破反遭洩密失銀 -80、聲望 -14`, prob: witProb, action: "evt_hol_srv_trap" },
+          { title: "【嚴刑送官整肅家法】撥銀 65 兩打點捕快收押內鬼並重查全府底細", meta: "耗銀 65 · 100% 杜絕內患 · 聲望 +13、定力 +8、和睦 +6", prob: 100, costSilver: 65, action: "evt_hol_srv_purge" },
+          { title: "【暗中逐出不張揚家醜】悄悄奪回帳冊將其驅離郡城免惹笑柄", meta: "100% 免費 · 零銀耗，然餘黨難清聲望 -13、清譽 -5、心情 -8", prob: 100, action: "evt_hol_srv_hush" }
         ]
       },
       {
@@ -2118,7 +2118,7 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.court,
         desc: `一艘載著${state.clanName}貨物與糧草的漕船行至運河關津，貪婪的關卡稅吏故意稱文牒字跡模糊，扣船索要雙倍過關陋規銀兩！`,
         choices: [
-          { title: "【援引官脈律條據理直斥】亮出世家門第與朝廷法度迫稅吏放行", meta: `勝算 ${lawProb}% · 免費 · 成功免稅通行反獲賠銀 +95 兩、政績 +30、聲望 +18；失敗遭刁難拖期失銀 -60`, prob: lawProb, action: "evt_hol_cnl_petition" },
+          { title: "【援引官脈律條據理直斥】亮出世家門第與朝廷法度迫稅吏放行", meta: `勝算 ${lawProb}% · 免費 · 成功免稅通行反獲賠銀 +95 兩、政績 +30、聲望 +13；失敗遭刁難拖期失銀 -60`, prob: lawProb, action: "evt_hol_cnl_petition" },
           { title: "【破財消災速通關津】塞給稅吏 75 兩茶水銀，搶在市價下跌前趕抵碼頭", meta: "耗銀 75 · 100% 準時搶市獲利轉手 +110 兩（淨賺 +35 兩）、商才 +1（清譽 -3）", prob: 100, costSilver: 75, action: "evt_hol_cnl_pay" },
           { title: "【棄水走陸改行官道繞行】不向貪吏低頭，改雇車隊繞道運貨", meta: "100% 免費 · 守住清譽 +6、武藝 +1，然沿途損耗糧草 -10 擔", prob: 100, action: "evt_hol_cnl_reroute" }
         ]
@@ -2130,9 +2130,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.other_official,
         desc: `幾位朝中頗具權勢的科舉同年與座師暗遣心腹邀你加入清流黨社，許諾入派後官途互為奧援，但日後亦須聽命參與朝堂黨爭攻訐。`,
         choices: [
-          { title: "【欣然入盟借勢青雲】與座師同年結成仕途同盟共謀朝堂大權", meta: `勝算 ${witProb}% · 免費 · 成功政績 +36、權勢 +12、結識朝臣（好感 +12），忌憚微增 +6；風聲走漏清譽 -10`, prob: witProb, action: "evt_hol_mnt_join" },
-          { title: "【婉謝結黨只維雅交】笑言君子群而不黨，以詩書茶席維繫情誼", meta: "100% 免費 · 清譽 +10、聲望 +16、定力 +6、文才 +2", prob: 100, action: "evt_hol_mnt_neutral" },
-          { title: "【密奏天子揭其朋黨】趁機暗呈密疏表忠心，險中求取帝王簡在", meta: `勝算 ${lawProb}% · 免費 · 成功政績 +44、聲望 +25、忌憚 -10；失敗遭同黨圍攻聲望 -18、忌憚 +10`, prob: lawProb, action: "evt_hol_mnt_expose" }
+          { title: "【欣然入盟借勢青雲】與座師同年結成仕途同盟共謀朝堂大權", meta: `勝算 ${witProb}% · 免費 · 成功政績 +32、權勢 +12、結識朝臣（好感 +12），忌憚微增 +6；風聲走漏清譽 -10`, prob: witProb, action: "evt_hol_mnt_join" },
+          { title: "【婉謝結黨只維雅交】笑言君子群而不黨，以詩書茶席維繫情誼", meta: "100% 免費 · 清譽 +10、聲望 +13、定力 +6、文才 +2", prob: 100, action: "evt_hol_mnt_neutral" },
+          { title: "【密奏天子揭其朋黨】趁機暗呈密疏表忠心，險中求取帝王簡在", meta: `勝算 ${lawProb}% · 免費 · 成功政績 +34、聲望 +16、忌憚 -10；失敗遭同黨圍攻聲望 -14、忌憚 +10`, prob: lawProb, action: "evt_hol_mnt_expose" }
         ]
       },
       {
@@ -2142,8 +2142,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.mansion,
         desc: `寒冬物價飛漲，城外流民飢寒交迫。鄰郡豪族已高調在城門設棚施粥沽名釣譽，全城百姓都在看${state.clanName}這位望族新秀如何應對。`,
         choices: [
-          { title: "【開倉撥糧設義莊粥棚】慨捐 20 擔存糧施粥三日，實打實救濟災民", meta: "需糧草≥20 · 100% 聲望 +32、清譽 +12、政績 +30、幸運 +2", prob: 100, action: "evt_hol_chr_grain" },
-          { title: "【捐銀採購棉衣炭火】出銀 80 兩採買冬衣分發，與豪族一較善名", meta: "耗銀 80 · 100% 聲望 +27、清譽 +10、心情 +12、結識清流名士", prob: 100, costSilver: 80, action: "evt_hol_chr_silver" },
+          { title: "【開倉撥糧設義莊粥棚】慨捐 20 擔存糧施粥三日，實打實救濟災民", meta: "需糧草≥20 · 100% 聲望 +19、清譽 +12、政績 +30、幸運 +2", prob: 100, action: "evt_hol_chr_grain" },
+          { title: "【捐銀採購棉衣炭火】出銀 80 兩採買冬衣分發，與豪族一較善名", meta: "耗銀 80 · 100% 聲望 +17、清譽 +10、心情 +12、結識清流名士", prob: 100, costSilver: 80, action: "evt_hol_chr_silver" },
           { title: "【量力低調賑濟坊鄰】僅在自家街巷悄悄發放熱湯，不與豪族攀比", meta: "100% 免費 · 糧銀無損 · 聲望 +9、清譽 +6、定力 +4", prob: 100, action: "evt_hol_chr_modest" }
         ]
       },
@@ -2154,8 +2154,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.mansion,
         desc: `一隊逃避戰亂南下的江南世襲工匠慕名投奔${state.clanName}，他們身懷失傳的織錦、營造與金石鑲嵌絕活，願以技藝換取族中庇護！`,
         choices: [
-          { title: "【撥入商號改良秘貨】令巧匠助陣家族商鋪工藝，賺取高額溢價", meta: "100% 免費 · 銀兩 +165、商才 +3、藝才 +2、聲望 +16", prob: 100, action: "evt_hol_art_shop" },
-          { title: "【免費修葺祖宅增風水】請工匠修補祖宅雕樑畫棟並改良宅院氣象", meta: "100% 免費 · 聲望 +25、心情 +14、後宅和睦 +10（若風水未滿則風水 +1）", prob: 100, action: "evt_hol_art_mansion" },
+          { title: "【撥入商號改良秘貨】令巧匠助陣家族商鋪工藝，賺取高額溢價", meta: "100% 免費 · 銀兩 +165、商才 +3、藝才 +2、聲望 +13", prob: 100, action: "evt_hol_art_shop" },
+          { title: "【免費修葺祖宅增風水】請工匠修補祖宅雕樑畫棟並改良宅院氣象", meta: "100% 免費 · 聲望 +16、心情 +14、後宅和睦 +10（若風水未滿則風水 +1）", prob: 100, action: "evt_hol_art_mansion" },
           { title: "【授藝族中後輩與門客】設百工小院令族人研習器物雅藝", meta: "100% 免費 · 藝才 +3、計謀 +2、情意 +14，全體在世子嗣藝才與商才各 +4", prob: 100, action: "evt_hol_art_recruit" }
         ]
       },
@@ -2166,9 +2166,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.court,
         desc: `欽差監察御史微服巡查${pref.name}，將${state.clanName}歷劫復興、耕讀傳家、安撫鄉里之事詳錄成疏上呈金殿，天子覽奏大悅，特降恩旨嘉獎！`,
         choices: [
-          { title: "【謝恩領受政績軍功嘉勉】將御史美言化作朝堂實權與晉升資歷", meta: "100% 免費 · 政績 +38、軍功 +35、聲望 +27、權勢 +8、忌憚 -8", prob: 100, action: "evt_hol_prs_merit" },
-          { title: "【拜領御賜絹帛庫銀】實惠收下朝廷賞賜的白銀與官糧", meta: "100% 免費 · 銀兩 +180、糧草 +25 擔、聲望 +20、清譽 +8", prob: 100, action: "evt_hol_prs_silver" },
-          { title: "【懇請恩蔭族學子嗣】請天子賜書宗族私塾，嘉惠族中所有年輕後輩", meta: "100% 免費 · 聲望 +32、清譽 +12，全體在世子嗣文才 +3、幸運 +3（無子則文才 +3、幸運 +3）", prob: 100, action: "evt_hol_prs_school" }
+          { title: "【謝恩領受政績軍功嘉勉】將御史美言化作朝堂實權與晉升資歷", meta: "100% 免費 · 政績 +32、軍功 +31、聲望 +17、權勢 +8、忌憚 -8", prob: 100, action: "evt_hol_prs_merit" },
+          { title: "【拜領御賜絹帛庫銀】實惠收下朝廷賞賜的白銀與官糧", meta: "100% 免費 · 銀兩 +180、糧草 +25 擔、聲望 +14、清譽 +8", prob: 100, action: "evt_hol_prs_silver" },
+          { title: "【懇請恩蔭族學子嗣】請天子賜書宗族私塾，嘉惠族中所有年輕後輩", meta: "100% 免費 · 聲望 +19、清譽 +12，全體在世子嗣文才 +3、幸運 +3（無子則文才 +3、幸運 +3）", prob: 100, action: "evt_hol_prs_school" }
         ]
       },
       {
@@ -2178,9 +2178,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.war,
         desc: `傍晚時分，異瞳孩兒「${aliveKid ? aliveKid.name : "族中幼子"}」隨僕人出門買糖人，竟在暗巷遭幾名持刃蒙面匪徒攔路意圖擄走勒索！千鈞一髮之際，府中急報傳回正堂！`,
         choices: [
-          { title: "【親率護院星夜追截】點齊護院疾馳攔截匪徒搶回血脈", meta: `勝算 ${combatProb}% · 免費 · 成功軍功 +40、聲望 +22、武藝 +2、孩兒好感 +12（機率逼出血仇線索）；失敗負傷健康 -12、失銀 -85`, prob: combatProb, action: "evt_hol_kid_rescue" },
+          { title: "【親率護院星夜追截】點齊護院疾馳攔截匪徒搶回血脈", meta: `勝算 ${combatProb}% · 免費 · 成功軍功 +33、聲望 +15、武藝 +2、孩兒好感 +12（機率逼出血仇線索）；失敗負傷健康 -12、失銀 -85`, prob: combatProb, action: "evt_hol_kid_rescue" },
           { title: "【破財救人先保血脈】備妥 110 兩贖金穩妥換回孩兒平安", meta: "耗銀 110 · 100% 孩兒毫髮無傷 · 好感 +8、後宅和睦 +6（心情 -6）", prob: 100, costSilver: 110, action: "evt_hol_kid_ransom" },
-          { title: "【設餌報官前後夾擊】暗備假銀箱密會衙役張網擒賊", meta: `勝算 ${witProb}% · 免費 · 成功奪贓銀 +90、聲望 +20、計謀 +3、政績 +25；失敗折銀 -75、聲望 -15`, prob: witProb, action: "evt_hol_kid_ambush" }
+          { title: "【設餌報官前後夾擊】暗備假銀箱密會衙役張網擒賊", meta: `勝算 ${witProb}% · 免費 · 成功奪贓銀 +90、聲望 +14、計謀 +3、政績 +25；失敗折銀 -75、聲望 -13`, prob: witProb, action: "evt_hol_kid_ambush" }
         ]
       },
       {
@@ -2190,8 +2190,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.mansion,
         desc: `入夏以來連旬暴雨不止，${pref.name}河渠水位暴漲，倒灌的水流已逼近${state.clanName}囤糧地窖與莊園田埂！若不及早疏導防潮，辛苦積攢的存糧恐將霉爛大半。`,
         choices: [
-          { title: "【親督族人開渠排澇】冒雨領人挖溝築堤保住糧倉與鄰田", meta: `勝算 ${combatProb}% · 免費 · 成功獲鄰里謝糧 +15 擔、聲望 +20、武藝 +2、清譽 +6；失敗糧草 -24 擔、健康 -8`, prob: combatProb, action: "evt_hol_fld_drain" },
-          { title: "【重金雇工連夜搶搬】撥銀 70 兩雇集腳夫墊高糧垛防潮", meta: "耗銀 70 · 100% 存糧安然無恙兼晾曬收稻 +8 擔、聲望 +11、商才 +1", prob: 100, costSilver: 70, action: "evt_hol_fld_hire" },
+          { title: "【親督族人開渠排澇】冒雨領人挖溝築堤保住糧倉與鄰田", meta: `勝算 ${combatProb}% · 免費 · 成功獲鄰里謝糧 +15 擔、聲望 +14、武藝 +2、清譽 +6；失敗糧草 -24 擔、健康 -8`, prob: combatProb, action: "evt_hol_fld_drain" },
+          { title: "【重金雇工連夜搶搬】撥銀 70 兩雇集腳夫墊高糧垛防潮", meta: "耗銀 70 · 100% 存糧安然無恙兼晾曬收稻 +8 擔、聲望 +10、商才 +1", prob: 100, costSilver: 70, action: "evt_hol_fld_hire" },
           { title: "【先保正宅忍痛棄外倉】無力兼顧低窪外倉，專保祖宅安穩", meta: "100% 免費 · 零銀耗 · 定力 +5，然折損存糧 -28 擔、心情 -6", prob: 100, action: "evt_hol_fld_abandon" }
         ]
       },
@@ -2202,9 +2202,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.court,
         desc: `城中布莊與茶行掌櫃氣沖沖找上門來，亮出一張蓋著偽造「${state.clanName}」大印的賒帳契紙——竟有地痞刻製假印，假借你家世家招牌在外賒走大批綢緞茶葉後捲款潛逃！`,
         choices: [
-          { title: "【公堂驗印緝拿真兇】亮出族印真跡訴諸官府嚴懲冒名騙徒", meta: `勝算 ${lawProb}% · 免費 · 成功追回罰銀 +100、聲望 +25、清譽 +10、政績 +30；失敗賠銀 -70、聲望 -22`, prob: lawProb, action: "evt_hol_seal_sue" },
-          { title: "【先行墊賠立信商界】慨然出銀 85 兩補償商戶再緩圖後查", meta: "耗銀 85 · 100% 贏得商界盛讚 · 聲望 +20、清譽 +12、商才 +2", prob: 100, costSilver: 85, action: "evt_hol_seal_repay" },
-          { title: "【張貼告示撇清不賠】只貼出辨偽聲明拒認假契免失現銀", meta: "100% 免費 · 銀兩無損 · 定力 +5，然商譽受挫聲望 -20、清譽 -8", prob: 100, action: "evt_hol_seal_ignore" }
+          { title: "【公堂驗印緝拿真兇】亮出族印真跡訴諸官府嚴懲冒名騙徒", meta: `勝算 ${lawProb}% · 免費 · 成功追回罰銀 +100、聲望 +16、清譽 +10、政績 +30；失敗賠銀 -70、聲望 -16`, prob: lawProb, action: "evt_hol_seal_sue" },
+          { title: "【先行墊賠立信商界】慨然出銀 85 兩補償商戶再緩圖後查", meta: "耗銀 85 · 100% 贏得商界盛讚 · 聲望 +14、清譽 +12、商才 +2", prob: 100, costSilver: 85, action: "evt_hol_seal_repay" },
+          { title: "【張貼告示撇清不賠】只貼出辨偽聲明拒認假契免失現銀", meta: "100% 免費 · 銀兩無損 · 定力 +5，然商譽受挫聲望 -15、清譽 -8", prob: 100, action: "evt_hol_seal_ignore" }
         ]
       },
       {
@@ -2214,8 +2214,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.mansion,
         desc: `郡城古玩秘市暗中流出據稱是前朝畫聖真跡的《山陰雪霽圖》長卷，索價不菲卻真偽莫辨。幾家名門掌眼先生皆拿捏不定，紛紛將目光投向你這位新晉世家之主。`,
         choices: [
-          { title: "【親辨筆墨題跋真偽】憑眼力與學識當眾斷定畫卷真偽賺重酬", meta: `勝算 ${witProb}% · 免費 · 成功獲鑑寶銀 +145、藝才 +3、文才 +2、聲望 +16；看走眼聲望 -15`, prob: witProb, action: "evt_hol_ant_judge" },
-          { title: "【擲銀 100 兩買下藏入書閣】不論盈虧皆收入府中細細賞鑑裝裱", meta: "耗銀 100 · 100% 聲望 +22、藝才 +3、文才 +2、心情 +12（畫軸夾層另藏秘器或金葉驚喜）", prob: 100, costSilver: 100, action: "evt_hol_ant_buy" },
+          { title: "【親辨筆墨題跋真偽】憑眼力與學識當眾斷定畫卷真偽賺重酬", meta: `勝算 ${witProb}% · 免費 · 成功獲鑑寶銀 +145、藝才 +3、文才 +2、聲望 +13；看走眼聲望 -13`, prob: witProb, action: "evt_hol_ant_judge" },
+          { title: "【擲銀 100 兩買下藏入書閣】不論盈虧皆收入府中細細賞鑑裝裱", meta: "耗銀 100 · 100% 聲望 +15、藝才 +3、文才 +2、心情 +12（畫軸夾層另藏秘器或金葉驚喜）", prob: 100, costSilver: 100, action: "evt_hol_ant_buy" },
           { title: "【袖手旁觀只品茶論畫】不冒險賭真偽，從容賞畫結緣雅客", meta: "100% 免費 · 藝才 +2、定力 +5、心情 +5", prob: 100, action: "evt_hol_ant_pass" }
         ]
       },
@@ -2226,8 +2226,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.clan_summit,
         desc: `眼見五季流寇與潰兵四起，鄰郡幾家衣冠望族秘密遣使前來，提議各家共築塢堡烽燧、合組「鄉勇聯防盟約」，有警則彼此發兵馳援，以保亂世基業無虞。`,
         choices: [
-          { title: "【慨然出任聯防盟主】親訂攻守規約統率諸族塢堡鄉勇", meta: `勝算 ${combatProb}% · 免費 · 成功聲望 +27、軍功 +45、權勢 +10、友族關係 +16；失利折銀 -75、聲望 -15`, prob: combatProb, action: "evt_hol_mil_lead" },
-          { title: "【出銀 80 兩認捐軍械入盟】以財力支援聯防換取鄰族互保承諾", meta: "耗銀 80 · 100% 聲望 +18、軍功 +25、士氣 +8、友族關係 +12", prob: 100, costSilver: 80, action: "evt_hol_mil_fund" },
+          { title: "【慨然出任聯防盟主】親訂攻守規約統率諸族塢堡鄉勇", meta: `勝算 ${combatProb}% · 免費 · 成功聲望 +17、軍功 +34、權勢 +10、友族關係 +16；失利折銀 -75、聲望 -13`, prob: combatProb, action: "evt_hol_mil_lead" },
+          { title: "【出銀 80 兩認捐軍械入盟】以財力支援聯防換取鄰族互保承諾", meta: "耗銀 80 · 100% 聲望 +13、軍功 +25、士氣 +8、友族關係 +12", prob: 100, costSilver: 80, action: "evt_hol_mil_fund" },
           { title: "【婉謝聯盟獨守自家塢堡】亂世人心難測，寧專心修固自家門牆", meta: "100% 免費 · 定力 +6、計謀 +2、聲望 +5", prob: 100, action: "evt_hol_mil_solo" }
         ]
       },
@@ -2238,8 +2238,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.court,
         desc: `${pref.name}白鹿書院舉辦經史大辯，主張「守禮復古」的舊派老儒與提倡「經世致用」的新銳士子爭得面紅耳赤。書院山長久仰${state.clanName}家學，特邀你登壇作結。`,
         choices: [
-          { title: "【登壇折中立說震驚四座】援經據典融匯新舊兩派之長", meta: `勝算 ${witProb}% · 免費 · 成功文才 +3、聲望 +25、政績 +35、清譽 +8、結識名士；受詰聲望 -15`, prob: witProb, action: "evt_hol_deb_speak" },
-          { title: "【捐銀 70 兩刊刻書院論集】資助書院雕版印行佳文廣結士林善緣", meta: "耗銀 70 · 100% 聲望 +22、文才 +2、清譽 +10、情意 +10", prob: 100, costSilver: 70, action: "evt_hol_deb_sponsor" },
+          { title: "【登壇折中立說震驚四座】援經據典融匯新舊兩派之長", meta: `勝算 ${witProb}% · 免費 · 成功文才 +3、聲望 +16、政績 +31、清譽 +8、結識名士；受詰聲望 -13`, prob: witProb, action: "evt_hol_deb_speak" },
+          { title: "【捐銀 70 兩刊刻書院論集】資助書院雕版印行佳文廣結士林善緣", meta: "耗銀 70 · 100% 聲望 +15、文才 +2、清譽 +10、情意 +10", prob: 100, costSilver: 70, action: "evt_hol_deb_sponsor" },
           { title: "【端坐台下博採眾長記筆記】不捲門戶之見，虛心吸納各家所長", meta: "100% 免費 · 文才 +2、計謀 +2、定力 +5", prob: 100, action: "evt_hol_deb_listen" }
         ]
       },
@@ -2250,9 +2250,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.mansion,
         desc: `佃農在${state.clanName}名下山坳開鑿水井時，意外掘出一脈質地細膩如雪的上等青瓷高嶺瓷土！官窯與商賈聽聞風聲，紛紛上門求購開採權。`,
         choices: [
-          { title: "【自建秘色瓷窯燒製珍品】獨佔頭批秘色青瓷銷往江南權貴", meta: "100% 免費 · 銀兩 +175、商才 +3、藝才 +2、聲望 +18", prob: 100, action: "evt_hol_min_kiln" },
-          { title: "【租予官窯收取長遠礦租】與工部官窯聯手開採共分利祿", meta: "100% 免費 · 銀兩 +135、政績 +35、聲望 +20、清譽 +6", prob: 100, action: "evt_hol_min_lease" },
-          { title: "【燒製青瓷名盞分贈友族名流】以頭窯珍品廣結九州門閥雅誼", meta: "100% 免費 · 聲望 +29、魅力 +2、情意 +14、友族關係 +14", prob: 100, action: "evt_hol_min_gift" }
+          { title: "【自建秘色瓷窯燒製珍品】獨佔頭批秘色青瓷銷往江南權貴", meta: "100% 免費 · 銀兩 +175、商才 +3、藝才 +2、聲望 +13", prob: 100, action: "evt_hol_min_kiln" },
+          { title: "【租予官窯收取長遠礦租】與工部官窯聯手開採共分利祿", meta: "100% 免費 · 銀兩 +135、政績 +31、聲望 +14、清譽 +6", prob: 100, action: "evt_hol_min_lease" },
+          { title: "【燒製青瓷名盞分贈友族名流】以頭窯珍品廣結九州門閥雅誼", meta: "100% 免費 · 聲望 +18、魅力 +2、情意 +14、友族關係 +14", prob: 100, action: "evt_hol_min_gift" }
         ]
       },
       {
@@ -2262,9 +2262,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.ancestral,
         desc: `昔年戰火焚毀的宗祠庭院裡，那株枯焦數載的古柏昨夜春雷過後竟奇蹟般抽出滿枝翠綠新芽！街坊鄰里與郡中士紳皆嘆這是${state.clanName}先靈顯佑、中興大吉之兆！`,
         choices: [
-          { title: "【廣開祠堂設素齋與民同樂】將祥瑞化作仁德美名普惠鄉里", meta: "100% 免費 · 聲望 +34、清譽 +10、後宅和睦 +10、心情 +14", prob: 100, action: "evt_hol_omn_feast" },
-          { title: "【焚香告祖祈佑全族血脈】帶領闔族叩謝先靈護佑後代興旺", meta: "100% 免費 · 幸運 +3、健康 +8、和睦 +12，全體在世子嗣氣運 +4、文才 +3（無子則家主文才 +2、定力 +8）", prob: 100, action: "evt_hol_omn_blessing" },
-          { title: "【刻石記瑞戒驕戒躁訓族】將枯木逢春刻成家誡警惕子孫守成", meta: "100% 免費 · 聲望 +22、定力 +10、計謀 +2、朝廷忌憚 -8", prob: 100, action: "evt_hol_omn_humble" }
+          { title: "【廣開祠堂設素齋與民同樂】將祥瑞化作仁德美名普惠鄉里", meta: "100% 免費 · 聲望 +20、清譽 +10、後宅和睦 +10、心情 +14", prob: 100, action: "evt_hol_omn_feast" },
+          { title: "【焚香告祖祈佑全族血脈】帶領闔族叩謝先靈護佑後代興旺", meta: "100% 免費 · 幸運 +3、健康 +8、和睦 +12，全體在世子嗣氣運 +2、文才 +2（無子則家主文才 +2、定力 +8）", prob: 100, action: "evt_hol_omn_blessing" },
+          { title: "【刻石記瑞戒驕戒躁訓族】將枯木逢春刻成家誡警惕子孫守成", meta: "100% 免費 · 聲望 +15、定力 +10、計謀 +2、朝廷忌憚 -8", prob: 100, action: "evt_hol_omn_humble" }
         ]
       },
       {
@@ -2274,8 +2274,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.war,
         desc: `暑熱乾旱引來鋪天蓋地的飛蝗，${pref.name}城郊稻田轉眼已被啃噬數頃！佃戶紛紛奔來急報，若不及早設溝舉火撲滅，${state.clanName}秋收與存糧皆恐蒙受重創！`,
         choices: [
-          { title: "【親率佃戶點火挖溝撲殺】領眾連夜焚艾掘渠阻斷蝗群（已修水利另增防效）", meta: `勝算 ${combatProb}% · 免費 · 成功獲鄰村謝糧 +14 擔、聲望 +22、武藝 +2、清譽 +6；失敗折糧 -26 擔、健康 -8`, prob: combatProb, action: "evt_hol_loc_burn" },
-          { title: "【出銀 75 兩雇工兼搶購平價糧】重金雇人滅蝗並搶在漲價前補糧", meta: "耗銀 75 · 100% 保住莊稼並補糧 +12 擔、聲望 +14、商才 +2", prob: 100, costSilver: 75, action: "evt_hol_loc_buy" },
+          { title: "【親率佃戶點火挖溝撲殺】領眾連夜焚艾掘渠阻斷蝗群（已修水利另增防效）", meta: `勝算 ${combatProb}% · 免費 · 成功獲鄰村謝糧 +14 擔、聲望 +15、武藝 +2、清譽 +6；失敗折糧 -26 擔、健康 -8`, prob: combatProb, action: "evt_hol_loc_burn" },
+          { title: "【出銀 75 兩雇工兼搶購平價糧】重金雇人滅蝗並搶在漲價前補糧", meta: "耗銀 75 · 100% 保住莊稼並補糧 +12 擔、聲望 +12、商才 +2", prob: 100, costSilver: 75, action: "evt_hol_loc_buy" },
           { title: "【閉門焚香祈禳聽天由命】節省人力銀錢，待蝗群自然過境", meta: "100% 免費 · 零銀耗 · 定力 +6，然折損存糧 -30 擔、心情 -6", prob: 100, action: "evt_hol_loc_pray" }
         ]
       },
@@ -2286,9 +2286,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.court,
         desc: `朝廷為籌措軍餉特遣戶部清丈使突擊核查${pref.name}各家世族田冊與商號流水，已有兩家豪門因帳目含糊被重罰充公，眼下官差已來到${state.clanName}府門前！`,
         choices: [
-          { title: "【堂堂正正亮冊迎檢】將族中歷年清白帳目與田契盡數呈核", meta: `勝算 ${lawProb}% · 免費 · 成功聲望 +25、清譽 +12、政績 +35、忌憚 -8；遭書吏挑刺補稅 -95 兩`, prob: lawProb, action: "evt_hol_aud_open" },
+          { title: "【堂堂正正亮冊迎檢】將族中歷年清白帳目與田契盡數呈核", meta: `勝算 ${lawProb}% · 免費 · 成功聲望 +16、清譽 +12、政績 +31、忌憚 -8；遭書吏挑刺補稅 -95 兩`, prob: lawProb, action: "evt_hol_aud_open" },
           { title: "【備酒席茶禮 80 兩周旋打點】私下款待清丈書吏令其高抬貴手", meta: "耗銀 80 · 100% 平安過關 · 聲望 +8、計謀 +1（清譽 -5）", prob: 100, costSilver: 80, action: "evt_hol_aud_bribe" },
-          { title: "【稱病推託拖延呈冊】借故帳房外派拖延數日以避風頭", meta: "100% 免費 · 避開細查卻遭課滯納銀 -60 兩、聲望 -18、朝廷忌憚 +6", prob: 100, action: "evt_hol_aud_delay" }
+          { title: "【稱病推託拖延呈冊】借故帳房外派拖延數日以避風頭", meta: "100% 免費 · 避開細查卻遭課滯納銀 -60 兩、聲望 -14、朝廷忌憚 +6", prob: 100, action: "evt_hol_aud_delay" }
         ]
       },
       {
@@ -2298,9 +2298,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.mansion,
         desc: `見${state.clanName}漸復望族氣象，忽有幾名自稱「失散多年的遠房堂叔」之人攜偽造族譜堵在朱門外大哭攀親，張口便要索取置產安家銀兩，引來滿街百姓圍觀！`,
         choices: [
-          { title: "【當眾考問諱字祖墳拆穿騙局】以家譜實據當街揭穿其冒名行騙", meta: `勝算 ${witProb}% · 免費 · 成功追繳詐銀 +80、聲望 +22、計謀 +3、清譽 +8；遭撒潑破財 -70、聲望 -16`, prob: witProb, action: "evt_hol_imp_test" },
-          { title: "【賜銀 65 兩盤纏好言勸離】不與落魄之人計較，以厚道息事寧人", meta: "耗銀 65 · 100% 贏得街坊仁厚讚譽 · 聲望 +14、清譽 +6、和睦 +5", prob: 100, costSilver: 65, action: "evt_hol_imp_settle" },
-          { title: "【喝令護院強行驅逐出門】分文不給直接轟走免開惡例", meta: "100% 免費 · 銀兩無損 · 定力 +6，然遭流言譏諷薄情聲望 -18、清譽 -6", prob: 100, action: "evt_hol_imp_expel" }
+          { title: "【當眾考問諱字祖墳拆穿騙局】以家譜實據當街揭穿其冒名行騙", meta: `勝算 ${witProb}% · 免費 · 成功追繳詐銀 +80、聲望 +15、計謀 +3、清譽 +8；遭撒潑破財 -70、聲望 -14`, prob: witProb, action: "evt_hol_imp_test" },
+          { title: "【賜銀 65 兩盤纏好言勸離】不與落魄之人計較，以厚道息事寧人", meta: "耗銀 65 · 100% 贏得街坊仁厚讚譽 · 聲望 +12、清譽 +6、和睦 +5", prob: 100, costSilver: 65, action: "evt_hol_imp_settle" },
+          { title: "【喝令護院強行驅逐出門】分文不給直接轟走免開惡例", meta: "100% 免費 · 銀兩無損 · 定力 +6，然遭流言譏諷薄情聲望 -14、清譽 -6", prob: 100, action: "evt_hol_imp_expel" }
         ]
       },
       {
@@ -2310,8 +2310,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.court,
         desc: `朝廷今年新放出一批利潤極厚的淮南官鹽引票，城中鹽商巨賈暗中遞帖，問${state.clanName}是否願憑世家門路一同競標分銷，利益豐厚卻也伴隨商戰波折。`,
         choices: [
-          { title: "【獨力競標奪取官鹽引票】憑商才與官脈直爭整批運銷配額", meta: `勝算 ${comProb}% · 免費 · 成功淨賺 +175 兩、商才 +3、聲望 +20；競標失利折損押銀 -80`, prob: comProb, action: "evt_hol_slt_bid" },
-          { title: "【出資 90 兩與友族合股分銷】共擔風險穩賺淮鹽差價並結好鄰族", meta: "耗銀 90 · 100% 穩收分紅 +145 兩（淨賺 +55 兩）、商才 +2、聲望 +14、友族關係 +12", prob: 100, costSilver: 90, action: "evt_hol_slt_partner" },
+          { title: "【獨力競標奪取官鹽引票】憑商才與官脈直爭整批運銷配額", meta: `勝算 ${comProb}% · 免費 · 成功淨賺 +175 兩、商才 +3、聲望 +14；競標失利折損押銀 -80`, prob: comProb, action: "evt_hol_slt_bid" },
+          { title: "【出資 90 兩與友族合股分銷】共擔風險穩賺淮鹽差價並結好鄰族", meta: "耗銀 90 · 100% 穩收分紅 +145 兩（淨賺 +55 兩）、商才 +2、聲望 +12、友族關係 +12", prob: 100, costSilver: 90, action: "evt_hol_slt_partner" },
           { title: "【婉謝鹽利明哲保身】深知官鹽牽涉派系甚深，守本分遠離漩渦", meta: "100% 免費 · 清譽 +6、定力 +6、計謀 +1", prob: 100, action: "evt_hol_slt_decline" }
         ]
       },
@@ -2322,8 +2322,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.academy_courtyard,
         desc: `${pref.name}城東一座專收亂世寒門孤兒的義學因經費斷絕瀕臨停辦，老先生手捧勸捐簿登門求助，盼${state.clanName}能伸援手延續一城文脈。`,
         choices: [
-          { title: "【慨捐 85 兩重振義學書院】獨力補足筆墨炭火與先生束脩", meta: "耗銀 85 · 100% 聲望 +29、清譽 +12、政績 +25，並結識敬佩你的清流名士（好感 +12）", prob: 100, costSilver: 85, action: "evt_hol_acd_fund" },
-          { title: "【親赴義學義務登壇授課】不費銀錢，親身講授經史策論育人", meta: `勝算 ${witProb}% · 免費 · 成功文才 +3、聲望 +22、清譽 +8、心情 +10；力拙仍得文才 +1`, prob: witProb, action: "evt_hol_acd_teach" },
+          { title: "【慨捐 85 兩重振義學書院】獨力補足筆墨炭火與先生束脩", meta: "耗銀 85 · 100% 聲望 +18、清譽 +12、政績 +25，並結識敬佩你的清流名士（好感 +12）", prob: 100, costSilver: 85, action: "evt_hol_acd_fund" },
+          { title: "【親赴義學義務登壇授課】不費銀錢，親身講授經史策論育人", meta: `勝算 ${witProb}% · 免費 · 成功文才 +3、聲望 +15、清譽 +8、心情 +10；力拙仍得文才 +1`, prob: witProb, action: "evt_hol_acd_teach" },
           { title: "【量力贈送舊藏書卷數冊】婉言財力有限，僅捐書冊聊表心意", meta: "100% 免費 · 零銀耗 · 文才 +1、定力 +5", prob: 100, action: "evt_hol_acd_pass" }
         ]
       },
@@ -2334,9 +2334,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.mansion,
         desc: `連年兵馬往來震裂了${pref.name}官道上的青石長橋，商隊車馬通行維艱。郡守召集境內各家士紳商議集資重修，並許諾領銜捐資者可立功德碑永傳後世。`,
         choices: [
-          { title: "【領銜捐銀 95 兩立碑修橋】以世家名義獨挑大樑重修長橋惠民", meta: "耗銀 95 · 100% 聲望 +32、清譽 +12、政績 +35、幸運 +2", prob: 100, costSilver: 95, action: "evt_hol_brg_lead" },
-          { title: "【主張建商橋設茶棚收輕稅】以商養橋兼收過往商隊茶水紅利", meta: `勝算 ${comProb}% · 免費 · 成功入銀 +135、商才 +2、聲望 +11（清譽 -3）；招怨聲望 -15`, prob: comProb, action: "evt_hol_brg_toll" },
-          { title: "【遣僕隨眾出力低調襄助】不出風頭亦不落人後，平穩盡一份鄉誼", meta: "100% 免費 · 聲望 +11、清譽 +5", prob: 100, action: "evt_hol_brg_modest" }
+          { title: "【領銜捐銀 95 兩立碑修橋】以世家名義獨挑大樑重修長橋惠民", meta: "耗銀 95 · 100% 聲望 +19、清譽 +12、政績 +31、幸運 +2", prob: 100, costSilver: 95, action: "evt_hol_brg_lead" },
+          { title: "【主張建商橋設茶棚收輕稅】以商養橋兼收過往商隊茶水紅利", meta: `勝算 ${comProb}% · 免費 · 成功入銀 +135、商才 +2、聲望 +10（清譽 -3）；招怨聲望 -13`, prob: comProb, action: "evt_hol_brg_toll" },
+          { title: "【遣僕隨眾出力低調襄助】不出風頭亦不落人後，平穩盡一份鄉誼", meta: "100% 免費 · 聲望 +10、清譽 +5", prob: 100, action: "evt_hol_brg_modest" }
         ]
       },
       {
@@ -2347,7 +2347,7 @@ const NarrativeEngine = (() => {
         desc: `一位名動江南的杏林國手雲遊行醫路經${pref.name}，聞聽${state.clanName}亂世興家、濟世守禮之名，特登門拜訪願免費替府中把脈贈方！`,
         choices: [
           { title: "【請國手替闔府施針固本】全面調理家主氣血與府中有孕胎象", meta: "100% 免費 · 健康全滿、傷病歸零、壽元 +2 年、心情 +14，府中全體胎象升滿至 100", prob: 100, action: "evt_hol_phy_tonic" },
-          { title: "【拜領名醫秘製丸藥入庫】收下稀世傷藥與安胎秘方留待不時之需", meta: "100% 免費 · 獲「九花玉露丸」×2、「紫蘇安胎飲」×1、聲望 +16", prob: 100, action: "evt_hol_phy_elixir" },
+          { title: "【拜領名醫秘製丸藥入庫】收下稀世傷藥與安胎秘方留待不時之需", meta: "100% 免費 · 獲「九花玉露丸」×2、「紫蘇安胎飲」×1、聲望 +13", prob: 100, action: "evt_hol_phy_elixir" },
           { title: "【留客煮茶虛心請益醫道】與名醫對談本草養生結下深厚交情", meta: "100% 免費 · 文才 +2、計謀 +2、健康 +12，並結識一位名醫／道士（好感 +12）", prob: 100, action: "evt_hol_phy_teach" }
         ]
       },
@@ -2358,9 +2358,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.court,
         desc: `朝廷內務府派員南下採辦秋祭貢緞，無意間相中了${state.clanName}商路承辦的雲錦貢品，誇讚其織工細密華貴，當場下旨欽選入宮並允你自擇賞格！`,
         choices: [
-          { title: "【實收皇商採辦重金貨款】趁皇商招牌熱銷四方大賺一筆現銀", meta: "100% 免費 · 銀兩 +185、商才 +3、聲望 +20", prob: 100, action: "evt_hol_slk_profit" },
-          { title: "【謙辭重利懇求御賜金匾】將此功化作皇商金字招牌與朝堂實權", meta: "100% 免費 · 聲望 +36、政績 +40、清譽 +10、權勢 +8", prob: 100, action: "evt_hol_slk_honor" },
-          { title: "【邀鄰郡友族聯名承辦貢單】有福同享廣結九州門閥世交情誼", meta: "100% 免費 · 銀兩 +110、聲望 +25、藝才 +2、友族關係 +16", prob: 100, action: "evt_hol_slk_ally" }
+          { title: "【實收皇商採辦重金貨款】趁皇商招牌熱銷四方大賺一筆現銀", meta: "100% 免費 · 銀兩 +185、商才 +3、聲望 +14", prob: 100, action: "evt_hol_slk_profit" },
+          { title: "【謙辭重利懇求御賜金匾】將此功化作皇商金字招牌與朝堂實權", meta: "100% 免費 · 聲望 +21、政績 +33、清譽 +10、權勢 +8", prob: 100, action: "evt_hol_slk_honor" },
+          { title: "【邀鄰郡友族聯名承辦貢單】有福同享廣結九州門閥世交情誼", meta: "100% 免費 · 銀兩 +110、聲望 +16、藝才 +2、友族關係 +16", prob: 100, action: "evt_hol_slk_ally" }
         ]
       },
       {
@@ -2370,8 +2370,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.war,
         desc: `三更風燥，${pref.name}西市忽然火光沖天！鄰巷油坊失火迅速蔓延，火舌已逼近${state.clanName}商號囤積錦緞茶貨的後院貨棧！`,
         choices: [
-          { title: "【親率夥計護院撲火搶救】頂著熱浪拆屋建防火巷力保貨棧與鄰鋪", meta: `勝算 ${combatProb}% · 免費 · 成功獲鄰鋪酬謝 +85 兩、聲望 +22、武藝 +2、清譽 +8；失敗損貨 -95 兩、健康 -10`, prob: combatProb, action: "evt_hol_fir_fight" },
-          { title: "【急雇水龍會重金撲救】立刻掏銀 75 兩請全城民間水會馳援", meta: "耗銀 75 · 100% 貨棧安然無恙 · 聲望 +14、商才 +2", prob: 100, costSilver: 75, action: "evt_hol_fir_insure" },
+          { title: "【親率夥計護院撲火搶救】頂著熱浪拆屋建防火巷力保貨棧與鄰鋪", meta: `勝算 ${combatProb}% · 免費 · 成功獲鄰鋪酬謝 +85 兩、聲望 +15、武藝 +2、清譽 +8；失敗損貨 -95 兩、健康 -10`, prob: combatProb, action: "evt_hol_fir_fight" },
+          { title: "【急雇水龍會重金撲救】立刻掏銀 75 兩請全城民間水會馳援", meta: "耗銀 75 · 100% 貨棧安然無恙 · 聲望 +12、商才 +2", prob: 100, costSilver: 75, action: "evt_hol_fir_insure" },
           { title: "【棄貨保人急撤夥計】寧可折損部分貨物亦絕不令族人夥計犯險", meta: "100% 免費 · 無人員傷亡 · 定力 +6，然折損貨銀 -85 兩", prob: 100, action: "evt_hol_fir_save" }
         ]
       },
@@ -2382,9 +2382,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.court,
         desc: `北邊戰事吃緊，駐地藩鎮幕府突然貼出軍令，按門第向境內所有富戶世家緊急攤派軍馬銀兩，限三日內繳齊，違者以抗命論處！`,
         choices: [
-          { title: "【攜歷年納稅冊據理折衝】親赴軍府陳情求免重複苛派", meta: `勝算 ${lawProb}% · 免費 · 成功免稅反獲聲望 +25、政績 +35、計謀 +3、清譽 +8；失敗強徵 -100 兩`, prob: lawProb, action: "evt_hol_lvy_negotiate" },
-          { title: "【慨納 95 兩軍馬銀示忠】爽快繳足攤派銀兩換取藩鎮軍功嘉勉", meta: "耗銀 95 · 100% 平安無事 · 軍功 +30、聲望 +16、忌憚 -6", prob: 100, costSilver: 95, action: "evt_hol_lvy_pay" },
-          { title: "【撥出 18 擔存糧折抵銀稅】以實物軍糧代銀免傷現銀周轉", meta: "需糧草≥18 · 100% 零銀耗 · 軍功 +35、聲望 +11（扣糧 18 擔）", prob: 100, action: "evt_hol_lvy_troops" }
+          { title: "【攜歷年納稅冊據理折衝】親赴軍府陳情求免重複苛派", meta: `勝算 ${lawProb}% · 免費 · 成功免稅反獲聲望 +16、政績 +31、計謀 +3、清譽 +8；失敗強徵 -100 兩`, prob: lawProb, action: "evt_hol_lvy_negotiate" },
+          { title: "【慨納 95 兩軍馬銀示忠】爽快繳足攤派銀兩換取藩鎮軍功嘉勉", meta: "耗銀 95 · 100% 平安無事 · 軍功 +30、聲望 +13、忌憚 -6", prob: 100, costSilver: 95, action: "evt_hol_lvy_pay" },
+          { title: "【撥出 18 擔存糧折抵銀稅】以實物軍糧代銀免傷現銀周轉", meta: "需糧草≥18 · 100% 零銀耗 · 軍功 +31、聲望 +10（扣糧 18 擔）", prob: 100, action: "evt_hol_lvy_troops" }
         ]
       },
       {
@@ -2394,8 +2394,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.corrupt_banquet,
         desc: `一場名門夜宴正酣，你端起新沏的碧螺春時忽嗅到一縷極淡的苦杏仁異味——竟有嫉恨${state.clanName}崛起的敵對豪門暗中買通外廚欲在茶中下慢性毒藥！`,
         choices: [
-          { title: "【銀針驗毒當場揪出主使】不動聲色反鎖宴廳當眾揭破陰謀", meta: `勝算 ${witProb}% · 免費 · 成功獲賠銀 +100、聲望 +27、計謀 +3、權勢 +10；失手誤沾餘毒健康 -12、聲望 -15`, prob: witProb, action: "evt_hol_poi_expose" },
-          { title: "【密請名醫清毒肅清灶房】撥銀 70 兩暗中換茶解毒不驚動賓客", meta: "耗銀 70 · 100% 平安化解危機 · 聲望 +14、定力 +8", prob: 100, costSilver: 70, action: "evt_hol_poi_antidote" },
+          { title: "【銀針驗毒當場揪出主使】不動聲色反鎖宴廳當眾揭破陰謀", meta: `勝算 ${witProb}% · 免費 · 成功獲賠銀 +100、聲望 +17、計謀 +3、權勢 +10；失手誤沾餘毒健康 -12、聲望 -13`, prob: witProb, action: "evt_hol_poi_expose" },
+          { title: "【密請名醫清毒肅清灶房】撥銀 70 兩暗中換茶解毒不驚動賓客", meta: "耗銀 70 · 100% 平安化解危機 · 聲望 +12、定力 +8", prob: 100, costSilver: 70, action: "evt_hol_poi_antidote" },
           { title: "【佯作微恙退席暗記敵蹤】先保大局退回暖閣調養並記下嫌疑人", meta: "100% 免費 · 計謀 +2、定力 +6，然微損氣血健康 -10", prob: 100, action: "evt_hol_poi_endure" }
         ]
       },
@@ -2406,8 +2406,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.mansion,
         desc: `一艘巨型南海福船即將滿載江南青瓷啟航番邦換取龍腦香料與珍珠，海商大東家聽聞${state.clanName}信譽卓著，特邀你入股合營或派護院隨船押貨。`,
         choices: [
-          { title: "【出資 100 兩入股遠洋海舶】高風險博取番邦香料暴利分紅", meta: `耗銀 100 · 勝算 ${comProb}% · 成功實收 +210 兩（淨賺 +110）、商才 +3、聲望 +20；遇風僅回殘銀 35 兩`, prob: comProb, costSilver: 100, action: "evt_hol_shp_invest" },
-          { title: "【遣護院隨船押貨賺鏢金】不投本金，憑武勇替海商護航退海盜", meta: `勝算 ${combatProb}% · 免費 · 成功得酬銀 +135、軍功 +35、武藝 +2；受阻健康 -8、聲望 -10`, prob: combatProb, action: "evt_hol_shp_escort" },
+          { title: "【出資 100 兩入股遠洋海舶】高風險博取番邦香料暴利分紅", meta: `耗銀 100 · 勝算 ${comProb}% · 成功實收 +210 兩（淨賺 +110）、商才 +3、聲望 +14；遇風僅回殘銀 35 兩`, prob: comProb, costSilver: 100, action: "evt_hol_shp_invest" },
+          { title: "【遣護院隨船押貨賺鏢金】不投本金，憑武勇替海商護航退海盜", meta: `勝算 ${combatProb}% · 免費 · 成功得酬銀 +135、軍功 +31、武藝 +2；受阻健康 -8、聲望 -10`, prob: combatProb, action: "evt_hol_shp_escort" },
           { title: "【婉謝入股靜察海市行情】先記下番貨市價脈動以待日後良機", meta: "100% 免費 · 商才 +2、定力 +5", prob: 100, action: "evt_hol_shp_watch" }
         ]
       },
@@ -2418,8 +2418,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.court,
         desc: `曾執掌經筵的前朝名儒太傅避亂歸隱於${pref.name}深山草廬，傳聞他願擇一家家風清正的望族講授經世治國之學，各郡世家皆爭相登門求見。`,
         choices: [
-          { title: "【親赴草廬對答經史策論】憑真才實學打動太傅傾囊授學", meta: `勝算 ${witProb}% · 免費 · 成功文才 +3、計謀 +2、聲望 +27（全體在世子嗣文才 +3、計謀 +3）；未果仍得文才 +1`, prob: witProb, action: "evt_hol_tut_test" },
-          { title: "【奉銀 90 兩重修草廬備束脩】以誠意重禮敦請太傅按月過府講學", meta: "耗銀 90 · 100% 聲望 +22、文才 +2、清譽 +8，全體在世子嗣文才 +3", prob: 100, costSilver: 90, action: "evt_hol_tut_gift" },
+          { title: "【親赴草廬對答經史策論】憑真才實學打動太傅傾囊授學", meta: `勝算 ${witProb}% · 免費 · 成功文才 +3、計謀 +2、聲望 +17（全體在世子嗣文才 +3、計謀 +3）；未果仍得文才 +1`, prob: witProb, action: "evt_hol_tut_test" },
+          { title: "【奉銀 90 兩重修草廬備束脩】以誠意重禮敦請太傅按月過府講學", meta: "耗銀 90 · 100% 聲望 +15、文才 +2、清譽 +8，全體在世子嗣文才 +3", prob: 100, costSilver: 90, action: "evt_hol_tut_gift" },
           { title: "【僅奉清茶請益不強求拜師】淡泊致敬大儒求贈一幅家訓墨寶", meta: "100% 免費 · 文才 +2、清譽 +6", prob: 100, action: "evt_hol_tut_humble" }
         ]
       },
@@ -2430,8 +2430,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.mansion,
         desc: `祖墳毗鄰的一處背山面水佳穴近日被堪輿師讚為「玉帶環腰」旺族寶地，鄰郡豪族竟率先立碑圈地，與${state.clanName}舊契界線產生爭議！`,
         choices: [
-          { title: "【呈出舊契公堂據理力爭】訴諸官府丈量山界奪回龍脈寶地", meta: `勝算 ${lawProb}% · 免費 · 成功聲望 +25、政績 +25、風水氣運免費 +1；敗訴耗費 -70 兩、聲望 -15`, prob: lawProb, action: "evt_hol_grv_law" },
-          { title: "【出銀 100 兩和平買斷地契】花錢消爭既得龍脈又不傷兩族和氣", meta: "耗銀 100 · 100% 聲望 +18、風水氣運 +1、友族關係 +10", prob: 100, costSilver: 100, action: "evt_hol_grv_buy" },
+          { title: "【呈出舊契公堂據理力爭】訴諸官府丈量山界奪回龍脈寶地", meta: `勝算 ${lawProb}% · 免費 · 成功聲望 +16、政績 +25、風水氣運免費 +1；敗訴耗費 -70 兩、聲望 -13`, prob: lawProb, action: "evt_hol_grv_law" },
+          { title: "【出銀 100 兩和平買斷地契】花錢消爭既得龍脈又不傷兩族和氣", meta: "耗銀 100 · 100% 聲望 +13、風水氣運 +1、友族關係 +10", prob: 100, costSilver: 100, action: "evt_hol_grv_buy" },
           { title: "【謙讓山坡化解世家干戈】主動禮讓鄰族贏取士林清譽口碑", meta: "100% 免費 · 清譽 +8、定力 +6、友族關係 +15", prob: 100, action: "evt_hol_grv_yield" }
         ]
       },
@@ -2442,8 +2442,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.mansion,
         desc: `清明將至，${state.clanName}茶山嶺上百年古茶樹今春霧氣氤氳，竟然長出一批色澤翠玉、清香繞樑三日的極品頭採明前茶王！`,
         choices: [
-          { title: "【高價售予京師名門豪商】趁頭採奇貨可居換取豐厚現銀", meta: "100% 免費 · 銀兩 +170、商才 +3、聲望 +18", prob: 100, action: "evt_hol_tea_sell" },
-          { title: "【精美裝罐分贈知己與名流】以極品新茶潤澤人脈與親近情誼", meta: "100% 免費 · 聲望 +25、情意 +14、藝才 +2，最多 5 位正側室及關注人物好感各 +8", prob: 100, action: "evt_hol_tea_gift" },
+          { title: "【高價售予京師名門豪商】趁頭採奇貨可居換取豐厚現銀", meta: "100% 免費 · 銀兩 +170、商才 +3、聲望 +13", prob: 100, action: "evt_hol_tea_sell" },
+          { title: "【精美裝罐分贈知己與名流】以極品新茶潤澤人脈與親近情誼", meta: "100% 免費 · 聲望 +16、情意 +14、藝才 +2，最多 5 位正側室及關注人物好感各 +8", prob: 100, action: "evt_hol_tea_gift" },
           { title: "【留藏祖宅供闔府品茗養神】與親近之人對坐烹茶論詩度春光", meta: "100% 免費 · 健康 +12、心情 +16、後宅和睦 +10、文才 +2", prob: 100, action: "evt_hol_tea_store" }
         ]
       },
@@ -2454,9 +2454,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.official_chancellor,
         desc: `中秋佳節，天子於紫宸殿大宴九州望族名臣，特點名賜${state.clanName}家主上座，溫顏垂詢亂世興家之道與治家家風！`,
         choices: [
-          { title: "【即席賦詩頌太平驚艷滿殿】展露世家絕頂文采與風雅氣度", meta: "100% 免費 · 文才 +3、藝才 +3、聲望 +34、清譽 +10", prob: 100, action: "evt_hol_ryb_poem" },
-          { title: "【條陳安民興農良策表丹心】趁御前奏對爭取朝堂政績與權勢", meta: "100% 免費 · 政績 +36、軍功 +35、聲望 +27、權勢 +10", prob: 100, action: "evt_hol_ryb_merit" },
-          { title: "【謙奏先祖遺訓與闔府和睦】不卑不亢贏得帝王信重並消解猜忌", meta: "100% 免費 · 銀兩 +160、後宅和睦 +12、朝廷忌憚 -10、聲望 +22", prob: 100, action: "evt_hol_ryb_blessing" }
+          { title: "【即席賦詩頌太平驚艷滿殿】展露世家絕頂文采與風雅氣度", meta: "100% 免費 · 文才 +3、藝才 +3、聲望 +20、清譽 +10", prob: 100, action: "evt_hol_ryb_poem" },
+          { title: "【條陳安民興農良策表丹心】趁御前奏對爭取朝堂政績與權勢", meta: "100% 免費 · 政績 +32、軍功 +31、聲望 +17、權勢 +10", prob: 100, action: "evt_hol_ryb_merit" },
+          { title: "【謙奏先祖遺訓與闔府和睦】不卑不亢贏得帝王信重並消解猜忌", meta: "100% 免費 · 銀兩 +160、後宅和睦 +12、朝廷忌憚 -10、聲望 +15", prob: 100, action: "evt_hol_ryb_blessing" }
         ]
       },
       // 10 Balanced Chaotic-Era Inter-Clan Diplomacy & Court Officialdom Events (4 crisis + 3 tradeoff + 3 blessing)
@@ -2467,8 +2467,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.clan_summit,
         desc: `五季法度鬆弛，鄰郡豪門「${rivalClan ? rivalClan.name : "強族"}」趁秋旱之際竟私遣部曲推倒界碑、強掘水渠截走${state.clanName}莊田上游活水，田間莊頭與兩家護院已拔刀對峙！`,
         choices: [
-          { title: "【親率私兵護院奪回水閘】亂世弱肉強食，亮劍捍衛宗族水源與地界", meta: `勝算 ${combatProb}% · 免費 · 成功聲望 +27、軍功 +40、武藝 +2、削敵威勢；失利負傷健康 -12、折糧 -15`, prob: combatProb, action: "evt_dip_brd_fight" },
-          { title: "【攜舊契赴衙署邀兩族勘界】以法度與官脈壓陣，促成書面分水盟約", meta: `勝算 ${lawProb}% · 免費 · 成功聲望 +20、政績 +25、文才 +2、鄰族關係 +14；遭拖延聲望 -14`, prob: lawProb, action: "evt_dip_brd_talk" },
+          { title: "【親率私兵護院奪回水閘】亂世弱肉強食，亮劍捍衛宗族水源與地界", meta: `勝算 ${combatProb}% · 免費 · 成功聲望 +17、軍功 +33、武藝 +2、削敵威勢；失利負傷健康 -12、折糧 -15`, prob: combatProb, action: "evt_dip_brd_fight" },
+          { title: "【攜舊契赴衙署邀兩族勘界】以法度與官脈壓陣，促成書面分水盟約", meta: `勝算 ${lawProb}% · 免費 · 成功聲望 +14、政績 +25、文才 +2、鄰族關係 +14；遭拖延聲望 -13`, prob: lawProb, action: "evt_dip_brd_talk" },
           { title: "【仿古六尺巷主動退讓三丈】不與鄰族流血火併，換取亂世和平與士林讚譽", meta: "100% 免費 · 清譽 +8、定力 +6、鄰族關係 +15（略損秋糧 -12 擔）", prob: 100, action: "evt_dip_brd_yield" }
         ]
       },
@@ -2479,8 +2479,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.corrupt_banquet,
         desc: `暗探星夜回報：素與我族往來密切的「${alliedClan ? alliedClan.name : "盟族"}」見鄰鎮強藩許以鹽引重利，竟於權臣酒席上暗通款曲，打算三日後趁夜聯手截扣${state.clanName}運往江南的整批商貨！`,
         choices: [
-          { title: "【將計就計改走暗渠反抄其貨】不動聲色換掉船貨並倒打一耙令其自食惡果", meta: `勝算 ${witProb}% · 免費 · 成功反賺 +155 兩、計謀 +3、聲望 +25、大削對方威勢；敗露折銀 -85、聲望 -18`, prob: witProb, action: "evt_dip_bet_counter" },
-          { title: "【連夜備銀 95 兩重訂分潤穩住舊盟】以更高商利拉回搖擺盟族避免火併", meta: "耗銀 95 · 100% 保全商路 · 商才 +2、聲望 +11、對方關係 +8", prob: 100, costSilver: 95, action: "evt_dip_bet_bribe" },
+          { title: "【將計就計改走暗渠反抄其貨】不動聲色換掉船貨並倒打一耙令其自食惡果", meta: `勝算 ${witProb}% · 免費 · 成功反賺 +155 兩、計謀 +3、聲望 +16、大削對方威勢；敗露折銀 -85、聲望 -14`, prob: witProb, action: "evt_dip_bet_counter" },
+          { title: "【連夜備銀 95 兩重訂分潤穩住舊盟】以更高商利拉回搖擺盟族避免火併", meta: "耗銀 95 · 100% 保全商路 · 商才 +2、聲望 +10、對方關係 +8", prob: 100, costSilver: 95, action: "evt_dip_bet_bribe" },
           { title: "【當眾焚盟割席宣布絕交】寧折些許貨銀也絕不與反覆小人為伍", meta: "100% 免費 · 清譽 +10、定力 +6（解除盟約並折損貨銀 -55）", prob: 100, action: "evt_dip_bet_sever" }
         ]
       },
@@ -2491,9 +2491,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.other_official,
         desc: `幾名與敵對望族姻親連枝的御史台官員深夜密聚私邸，連夜草就一份措辭凌厲的聯名彈章，藉口「結黨營私、蓄養私兵」在早朝發難，欲一舉將${state.clanName}逐出仕途！`,
         choices: [
-          { title: "【紫宸殿前引律舌戰群儒】直面御史台逐條痛駁構陷，反揭其門戶私見", meta: `勝算 ${lawProb}% · 免費 · 成功政績 +36、聲望 +27、清譽 +10、忌憚 -8；受挫聲望 -22、忌憚 +8`, prob: lawProb, action: "evt_dip_imp_debate" },
-          { title: "【夜備茶禮 90 兩奔走同僚說項】暗訪朝中中立派大老出面轉圜壓下彈章", meta: "耗銀 90 · 100% 平安化險 · 政績 +30、忌憚 -6、聲望 +11", prob: 100, costSilver: 90, action: "evt_dip_imp_lobby" },
-          { title: "【主動呈疏自陳微疵以退為進】不與清流硬槓，自降鋒芒換取帝王安心", meta: "100% 免費 · 朝廷忌憚 -10、定力 +8（聲望微降 -15）", prob: 100, action: "evt_dip_imp_bow" }
+          { title: "【紫宸殿前引律舌戰群儒】直面御史台逐條痛駁構陷，反揭其門戶私見", meta: `勝算 ${lawProb}% · 免費 · 成功政績 +32、聲望 +17、清譽 +10、忌憚 -8；受挫聲望 -16、忌憚 +8`, prob: lawProb, action: "evt_dip_imp_debate" },
+          { title: "【夜備茶禮 90 兩奔走同僚說項】暗訪朝中中立派大老出面轉圜壓下彈章", meta: "耗銀 90 · 100% 平安化險 · 政績 +30、忌憚 -6、聲望 +10", prob: 100, costSilver: 90, action: "evt_dip_imp_lobby" },
+          { title: "【主動呈疏自陳微疵以退為進】不與清流硬槓，自降鋒芒換取帝王安心", meta: "100% 免費 · 朝廷忌憚 -10、定力 +8（聲望微降 -13）", prob: 100, action: "evt_dip_imp_bow" }
         ]
       },
       {
@@ -2503,9 +2503,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.official_prefect,
         desc: `北疆烽火逼近，手握重兵的強藩望族「${rivalClan ? rivalClan.name : "強族"}」召集鄰近世家登台會盟，名為「共保州郡」，實則倨傲索要各家遣派一名嫡親族人赴其府中為質，以示效忠！`,
         choices: [
-          { title: "【按劍拍案斷然拒質】寧率塢堡死戰也不交親族作魚肉，震懾會盟諸家", meta: `勝算 ${combatProb}% · 免費 · 成功聲望 +32、軍功 +45、和睦 +12；衝突耗銀 -75、健康 -10`, prob: combatProb, action: "evt_dip_hst_refuse" },
-          { title: "【巧辭改議「互派學子遊學」】以世家禮數將屈辱逼質轉化為平等文教往來", meta: `勝算 ${witProb}% · 免費 · 成功計謀 +3、聲望 +25、權勢 +10、關係 +15；僵持耗體力 -18、心情 -8`, prob: witProb, action: "evt_dip_hst_envoy" },
-          { title: "【慨捐軍需糧銀 100 兩折抵質子】以實惠軍費保住全族骨肉完聚不受掣肘", meta: "耗銀 100 · 100% 保全親族 · 聲望 +16、和睦 +10、關係 +12", prob: 100, costSilver: 100, action: "evt_dip_hst_pay" }
+          { title: "【按劍拍案斷然拒質】寧率塢堡死戰也不交親族作魚肉，震懾會盟諸家", meta: `勝算 ${combatProb}% · 免費 · 成功聲望 +19、軍功 +34、和睦 +12；衝突耗銀 -75、健康 -10`, prob: combatProb, action: "evt_dip_hst_refuse" },
+          { title: "【巧辭改議「互派學子遊學」】以世家禮數將屈辱逼質轉化為平等文教往來", meta: `勝算 ${witProb}% · 免費 · 成功計謀 +3、聲望 +16、權勢 +10、關係 +15；僵持耗體力 -18、心情 -8`, prob: witProb, action: "evt_dip_hst_envoy" },
+          { title: "【慨捐軍需糧銀 100 兩折抵質子】以實惠軍費保住全族骨肉完聚不受掣肘", meta: "耗銀 100 · 100% 保全親族 · 聲望 +13、和睦 +10、關係 +12", prob: 100, costSilver: 100, action: "evt_dip_hst_pay" }
         ]
       },
       {
@@ -2516,8 +2516,8 @@ const NarrativeEngine = (() => {
         desc: `京中一名實權高官於湖心畫舫設下隱秘夜宴，邀集「${rivalClan ? rivalClan.name : "鹽閥望族"}」等三家豪門密議聯手囤積官鹽、抬高市價，並向${state.clanName}拋出橄欖枝邀你入局分一杯羹。`,
         choices: [
           { title: "【入席擊掌共分淮鹽暴利】亂世財雄勢大為先，趁機攫取巨額鹽利並結豪門", meta: `勝算 ${comProb}% · 免費 · 成功大賺 +185 兩、商才 +3、望族關係 +16（清譽 -5）；走漏忌憚 +7、清譽 -8`, prob: comProb, action: "evt_dip_slt_join" },
-          { title: "【婉言力主平價聯營兩全】勸服眾家按官定平價聯運，既保商誼亦不傷民心", meta: "100% 免費 · 商才 +2、聲望 +18、清譽 +6、望族關係 +14", prob: 100, action: "evt_dip_slt_mediate" },
-          { title: "【離席後密摺參奏奸商囤鹽】借此機會表忠天子、大賺政績與清流聲望", meta: `勝算 ${lawProb}% · 免費 · 成功政績 +38、清譽 +12、聲望 +25、忌憚 -8（豪門交惡 -18）；外洩聲望 -15`, prob: lawProb, action: "evt_dip_slt_report" }
+          { title: "【婉言力主平價聯營兩全】勸服眾家按官定平價聯運，既保商誼亦不傷民心", meta: "100% 免費 · 商才 +2、聲望 +13、清譽 +6、望族關係 +14", prob: 100, action: "evt_dip_slt_mediate" },
+          { title: "【離席後密摺參奏奸商囤鹽】借此機會表忠天子、大賺政績與清流聲望", meta: `勝算 ${lawProb}% · 免費 · 成功政績 +32、清譽 +12、聲望 +16、忌憚 -8（豪門交惡 -18）；外洩聲望 -13`, prob: lawProb, action: "evt_dip_slt_report" }
         ]
       },
       {
@@ -2527,8 +2527,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.clan_summit,
         desc: `巧合的是，互為朝堂死對頭的兩家九州名門竟選在同一吉日舉辦世子大婚，且同時向${state.clanName}遞來燙金喜帖！滿朝文武都在盯著你究竟會親自登哪一家的門檻。`,
         choices: [
-          { title: "【備 80 兩厚禮親赴強勢望族道賀】明確擇木而棲，趁喜宴直結世家商盟", meta: "耗銀 80 · 100% 該族關係 +15 並結商盟、聲望 +20、商才 +2（另一族微慍 -10）", prob: 100, costSilver: 80, action: "evt_dip_mrg_rich" },
-          { title: "【親題雙詩分遣心腹同時赴宴】長袖善舞展現世家手腕，令兩家皆覺備受尊崇", meta: `勝算 ${witProb}% · 免費 · 成功聲望 +25、計謀 +2、魅力 +2、雙族關係各 +14；疏漏聲望 -10`, prob: witProb, action: "evt_dip_mrg_balance" },
+          { title: "【備 80 兩厚禮親赴強勢望族道賀】明確擇木而棲，趁喜宴直結世家商盟", meta: "耗銀 80 · 100% 該族關係 +15 並結商盟、聲望 +14、商才 +2（另一族微慍 -10）", prob: 100, costSilver: 80, action: "evt_dip_mrg_rich" },
+          { title: "【親題雙詩分遣心腹同時赴宴】長袖善舞展現世家手腕，令兩家皆覺備受尊崇", meta: `勝算 ${witProb}% · 免費 · 成功聲望 +16、計謀 +2、魅力 +2、雙族關係各 +14；疏漏聲望 -10`, prob: witProb, action: "evt_dip_mrg_balance" },
           { title: "【託病閉門兩邊皆送清雅薄禮】遠離朝堂門閥紛爭，守正自重不站隊", meta: "100% 免費 · 清譽 +8、定力 +6", prob: 100, action: "evt_dip_mrg_skip" }
         ]
       },
@@ -2539,7 +2539,7 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.official_county,
         desc: `鄰郡戰火焚毀了「${rivalClan ? rivalClan.name : "世交名門"}」三座莊園，該族族長竟親自冒夜雨駕馬車叩響${state.clanName}府門，神色焦灼地懇請借糧二十五擔以救族中老小性命！`,
         choices: [
-          { title: "【慨然開倉無息出借救命糧】亂世雪中送炭勝過錦上添花，締結生死之交", meta: "需存糧≥15（扣存糧至多 25 擔）· 100% 該族關係 +16 並結商盟、聲望 +29、清譽 +10", prob: 100, action: "evt_dip_grn_lend" },
+          { title: "【慨然開倉無息出借救命糧】亂世雪中送炭勝過錦上添花，締結生死之交", meta: "需存糧≥15（扣存糧至多 25 擔）· 100% 該族關係 +16 並結商盟、聲望 +18、清譽 +10", prob: 100, action: "evt_dip_grn_lend" },
           { title: "【按公道平價讓售二十擔存糧】既救急難又不致虧空自家，公私分明", meta: "需存糧≥10（扣存糧至多 20 擔）· 100% 收銀 +115～155 兩、商才 +2、該族關係 +10", prob: 100, action: "evt_dip_grn_sell" },
           { title: "【婉言自家亦須備戰留糧自保】亂世難測，優先顧全本族口糧安危", meta: "100% 免費無損 · 定力 +6（該族略顯失落關係 -8）", prob: 100, action: "evt_dip_grn_decline" }
         ]
@@ -2551,9 +2551,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.clan_summit,
         desc: `我族與「${alliedClan ? alliedClan.name : "友族"}」等三家世家合組的武裝商隊成功殺穿流寇盤踞的峽谷官道，滿載絲茶明玉平安抵埠！諸家東家齊聚會盟高台設宴慶功，笑邀你率先挑走頭一份賞格！`,
         choices: [
-          { title: "【實收頭份商路巨額紅利】將聯運首功化為真金白銀充實族庫", meta: "100% 免費 · 銀兩 +180、商才 +2、聲望 +20、盟族關係 +12", prob: 100, action: "evt_dip_esc_silver" },
-          { title: "【讓利同袍廣結各家俊彥】把現銀分與各族護商子弟，收買滿堂人心", meta: "100% 免費 · 結識名士（好感 +12）、聲望 +25、和睦 +10、盟族關係 +15", prob: 100, action: "evt_dip_esc_bond" },
-          { title: "【將斬匪首功上報軍府請賞】與友族共享剿匪軍威，大振私兵士氣", meta: "100% 免費 · 軍功 +45、私兵士氣 +10、聲望 +27、武藝 +2", prob: 100, action: "evt_dip_esc_fame" }
+          { title: "【實收頭份商路巨額紅利】將聯運首功化為真金白銀充實族庫", meta: "100% 免費 · 銀兩 +180、商才 +2、聲望 +14、盟族關係 +12", prob: 100, action: "evt_dip_esc_silver" },
+          { title: "【讓利同袍廣結各家俊彥】把現銀分與各族護商子弟，收買滿堂人心", meta: "100% 免費 · 結識名士（好感 +12）、聲望 +16、和睦 +10、盟族關係 +15", prob: 100, action: "evt_dip_esc_bond" },
+          { title: "【將斬匪首功上報軍府請賞】與友族共享剿匪軍威，大振私兵士氣", meta: "100% 免費 · 軍功 +34、私兵士氣 +10、聲望 +17、武藝 +2", prob: 100, action: "evt_dip_esc_fame" }
         ]
       },
       {
@@ -2563,9 +2563,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.other_official,
         desc: `大雪封門之夜，一位在朝中德高望重、素以剛正不阿著稱的清流重臣竟輕車簡從微服造訪！對方屏退左右，在燭光下對${state.clanName}亂世守禮、賑鄉護民之舉讚不絕口，願在朝堂親手提攜！`,
         choices: [
-          { title: "【謝領大老親筆保薦奏摺】借清流重臣一言九鼎之力直上青雲", meta: "100% 免費 · 政績 +38、權勢 +10、聲望 +25、清譽 +8", prob: 100, action: "evt_dip_pat_merit" },
-          { title: "【雪夜煮茶論政結忘年深交】不急求官祿，與清流大老暢論治世良策", meta: "100% 免費 · 結識朝臣（好感 +12）、文才 +2、計謀 +2、聲望 +18", prob: 100, action: "evt_dip_pat_ally" },
-          { title: "【懇請移交舊案密卷追查真兇】借御史台秘檔直擊黑風寨幕後靠山", meta: "100% 免費 · 計謀 +3、忌憚 -8、聲望 +16，血仇線索 +1（已雪恨改獲政績 +45）", prob: 100, action: "evt_dip_pat_clue" }
+          { title: "【謝領大老親筆保薦奏摺】借清流重臣一言九鼎之力直上青雲", meta: "100% 免費 · 政績 +32、權勢 +10、聲望 +16、清譽 +8", prob: 100, action: "evt_dip_pat_merit" },
+          { title: "【雪夜煮茶論政結忘年深交】不急求官祿，與清流大老暢論治世良策", meta: "100% 免費 · 結識朝臣（好感 +12）、文才 +2、計謀 +2、聲望 +13", prob: 100, action: "evt_dip_pat_ally" },
+          { title: "【懇請移交舊案密卷追查真兇】借御史台秘檔直擊黑風寨幕後靠山", meta: "100% 免費 · 計謀 +3、忌憚 -8、聲望 +13，血仇線索 +1（已雪恨改獲政績 +34）", prob: 100, action: "evt_dip_pat_clue" }
         ]
       },
       {
@@ -2575,9 +2575,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.official_chancellor,
         desc: `歲首元日，九州名門與各地刺史節度使雲集紫宸殿朝賀！因${state.clanName}亂世興家、文武兼修且與諸族素有信義，滿殿世家竟公推你代天下衣冠領銜呈上元日賀表！`,
         choices: [
-          { title: "【金殿朗聲領銜呈表】氣吞山河誦讀賀表，盡顯當世第一名門氣派", meta: "100% 免費 · 聲望 +38、政績 +34、權勢 +10、心情 +16", prob: 100, action: "evt_dip_ban_lead" },
-          { title: "【趁朝會空隙串聯三族簽商約】以朝堂盛名順勢簽訂開春跨郡貨殖大單", meta: "100% 免費 · 銀兩 +170、聲望 +25、三家九州望族關係各 +12", prob: 100, action: "evt_dip_ban_trade" },
-          { title: "【謙辭獨功盛讚同僚諸族】滴水不漏贏盡帝王信重與清流美名", meta: "100% 免費 · 清譽 +12、忌憚 -10、後宅和睦 +12、聲望 +27", prob: 100, action: "evt_dip_ban_grace" }
+          { title: "【金殿朗聲領銜呈表】氣吞山河誦讀賀表，盡顯當世第一名門氣派", meta: "100% 免費 · 聲望 +22、政績 +31、權勢 +10、心情 +16", prob: 100, action: "evt_dip_ban_lead" },
+          { title: "【趁朝會空隙串聯三族簽商約】以朝堂盛名順勢簽訂開春跨郡貨殖大單", meta: "100% 免費 · 銀兩 +170、聲望 +16、三家九州望族關係各 +12", prob: 100, action: "evt_dip_ban_trade" },
+          { title: "【謙辭獨功盛讚同僚諸族】滴水不漏贏盡帝王信重與清流美名", meta: "100% 免費 · 清譽 +12、忌憚 -10、後宅和睦 +12、聲望 +17", prob: 100, action: "evt_dip_ban_grace" }
         ]
       },
       {
@@ -2593,8 +2593,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.ancestral,
         desc: `秋祭畢後，幾名講究古禮的旁支族老在宗祠偏廳低聲議論起${state.clanName}下一代世子人選——有人力主恪守「立嫡以長」古法，亦有人讚許府中庶出／外室俊彥才略出眾，內宅與宗族一時眾說紛紜！`,
         choices: [
-          { title: "【明言「立賢不立嫡」 · 擇才德最盛者承祧】力排古板陳見，召全族公考文武才略以服眾", meta: `勝算 ${witProb}% · 免費 · 成功聲望 +25、世子全才 +2、權勢 +8；族老不服和睦 -8`, prob: witProb, action: "evt_hol_hd_virtue" },
-          { title: "【恪守宗法立嫡古禮 · 同時厚賞諸子安撫人心】耗銀 80 兩分賜各房珍玩書畫，立序而不偏心", meta: "耗銀 80 · 100% 息爭安宅 · 清譽 +10、後宅和睦 +12、聲望 +16", prob: 100, costSilver: 80, action: "evt_hol_hd_ritual" },
+          { title: "【明言「立賢不立嫡」 · 擇才德最盛者承祧】力排古板陳見，召全族公考文武才略以服眾", meta: `勝算 ${witProb}% · 免費 · 成功聲望 +16、世子全才 +2、權勢 +8；族老不服和睦 -8`, prob: witProb, action: "evt_hol_hd_virtue" },
+          { title: "【恪守宗法立嫡古禮 · 同時厚賞諸子安撫人心】耗銀 80 兩分賜各房珍玩書畫，立序而不偏心", meta: "耗銀 80 · 100% 息爭安宅 · 清譽 +10、後宅和睦 +12、聲望 +13", prob: 100, costSilver: 80, action: "evt_hol_hd_ritual" },
           { title: "【召諸子於先祖牌位前結契共誓兄友弟恭】命兄弟同心分掌文武商政，不許門內傾軋", meta: "100% 免費 · 全體在世子嗣文才 +2、計謀 +1，後宅和睦 +12、定力 +6", prob: 100, action: "evt_hol_hd_brother" }
         ]
       },
@@ -2605,7 +2605,7 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.mansion_courtyard,
         desc: `季末對帳時，你翻出郊外莊頭與鋪面管事呈上的紅藍帳冊，赫然發現田租收成與商號進銷竟對不上三成零頭！管事眼神閃躲、支吾推託年景欠收，顯有趁亂私吞家族公產之嫌！`,
         choices: [
-          { title: "【親自帶護院突襲查倉核帳 · 嚴辦貪墨】當場封存糧倉銀櫃清點實數，殺雞儆猴整頓家風", meta: `勝算 ${witProb}% · 免費 · 成功追回贓銀 +150、粗糧 +18、商才 +2、聲望 +18；遭老奴轉移僅損和睦 -6`, prob: witProb, action: "evt_hol_sa_audit" },
+          { title: "【親自帶護院突襲查倉核帳 · 嚴辦貪墨】當場封存糧倉銀櫃清點實數，殺雞儆猴整頓家風", meta: `勝算 ${witProb}% · 免費 · 成功追回贓銀 +150、粗糧 +18、商才 +2、聲望 +13；遭老奴轉移僅損和睦 -6`, prob: witProb, action: "evt_hol_sa_audit" },
           { title: "【密室敲打令其三日內補繳虧空銀】不事張揚免丟名門顏面，逼貪吏悄悄吐出家財", meta: "100% 免費 · 穩追回銀 +105、清譽 +6、計謀 +2", prob: 100, action: "evt_hol_sa_settle" },
           { title: "【念其亂世跟隨多年 · 斥責罰俸留用觀後效】寬仁示恩收買人心，改由親信門客複核月帳", meta: "100% 免費 · 後宅和睦 +10、定力 +6，然略損公銀 -40", prob: 100, action: "evt_hol_sa_forgive" }
         ]
@@ -2617,9 +2617,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.mansion_fortress,
         desc: `好消息快馬傳回府中！你名下山場礦井與邊坡近日鑿開一道極為肥沃的新礦脈，不僅鹽鐵銅玉成色上佳、遠勝往年，連帶周邊商幫也聞風攜定金前來求購！`,
         choices: [
-          { title: "【加派匠人趁勢開採出貨 · 搶佔亂世高價】將首批上等礦料直運各郡換取真金白銀", meta: "100% 免費 · 淨賺白銀 +185 兩、商才 +2、聲望 +16", prob: 100, action: "evt_hol_mv_extract" },
-          { title: "【挑選頭等珍礦進呈朝廷軍器監與內府】借獻礦表忠換取天子嘉獎與官場青眼", meta: "100% 免費 · 政績 +34、軍功 +35、聲望 +29、朝廷忌憚 -8", prob: 100, action: "evt_hol_mv_tribute" },
-          { title: "【厚賞礦工酒肉並加固坑道安全】以仁厚名聲聚攏一流巧匠長駐山場", meta: "100% 免費 · 銀兩 +85、粗糧 +16、清譽 +10、私兵士氣 +8、聲望 +20", prob: 100, action: "evt_hol_mv_reward" }
+          { title: "【加派匠人趁勢開採出貨 · 搶佔亂世高價】將首批上等礦料直運各郡換取真金白銀", meta: "100% 免費 · 淨賺白銀 +185 兩、商才 +2、聲望 +13", prob: 100, action: "evt_hol_mv_extract" },
+          { title: "【挑選頭等珍礦進呈朝廷軍器監與內府】借獻礦表忠換取天子嘉獎與官場青眼", meta: "100% 免費 · 政績 +31、軍功 +31、聲望 +18、朝廷忌憚 -8", prob: 100, action: "evt_hol_mv_tribute" },
+          { title: "【厚賞礦工酒肉並加固坑道安全】以仁厚名聲聚攏一流巧匠長駐山場", meta: "100% 免費 · 銀兩 +85、粗糧 +16、清譽 +10、私兵士氣 +8、聲望 +14", prob: 100, action: "evt_hol_mv_reward" }
         ]
       },
       {
@@ -2629,7 +2629,7 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.study,
         desc: `深秋夜雨，你經過書齋軒窗時無意聽見府中數名異瞳子弟竟未睡去，正圍坐燭下攤開九州輿圖與家學卷宗，你一言我一語地替${state.clanName}商議開春商路與科舉切磋，兄弟和睦友愛令你心頭一暖！`,
         choices: [
-          { title: "【推門入座親自點評策論 · 鼓勵同窗共勉】傳授家主歷年政商心得，激勵諸子齊頭並進", meta: "100% 免費 · 全體在世子嗣文才 +3、計謀 +2，聲望 +20、後宅和睦 +12", prob: 100, action: "evt_hol_bu_study" },
+          { title: "【推門入座親自點評策論 · 鼓勵同窗共勉】傳授家主歷年政商心得，激勵諸子齊頭並進", meta: "100% 免費 · 全體在世子嗣文才 +3、計謀 +2，聲望 +14、後宅和睦 +12", prob: 100, action: "evt_hol_bu_study" },
           { title: "【命諸子試理一筆小額商單 · 學以致用】放手讓後輩協理商隊帳目歷練實務", meta: "100% 免費 · 全體在世子嗣商才 +3、銀兩 +125、後宅和睦 +10", prob: 100, action: "evt_hol_bu_trade" },
           { title: "【遣廚下送上熱羹點心 · 闔家笑語至夜深】珍惜亂世天倫之樂，犒賞辛勤上進的孩兒", meta: "100% 免費 · 全體在世子嗣魅力 +2、藝才 +2，家主心情 +18、和睦 +12、體力 +18", prob: 100, action: "evt_hol_bu_feast" }
         ]
@@ -2641,8 +2641,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.mansion_courtyard,
         desc: `因你治家公允寬嚴並濟，${state.clanName}上下和睦融融、全無豪門內耗傾軋！今日盤點家務時，管事、僕役、門客與親族竟自發將本季節省下來的公用銀糧與商路良策一併呈上，郡中鄰里皆讚為五季亂世罕見的「義門清風」！`,
         choices: [
-          { title: "【設闔府家宴犒賞上下 · 凝聚萬世向心力】與親族、門客及忠僕同席共慶和睦門風", meta: "100% 免費 · 聲望 +27、後宅和睦 +12、清譽 +10、心情 +16、私兵士氣 +8", prob: 100, action: "evt_hol_cs_feast" },
-          { title: "【將賢行錄入宗族家訓實錄 · 傳揚九州】樹立清流典範，吸引各方賢才與聯姻世家", meta: "100% 免費 · 聲望 +34、清譽 +12、政績 +30、定力 +6", prob: 100, action: "evt_hol_cs_record" },
+          { title: "【設闔府家宴犒賞上下 · 凝聚萬世向心力】與親族、門客及忠僕同席共慶和睦門風", meta: "100% 免費 · 聲望 +17、後宅和睦 +12、清譽 +10、心情 +16、私兵士氣 +8", prob: 100, action: "evt_hol_cs_feast" },
+          { title: "【將賢行錄入宗族家訓實錄 · 傳揚九州】樹立清流典範，吸引各方賢才與聯姻世家", meta: "100% 免費 · 聲望 +20、清譽 +12、政績 +30、定力 +6", prob: 100, action: "evt_hol_cs_record" },
           { title: "【順勢采納眾人良策擴充商莊盈餘】將上下齊心轉化為真金白銀與豐收存糧", meta: "100% 免費 · 淨增白銀 +165 兩、粗糧 +22 擔、商才 +2、和睦 +8", prob: 100, action: "evt_hol_cs_expand" }
         ]
       },
@@ -2653,9 +2653,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.war,
         desc: `朝廷與藩鎮為選拔亂世將才，特於${pref.name}城外大校場舉行「秋試武舉演武預賽」，百步穿楊、拉硬弓、馬戰槍棒好手雲集！主考武官見你氣宇軒昂，特遣軍校遞帖邀你登台露一手。`,
         choices: [
-          { title: "【挽雕弓連發三箭奪靶心】憑精湛武藝與沉穩心志震懾滿場武生", meta: `勝算 ${combatProb}% · 免費 · 成功武藝 +3、軍功 +34、聲望 +22、私兵士氣 +10；失準微損顏面聲望 -10`, prob: combatProb, action: "evt_hol_ma_shoot" },
-          { title: "【披甲下場與武生切磋兵法槍術】以武會友結交寒門猛將與武科同袍", meta: `勝算 ${duelProb}% · 免費 · 成功武藝 +2、計謀 +2、軍功 +40、結識武將名士（好感 +12）；略受擦傷健康 -8`, prob: duelProb, action: "evt_hol_ma_duel" },
-          { title: "【捐銀 70 兩設演武彩頭犒賞寒門武士】以世家氣度收攬軍中人心與名望", meta: "耗銀 70 · 100% 聲望 +25、軍功 +45、清譽 +6、私兵士氣 +10", prob: 100, costSilver: 70, action: "evt_hol_ma_sponsor" }
+          { title: "【挽雕弓連發三箭奪靶心】憑精湛武藝與沉穩心志震懾滿場武生", meta: `勝算 ${combatProb}% · 免費 · 成功武藝 +3、軍功 +31、聲望 +15、私兵士氣 +10；失準微損顏面聲望 -10`, prob: combatProb, action: "evt_hol_ma_shoot" },
+          { title: "【披甲下場與武生切磋兵法槍術】以武會友結交寒門猛將與武科同袍", meta: `勝算 ${duelProb}% · 免費 · 成功武藝 +2、計謀 +2、軍功 +33、結識武將名士（好感 +12）；略受擦傷健康 -8`, prob: duelProb, action: "evt_hol_ma_duel" },
+          { title: "【捐銀 70 兩設演武彩頭犒賞寒門武士】以世家氣度收攬軍中人心與名望", meta: "耗銀 70 · 100% 聲望 +16、軍功 +34、清譽 +6、私兵士氣 +10", prob: 100, costSilver: 70, action: "evt_hol_ma_sponsor" }
         ]
       },
       {
@@ -2665,9 +2665,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.chaos,
         desc: `三更微雨，一名蒙面密使悄然自後門遞上密信——原是盤踞未平郡縣的一支亂軍二頭目因缺糧內訌，仰慕${state.clanName}威望，私下試探可否藉你居中斡旋招安，或暗通有無！`,
         choices: [
-          { title: "【派辯士入營離間勸降 · 瓦解叛軍勢力】憑計謀與信義分化匪眾，大幅削弱該郡叛力", meta: `勝算 ${witProb}% · 免費 · 成功該郡叛軍勢力 -14、軍功 +32、政績 +35、計謀 +2；談崩招怨聲望 -12`, prob: witProb, action: "evt_hol_re_persuade" },
-          { title: "【將計就計設伏夜襲斬首立軍功】趁密使回營之際率精兵夜襲匪營立威", meta: `勝算 ${combatProb}% · 免費 · 成功叛軍勢力 -18、軍功 +38、繳獲銀 +145 兩；中伏受創健康 -12`, prob: combatProb, action: "evt_hol_re_ambush" },
-          { title: "【將密信原封密呈郡守朝廷以表孤忠】不涉亂軍私交，穩守清譽與朝廷信重", meta: "100% 免費 · 清譽 +10、政績 +40、朝廷忌憚 -8、聲望 +16", prob: 100, action: "evt_hol_re_report" }
+          { title: "【派辯士入營離間勸降 · 瓦解叛軍勢力】憑計謀與信義分化匪眾，大幅削弱該郡叛力", meta: `勝算 ${witProb}% · 免費 · 成功該郡叛軍勢力 -14、軍功 +31、政績 +31、計謀 +2；談崩招怨聲望 -12`, prob: witProb, action: "evt_hol_re_persuade" },
+          { title: "【將計就計設伏夜襲斬首立軍功】趁密使回營之際率精兵夜襲匪營立威", meta: `勝算 ${combatProb}% · 免費 · 成功叛軍勢力 -18、軍功 +32、繳獲銀 +145 兩；中伏受創健康 -12`, prob: combatProb, action: "evt_hol_re_ambush" },
+          { title: "【將密信原封密呈郡守朝廷以表孤忠】不涉亂軍私交，穩守清譽與朝廷信重", meta: "100% 免費 · 清譽 +10、政績 +33、朝廷忌憚 -8、聲望 +13", prob: 100, action: "evt_hol_re_report" }
         ]
       },
       {
@@ -2677,8 +2677,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.war,
         desc: `北疆邊警傳至郡城，府中已成年之異瞳子弟「${adultChild ? adultChild.name : (aliveKid ? aliveKid.name : "族中俊彥")}」聽聞軍鎮招募世家義勇隨軍平叛，竟連夜擦拭佩劍跪於正堂請纓從軍歷練，欲為${state.clanName}博取軍功爵位！`,
         choices: [
-          { title: "【親賜寶甲准其赴邊歷練 · 建功立業】以亂世虎子之姿赴前線助剿流寇", meta: `勝算 ${combatProb}% · 免費 · 成功該子武藝 +3、計謀 +2、軍功 +36、聲望 +25、賞銀 +125 兩；小挫微傷和睦 -4`, prob: combatProb, action: "evt_hol_cc_send" },
-          { title: "【留守塢堡統領家將護鄉里】命其駐守自家莊園巡防練兵，穩紮穩打", meta: "100% 免費 · 該子武藝 +2、私兵士氣 +10、後宅和睦 +10、聲望 +14", prob: 100, action: "evt_hol_cc_guard" },
+          { title: "【親賜寶甲准其赴邊歷練 · 建功立業】以亂世虎子之姿赴前線助剿流寇", meta: `勝算 ${combatProb}% · 免費 · 成功該子武藝 +3、計謀 +2、軍功 +32、聲望 +16、賞銀 +125 兩；小挫微傷和睦 -4`, prob: combatProb, action: "evt_hol_cc_send" },
+          { title: "【留守塢堡統領家將護鄉里】命其駐守自家莊園巡防練兵，穩紮穩打", meta: "100% 免費 · 該子武藝 +2、私兵士氣 +10、後宅和睦 +10、聲望 +12", prob: 100, action: "evt_hol_cc_guard" },
           { title: "【勸其先以文武科舉與策論奠定基業】細說亂世兵凶戰危，先修韜略再圖大業", meta: "100% 免費 · 該子文才 +3、計謀 +3、清譽 +6、定力 +6", prob: 100, action: "evt_hol_cc_study" }
         ]
       },
@@ -2689,9 +2689,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.mansion_courtyard,
         desc: `吉日晴和，與${state.clanName}結為秦晉之好的姻親望族遣車隊載著滿箱蜀錦、名茶與地契回門致意！親家主事盛讚我族家風清正、待姻親厚道，願藉兩姓之誼共拓九州新商路！`,
         choices: [
-          { title: "【合資開拓兩姓聯運商單 · 互利生財】順勢與親家聯手分銷貨物共享厚利", meta: "100% 免費 · 淨賺白銀 +175 兩、商才 +2、聲望 +20、親家世家關係 +15", prob: 100, action: "evt_hol_id_trade" },
+          { title: "【合資開拓兩姓聯運商單 · 互利生財】順勢與親家聯手分銷貨物共享厚利", meta: "100% 免費 · 淨賺白銀 +175 兩、商才 +2、聲望 +14、親家世家關係 +15", prob: 100, action: "evt_hol_id_trade" },
           { title: "【收下奩儀回禮並奉還家藏雅玩結深交】禮尚往來鞏固百年門閥世交", meta: "100% 免費 · 實收禮銀 +115 兩、粗糧 +20 擔、清譽 +8、親家關係 +15", prob: 100, action: "evt_hol_id_gift" },
-          { title: "【花廳設兩姓同慶雅席 · 闔府共樂】邀親家與正側室子嗣同席暢飲增進情誼", meta: "100% 免費 · 聲望 +27、後宅和睦 +12、心情 +16、情意 +14", prob: 100, action: "evt_hol_id_feast" }
+          { title: "【花廳設兩姓同慶雅席 · 闔府共樂】邀親家與正側室子嗣同席暢飲增進情誼", meta: "100% 免費 · 聲望 +17、後宅和睦 +12、心情 +16、情意 +14", prob: 100, action: "evt_hol_id_feast" }
         ]
       },
       {
@@ -2713,8 +2713,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.edict_gate,
         desc: `驛馬飛馳入${pref.name}城門，朝廷頒布之現行天子詔書已張貼於州衙照壁！各方門閥正暗自揣摩聖意、調整產業與仕途布局，此刻搶先順勢而動，最易奪得頭籌！`,
         choices: [
-          { title: "【上表附議聖詔 · 爭取朝堂清望與政績】援引經義撰疏盛讚新政，直達天聽", meta: `勝算 ${lawProb}% · 免費 · 成功政績 +34、聲望 +25、忌憚 -6；措辭平平仍得文才 +1`, prob: lawProb, action: "evt_hol_eo_petition" },
-          { title: "【撥銀 80 兩搶先押注新政受惠行市】順應詔令風向低價囤貨或廣結官商", meta: "耗銀 80 · 100% 搶佔先機回籠白銀 +185 兩（淨賺 +105 兩）、商才 +2、聲望 +11", prob: 100, costSilver: 80, action: "evt_hol_eo_invest" },
+          { title: "【上表附議聖詔 · 爭取朝堂清望與政績】援引經義撰疏盛讚新政，直達天聽", meta: `勝算 ${lawProb}% · 免費 · 成功政績 +31、聲望 +16、忌憚 -6；措辭平平仍得文才 +1`, prob: lawProb, action: "evt_hol_eo_petition" },
+          { title: "【撥銀 80 兩搶先押注新政受惠行市】順應詔令風向低價囤貨或廣結官商", meta: "耗銀 80 · 100% 搶佔先機回籠白銀 +185 兩（淨賺 +105 兩）、商才 +2、聲望 +10", prob: 100, costSilver: 80, action: "evt_hol_eo_invest" },
           { title: "【謹遵詔令整飭自家莊園與家學】不爭風頭，紮實打磨內功靜待時機", meta: "100% 免費 · 清譽 +8、定力 +6、後宅和睦 +10", prob: 100, action: "evt_hol_eo_comply" }
         ]
       },
@@ -2725,9 +2725,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.other_official,
         desc: `秋風清朗，${state.clanName}蒙舉薦或登科出仕在外的族官趁入京述職之機，特攜各部司密報與地方土儀歸府省親！一門簪纓相聚書齋，令闔府上下倍感榮光！`,
         choices: [
-          { title: "【書齋密議朝局動向 · 聯手消解猜忌】交換六部人脈情報，鞏固門閥朝堂聲勢", meta: "100% 免費 · 政績 +32、朝廷忌憚 -10、權勢 +8、聲望 +20", prob: 100, action: "evt_hol_ok_court" },
+          { title: "【書齋密議朝局動向 · 聯手消解猜忌】交換六部人脈情報，鞏固門閥朝堂聲勢", meta: "100% 免費 · 政績 +31、朝廷忌憚 -10、權勢 +8、聲望 +14", prob: 100, action: "evt_hol_ok_court" },
           { title: "【收下同僚餽贈土儀與商路批文】笑納合乎禮制的俸餘厚禮充實公中家底", meta: "100% 免費 · 白銀 +165 兩、粗糧 +18 擔、商才 +2", prob: 100, action: "evt_hol_ok_gift" },
-          { title: "【宗祠設接風家宴 · 勉勵族中晚輩】令全族年輕子弟向在官親長請益問學", meta: "100% 免費 · 後宅和睦 +12、清譽 +10、聲望 +22，全體在世子嗣文才計謀各 +2", prob: 100, action: "evt_hol_ok_banquet" }
+          { title: "【宗祠設接風家宴 · 勉勵族中晚輩】令全族年輕子弟向在官親長請益問學", meta: "100% 免費 · 後宅和睦 +12、清譽 +10、聲望 +15，全體在世子嗣文才計謀各 +2", prob: 100, action: "evt_hol_ok_banquet" }
         ]
       },
       {
@@ -2737,8 +2737,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.mansion_courtyard,
         desc: `十餘輛懸掛${state.clanName}族旗的青帷大車浩浩蕩蕩駛入正門——外郡別院與別房主事如期押送本季盈餘銀糧、地方名產與商情冊籍回府報帳，門庭赫赫生輝！`,
         choices: [
-          { title: "【將別房歲貢全數收入義莊族庫生息】厚積百年宗族底蘊，穩固萬世銀底", meta: "100% 免費 · 族庫義莊 +210 兩、聲望 +20、商才 +2", prob: 100, action: "evt_hol_bt_treasury" },
-          { title: "【留銀濟用並分撥義糧賑恤鄉鄰】以跨郡財力廣布仁德，贏盡九州清望", meta: "100% 免費 · 現銀 +130 兩、粗糧 +25 擔、清譽 +12、聲望 +27", prob: 100, action: "evt_hol_bt_distribute" },
+          { title: "【將別房歲貢全數收入義莊族庫生息】厚積百年宗族底蘊，穩固萬世銀底", meta: "100% 免費 · 族庫義莊 +210 兩、聲望 +14、商才 +2", prob: 100, action: "evt_hol_bt_treasury" },
+          { title: "【留銀濟用並分撥義糧賑恤鄉鄰】以跨郡財力廣布仁德，贏盡九州清望", meta: "100% 免費 · 現銀 +130 兩、粗糧 +25 擔、清譽 +12、聲望 +17", prob: 100, action: "evt_hol_bt_distribute" },
           { title: "【厚賞押運主事與外郡族親】犒勞遠赴外郡開基立業的親族，凝聚總支向心力", meta: "100% 免費 · 現銀 +95 兩、後宅和睦 +12、私兵士氣 +10、心情 +16", prob: 100, action: "evt_hol_bt_reward" }
         ]
       },
@@ -2749,7 +2749,7 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.other_official,
         desc: `夜色如墨，六部與都察院同僚連夜遣心腹遞來一封加急密卷：一樁牽涉數郡藩鎮軍餉與門閥稅契的大案正待定奪，清流言官與權豪門閥雙方皆在緊盯${state.clanName}的立場！`,
         choices: [
-          { title: "【秉公鐵面核查 · 上書清查涉案弊端】堅守法度不徇私情，搏得滿朝清流敬重", meta: "100% 免費 · 清譽 +10、政績 +34、聲望 +25、朝廷忌憚 -8（血仇未雪再得線索 +1）", prob: 100, action: "evt_hol_mi_just" },
+          { title: "【秉公鐵面核查 · 上書清查涉案弊端】堅守法度不徇私情，搏得滿朝清流敬重", meta: "100% 免費 · 清譽 +10、政績 +31、聲望 +16、朝廷忌憚 -8（血仇未雪再得線索 +1）", prob: 100, action: "evt_hol_mi_just" },
           { title: "【居間折衝息事 · 促成各部與世家私下補銀了結】圓滑周旋兩面討好，坐收厚謝", meta: "100% 免費 · 謝銀 +140 兩、政績 +25、隨機友族關係 +12（清譽微降 -3）", prob: 100, action: "evt_hol_mi_mediate" },
           { title: "【借案反彈政敵 · 聯名參劾敵對門閥】趁亂打壓仇敵世家並收歸抄沒銀兩", meta: "100% 免費 · 敵族威勢 -10、權勢 +8、白銀 +100 兩（清譽 -5、朝廷忌憚 +6）", prob: 100, action: "evt_hol_mi_strike" }
         ]
@@ -2761,9 +2761,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.edict_gate,
         desc: `五季風雲詭譎，洛京深宮傳出聖上近來龍體微恙、有意早定儲君的消息。溫雅敦厚的嫡長皇子與掌管禁軍的英武皇子兩派皆遣人夜訪${state.clanName}探問口風，一步之差皆關乎百年門閥氣運！`,
         choices: [
-          { title: "【力諫立嫡定國本 · 上表支持仁德嫡長皇子】順應宗法大義，贏得皇室與清流雙重倚重", meta: "100% 免費 · 政績 +32、清譽 +10、聲望 +29、洛京宗室關係 +15、忌憚 -6", prob: 100, action: "evt_hol_rh_eldest" },
-          { title: "【密挺英武皇子掌軍 · 押注強藩鐵血新君】暗通軍鎮人脈並獲軍資厚賞", meta: "100% 免費 · 軍功 +38、私兵士氣 +10、權勢 +8、密賞白銀 +120 兩（忌憚 +5）", prob: 100, action: "evt_hol_rh_martial" },
-          { title: "【稽首稱臣不涉儲爭 · 恪守臣節明哲保身】婉拒兩派拉攏，專心持家以避黨禍", meta: "100% 免費 · 朝廷忌憚 -10、定力 +6、聲望 +11、心情 +8", prob: 100, action: "evt_hol_rh_neutral" }
+          { title: "【力諫立嫡定國本 · 上表支持仁德嫡長皇子】順應宗法大義，贏得皇室與清流雙重倚重", meta: "100% 免費 · 政績 +31、清譽 +10、聲望 +18、洛京宗室關係 +15、忌憚 -6", prob: 100, action: "evt_hol_rh_eldest" },
+          { title: "【密挺英武皇子掌軍 · 押注強藩鐵血新君】暗通軍鎮人脈並獲軍資厚賞", meta: "100% 免費 · 軍功 +32、私兵士氣 +10、權勢 +8、密賞白銀 +120 兩（忌憚 +5）", prob: 100, action: "evt_hol_rh_martial" },
+          { title: "【稽首稱臣不涉儲爭 · 恪守臣節明哲保身】婉拒兩派拉攏，專心持家以避黨禍", meta: "100% 免費 · 朝廷忌憚 -10、定力 +6、聲望 +10、心情 +8", prob: 100, action: "evt_hol_rh_neutral" }
         ]
       },
       {
@@ -2773,7 +2773,7 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.market,
         desc: `一支滿載蜀錦、茶葉與精鐵的跨郡商隊行抵城中，因亂世道阻延誤交期，與本地買家在牙行前劍拔弩張！雙方久聞${state.clanName}商譽公允，聯名懇請你出面裁斷契紛並擔保押貨。`,
         choices: [
-          { title: "【墊銀 60 兩擔保履約 · 秉公調停兩全其美】先代墊倉費平息爭端，事成雙倍奉還並廣結商緣", meta: "耗銀 60 · 100% 收回酬謝銀 +150 兩（淨賺 +90）、商才 +2、清譽 +8、聲望 +20、友族關係 +10", prob: 100, costSilver: 60, action: "evt_hol_cd_arbitrate" },
+          { title: "【墊銀 60 兩擔保履約 · 秉公調停兩全其美】先代墊倉費平息爭端，事成雙倍奉還並廣結商緣", meta: "耗銀 60 · 100% 收回酬謝銀 +150 兩（淨賺 +90）、商才 +2、清譽 +8、聲望 +14、友族關係 +10", prob: 100, costSilver: 60, action: "evt_hol_cd_arbitrate" },
           { title: "【出資 110 兩整批吃下滯留特產】趁亂低價收購全車名產入庫，擇機跨郡高賣套利", meta: "耗銀 110 · 100% 獲隨機高價特產 3 單位入庫、商才 +2、聲望 +9", prob: 100, costSilver: 110, action: "evt_hol_cd_buyout" },
           { title: "【婉謝介入 · 閉門檢點自家帳冊】亂世多一事不如少一事，穩守家業為先", meta: "100% 免費 · 定力 +5、體力 +10、心情 +5", prob: 100, action: "evt_hol_cd_decline" }
         ]
@@ -2785,8 +2785,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.war,
         desc: `急報自汴洛飛馳而至！鎮守北疆的強藩擁兵數萬直逼洛京宮城，朝廷連夜頒布勤王密詔，藩王使者亦暗攜金帛敲響${state.clanName}側門。這場五季鼎革風雲，一步之差便是萬代榮華或傾覆危機！`,
         choices: [
-          { title: "【調兵援護皇室保駕 · 恪守臣節平亂】舉旗馳援洛京天子，立下護國首功", meta: `勝算 ${marProb}% · 免費 · 成功軍功 +45、聲望 +40、清譽 +10、洛京宗室關係 +16、忌憚 -12（計入從龍定策）；小挫仍獲清譽 +6`, prob: marProb, action: "evt_hol_rpc_defend" },
-          { title: "【暗通強藩從龍改朝 · 押注新朝權柄】借機助新主登基改元，博取滔天富貴與軍權", meta: `勝算 ${witProb}% · 免費 · 成功立即改朝換代、賞銀 +190 兩、軍功 +45、權勢 +12（計入從龍定策）；敗露忌憚 +12、清譽 -10`, prob: witProb, action: "evt_hol_rpc_back" },
+          { title: "【調兵援護皇室保駕 · 恪守臣節平亂】舉旗馳援洛京天子，立下護國首功", meta: `勝算 ${marProb}% · 免費 · 成功軍功 +34、聲望 +23、清譽 +10、洛京宗室關係 +16、忌憚 -12（計入從龍定策）；小挫仍獲清譽 +6`, prob: marProb, action: "evt_hol_rpc_defend" },
+          { title: "【暗通強藩從龍改朝 · 押注新朝權柄】借機助新主登基改元，博取滔天富貴與軍權", meta: `勝算 ${witProb}% · 免費 · 成功立即改朝換代、賞銀 +190 兩、軍功 +34、權勢 +12（計入從龍定策）；敗露忌憚 +12、清譽 -10`, prob: witProb, action: "evt_hol_rpc_back" },
           { title: "【緊閉塢堡中立保境 · 靜觀皇城易主】不涉刀兵黨禍，加固城防囤糧護全族安泰", meta: "100% 免費 · 定力 +8、私兵士氣 +8、備荒粗糧 +15 擔", prob: 100, action: "evt_hol_rpc_fortify" }
         ]
       },
@@ -2797,7 +2797,7 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.mansion_courtyard,
         desc: `捷報傳回祖宅：族中少年英才外出遊歷或駐守別房途中，巧遇流寇當街欺壓孤苦商旅與寒門書生，竟毫不畏懼挺身揮劍喝退惡徒，救下滿車貨銀與書卷，一時傳遍郡城街巷！`,
         choices: [
-          { title: "【宗祠公開嘉勉並厚賞行資 · 弘揚俠義家風】大讚子嗣英氣，令闔族倍增榮光", meta: "100% 免費 · 該子武藝 +3、魅力 +2、親情 +12，全族聲望 +27、清譽 +10", prob: 100, action: "evt_hol_ch_praise" },
+          { title: "【宗祠公開嘉勉並厚賞行資 · 弘揚俠義家風】大讚子嗣英氣，令闔族倍增榮光", meta: "100% 免費 · 該子武藝 +3、魅力 +2、親情 +12，全族聲望 +17、清譽 +10", prob: 100, action: "evt_hol_ch_praise" },
           { title: "【順勢邀獲救商旅與才俊入府敘恩】將義舉化作人脈商緣，雙喜臨門", meta: "100% 免費 · 獲謝銀 +135 兩、結識名士好感 +12、該子商才 +3", prob: 100, action: "evt_hol_ch_recruit" },
           { title: "【溫言勉勵並賜配護衛叮囑戒急用忍】愛護子嗣安危，教其智勇兼備方行長遠", meta: "100% 免費 · 該子計謀 +3、文才 +2、家主定力 +6、後宅和睦 +10", prob: 100, action: "evt_hol_ch_caution" }
         ]
@@ -2810,7 +2810,7 @@ const NarrativeEngine = (() => {
         desc: `九州漕運開閘暢通、風調雨順，${state.clanName}名下城中商肆客似雲來、郊外農莊稻浪翻金！各地掌櫃與莊頭齊齊抬著紅封帳冊趕回祖宅報捷，正是擴大基業的大好時機！`,
         choices: [
           { title: "【即時結算旺市紅利充實公庫】按現有商鋪農莊規模立刻提領大筆現銀", meta: "100% 免費 · 獲現銀 110 + 每鋪 35 + 每莊 30 兩、商才 +2", prob: 100, action: "evt_hol_gb_dividend" },
-          { title: "【趁旺市免銀擴建一處商鋪或農莊規模】將旺季盈餘原地轉為永久產業升級", meta: "100% 免費 · 隨機令 1 間未滿級商鋪 +1 級或 1 座未滿級農莊 +1 頃（並添佃 4 戶）、聲望 +20", prob: 100, action: "evt_hol_gb_reinvest" },
+          { title: "【趁旺市免銀擴建一處商鋪或農莊規模】將旺季盈餘原地轉為永久產業升級", meta: "100% 免費 · 隨機令 1 間未滿級商鋪 +1 級或 1 座未滿級農莊 +1 頃（並添佃 4 戶）、聲望 +14", prob: 100, action: "evt_hol_gb_reinvest" },
           { title: "【開倉設席犒賞全體夥計佃農與門客】與下屬共享豐收，凝聚向心並添存糧", meta: "100% 免費 · 粗糧 +25 擔、後宅和睦 +12、清譽 +10、所有在世門客好感 +10", prob: 100, action: "evt_hol_gb_feast" }
         ]
       },
@@ -2821,7 +2821,7 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.market,
         desc: `歲末核帳之際，府中總管與名下商肆掌櫃聯名呈上一本朱筆革新策：提議統一各鋪採辦渠道並推行分紅賞罰，以杜絕浮報耗損並大幅拉升客源！`,
         choices: [
-          { title: "【斥資 75 兩推行聯號採辦分紅新制】先行墊資革新帳務，讓掌櫃與門客共享紅利", meta: "耗銀 75 · 100% 回流白銀 +165 兩（淨賺 +90）、商才 +2、聲望 +18、在世門客好感 +8", prob: 100, costSilver: 75, action: "evt_hol_sa_reform" },
+          { title: "【斥資 75 兩推行聯號採辦分紅新制】先行墊資革新帳務，讓掌櫃與門客共享紅利", meta: "耗銀 75 · 100% 回流白銀 +165 兩（淨賺 +90）、商才 +2、聲望 +13、在世門客好感 +8", prob: 100, costSilver: 75, action: "evt_hol_sa_reform" },
           { title: "【鐵腕稽核追回歷年浮報耗損銀】逐筆嚴查舊帳追繳漏銀，嚴肅商號紀律", meta: "100% 免費 · 追回白銀 +120 兩、計謀 +2、清譽 +6（心情微降 -4）", prob: 100, action: "evt_hol_sa_strict" },
           { title: "【穩字當頭嘉勉掌櫃維持舊制】亂世以穩為貴，小額分紅安撫人心", meta: "100% 免費 · 結餘白銀 +55 兩、定力 +6、後宅和睦 +8", prob: 100, action: "evt_hol_sa_steady" }
         ]
@@ -2833,8 +2833,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.study,
         desc: `晨霧初散，郡中書院山長與兩位清流大儒聽聞${state.clanName}私塾書聲清朗、族中子弟與門生才思敏捷，特遞帖前來觀課考校，滿城文士皆翹首以盼！`,
         choices: [
-          { title: "【大開書院請名儒公開考校指點】令全族子嗣與門生登台論經賦詩，名震文壇", meta: "100% 免費 · 全體在世子嗣文才 +3/藝才 +2、在學門生進度 +2、聲望 +29、清譽 +10", prob: 100, action: "evt_hol_as_host" },
-          { title: "【備銀 50 兩設蘭亭雅席廣結清流】藉觀學盛事宴請名儒與翰林才俊", meta: "耗銀 50 · 100% 聲望 +22、政績 +35、文才 +2、結識清流名士好感 +12", prob: 100, costSilver: 50, action: "evt_hol_as_banquet" },
+          { title: "【大開書院請名儒公開考校指點】令全族子嗣與門生登台論經賦詩，名震文壇", meta: "100% 免費 · 全體在世子嗣文才 +3/藝才 +2、在學門生進度 +2、聲望 +18、清譽 +10", prob: 100, action: "evt_hol_as_host" },
+          { title: "【備銀 50 兩設蘭亭雅席廣結清流】藉觀學盛事宴請名儒與翰林才俊", meta: "耗銀 50 · 100% 聲望 +15、政績 +31、文才 +2、結識清流名士好感 +12", prob: 100, costSilver: 50, action: "evt_hol_as_banquet" },
           { title: "【謙辭喧囂僅奉清茶請益家學心得】低調虛心向大儒請教治學之道", meta: "100% 免費 · 文才 +2、計謀 +2、後宅和睦 +10、心情 +10", prob: 100, action: "evt_hol_as_humble" }
         ]
       },
@@ -2845,9 +2845,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.mansion_courtyard,
         desc: `${state.clanName}設於外郡的別院多年來平抑糧價、義助往來客商，善名遠播他鄉！今日該郡商會聯名遣使送來「德澤他鄉」青石賀匾與豐厚土儀，令門庭生光！`,
         choices: [
-          { title: "【欣然受匾並令別房續辦義市】收下商會厚禮並嘉勉駐外親族", meta: "100% 免費 · 白銀 +150 兩、聲望 +29、清譽 +10、所有別房房主魅力商才各 +2", prob: 100, action: "evt_hol_bf_accept" },
-          { title: "【將商會賀禮悉數折購軍糧運回祖宅】化虛名為實糧，厚積亂世防荒之本", meta: "100% 免費 · 粗糧 +32 擔、清譽 +12、聲望 +34、朝廷忌憚 -6", prob: 100, action: "evt_hol_bf_charity" },
-          { title: "【借慶典遍邀該郡望族聯誼修好】趁勢深化跨郡世家交情", meta: "100% 免費 · 隨機 2 家非匪世家關係各 +14、聲望 +22、情意 +12", prob: 100, action: "evt_hol_bf_ally" }
+          { title: "【欣然受匾並令別房續辦義市】收下商會厚禮並嘉勉駐外親族", meta: "100% 免費 · 白銀 +150 兩、聲望 +18、清譽 +10、所有別房房主魅力商才各 +2", prob: 100, action: "evt_hol_bf_accept" },
+          { title: "【將商會賀禮悉數折購軍糧運回祖宅】化虛名為實糧，厚積亂世防荒之本", meta: "100% 免費 · 粗糧 +32 擔、清譽 +12、聲望 +20、朝廷忌憚 -6", prob: 100, action: "evt_hol_bf_charity" },
+          { title: "【借慶典遍邀該郡望族聯誼修好】趁勢深化跨郡世家交情", meta: "100% 免費 · 隨機 2 家非匪世家關係各 +14、聲望 +15、情意 +12", prob: 100, action: "evt_hol_bf_ally" }
         ]
       },
       {
@@ -2857,9 +2857,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.fief_stronghold,
         desc: `百輛懸掛爵府徽旗的大車魚貫駛入大門——受封食邑的長史押送本季封地秋稅與榷場羨餘回府報帳，並呈上封邑百姓聯名敬獻的清德萬民傘！`,
         choices: [
-          { title: "【將封邑羨餘全數納入義莊族庫生息】厚積萬世門閥銀底，穩固百年傳承", meta: "100% 免費 · 族庫義莊 +220 兩、聲望 +22、商才 +2", prob: 100, action: "evt_hol_fh_treasury" },
-          { title: "【折購軍糧入倉並犒軍操演私兵】趁秋收充實戰備糧草與軍威", meta: "100% 免費 · 粗糧 +35 擔、私兵士氣 +12、軍功 +45", prob: 100, action: "evt_hol_fh_granary" },
-          { title: "【宣諭封邑減免來季三成雜稅與民同慶】以仁德廣收封地民心與清望", meta: "100% 免費 · 清譽 +12、聲望 +36、朝廷忌憚 -8、後宅和睦 +8", prob: 100, action: "evt_hol_fh_remit" }
+          { title: "【將封邑羨餘全數納入義莊族庫生息】厚積萬世門閥銀底，穩固百年傳承", meta: "100% 免費 · 族庫義莊 +220 兩、聲望 +15、商才 +2", prob: 100, action: "evt_hol_fh_treasury" },
+          { title: "【折購軍糧入倉並犒軍操演私兵】趁秋收充實戰備糧草與軍威", meta: "100% 免費 · 粗糧 +35 擔、私兵士氣 +12、軍功 +34", prob: 100, action: "evt_hol_fh_granary" },
+          { title: "【宣諭封邑減免來季三成雜稅與民同慶】以仁德廣收封地民心與清望", meta: "100% 免費 · 清譽 +12、聲望 +21、朝廷忌憚 -8、後宅和睦 +8", prob: 100, action: "evt_hol_fh_remit" }
         ]
       },
       {
@@ -2869,7 +2869,7 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.clan_summit,
         desc: `晨間喜鵲登枝，郡中一戶底蘊深厚的名門望族特遣媒官攜紅箋厚禮上門，稱自家適齡俊彥傾慕${state.clanName}成年異瞳子嗣的風儀才學已久，願免去我方聘銀、反奉厚禮懇請締結婚好！`,
         choices: [
-          { title: "【爽快應允良緣 · 免聘成婚並收望族賀儀】既省聘銀又結高門強援，喜事臨門", meta: "100% 免費 · 免費替成年子嗣成婚並倒賺賀銀 +110 兩、聲望 +29、友族關係 +15！", prob: 100, action: "evt_hol_cc_accept" },
+          { title: "【爽快應允良緣 · 免聘成婚並收望族賀儀】既省聘銀又結高門強援，喜事臨門", meta: "100% 免費 · 免費替成年子嗣成婚並倒賺賀銀 +110 兩、聲望 +18、友族關係 +15！", prob: 100, action: "evt_hol_cc_accept" },
           { title: "【設文武考題當堂考校來親才俊】先驗對方門風與真才實學再定去留", meta: `勝算 ${witProb}% · 免費 · 成功收敬師賀銀 +140 兩、清譽 +8、該子才學 +3；平手聲望 +9`, prob: witProb, action: "evt_hol_cc_test" },
           { title: "【婉稱子嗣尚須專心功業 · 禮謝辭退】寧缺毋濫，留待日後精挑更合心意之選", meta: "100% 免費 · 清譽 +6、該子文才計謀各 +2、家主定力 +5", prob: 100, action: "evt_hol_cc_polite" }
         ]
@@ -2881,8 +2881,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.war,
         desc: `旌旗獵獵，兵部巡邊大員突至本郡校閱各家塢堡部曲與封地私兵！軍陣整齊可博御前嘉獎與重賞軍功，若露怯或逾制則恐招兵部猜忌！`,
         choices: [
-          { title: "【甲冑鮮明堂堂演陣受閱 · 展露世家雄風】親登點將台指揮合陣，震撼全場", meta: `勝算 ${combatProb}% · 免費 · 成功軍功 +45、聲望 +34、賞銀 +160 兩、士氣 +10；小失仍得軍功 +25`, prob: combatProb, action: "evt_hol_gi_parade" },
-          { title: "【備酒饌 70 兩宴請巡營大員圓滑過關】花銀打點軍府上下，化險為夷", meta: "耗銀 70 · 100% 朝廷忌憚 -10、政績 +40、聲望 +16", prob: 100, costSilver: 70, action: "evt_hol_gi_banquet" },
+          { title: "【甲冑鮮明堂堂演陣受閱 · 展露世家雄風】親登點將台指揮合陣，震撼全場", meta: `勝算 ${combatProb}% · 免費 · 成功軍功 +34、聲望 +20、賞銀 +160 兩、士氣 +10；小失仍得軍功 +25`, prob: combatProb, action: "evt_hol_gi_parade" },
+          { title: "【備酒饌 70 兩宴請巡營大員圓滑過關】花銀打點軍府上下，化險為夷", meta: "耗銀 70 · 100% 朝廷忌憚 -10、政績 +33、聲望 +13", prob: 100, costSilver: 70, action: "evt_hol_gi_banquet" },
           { title: "【斂芒示弱 · 僅呈守堡義勇名冊免遭猜忌】以低調恭謹自保，打消朝廷疑慮", meta: "100% 免費 · 朝廷忌憚 -12、清譽 +8、定力 +6", prob: 100, action: "evt_hol_gi_humble" }
         ]
       },
@@ -2893,9 +2893,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.ancestral,
         desc: `一名鬚髮皆白的遠房老宗親千里迢迢捧著一卷戰前藏於佛寺夾壁的舊世家譜牒登門拜見！譜中詳載先祖字輩淵源與舊時世交名錄，令宗祠香火更添厚重底蘊！`,
         choices: [
-          { title: "【焚香迎譜入祠 · 刻石昭明世代字輩】將舊譜補入宗祠玉牒，凝聚全族歸屬", meta: "100% 免費 · 聲望 +34、清譽 +10、後宅和睦 +8、心情 +10", prob: 100, action: "evt_hol_te_engrave" },
-          { title: "【設雅席 60 兩盛情款待老宗親並聯誼舊世交】趁機重拾戰前名門商脈與交情", meta: "耗銀 60 · 100% 聲望 +27、商才 +2、情意 +14、隨機友好世家關係 +15", prob: 100, costSilver: 60, action: "evt_hol_te_feast" },
-          { title: "【親筆謄錄舊譜史料珍藏於藏書閣】細考先人處世方略與官場筆記，以史為鑑", meta: "100% 免費 · 文才 +3、計謀 +2、清譽 +8、聲望 +16", prob: 100, action: "evt_hol_te_archive" }
+          { title: "【焚香迎譜入祠 · 刻石昭明世代字輩】將舊譜補入宗祠玉牒，凝聚全族歸屬", meta: "100% 免費 · 聲望 +20、清譽 +10、後宅和睦 +8、心情 +10", prob: 100, action: "evt_hol_te_engrave" },
+          { title: "【設雅席 60 兩盛情款待老宗親並聯誼舊世交】趁機重拾戰前名門商脈與交情", meta: "耗銀 60 · 100% 聲望 +17、商才 +2、情意 +14、隨機友好世家關係 +15", prob: 100, costSilver: 60, action: "evt_hol_te_feast" },
+          { title: "【親筆謄錄舊譜史料珍藏於藏書閣】細考先人處世方略與官場筆記，以史為鑑", meta: "100% 免費 · 文才 +3、計謀 +2、清譽 +8、聲望 +13", prob: 100, action: "evt_hol_te_archive" }
         ]
       },
       {
@@ -2905,8 +2905,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.chaos,
         desc: `鄰近州郡連遭旱蝗流離失所，數百衣衫襤褸的災民湧至${pref.name}城門外乞食！開倉施粥賑濟可贏得全城清望與朝廷政績，招納壯丁可充實農莊，然倉糧有限亦須量力而行！`,
         choices: [
-          { title: "【開倉取糧 20 擔於門前搭棚施粥賑災】以世家仁厚之心救濟流離蒼生", meta: "需糧草≥20 · 100% 零銀耗 · 聲望 +38、清譽 +12、政績 +40、朝廷忌憚 -8", prob: 100, action: "evt_hol_dr_porridge" },
-          { title: "【出銀 65 兩以工代賑雇流民壯丁整修莊園】既活饑民又添田莊勞力，一舉兩得", meta: "耗銀 65 · 100% 農莊添佃 +3 人（無莊則購回粗糧 +18 擔）、商才 +2、聲望 +18", prob: 100, costSilver: 65, action: "evt_hol_dr_hire" },
+          { title: "【開倉取糧 20 擔於門前搭棚施粥賑災】以世家仁厚之心救濟流離蒼生", meta: "需糧草≥20 · 100% 零銀耗 · 聲望 +22、清譽 +12、政績 +33、朝廷忌憚 -8", prob: 100, action: "evt_hol_dr_porridge" },
+          { title: "【出銀 65 兩以工代賑雇流民壯丁整修莊園】既活饑民又添田莊勞力，一舉兩得", meta: "耗銀 65 · 100% 農莊添佃 +3 人（無莊則購回粗糧 +18 擔）、商才 +2、聲望 +13", prob: 100, costSilver: 65, action: "evt_hol_dr_hire" },
           { title: "【緊閉宅門增派護院巡邏自保】亂世當以本族安危為先，不貿然動用存糧", meta: "100% 免費 · 糧銀無損、家主定力 +6（清譽微降 -3）", prob: 100, action: "evt_hol_dr_guard" }
         ]
       },
@@ -2917,8 +2917,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.mansion_courtyard,
         desc: `臘梅初綻，府中帳房結清一季收支，家僕早已將成匹錦緞、端溪筆墨與賀歲紅封擺滿正廳長案。族中子嗣、門客與正側室齊聚花廳，等候家主主持歲末頒賞大禮！`,
         choices: [
-          { title: "【擲銀 90 兩遍賞滿府子嗣、門客與正側室】恩威並施厚賞功臣，全族上下同心", meta: "耗銀 90 · 100% 全體子嗣親情 +10、正側室與門客好感 +10、後宅和睦 +12、聲望 +22", prob: 100, costSilver: 90, action: "evt_hol_fr_generous" },
-          { title: "【依文武課業實績獎掖族中英才】以書畫兵法勉勵上進，激發子弟向學之心", meta: "100% 免費 · 全體在世子嗣文武各 +2、門客好感 +8、聲望 +18、政績 +20", prob: 100, action: "evt_hol_fr_merit" },
+          { title: "【擲銀 90 兩遍賞滿府子嗣、門客與正側室】恩威並施厚賞功臣，全族上下同心", meta: "耗銀 90 · 100% 全體子嗣親情 +10、正側室與門客好感 +10、後宅和睦 +12、聲望 +15", prob: 100, costSilver: 90, action: "evt_hol_fr_generous" },
+          { title: "【依文武課業實績獎掖族中英才】以書畫兵法勉勵上進，激發子弟向學之心", meta: "100% 免費 · 全體在世子嗣文武各 +2、門客好感 +8、聲望 +13、政績 +20", prob: 100, action: "evt_hol_fr_merit" },
           { title: "【手書勉語贈予眾人並宣導勤儉家風】以清廉克己垂範後輩，盈餘歸入公庫", meta: "100% 免費 · 節省公銀 +50 兩、清譽 +8、定力 +6、和睦 +6", prob: 100, action: "evt_hol_fr_frugal" }
         ]
       },
@@ -2929,9 +2929,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.ancestral,
         desc: `朔日晨霧未散，你獨步走進世家宗祠添香時，只見供桌長明燈無風自盛，縷縷青煙筆直盤旋於先祖牌位之間久久不散！守祠老僕驚喜跪稟，稱此乃先靈垂佑門庭大興之吉兆！`,
         choices: [
-          { title: "【鳴鐘率闔府族人虔誠叩拜祈福】共沐先靈餘澤，凝聚一門同心之氣", meta: "100% 免費 · 聲望 +32、幸運 +2、清譽 +8、後宅和睦 +10", prob: 100, action: "evt_hol_tv_bow" },
-          { title: "【撥銀 50 兩請良匠重描先祖牌位金漆】修繕供龕香案以彰慎終追遠之德", meta: "耗銀 50 · 100% 聲望 +38、清譽 +10、全體在世子嗣文才各 +2", prob: 100, costSilver: 50, action: "evt_hol_tv_inscribe" },
-          { title: "【靜坐宗祠細誦先祖遺訓手札】於靜謐香火間悟得治家處世深意", meta: "100% 免費 · 文才 +2、計謀 +2、家主定力 +8、聲望 +16", prob: 100, action: "evt_hol_tv_study" }
+          { title: "【鳴鐘率闔府族人虔誠叩拜祈福】共沐先靈餘澤，凝聚一門同心之氣", meta: "100% 免費 · 聲望 +19、幸運 +2、清譽 +8、後宅和睦 +10", prob: 100, action: "evt_hol_tv_bow" },
+          { title: "【撥銀 50 兩請良匠重描先祖牌位金漆】修繕供龕香案以彰慎終追遠之德", meta: "耗銀 50 · 100% 聲望 +22、清譽 +10、全體在世子嗣文才各 +2", prob: 100, costSilver: 50, action: "evt_hol_tv_inscribe" },
+          { title: "【靜坐宗祠細誦先祖遺訓手札】於靜謐香火間悟得治家處世深意", meta: "100% 免費 · 文才 +2、計謀 +2、家主定力 +8、聲望 +13", prob: 100, action: "evt_hol_tv_study" }
         ]
       },
       {
@@ -2941,7 +2941,7 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.market,
         desc: `三更時分，府中暗線於城西驛道截獲一封臘封密函，內裡既詳載鄰鎮叛軍糧道破綻，又暗藏明春江南絲米調撥的內部差價！這封燙手密函該呈朝廷、藉以套利，還是趁早焚毀明哲保身？`,
         choices: [
-          { title: "【連夜密呈兵部與朝廷立大功】以軍情報國換取實打實的朝堂資本", meta: "100% 免費 · 政績 +45、軍功 +34、朝廷忌憚 -10、聲望 +27", prob: 100, action: "evt_hol_si_court" },
+          { title: "【連夜密呈兵部與朝廷立大功】以軍情報國換取實打實的朝堂資本", meta: "100% 免費 · 政績 +34、軍功 +31、朝廷忌憚 -10、聲望 +17", prob: 100, action: "evt_hol_si_court" },
           { title: "【搶先按密函抄底緊俏商貨套利】暗中吃下差價充實家族私庫", meta: "100% 免費 · 淨賺白銀 +185 兩、商才 +3（清譽微降 -4）", prob: 100, action: "evt_hol_si_trade" },
           { title: "【投入火盆焚毀絕口不提免捲黨爭】深知亂世鋒芒太露易招禍，清靜自守", meta: "100% 免費 · 定力 +8、清譽 +8、計謀 +2、朝廷忌憚 -4", prob: 100, action: "evt_hol_si_burn" }
         ]
@@ -2953,9 +2953,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.study,
         desc: `歲律將終，各處商鋪掌櫃與莊頭齊聚大廳，將厚厚一疊朱筆總帳呈至案前。今年時局起伏，幾家老號頗有羨餘，卻也查出兩筆經手夥計報帳含糊之處，全憑家主一念裁決！`,
         choices: [
-          { title: "【撥銀 75 兩遍發歲末雙薪賞勵忠良】重賞實幹掌櫃夥計，令眾人心悅誠服", meta: "耗銀 75 · 100% 聲望 +29、商才 +3、後宅和睦 +10、心情 +10", prob: 100, costSilver: 75, action: "evt_hol_ya_bonus" },
+          { title: "【撥銀 75 兩遍發歲末雙薪賞勵忠良】重賞實幹掌櫃夥計，令眾人心悅誠服", meta: "耗銀 75 · 100% 聲望 +18、商才 +3、後宅和睦 +10、心情 +10", prob: 100, costSilver: 75, action: "evt_hol_ya_bonus" },
           { title: "【秉燭親核細帳追回浮報餘銀】一絲不苟理清公中帳目，杜絕侵吞弊病", meta: `勝算 ${comProb}% · 免費 · 成功追回白銀 +150 兩、商才 +2、計謀 +2；略耗心神心情 -6 仍追回 +45 兩`, prob: comProb, action: "evt_hol_ya_inspect" },
-          { title: "【將盈餘紅利折購米糧捐入縣中義倉】化商財為清望與糧儲，澤被鄉里", meta: "100% 免費 · 粗糧 +22 擔、清譽 +10、聲望 +27、朝廷忌憚 -6", prob: 100, action: "evt_hol_ya_charity" }
+          { title: "【將盈餘紅利折購米糧捐入縣中義倉】化商財為清望與糧儲，澤被鄉里", meta: "100% 免費 · 粗糧 +22 擔、清譽 +10、聲望 +17、朝廷忌憚 -6", prob: 100, action: "evt_hol_ya_charity" }
         ]
       },
       {
@@ -2965,9 +2965,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.academy_courtyard,
         desc: `白鹿與岳麓書院一位德高望重的白髮山長遊歷途經${pref.name}，耳聞${state.clanName}書香傳家、禮賢下士，特遞上名刺願於府中客座論學半日，滿城讀書人聞風爭相求見！`,
         choices: [
-          { title: "【撥銀 55 兩設講壇延請大儒開講經義】廣邀族中子嗣與城中士子共聽聖賢微言", meta: "耗銀 55 · 100% 聲望 +36、文才 +2、清譽 +10、全體在世子嗣文才各 +2", prob: 100, costSilver: 55, action: "evt_hol_al_host" },
-          { title: "【親自與大儒坐而論道切磋策論】憑自身學識縱談五季治亂得失，名動文壇", meta: `勝算 ${litProb}% · 免費 · 成功文才 +3、聲望 +32、政績 +35；切磋平手亦得文才 +1、聲望 +9`, prob: litProb, action: "evt_hol_al_debate" },
-          { title: "【奉上明前新茶與先朝抄本結清雅善緣】不尚虛名，以誠意換取文林推重", meta: "100% 免費 · 清譽 +8、聲望 +16、結識文壇名士好感 +12", prob: 100, action: "evt_hol_al_gift" }
+          { title: "【撥銀 55 兩設講壇延請大儒開講經義】廣邀族中子嗣與城中士子共聽聖賢微言", meta: "耗銀 55 · 100% 聲望 +21、文才 +2、清譽 +10、全體在世子嗣文才各 +2", prob: 100, costSilver: 55, action: "evt_hol_al_host" },
+          { title: "【親自與大儒坐而論道切磋策論】憑自身學識縱談五季治亂得失，名動文壇", meta: `勝算 ${litProb}% · 免費 · 成功文才 +3、聲望 +19、政績 +31；切磋平手亦得文才 +1、聲望 +9`, prob: litProb, action: "evt_hol_al_debate" },
+          { title: "【奉上明前新茶與先朝抄本結清雅善緣】不尚虛名，以誠意換取文林推重", meta: "100% 免費 · 清譽 +8、聲望 +13、結識文壇名士好感 +12", prob: 100, action: "evt_hol_al_gift" }
         ]
       },
       {
@@ -2977,8 +2977,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.teahouse_salon,
         desc: `鄰郡一位位高權重的節度使幕僚親攜重禮登門，盛讚${state.clanName}戲台花廳絲竹雅韻冠絕一時，懇請借調府中樂師戲班赴大壽雅集演戲三齣，出手闊綽卻也暗藏結交試探！`,
         choices: [
-          { title: "【欣然應允赴壽宴獻藝 · 廣結權貴商脈】盛裝排演拿手好戲，滿堂喝彩賞金如雨", meta: "100% 免費 · 獲厚賞白銀 +165 兩、友好世家關係 +16、聲望 +20、藝才 +2", prob: 100, action: "evt_hol_op_accept" },
-          { title: "【連夜新編忠義清流話本獻演勸善】借戲文針砭時弊頌揚仁義，驚艷全場清流", meta: "100% 免費 · 清譽 +10、政績 +35、聲望 +29、藝才 +2", prob: 100, action: "evt_hol_op_compose" },
+          { title: "【欣然應允赴壽宴獻藝 · 廣結權貴商脈】盛裝排演拿手好戲，滿堂喝彩賞金如雨", meta: "100% 免費 · 獲厚賞白銀 +165 兩、友好世家關係 +16、聲望 +14、藝才 +2", prob: 100, action: "evt_hol_op_accept" },
+          { title: "【連夜新編忠義清流話本獻演勸善】借戲文針砭時弊頌揚仁義，驚艷全場清流", meta: "100% 免費 · 清譽 +10、政績 +31、聲望 +18、藝才 +2", prob: 100, action: "evt_hol_op_compose" },
           { title: "【婉詞謝絕稱府樂僅供家宴清賞不外借】守住門庭格調，留於府中與家人共聽雅曲", meta: "100% 免費 · 定力 +6、後宅和睦 +8、清譽 +6、心情 +8", prob: 100, action: "evt_hol_op_decline" }
         ]
       },
@@ -2989,8 +2989,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.ancestral,
         desc: `府中年長異瞳子嗣初長成、氣度日漸卓然。宗老與親故商議趁良辰吉日於祖宅為少年子弟舉辦古風冠禮雅宴，既告慰先祖，亦向九州望族昭示${state.clanName}後繼有人！`,
         choices: [
-          { title: "【耗銀 70 兩依古禮設冠禮盛筵廣邀賓朋】玉冠束髮、笙磬同音，令少主名揚郡城", meta: "耗銀 70 · 100% 聲望 +36、清譽 +10、後宅和睦 +12、少年子嗣文武商計各 +2", prob: 100, costSilver: 70, action: "evt_hol_hf_ceremony" },
-          { title: "【親賜家藏古劍與兵法孤本勉其建功立業】以實學真功夫砥礪後輩成器", meta: "100% 免費 · 少年子嗣武藝計謀各 +3、親情 +12、聲望 +18", prob: 100, action: "evt_hol_hf_sword" },
+          { title: "【耗銀 70 兩依古禮設冠禮盛筵廣邀賓朋】玉冠束髮、笙磬同音，令少主名揚郡城", meta: "耗銀 70 · 100% 聲望 +21、清譽 +10、後宅和睦 +12、少年子嗣文武商計各 +2", prob: 100, costSilver: 70, action: "evt_hol_hf_ceremony" },
+          { title: "【親賜家藏古劍與兵法孤本勉其建功立業】以實學真功夫砥礪後輩成器", meta: "100% 免費 · 少年子嗣武藝計謀各 +3、親情 +12、聲望 +13", prob: 100, action: "evt_hol_hf_sword" },
           { title: "【於宗祠行簡樸清雅冠禮戒奢崇儉】省下筵席公費並垂範勤儉家風", meta: "100% 免費 · 省銀 +40 兩、清譽 +8、少年子嗣文才 +2、定力 +6", prob: 100, action: "evt_hol_hf_humble" }
         ]
       },
@@ -3001,9 +3001,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.market,
         desc: `九州商會突釋一批跨郡官引茶鹽配額，城中幾家豪商暗地串聯抬價意欲壟斷商路。總會掌事特遣人遞帖，邀${state.clanName}入席表態！`,
         choices: [
-          { title: "【豪擲 90 兩定金獨力搶標官引】以雄厚銀力壓服豪商，奪下今季頭彩配額", meta: "耗銀 90 · 100% 轉手獲利實收 +185 兩（淨賺 +95）、商會貢獻 +22、商才 +2、聲望 +14", prob: 100, costSilver: 90, action: "evt_hol_ga_bid" },
-          { title: "【聯合九州友族合股均利共贏】廣邀友好門閥聯手承標，穩固商盟交情", meta: "100% 免費 · 商會貢獻 +14、友好世家關係 +12、聲望 +18、白銀 +65 兩", prob: 100, action: "evt_hol_ga_ally" },
-          { title: "【當眾揭發豪商囤積抬價私弊】秉公直諫整肅商風，博取清流與官府盛讚", meta: "100% 免費 · 清譽 +10、聲望 +20、朝廷忌憚 -5、商會貢獻 +10", prob: 100, action: "evt_hol_ga_expose" }
+          { title: "【豪擲 90 兩定金獨力搶標官引】以雄厚銀力壓服豪商，奪下今季頭彩配額", meta: "耗銀 90 · 100% 轉手獲利實收 +185 兩（淨賺 +95）、商會貢獻 +22、商才 +2、聲望 +12", prob: 100, costSilver: 90, action: "evt_hol_ga_bid" },
+          { title: "【聯合九州友族合股均利共贏】廣邀友好門閥聯手承標，穩固商盟交情", meta: "100% 免費 · 商會貢獻 +14、友好世家關係 +12、聲望 +13、白銀 +65 兩", prob: 100, action: "evt_hol_ga_ally" },
+          { title: "【當眾揭發豪商囤積抬價私弊】秉公直諫整肅商風，博取清流與官府盛讚", meta: "100% 免費 · 清譽 +10、聲望 +14、朝廷忌憚 -5、商會貢獻 +10", prob: 100, action: "evt_hol_ga_expose" }
         ]
       },
       {
@@ -3013,8 +3013,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.other_official,
         desc: `昔年曾受${state.clanName}提攜或同榜相交的多位朝堂門生與郡縣故吏趁休沐攜帖登門，既感念門庭清望恩澤，亦願於朝野內外為宗族鼎力相助！`,
         choices: [
-          { title: "【設青茶雅席傾囊授策提攜後進】點撥時政利弊並喚族中子嗣旁聽受教", meta: "100% 免費 · 政績 +45、聲望 +22、清譽 +6、全體在世子嗣文才與計謀各 +1", prob: 100, action: "evt_hol_em_counsel" },
-          { title: "【託請門生於朝堂暗護家業並理商稅】借故吏人脈消弭猜忌兼收節儀厚禮", meta: "100% 免費 · 朝廷忌憚 -10、禮銀 +115 兩、權勢 +6、聲望 +11", prob: 100, action: "evt_hol_em_network" },
+          { title: "【設青茶雅席傾囊授策提攜後進】點撥時政利弊並喚族中子嗣旁聽受教", meta: "100% 免費 · 政績 +34、聲望 +15、清譽 +6、全體在世子嗣文才與計謀各 +1", prob: 100, action: "evt_hol_em_counsel" },
+          { title: "【託請門生於朝堂暗護家業並理商稅】借故吏人脈消弭猜忌兼收節儀厚禮", meta: "100% 免費 · 朝廷忌憚 -10、禮銀 +115 兩、權勢 +6、聲望 +10", prob: 100, action: "evt_hol_em_network" },
           { title: "【婉謝重禮只留清茶勉以守正廉明】以儒雅長者風範傳譽士林", meta: "100% 免費 · 清譽 +12、後宅和睦 +8、心情 +12、定力 +6", prob: 100, action: "evt_hol_em_humble" }
         ]
       },
@@ -3025,7 +3025,7 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.canal_caravan,
         desc: `一艘夾帶私鹽的商船在渡口遭巡檢司查扣，船主慌亂間竟攀咬曾與${state.clanName}商號合船搭貨！若不速作處置，商會信譽與朝堂清名皆恐受累！`,
         choices: [
-          { title: "【出銀 75 兩配合官府覆帳自清】主動公開歷月貨單並捐銀補稅以示磊落", meta: "耗銀 75 · 100% 徹底洗清嫌疑 · 商會貢獻 +16、清譽 +8、忌憚 -6、聲望 +16", prob: 100, costSilver: 75, action: "evt_hol_gs_clean" },
+          { title: "【出銀 75 兩配合官府覆帳自清】主動公開歷月貨單並捐銀補稅以示磊落", meta: "耗銀 75 · 100% 徹底洗清嫌疑 · 商會貢獻 +16、清譽 +8、忌憚 -6、聲望 +13", prob: 100, costSilver: 75, action: "evt_hol_gs_clean" },
           { title: "【親赴渡口憑商計辨偽反將一軍】當場指破偽造貨單破綻，力保商路無損", meta: `勝算 ${comProb}% · 免費 · 成功獲賠禮銀 +95 兩、商會貢獻 +18、商才 +2；失敗遭暫罰 -65 兩、清譽 -4`, prob: comProb, action: "evt_hol_gs_negotiate" },
           { title: "【壯士斷腕暫停該線貨運避開風頭】寧棄眼前微利亦不捲入官司旋渦", meta: "100% 免費 · 暫損周轉銀 -45 兩，保住清譽 +4、不增朝廷忌憚、定力 +5", prob: 100, action: "evt_hol_gs_cut" }
         ]
@@ -3037,8 +3037,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.study,
         desc: `一名流落江南的舊朝翰林書商抱著一匣前朝秘閣精刻孤本叩響${state.clanName}府門，聽聞貴府重建書樓重文尚學，願以平價相讓，不令善本流落市井！`,
         choices: [
-          { title: "【出銀 80 兩購藏孤本入閣永存】充實世家文脈並供後世子嗣借閱研讀", meta: "耗銀 80 · 100% 聲望 +27、清譽 +8、文才計謀各 +2（藏書閣有空位再自動入庫一冊傳世典籍）", prob: 100, costSilver: 80, action: "evt_hol_lr_buy" },
-          { title: "【延請書生連夜抄校留存副卷】免費備茶禮請書商容許門下抄錄傳學", meta: "100% 免費 · 全體在世子嗣文才 +2、計謀 +1，家族聲望 +16、文才 +1", prob: 100, action: "evt_hol_lr_copy" },
+          { title: "【出銀 80 兩購藏孤本入閣永存】充實世家文脈並供後世子嗣借閱研讀", meta: "耗銀 80 · 100% 聲望 +17、清譽 +8、文才計謀各 +2（藏書閣有空位再自動入庫一冊傳世典籍）", prob: 100, costSilver: 80, action: "evt_hol_lr_buy" },
+          { title: "【延請書生連夜抄校留存副卷】免費備茶禮請書商容許門下抄錄傳學", meta: "100% 免費 · 全體在世子嗣文才 +2、計謀 +1，家族聲望 +13、文才 +1", prob: 100, action: "evt_hol_lr_copy" },
           { title: "【居中引薦轉售京華藏書望族】成人之美同時賺取居間紅封與門閥交情", meta: "100% 免費 · 賺佣銀 +145 兩、商才 +2、友好世家關係 +10", prob: 100, action: "evt_hol_lr_broker" }
         ]
       },
@@ -3049,9 +3049,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.other_official,
         desc: `鄰郡望族高官聞聽${state.clanName}府中門客人才濟濟、智計過人，特遣心腹持重金名帖登門，欲商借一位高才門客客座幕府三月參贊軍政要務！`,
         choices: [
-          { title: "【慨允借賢客座幕府結下厚誼】遣門客暫赴客席獻策，以智囊聯通權貴", meta: "100% 免費 · 獲厚謝銀 +155 兩、聲望 +20、權勢 +6、友好世家關係 +12", prob: 100, action: "evt_hol_as_lend" },
-          { title: "【暗授錦囊反探朝局軍政機密】借機派心腹細查各方虛實以握先機", meta: `勝算 ${witProb}% · 免費 · 成功政績 +36、軍功 +40、朝廷忌憚 -8；敗露忌憚 +8、清譽 -4`, prob: witProb, action: "evt_hol_as_counter" },
-          { title: "【耗銀 50 兩厚賞留賢婉拒外借】明確宣示門客乃自家股肱，不假外人", meta: "耗銀 50 · 100% 全體門客好感 +12、後宅和睦 +8、定力 +6、聲望 +11", prob: 100, costSilver: 50, action: "evt_hol_as_keep" }
+          { title: "【慨允借賢客座幕府結下厚誼】遣門客暫赴客席獻策，以智囊聯通權貴", meta: "100% 免費 · 獲厚謝銀 +155 兩、聲望 +14、權勢 +6、友好世家關係 +12", prob: 100, action: "evt_hol_as_lend" },
+          { title: "【暗授錦囊反探朝局軍政機密】借機派心腹細查各方虛實以握先機", meta: `勝算 ${witProb}% · 免費 · 成功政績 +32、軍功 +33、朝廷忌憚 -8；敗露忌憚 +8、清譽 -4`, prob: witProb, action: "evt_hol_as_counter" },
+          { title: "【耗銀 50 兩厚賞留賢婉拒外借】明確宣示門客乃自家股肱，不假外人", meta: "耗銀 50 · 100% 全體門客好感 +12、後宅和睦 +8、定力 +6、聲望 +10", prob: 100, costSilver: 50, action: "evt_hol_as_keep" }
         ]
       },
       {
@@ -3061,9 +3061,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.mansion_courtyard,
         desc: `連旬霪雨潮氣滲入書樓與宗祠書架，管家急報數函珍貴典籍與族譜抄本已有返潮生蠹跡象！若不即刻處置，百年文脈恐毀於一旦！`,
         choices: [
-          { title: "【耗銀 60 兩急購芸草樟木連夜烘曬】延請裝裱名匠逐卷去潮防蠹，保善本完好", meta: "耗銀 60 · 100% 典籍完好無損 · 清譽 +8、聲望 +16、全體在世子嗣文才 +1", prob: 100, costSilver: 60, action: "evt_hol_bf_dry" },
-          { title: "【親率子嗣門客連夜挑燈晾曬搶救】闔府上下齊心護書，考驗調度謀劃之能", meta: `勝算 ${witProb}% · 免費 · 成功完好無損且和睦 +12、子嗣親情 +10、聲望 +14；小損修補銀 -45 兩`, prob: witProb, action: "evt_hol_bf_mobilize" },
-          { title: "【優先搶救宗族玉牒棄置尋常雜卷】斷然取捨保全根本，省去額外花銷", meta: "100% 免費 · 玉牒無恙、定力 +5，略損聲望 -15、心情 -6", prob: 100, action: "evt_hol_bf_seal" }
+          { title: "【耗銀 60 兩急購芸草樟木連夜烘曬】延請裝裱名匠逐卷去潮防蠹，保善本完好", meta: "耗銀 60 · 100% 典籍完好無損 · 清譽 +8、聲望 +13、全體在世子嗣文才 +1", prob: 100, costSilver: 60, action: "evt_hol_bf_dry" },
+          { title: "【親率子嗣門客連夜挑燈晾曬搶救】闔府上下齊心護書，考驗調度謀劃之能", meta: `勝算 ${witProb}% · 免費 · 成功完好無損且和睦 +12、子嗣親情 +10、聲望 +12；小損修補銀 -45 兩`, prob: witProb, action: "evt_hol_bf_mobilize" },
+          { title: "【優先搶救宗族玉牒棄置尋常雜卷】斷然取捨保全根本，省去額外花銷", meta: "100% 免費 · 玉牒無恙、定力 +5，略損聲望 -13、心情 -6", prob: 100, action: "evt_hol_bf_seal" }
         ]
       },
       {
@@ -3073,8 +3073,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.market,
         desc: `途經城中老字號典當行時，掌櫃正清理一批逾期末贖的流當古物。你目光一掃，竟在塵封漆匣裡認出半塊極品名玉與前朝名工佩器，顯係某落魄舊族急用典出之寶！`,
         choices: [
-          { title: "【耗銀 110 兩趁低收購流當珍玩】低價收入囊中，市價遠超本金", meta: "耗銀 110 · 100% 必得羊脂白玉珮或青釭佩劍（市價 220–280 兩）、商才 +2、聲望 +16", prob: 100, costSilver: 110, action: "evt_hol_ph_buy" },
-          { title: "【訪尋舊族原主牽線歸璧結世交】仗義相助落魄望族保全家傳舊物", meta: "100% 免費 · 清譽 +12、聲望 +25、友好世家關係 +16", prob: 100, action: "evt_hol_ph_return" },
+          { title: "【耗銀 110 兩趁低收購流當珍玩】低價收入囊中，市價遠超本金", meta: "耗銀 110 · 100% 必得羊脂白玉珮或青釭佩劍（市價 220–280 兩）、商才 +2、聲望 +13", prob: 100, costSilver: 110, action: "evt_hol_ph_buy" },
+          { title: "【訪尋舊族原主牽線歸璧結世交】仗義相助落魄望族保全家傳舊物", meta: "100% 免費 · 清譽 +12、聲望 +16、友好世家關係 +16", prob: 100, action: "evt_hol_ph_return" },
           { title: "【受邀坐櫃替當鋪掌櫃鑑寶賺潤金】憑名門眼界點評古物成色收取厚酬", meta: "100% 免費 · 實收潤銀 +95 兩、藝才 +2、商才 +1", prob: 100, action: "evt_hol_ph_appraise" }
         ]
       },
@@ -3085,9 +3085,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.ancestral,
         desc: `歲逢良辰，本支與各地同姓別房宗親齊聚${state.clanName}祖宅宗祠祭告先靈。各房執事推舉你為主盟大宗長，商議來年祭祖、商路互助與合修大宗譜事宜！`,
         choices: [
-          { title: "【耗銀 65 兩大開聯宗祭祖盛筵】厚待諸房宗親，凝聚百年望族向心力", meta: "耗銀 65 · 100% 聲望 +38、後宅和睦 +12、清譽 +8、所有已立別房實力 +5", prob: 100, costSilver: 65, action: "evt_hol_chb_host" },
+          { title: "【耗銀 65 兩大開聯宗祭祖盛筵】厚待諸房宗親，凝聚百年望族向心力", meta: "耗銀 65 · 100% 聲望 +22、後宅和睦 +12、清譽 +8、所有已立別房實力 +5", prob: 100, costSilver: 65, action: "evt_hol_chb_host" },
           { title: "【趁聚族議定聯宗採買供貨互助】整合本支與各房商脈共拓九州行市", meta: "100% 免費 · 分紅白銀 +135 兩、商才 +2、商會貢獻 +14", prob: 100, action: "evt_hol_chb_trade" },
-          { title: "【合修同姓大宗譜詳錄世代源流】以文脈禮制確立大宗正統威望", meta: "100% 免費 · 清譽 +10、文才 +2、聲望 +20、定力 +5", prob: 100, action: "evt_hol_chb_book" }
+          { title: "【合修同姓大宗譜詳錄世代源流】以文脈禮制確立大宗正統威望", meta: "100% 免費 · 清譽 +10、文才 +2、聲望 +14、定力 +5", prob: 100, action: "evt_hol_chb_book" }
         ]
       },
       {
@@ -3097,8 +3097,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.mansion_courtyard,
         desc: `隨著族中成年子弟增多、家業日隆，幾位親族管事私下議起日後分房析產與公庫份額之歸屬。處理得當則兄友弟恭、分房成援；處置失當則恐生怨懟隙痕！`,
         choices: [
-          { title: "【耗銀 70 兩親立公允析產規約】明訂嫡庶奉養與分家立戶定額，眾心悅服", meta: "耗銀 70 · 100% 後宅和睦 +12、清譽 +10、全體在世子嗣親情 +12、聲望 +18", prob: 100, costSilver: 70, action: "evt_hol_ed_fair" },
-          { title: "【宣示以文武功名與商功論賞分紅】以能者多得激勵全族子弟奮進爭先", meta: `勝算 ${lawProb}% · 免費 · 成功在世子嗣文武商各 +2、聲望 +25；未服仍增定力 +5（和睦 -5）`, prob: lawProb, action: "evt_hol_ed_merit" },
+          { title: "【耗銀 70 兩親立公允析產規約】明訂嫡庶奉養與分家立戶定額，眾心悅服", meta: "耗銀 70 · 100% 後宅和睦 +12、清譽 +10、全體在世子嗣親情 +12、聲望 +13", prob: 100, costSilver: 70, action: "evt_hol_ed_fair" },
+          { title: "【宣示以文武功名與商功論賞分紅】以能者多得激勵全族子弟奮進爭先", meta: `勝算 ${lawProb}% · 免費 · 成功在世子嗣文武商各 +2、聲望 +16；未服仍增定力 +5（和睦 -5）`, prob: lawProb, action: "evt_hol_ed_merit" },
           { title: "【申明大宗祖訓統收財權止息私議】雷厲定調以保族產不致分散", meta: "100% 免費 · 定力 +8、清譽 +6，略損後宅和睦 -6", prob: 100, action: "evt_hol_ed_strict" }
         ]
       },
@@ -3109,7 +3109,7 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.canal_caravan,
         desc: `快馬急報自官道馳歸！一隊滿載綢緞茶葉的${state.clanName}商隊行至險隘時遭綠林悍匪攔路劫鏢，鏢師正結陣苦撐，亟待家主當機立斷拍板應對！`,
         choices: [
-          { title: "【聯手鏢局總鏢頭親自領兵突圍剿匪】鐵血震懾綠林，立保商道威名", meta: `勝算 ${marProb}% · 免費 · 成功護貨獲賞銀 +170 兩、軍功 +32、聲望 +20；小挫損銀 -60、軍功 +15`, prob: marProb, action: "evt_hol_ea_fight" },
+          { title: "【聯手鏢局總鏢頭親自領兵突圍剿匪】鐵血震懾綠林，立保商道威名", meta: `勝算 ${marProb}% · 免費 · 成功護貨獲賞銀 +170 兩、軍功 +31、聲望 +14；小挫損銀 -60、軍功 +15`, prob: marProb, action: "evt_hol_ea_fight" },
           { title: "【耗銀 65 兩依江湖鏢規遞帖買路平安】以熟路鏢旗化干戈為玉帛，趕在市高搶賣", meta: "耗銀 65 · 100% 貨車安抵實收 +110 兩（淨賺 +45）、商才 +2", prob: 100, costSilver: 65, action: "evt_hol_ea_pay" },
           { title: "【棄重就輕改走水路秘道保全銀契】捨棄尋常雜貨保住核心商單與人馬平安", meta: "100% 免費 · 雜貨損耗 -45 兩，家主定力 +6、計謀 +2", prob: 100, action: "evt_hol_ea_reroute" }
         ]
@@ -3121,8 +3121,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.edict_gate,
         desc: `洛京宮使手捧黃綾聖旨與御賜錦緞酒禮蒞臨${state.clanName}，傳天子口諭嘉勉門庭忠孝清雅、姻親和睦，特賜宮中珍品以示殊榮！`,
         choices: [
-          { title: "【設香案謝恩領賞並廣宴賓朋同慶】盡享天潢恩寵，威震九州門閥", meta: "100% 免費 · 獲御賜賞銀 +180 兩、聲望 +29、洛京宗室關係 +14、後宅和睦 +10", prob: 100, action: "evt_hol_img_accept" },
-          { title: "【將半數御賜銀帛轉捐鄉里義倉施善】以君恩澤被百姓，博取萬世清望", meta: "100% 免費 · 聲望 +40、清譽 +12、朝廷忌憚 -10、政績 +40", prob: 100, action: "evt_hol_img_donate" },
+          { title: "【設香案謝恩領賞並廣宴賓朋同慶】盡享天潢恩寵，威震九州門閥", meta: "100% 免費 · 獲御賜賞銀 +180 兩、聲望 +18、洛京宗室關係 +14、後宅和睦 +10", prob: 100, action: "evt_hol_img_accept" },
+          { title: "【將半數御賜銀帛轉捐鄉里義倉施善】以君恩澤被百姓，博取萬世清望", meta: "100% 免費 · 聲望 +23、清譽 +12、朝廷忌憚 -10、政績 +33", prob: 100, action: "evt_hol_img_donate" },
           { title: "【將御賜蜀錦美酒分賞正側室與子嗣】闔府上下共沐皇恩，溫情滿院", meta: "100% 免費 · 全體在世子嗣親情 +12、正側室好感各 +10、後宅和睦 +12", prob: 100, action: "evt_hol_img_reward" }
         ]
       },
@@ -3133,8 +3133,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.study,
         desc: `一位奉旨編纂《五季世家列傳》的博學史官慕名造訪${state.clanName}，驚嘆於貴族自戰禍殘垣崛起至今的傳奇歷程，懇請查閱宗譜與大事記以著書傳世！`,
         choices: [
-          { title: "【耗銀 60 兩盛情款待並助修《世家列傳》】讓家族百年盛名刊行天下流芳百世", meta: "耗銀 60 · 100% 聲望 +43、清譽 +10、政績 +45、文才 +2", prob: 100, costSilver: 60, action: "evt_hol_ch_host" },
-          { title: "【敞開宗祠藏書與歲末總帳坦誠相示】以清白實跡贏得史林一致敬重", meta: "100% 免費 · 清譽 +12、聲望 +27、後宅和睦 +8", prob: 100, action: "evt_hol_ch_open" },
+          { title: "【耗銀 60 兩盛情款待並助修《世家列傳》】讓家族百年盛名刊行天下流芳百世", meta: "耗銀 60 · 100% 聲望 +24、清譽 +10、政績 +34、文才 +2", prob: 100, costSilver: 60, action: "evt_hol_ch_host" },
+          { title: "【敞開宗祠藏書與歲末總帳坦誠相示】以清白實跡贏得史林一致敬重", meta: "100% 免費 · 清譽 +12、聲望 +17、後宅和睦 +8", prob: 100, action: "evt_hol_ch_open" },
           { title: "【自謙德薄婉謝立傳僅備清茶雅談】韜光養晦深藏鋒芒以消朝廷疑忌", meta: "100% 免費 · 朝廷忌憚 -10、定力 +8、清譽 +6", prob: 100, action: "evt_hol_ch_modest" }
         ]
       },
@@ -3145,8 +3145,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.hunting_ground,
         desc: `秋霜初降，${state.clanName}獵隊策馬穿林時忽見一頭通體雪白、角生金紋的靈鹿踏霧而出！隨行護院與族親屏息凝神，紛紛請示家主如何處置這罕見祥瑞。`,
         choices: [
-          { title: "【收弓放生白鹿並立碑祈福獻瑞】仁德格天博取海內盛譽，感召清流與宗室", meta: "100% 免費 · 聲望 +38、清譽 +12、幸運 +2、洛京宗室關係 +10", prob: 100, action: "evt_hol_ahs_spare" },
-          { title: "【率隊合圍生擒白鹿獻闕博封賞】以絕世弓馬獻祥瑞於朝堂，賞銀軍功雙收", meta: `勝算 ${marProb}% · 免費 · 成功獲御賜賞銀 +240 兩、軍功 +38、聲望 +27；逸走則武藝 +2、心情 -4`, prob: marProb, action: "evt_hol_ahs_capture" },
+          { title: "【收弓放生白鹿並立碑祈福獻瑞】仁德格天博取海內盛譽，感召清流與宗室", meta: "100% 免費 · 聲望 +22、清譽 +12、幸運 +2、洛京宗室關係 +10", prob: 100, action: "evt_hol_ahs_spare" },
+          { title: "【率隊合圍生擒白鹿獻闕博封賞】以絕世弓馬獻祥瑞於朝堂，賞銀軍功雙收", meta: `勝算 ${marProb}% · 免費 · 成功獲御賜賞銀 +240 兩、軍功 +32、聲望 +17；逸走則武藝 +2、心情 -4`, prob: marProb, action: "evt_hol_ahs_capture" },
           { title: "【收隊席地炙烤山珍與族親共慶】與隨行子嗣、配偶把酒言歡，盡享天倫之樂", meta: "100% 免費 · 在世子嗣親情 +10、正側室好感 +8、後宅和睦 +12、粗糧 +15 擔", prob: 100, action: "evt_hol_ahs_feast" }
         ]
       },
@@ -3157,9 +3157,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.edict_gate,
         desc: `鑾駕儀仗綿延十里，洛京天子微服巡幸至此體察民情與郡縣治績！城中各大家族爭相備禮接駕，${state.clanName}如何於御前應對，將直接左右聖心觀感！`,
         choices: [
-          { title: "【耗銀 120 兩設百官禮樂盛儀舉族恭迎聖駕】展門閥氣象贏得龍顏大悅", meta: "耗銀 120 · 100% 洛京宗室關係 +15、聲望 +34、政績 +36、朝廷忌憚 -12", prob: 100, costSilver: 120, action: "evt_hol_itw_grand" },
-          { title: "【御前進呈民情策疏力陳休養生息】以直臣風骨面陳利弊，成則名動朝野", meta: `勝算 ${litProb}% · 免費 · 成功清譽 +12、政績 +42、聲望 +36；直諫微忤則清譽 +8、忌憚 +6`, prob: litProb, action: "evt_hol_itw_petition" },
-          { title: "【素服恭迎並獻自家新糧 18 擔犒護駕禁軍】簡樸忠勤兼顧軍心，深契亂世聖心", meta: "需糧草≥18 · 100% 零銀耗 · 軍功 +34、洛京宗室關係 +16、清譽 +8、私兵士氣 +10", prob: 100, action: "evt_hol_itw_humble" }
+          { title: "【耗銀 120 兩設百官禮樂盛儀舉族恭迎聖駕】展門閥氣象贏得龍顏大悅", meta: "耗銀 120 · 100% 洛京宗室關係 +15、聲望 +20、政績 +32、朝廷忌憚 -12", prob: 100, costSilver: 120, action: "evt_hol_itw_grand" },
+          { title: "【御前進呈民情策疏力陳休養生息】以直臣風骨面陳利弊，成則名動朝野", meta: `勝算 ${litProb}% · 免費 · 成功清譽 +12、政績 +33、聲望 +21；直諫微忤則清譽 +8、忌憚 +6`, prob: litProb, action: "evt_hol_itw_petition" },
+          { title: "【素服恭迎並獻自家新糧 18 擔犒護駕禁軍】簡樸忠勤兼顧軍心，深契亂世聖心", meta: "需糧草≥18 · 100% 零銀耗 · 軍功 +31、洛京宗室關係 +16、清譽 +8、私兵士氣 +10", prob: 100, action: "evt_hol_itw_humble" }
         ]
       },
       {
@@ -3169,9 +3169,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.other_official,
         desc: `你核查地方財政與吏治大案正值緊要關頭，涉案豪強與貪官心腹竟趁夜抬來沉甸甸的金銀禮匣，懇請你網開一面更改判詞、撤銷彈章！`,
         choices: [
-          { title: "【拍案拒賄當堂釘死鐵案維持原判】秉公執法震懾宵小，立下清正御史威名", meta: "100% 免費 · 清譽 +12、政績 +40、聲望 +34、朝廷忌憚 -8", prob: 100, action: "evt_hol_cbc_reject" },
+          { title: "【拍案拒賄當堂釘死鐵案維持原判】秉公執法震懾宵小，立下清正御史威名", meta: "100% 免費 · 清譽 +12、政績 +33、聲望 +20、朝廷忌憚 -8", prob: 100, action: "evt_hol_cbc_reject" },
           { title: "【暗收重金改判從輕發落】銀庫驟豐並拉攏官場暗線，然有損清流名聲", meta: "100% 免費 · 實入銀 +180 兩、權勢 +8，然清譽 -10、朝廷忌憚 +8", prob: 100, action: "evt_hol_cbc_accept" },
-          { title: "【詳審卷宗追繳贓銀歸公並依律量刑】以法理平衡各方得失，公私兩全", meta: `勝算 ${lawProb}% · 免費 · 成功獲公賞 +110 兩、政績 +45、清譽 +6、聲望 +18；失察則政績 +15、心情 -5`, prob: lawProb, action: "evt_hol_cbc_mediate" }
+          { title: "【詳審卷宗追繳贓銀歸公並依律量刑】以法理平衡各方得失，公私兩全", meta: `勝算 ${lawProb}% · 免費 · 成功獲公賞 +110 兩、政績 +34、清譽 +6、聲望 +13；失察則政績 +15、心情 -5`, prob: lawProb, action: "evt_hol_cbc_mediate" }
         ]
       },
       {
@@ -3181,8 +3181,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.farm_harvest,
         desc: `春雨潤澤，${state.clanName}郊外農莊今歲所產雨前新茶與果脯品質冠絕本郡，數名江南大茶商聞訊攜銀登門競價求購！`,
         choices: [
-          { title: "【趁春市高價全數售予大茶商】落袋為安厚實家業現銀並磨礪商略", meta: "100% 免費 · 實收銀 +185 兩、商才 +2、聲望 +16", prob: 100, action: "evt_hol_fbt_sell" },
-          { title: "【精選頭批貢茶分贈朝中同僚與洛京宗室】以雅禮廣結上層人脈", meta: "100% 免費 · 政績 +32、聲望 +32、洛京宗室關係 +12、清譽 +8", prob: 100, action: "evt_hol_fbt_tribute" },
+          { title: "【趁春市高價全數售予大茶商】落袋為安厚實家業現銀並磨礪商略", meta: "100% 免費 · 實收銀 +185 兩、商才 +2、聲望 +13", prob: 100, action: "evt_hol_fbt_sell" },
+          { title: "【精選頭批貢茶分贈朝中同僚與洛京宗室】以雅禮廣結上層人脈", meta: "100% 免費 · 政績 +31、聲望 +19、洛京宗室關係 +12、清譽 +8", prob: 100, action: "evt_hol_fbt_tribute" },
           { title: "【留充府庫並重賞莊頭與辛勤農戶】厚恤佃農令莊園上下歸心", meta: "100% 免費 · 粗糧 +28 擔、後宅和睦 +10、清譽 +10、心情 +10", prob: 100, action: "evt_hol_fbt_store" }
         ]
       },
@@ -3193,8 +3193,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.other_official,
         desc: `一位曾在雅宴把酒言歡的朝中同僚遣心腹遞來密函，言及近期衙署核帳周轉吃緊且遭政敵刁難，懇請${state.clanName}念在同寅之誼伸出援手！`,
         choices: [
-          { title: "【耗銀 85 兩雪中送炭助同僚度過難關】急公好義結下牢不可破的官場情誼", meta: "耗銀 85 · 100% 政績 +38、聲望 +27、朝廷忌憚 -8、官場同僚好感 +12", prob: 100, costSilver: 85, action: "evt_hol_cw_fund" },
-          { title: "【親撰長信替其擬定破局條陳策論】以智謀文筆替同寅化險為夷", meta: `勝算 ${witProb}% · 免費 · 成功政績 +34、文才 +2、清譽 +8、同僚好感 +12；未果則文才 +1、定力 +4`, prob: witProb, action: "evt_hol_cw_counsel" },
+          { title: "【耗銀 85 兩雪中送炭助同僚度過難關】急公好義結下牢不可破的官場情誼", meta: "耗銀 85 · 100% 政績 +32、聲望 +17、朝廷忌憚 -8、官場同僚好感 +12", prob: 100, costSilver: 85, action: "evt_hol_cw_fund" },
+          { title: "【親撰長信替其擬定破局條陳策論】以智謀文筆替同寅化險為夷", meta: `勝算 ${witProb}% · 免費 · 成功政績 +31、文才 +2、清譽 +8、同僚好感 +12；未果則文才 +1、定力 +4`, prob: witProb, action: "evt_hol_cw_counsel" },
           { title: "【婉言謝絕並明哲保身免受政爭牽連】謹守門戶底線不涉險局", meta: "100% 免費 · 定力 +8、清譽 +4、朝廷忌憚 -4", prob: 100, action: "evt_hol_cw_decline" }
         ]
       },
@@ -3205,8 +3205,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.farm_harvest,
         desc: `莊頭滿頭大汗策馬急報：鄰郡荒野飛來成片蝗蟲，正逼近${state.clanName}郊外良田！若不趁天黑前果斷處置，今季收成恐遭重創！`,
         choices: [
-          { title: "【耗銀 55 兩火速僱工掘溝薰煙滅蝗】雷厲治災保住全莊良田並惠及鄰里", meta: "耗銀 55 · 100% 聲望 +29、清譽 +10、政績 +30、保糧 +15 擔", prob: 100, costSilver: 55, action: "evt_hol_fls_mobilize" },
-          { title: "【親率護院與壯丁晝夜撲打蝗群】以家主身先士卒凝聚軍民士氣", meta: `勝算 ${marProb}% · 免費 · 成功武藝 +2、軍功 +35、聲望 +22；小損則折糧 -12 擔、清譽 +4`, prob: marProb, action: "evt_hol_fls_inspect" },
+          { title: "【耗銀 55 兩火速僱工掘溝薰煙滅蝗】雷厲治災保住全莊良田並惠及鄰里", meta: "耗銀 55 · 100% 聲望 +18、清譽 +10、政績 +30、保糧 +15 擔", prob: 100, costSilver: 55, action: "evt_hol_fls_mobilize" },
+          { title: "【親率護院與壯丁晝夜撲打蝗群】以家主身先士卒凝聚軍民士氣", meta: `勝算 ${marProb}% · 免費 · 成功武藝 +2、軍功 +31、聲望 +15；小損則折糧 -12 擔、清譽 +4`, prob: marProb, action: "evt_hol_fls_inspect" },
           { title: "【果斷搶收半熟稻穀止損並開溝引水】務實保本將災損壓至最低", meta: "100% 免費 · 搶收粗糧 +8 擔、商才 +1、定力 +5", prob: 100, action: "evt_hol_fls_harvest" }
         ]
       },
@@ -3217,8 +3217,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.mansion_courtyard,
         desc: `近日${state.clanName}府邸新修的園林雅景名噪一時，幾位途經本郡的清流名士與畫師聞名遞帖求見，盼能入園觀賞影壁松柏與荷池涼亭並題詠留念！`,
         choices: [
-          { title: "【開門烹茶延客共辦園林詩會】以清雅門風結交天下文壇名流", meta: "100% 免費 · 聲望 +34、清譽 +10、文才 +2、藝才 +2、隨機名士好感 +12", prob: 100, action: "evt_hol_gpa_host" },
-          { title: "【請畫師繪製《世家園林圖》贈予朝中故舊】借雅畫傳揚門閥氣韻", meta: "100% 免費 · 政績 +32、聲望 +27、朝廷忌憚 -6、後宅和睦 +8", prob: 100, action: "evt_hol_gpa_paint" },
+          { title: "【開門烹茶延客共辦園林詩會】以清雅門風結交天下文壇名流", meta: "100% 免費 · 聲望 +20、清譽 +10、文才 +2、藝才 +2、隨機名士好感 +12", prob: 100, action: "evt_hol_gpa_host" },
+          { title: "【請畫師繪製《世家園林圖》贈予朝中故舊】借雅畫傳揚門閥氣韻", meta: "100% 免費 · 政績 +31、聲望 +17、朝廷忌憚 -6、後宅和睦 +8", prob: 100, action: "evt_hol_gpa_paint" },
           { title: "【婉謝外客僅邀正側室與子嗣園中賞景小酌】獨享清淨天倫之樂", meta: "100% 免費 · 在世子嗣親情 +10、正側室好感 +10、後宅和睦 +12、健康 +6", prob: 100, action: "evt_hol_gpa_open" }
         ]
       },
@@ -3229,8 +3229,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.corrupt_banquet,
         desc: `茶樓酒肆間忽傳出幾句風言風語，暗指${state.clanName}近日在府中頻頻大設同僚夜宴、酒酣耳熱恐有不合禮法之私情或結黨營私之嫌，亟待家主妥善平息！`,
         choices: [
-          { title: "【耗銀 75 兩託茶肆說書人改頌貴族禮賢佳話】花銀疏通市井口風，立時止息流言", meta: "耗銀 75 · 100% 清譽 +8、聲望 +18、朝廷忌憚 -8、後宅和睦 +6", prob: 100, costSilver: 75, action: "evt_hol_hbr_bribe" },
-          { title: "【於朝堂坦蕩上書自陳宴客公心反擊造謠者】以理服人震懾政敵暗箭", meta: `勝算 ${witProb}% · 免費 · 成功清譽 +12、政績 +34、聲望 +27、忌憚 -10；未果則清譽 -6、忌憚 +5`, prob: witProb, action: "evt_hol_hbr_dignity" },
+          { title: "【耗銀 75 兩託茶肆說書人改頌貴族禮賢佳話】花銀疏通市井口風，立時止息流言", meta: "耗銀 75 · 100% 清譽 +8、聲望 +13、朝廷忌憚 -8、後宅和睦 +6", prob: 100, costSilver: 75, action: "evt_hol_hbr_bribe" },
+          { title: "【於朝堂坦蕩上書自陳宴客公心反擊造謠者】以理服人震懾政敵暗箭", meta: `勝算 ${witProb}% · 免費 · 成功清譽 +12、政績 +31、聲望 +17、忌憚 -10；未果則清譽 -6、忌憚 +5`, prob: witProb, action: "evt_hol_hbr_dignity" },
           { title: "【申飭府中僕役嚴守門禁並暫收宴風】內斂韜光，不予市井長舌置評", meta: "100% 免費 · 定力 +8、後宅和睦 +6、清譽 -2（零銀耗）", prob: 100, action: "evt_hol_hbr_discipline" }
         ]
       },
@@ -3241,8 +3241,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.other_official,
         desc: `昨日應邀赴宴的朝中同僚酒醒後深感款待之情難忘，今晨特遣心腹管家送來一匣名貴字畫、會稽老酒與謝儀銀封，字裡行間更暗許日後朝議必為${state.clanName}鼎力美言！`,
         choices: [
-          { title: "【欣然笑納謝儀並回帖互致同寅之誼】實惠與人情兼得，厚實公庫", meta: "100% 免費 · 收銀 +165 兩、政績 +40、聲望 +20、同僚好感 +12", prob: 100, action: "evt_hol_dog_accept" },
-          { title: "【僅留字畫退回銀封以彰清流君子之交】廉潔拒賄反令同僚愈發敬重", meta: "100% 免費 · 清譽 +12、政績 +34、聲望 +32、朝廷忌憚 -8", prob: 100, action: "evt_hol_dog_return" },
+          { title: "【欣然笑納謝儀並回帖互致同寅之誼】實惠與人情兼得，厚實公庫", meta: "100% 免費 · 收銀 +165 兩、政績 +33、聲望 +14、同僚好感 +12", prob: 100, action: "evt_hol_dog_accept" },
+          { title: "【僅留字畫退回銀封以彰清流君子之交】廉潔拒賄反令同僚愈發敬重", meta: "100% 免費 · 清譽 +12、政績 +31、聲望 +19、朝廷忌憚 -8", prob: 100, action: "evt_hol_dog_return" },
           { title: "【將佳釀珍果分賞府中正側室、子嗣與門客】闔府同沾官場喜氣", meta: "100% 免費 · 在世子嗣親情 +10、正側室好感 +10、門客好感 +8、後宅和睦 +12", prob: 100, action: "evt_hol_dog_share" }
         ]
       },
@@ -3253,8 +3253,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.market,
         desc: `一支來自西域的駝隊商旅滿載琉璃、香料與駿馬入城，領隊胡商慕${state.clanName}商譽而來，欲與你當面就一批緊俏奇貨與陳年佳釀討價還價！`,
         choices: [
-          { title: "【憑過人商才與胡商唇槍舌劍壓價轉售】以談判手腕賺取豐厚匯差並練商略", meta: `勝算 ${comProb}% · 免費 · 成功淨賺 +210 兩、商才 +2、聲望 +18；議價未諧仍得商才 +1、聲望 +5`, prob: comProb, action: "evt_hol_wmh_haggle" },
-          { title: "【耗銀 95 兩一口價包下西域奇珍轉贈名門】以稀世胡珍廣結朝野權貴", meta: "耗銀 95 · 100% 聲望 +38、隨機名士好感 +12、獲得「羊脂白玉珮」×1", prob: 100, costSilver: 95, action: "evt_hol_wmh_buy" },
+          { title: "【憑過人商才與胡商唇槍舌劍壓價轉售】以談判手腕賺取豐厚匯差並練商略", meta: `勝算 ${comProb}% · 免費 · 成功淨賺 +210 兩、商才 +2、聲望 +13；議價未諧仍得商才 +1、聲望 +5`, prob: comProb, action: "evt_hol_wmh_haggle" },
+          { title: "【耗銀 95 兩一口價包下西域奇珍轉贈名門】以稀世胡珍廣結朝野權貴", meta: "耗銀 95 · 100% 聲望 +22、隨機名士好感 +12、獲得「羊脂白玉珮」×1", prob: 100, costSilver: 95, action: "evt_hol_wmh_buy" },
           { title: "【以自家陳糧 15 擔換購胡商緊俏貨銀】以物易物免耗現銀，互利共贏", meta: "需糧草≥15 · 100% 零銀耗 · 換得白銀 +145 兩、商才 +2、清譽 +4", prob: 100, action: "evt_hol_wmh_trade" }
         ]
       },
@@ -3265,9 +3265,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.clan_summit,
         desc: `郡城高臺之上綵旗獵獵，幾位出身不凡的九州世家俊彥聞${state.clanName}風姿與家學盛名而來，當眾遞上詩箋與武帖，欲在擂台一較高下以求佳緣！`,
         choices: [
-          { title: "【親自或遣族賢登台以武會友切磋弓馬】以硬實力折服群雄，揚我將門威風", meta: `勝算 ${marProb}% · 免費 · 成功軍功 +34、聲望 +34、武藝 +2、名門好感 +12；惜敗仍得武藝 +1、聲望 +9`, prob: marProb, action: "evt_hol_mcc_duel" },
-          { title: "【設飛花令詩賦擂台考校群英才學】文采壓場贏得海內清流交口稱譽", meta: `勝算 ${litProb}% · 免費 · 成功聲望 +36、清譽 +10、文才 +2、藝才 +2；平手仍得文才 +1、清譽 +4`, prob: litProb, action: "evt_hol_mcc_poem" },
-          { title: "【以禮相待設茶席廣納諸公子為座上賓】不爭一時勝負而廣結九州俊彥", meta: "100% 免費 · 聲望 +25、情意 +14、名門才俊好感 +12、後宅和睦 +8", prob: 100, action: "evt_hol_mcc_welcome" }
+          { title: "【親自或遣族賢登台以武會友切磋弓馬】以硬實力折服群雄，揚我將門威風", meta: `勝算 ${marProb}% · 免費 · 成功軍功 +31、聲望 +20、武藝 +2、名門好感 +12；惜敗仍得武藝 +1、聲望 +9`, prob: marProb, action: "evt_hol_mcc_duel" },
+          { title: "【設飛花令詩賦擂台考校群英才學】文采壓場贏得海內清流交口稱譽", meta: `勝算 ${litProb}% · 免費 · 成功聲望 +21、清譽 +10、文才 +2、藝才 +2；平手仍得文才 +1、清譽 +4`, prob: litProb, action: "evt_hol_mcc_poem" },
+          { title: "【以禮相待設茶席廣納諸公子為座上賓】不爭一時勝負而廣結九州俊彥", meta: "100% 免費 · 聲望 +16、情意 +14、名門才俊好感 +12、後宅和睦 +8", prob: 100, action: "evt_hol_mcc_welcome" }
         ]
       },
       {
@@ -3277,8 +3277,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.other_official,
         desc: `一名交好世家的心腹急匆匆叩門求見：其族中子弟遭藩鎮權貴羅織罪名關入府中私獄，懇請${state.clanName}看在同盟情分上出面為其求情撤案或設法營救！`,
         choices: [
-          { title: "【以朝廷法度上書替其據理求情撤案】循正途仗義執言，既救友族又博清望", meta: `勝算 ${lawProb}% · 免費 · 成功友族關係 +16、聲望 +36、清譽 +12、謝銀 +140 兩；未獲准仍得清譽 +6`, prob: lawProb, action: "evt_hol_ppp_intervene" },
-          { title: "【遣護院與死士趁夜潛入私獄劫人脫險】雷霆手段以武相救，然恐惹朝廷猜忌", meta: `勝算 ${marProb}% · 免費 · 成功友族關係 +16、軍功 +32、謝銀 +200 兩（忌憚 +6）；受阻則健康 -8、忌憚 +4`, prob: marProb, action: "evt_hol_ppp_rescue" },
+          { title: "【以朝廷法度上書替其據理求情撤案】循正途仗義執言，既救友族又博清望", meta: `勝算 ${lawProb}% · 免費 · 成功友族關係 +16、聲望 +21、清譽 +12、謝銀 +140 兩；未獲准仍得清譽 +6`, prob: lawProb, action: "evt_hol_ppp_intervene" },
+          { title: "【遣護院與死士趁夜潛入私獄劫人脫險】雷霆手段以武相救，然恐惹朝廷猜忌", meta: `勝算 ${marProb}% · 免費 · 成功友族關係 +16、軍功 +31、謝銀 +200 兩（忌憚 +6）；受阻則健康 -8、忌憚 +4`, prob: marProb, action: "evt_hol_ppp_rescue" },
           { title: "【以「不可干預私獄」為由婉拒求情】明哲保身避開藩鎮鋒芒，固守家門安穩", meta: "100% 免費 · 朝廷忌憚 -6、定力 +8（友族關係 -8）", prob: 100, action: "evt_hol_ppp_refuse" }
         ]
       },
@@ -3289,9 +3289,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.teahouse_salon,
         desc: `於城中清風茶肆品茗論道之際，鄰座一名氣度不凡的寒門名士聽聞${state.clanName}仁厚雅量與家主談吐，竟離席拱手長揖：願分文不取拜入府中充當門客，助你整飭商鋪或輔佐朝務！`,
         choices: [
-          { title: "【欣然延請入府為門客（滿員則改以厚禮結交）】免費納賢壯大府中幕僚班底", meta: "100% 免費 · 免費收得一名在世未仕名士為門客（滿員改獲謝銀 +95 兩）、好感 +12、聲望 +20", prob: 100, action: "evt_hol_tro_recruit" },
-          { title: "【慨贈 55 兩科考盤纏 · 勉其入仕報國】不拘其於私府，反以禮相送博取清流美名", meta: "耗銀 55 · 100% 聲望 +34、清譽 +10、政績 +30、名士好感 +12", prob: 100, costSilver: 55, action: "evt_hol_tro_sponsor" },
-          { title: "【把茶盡歡論天下大勢 · 約為紅塵清交】不涉雇傭而以知己相待，談古論今大有進益", meta: "100% 免費 · 文才 +2、計謀 +2、聲望 +16、心情 +12", prob: 100, action: "evt_hol_tro_chat" }
+          { title: "【欣然延請入府為門客（滿員則改以厚禮結交）】免費納賢壯大府中幕僚班底", meta: "100% 免費 · 免費收得一名在世未仕名士為門客（滿員改獲謝銀 +95 兩）、好感 +12、聲望 +14", prob: 100, action: "evt_hol_tro_recruit" },
+          { title: "【慨贈 55 兩科考盤纏 · 勉其入仕報國】不拘其於私府，反以禮相送博取清流美名", meta: "耗銀 55 · 100% 聲望 +20、清譽 +10、政績 +30、名士好感 +12", prob: 100, costSilver: 55, action: "evt_hol_tro_sponsor" },
+          { title: "【把茶盡歡論天下大勢 · 約為紅塵清交】不涉雇傭而以知己相待，談古論今大有進益", meta: "100% 免費 · 文才 +2、計謀 +2、聲望 +13、心情 +12", prob: 100, action: "evt_hol_tro_chat" }
         ]
       },
       {
@@ -3301,8 +3301,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.court,
         desc: `你近日於朝堂上呈的鐵面奏疏觸動了京中權貴與藩鎮黨羽的利益！幾名御史黨徒竟趁早朝聯名上表反咬${state.clanName}「結黨專權、僭越禮制」，滿殿朝臣一時鴉雀無聲，皆望向你如何接招！`,
         choices: [
-          { title: "【當殿宣讀實證律條 · 條分縷析反將一軍】憑過人法度與口才於御前折服群奸", meta: `勝算 ${lawProb}% · 免費 · 成功政績 +44、聲望 +38、清譽 +12、朝廷忌憚 -10；未竟仍持風骨，忌憚 +4、心情 -8`, prob: lawProb, action: "evt_hol_mcs_debate" },
-          { title: "【密聯絡交好名門與朝堂同寅聯署聲援】以縱橫之術結網自保並反壓敵黨", meta: `勝算 ${witProb}% · 免費 · 成功權勢 +10、政績 +36、忌憚 -8、友族關係 +14；遇阻失聲望 -15`, prob: witProb, action: "evt_hol_mcs_ally" },
+          { title: "【當殿宣讀實證律條 · 條分縷析反將一軍】憑過人法度與口才於御前折服群奸", meta: `勝算 ${lawProb}% · 免費 · 成功政績 +34、聲望 +22、清譽 +12、朝廷忌憚 -10；未竟仍持風骨，忌憚 +4、心情 -8`, prob: lawProb, action: "evt_hol_mcs_debate" },
+          { title: "【密聯絡交好名門與朝堂同寅聯署聲援】以縱橫之術結網自保並反壓敵黨", meta: `勝算 ${witProb}% · 免費 · 成功權勢 +10、政績 +32、忌憚 -8、友族關係 +14；遇阻失聲望 -13`, prob: witProb, action: "evt_hol_mcs_ally" },
           { title: "【備禮 95 兩疏通中書門下省留中不發】花銀息事寧人，平穩度過朝堂風波", meta: "耗銀 95 · 100% 穩妥化解 · 朝廷忌憚 -8、政績 +30、定力 +6", prob: 100, costSilver: 95, action: "evt_hol_mcs_bribe" }
         ]
       },
@@ -3313,9 +3313,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.mansion_courtyard,
         desc: `名下城中民居的管事回稟：西巷小院租住的一位寒門舉子因家鄉遭兵燹斷了盤纏，已欠下兩月房租，此刻正忐忑登門奉上自抄古籍，懇求${state.clanName}寬限幾月待春闈放榜再行補齊！`,
         choices: [
-          { title: "【慨然免除半年房租並贈筆墨助其趕考】以仁義結交潛力寒士，清名傳遍坊市", meta: "100% 免費 · 清譽 +12、聲望 +29、文才 +1、結識清流名士好感 +12", prob: 100, action: "evt_hol_htd_waive" },
+          { title: "【慨然免除半年房租並贈筆墨助其趕考】以仁義結交潛力寒士，清名傳遍坊市", meta: "100% 免費 · 清譽 +12、聲望 +18、文才 +1、結識清流名士好感 +12", prob: 100, action: "evt_hol_htd_waive" },
           { title: "【依契書寬限十日照章核算欠租】恩威並施維護產業規矩，確保租金入庫", meta: `勝算 ${comProb}% · 免費 · 成功收回欠租 +115 兩、商才 +2；強催惹議清譽 -6、仍收 +55 兩`, prob: comProb, action: "evt_hol_htd_collect" },
-          { title: "【延請其於府中私塾／書肆抄校典籍抵租】既解寒士燃眉之急，又為家族添得實益", meta: "100% 免費 · 淨益 +75 兩、文才 +2、清譽 +6、聲望 +14", prob: 100, action: "evt_hol_htd_hire" }
+          { title: "【延請其於府中私塾／書肆抄校典籍抵租】既解寒士燃眉之急，又為家族添得實益", meta: "100% 免費 · 淨益 +75 兩、文才 +2、清譽 +6、聲望 +12", prob: 100, action: "evt_hol_htd_hire" }
         ]
       },
       {
@@ -3325,8 +3325,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.chaos,
         desc: `一名牽著赤鬃駿馬的西域老馬販悄然來到${state.clanName}側門求見：他自涼州戰火中護出一匹日行千里的汗血烈駒，因耳聞貴府善待名馬且武威顯赫，特來詢問是否願收下這匹神駿！`,
         choices: [
-          { title: "【擲銀 110 兩買下並納入家族馬廄馴養】低價撿漏絕世神駒，震動九州軍鎮", meta: "耗銀 110 · 100% 武藝 +3、魅力 +2、軍功 +35、聲望 +27、私兵士氣 +8", prob: 100, costSilver: 110, action: "evt_hol_hmr_buy" },
-          { title: "【親自翻身上鞍馴服烈馬 · 以武勇贏得馬販折服贈駒】不花分文憑真本事降服龍駒", meta: `勝算 ${marProb}% · 免費 · 成功免費獲馬 · 武藝 +3、聲望 +36、軍功 +45；墜馬輕擦健康 -8`, prob: marProb, action: "evt_hol_hmr_tame" },
+          { title: "【擲銀 110 兩買下並納入家族馬廄馴養】低價撿漏絕世神駒，震動九州軍鎮", meta: "耗銀 110 · 100% 武藝 +3、魅力 +2、軍功 +31、聲望 +17、私兵士氣 +8", prob: 100, costSilver: 110, action: "evt_hol_hmr_buy" },
+          { title: "【親自翻身上鞍馴服烈馬 · 以武勇贏得馬販折服贈駒】不花分文憑真本事降服龍駒", meta: `勝算 ${marProb}% · 免費 · 成功免費獲馬 · 武藝 +3、聲望 +21、軍功 +34；墜馬輕擦健康 -8`, prob: marProb, action: "evt_hol_hmr_tame" },
           { title: "【替其引薦京華將門換取中人厚酬】憑人脈轉手生財，穩賺不賠", meta: "100% 免費 · 獲仲介謝銀 +135 兩、商才 +2、將門名士好感 +12", prob: 100, action: "evt_hol_hmr_broker" }
         ]
       },
@@ -3337,9 +3337,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.war,
         desc: `鄰郡連遭兵燹，大批衣衫襤褸的流民湧入你家封地外圍，其中幾名血性漢子因斷糧數日正鼓動眾人趁夜衝搶家族糧倉！管事十萬火急飛馬入府請示如何處置！`,
         choices: [
-          { title: "【親赴流民營招撫精壯編入私兵軍營】化亂民為精兵，兼得仁義與武力", meta: `勝算 ${chaProb}% · 免費 · 成功私兵 +25（受上限約束）、士氣 +8、清譽 +8、軍功 +40；說服未成損銀 -70`, prob: chaProb, action: "evt_hol_rcu_enlist" },
-          { title: "【即刻開倉撥糧 20 擔施粥安撫流民】以仁政平息饑民怨氣，萬民感戴", meta: "需糧草≥20 · 100% 零銀耗 · 聲望 +38、清譽 +12、農莊添佃、後宅和睦 +8", prob: 100, action: "evt_hol_rcu_relief" },
-          { title: "【調動私兵護院列陣強硬驅散嘯聚眾人】以雷霆軍紀護住糧倉，震懾宵小", meta: `勝算 ${marProb}% · 免費 · 成功保糧並獲軍功 +32、威勢 +6（清譽 -4）；交手擦傷健康 -10`, prob: marProb, action: "evt_hol_rcu_suppress" }
+          { title: "【親赴流民營招撫精壯編入私兵軍營】化亂民為精兵，兼得仁義與武力", meta: `勝算 ${chaProb}% · 免費 · 成功私兵 +25（受上限約束）、士氣 +8、清譽 +8、軍功 +33；說服未成損銀 -70`, prob: chaProb, action: "evt_hol_rcu_enlist" },
+          { title: "【即刻開倉撥糧 20 擔施粥安撫流民】以仁政平息饑民怨氣，萬民感戴", meta: "需糧草≥20 · 100% 零銀耗 · 聲望 +22、清譽 +12、農莊添佃、後宅和睦 +8", prob: 100, action: "evt_hol_rcu_relief" },
+          { title: "【調動私兵護院列陣強硬驅散嘯聚眾人】以雷霆軍紀護住糧倉，震懾宵小", meta: `勝算 ${marProb}% · 免費 · 成功保糧並獲軍功 +31、威勢 +6（清譽 -4）；交手擦傷健康 -10`, prob: marProb, action: "evt_hol_rcu_suppress" }
         ]
       },
       {
@@ -3349,9 +3349,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.official_prefect,
         desc: `戶部度支使遣清丈官員巡視九州爵位封地，見${state.clanName}封邑近年闢田開湖、阡陌井然，特來核對新墾田畝清冊與歲貢定額，滿府上下皆屏息觀望！`,
         choices: [
-          { title: "【據實呈報新闢田冊並按例補貢 80 兩】光明磊落贏得戶部讚譽與朝野清名", meta: "耗銀 80 · 100% 清譽 +12、政績 +34、聲望 +29、朝廷忌憚 -8", prob: 100, costSilver: 80, action: "evt_hol_nea_report" },
-          { title: "【引《開荒免稅舊詔》據理力爭免徵三年】憑律例典故替封地百姓爭得免稅恩典", meta: `勝算 ${lawProb}% · 免費 · 成功封地免稅省銀 +160 兩、聲望 +34、清譽 +8；未獲准補稅 -65 兩`, prob: lawProb, action: "evt_hol_nea_exempt" },
-          { title: "【設席款待清丈官並以「民夫興水利」折抵貢額】圓融周旋兼顧封邑收益與官場人情", meta: `勝算 ${witProb}% · 免費 · 成功折抵收銀 +110 兩、政績 +35、朝官好感 +12；稍費唇舌耗體力 -14`, prob: witProb, action: "evt_hol_nea_banquet" }
+          { title: "【據實呈報新闢田冊並按例補貢 80 兩】光明磊落贏得戶部讚譽與朝野清名", meta: "耗銀 80 · 100% 清譽 +12、政績 +31、聲望 +18、朝廷忌憚 -8", prob: 100, costSilver: 80, action: "evt_hol_nea_report" },
+          { title: "【引《開荒免稅舊詔》據理力爭免徵三年】憑律例典故替封地百姓爭得免稅恩典", meta: `勝算 ${lawProb}% · 免費 · 成功封地免稅省銀 +160 兩、聲望 +20、清譽 +8；未獲准補稅 -65 兩`, prob: lawProb, action: "evt_hol_nea_exempt" },
+          { title: "【設席款待清丈官並以「民夫興水利」折抵貢額】圓融周旋兼顧封邑收益與官場人情", meta: `勝算 ${witProb}% · 免費 · 成功折抵收銀 +110 兩、政績 +31、朝官好感 +12；稍費唇舌耗體力 -14`, prob: witProb, action: "evt_hol_nea_banquet" }
         ]
       },
       {
@@ -3361,9 +3361,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.edict_gate,
         desc: `洛京宮門快馬傳來喜報：天子在御花園品茗賞樂之際龍顏大悅，盛讚${state.clanName}家學清雅、宮中族親侍君得體，特降口諭遣內侍齎送御酒錦緞厚賞本宗！`,
         choices: [
-          { title: "【叩謝天恩收下御賜內府銀兩與織錦】充實本宗公庫，光耀百年門楣", meta: "100% 免費 · 獲御賞白銀 +220 兩、家族聲望 +38、洛京宗室關係 +12", prob: 100, action: "evt_hol_pcf_silver" },
-          { title: "【懇請改賜朝堂考成嘉獎並推恩本宗子弟】化宮廷恩寵為仕途實績與威望", meta: "100% 免費 · 政績 +42、軍功 +45、權勢 +8、朝廷忌憚 -10", prob: 100, action: "evt_hol_pcf_merit" },
-          { title: "【謙辭重賞並轉捐御賜錦帛賑濟京郊寒民】以克己謙抑防範外戚猜忌，博得滿朝盛讚", meta: "100% 免費 · 清譽 +12、朝廷忌憚 -12、聲望 +43、洛京宗室關係 +16", prob: 100, action: "evt_hol_pcf_humble" }
+          { title: "【叩謝天恩收下御賜內府銀兩與織錦】充實本宗公庫，光耀百年門楣", meta: "100% 免費 · 獲御賞白銀 +220 兩、家族聲望 +22、洛京宗室關係 +12", prob: 100, action: "evt_hol_pcf_silver" },
+          { title: "【懇請改賜朝堂考成嘉獎並推恩本宗子弟】化宮廷恩寵為仕途實績與威望", meta: "100% 免費 · 政績 +33、軍功 +34、權勢 +8、朝廷忌憚 -10", prob: 100, action: "evt_hol_pcf_merit" },
+          { title: "【謙辭重賞並轉捐御賜錦帛賑濟京郊寒民】以克己謙抑防範外戚猜忌，博得滿朝盛讚", meta: "100% 免費 · 清譽 +12、朝廷忌憚 -12、聲望 +24、洛京宗室關係 +16", prob: 100, action: "evt_hol_pcf_humble" }
         ]
       },
       {
@@ -3374,8 +3374,8 @@ const NarrativeEngine = (() => {
         desc: `清晨於文武祠廟焚香灑掃時，一位目光如電的雲遊高僧駐足殿前，望著香爐盤旋不散的青煙與你異瞳靈光低聲道：${state.clanName}氣運正逢轉折之秋，一念慈悲可化劫為福！`,
         choices: [
           { title: "【添香油銀 65 兩請高僧開壇為闔府誦經祈福】求得上上靈籤庇佑闔家康泰", meta: "耗銀 65 · 100% 幸運 +3、清譽 +8、健康 +12、心情 +14、扭轉凶運流年", prob: 100, costSilver: 65, action: "evt_hol_tos_donate" },
-          { title: "【邀高僧入書齋以茶代酒參悟興衰之道】以智謀文理推演亂世大勢，大有所悟", meta: `勝算 ${litProb}% · 免費 · 成功文才 +2、計謀 +3、聲望 +25、定力 +8；意境深奧僅增定力 +4`, prob: litProb, action: "evt_hol_tos_ponder" },
-          { title: "【淡笑拱手謝過，言「世家興衰全在人事」】不迷信讖緯而專務實業，氣骨剛健", meta: "100% 免費 · 定力 +10、商才 +2、聲望 +14", prob: 100, action: "evt_hol_tos_skeptic" }
+          { title: "【邀高僧入書齋以茶代酒參悟興衰之道】以智謀文理推演亂世大勢，大有所悟", meta: `勝算 ${litProb}% · 免費 · 成功文才 +2、計謀 +3、聲望 +16、定力 +8；意境深奧僅增定力 +4`, prob: litProb, action: "evt_hol_tos_ponder" },
+          { title: "【淡笑拱手謝過，言「世家興衰全在人事」】不迷信讖緯而專務實業，氣骨剛健", meta: "100% 免費 · 定力 +10、商才 +2、聲望 +12", prob: 100, action: "evt_hol_tos_skeptic" }
         ]
       },
       {
@@ -3385,9 +3385,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.chaos,
         desc: `城郊採藥老客神秘來報：連日暴雨沖開了崇山深處一處前朝煉丹師封存的石室洞府，據聞裡頭留有玉瓶丹藥與古本醫卷，然山道險峻且已有江湖游俠蠢蠢欲動！`,
         choices: [
-          { title: "【親率護院火把入洞探尋前朝遺丹秘卷】憑武勇搶佔先機，奪得稀世靈藥", meta: `勝算 ${marProb}% · 免費 · 成功獲「龜齡延壽丹」×1 或「九花玉露丸」×2、銀 +120 兩、聲望 +27；遇機關輕傷健康 -12`, prob: marProb, action: "evt_hol_ecr_explore" },
+          { title: "【親率護院火把入洞探尋前朝遺丹秘卷】憑武勇搶佔先機，奪得稀世靈藥", meta: `勝算 ${marProb}% · 免費 · 成功獲「龜齡延壽丹」×1 或「九花玉露丸」×2、銀 +120 兩、聲望 +17；遇機關輕傷健康 -12`, prob: marProb, action: "evt_hol_ecr_explore" },
           { title: "【出銀 75 兩雇請老採藥客與名醫穩妥清探】重金求穩分潤丹藥古籍，不冒身險", meta: "耗銀 75 · 100% 穩獲「九花玉露丸」×2、「紫蘇安胎飲」×1、文才 +2、健康 +8", prob: 100, costSilver: 75, action: "evt_hol_ecr_hire" },
-          { title: "【將洞府圖譜轉交郡守衙門以防山匪爭奪生亂】放棄私利換取官府厚譽與清名", meta: "100% 免費 · 清譽 +10、政績 +45、聲望 +25、朝廷忌憚 -6", prob: 100, action: "evt_hol_ecr_ignore" }
+          { title: "【將洞府圖譜轉交郡守衙門以防山匪爭奪生亂】放棄私利換取官府厚譽與清名", meta: "100% 免費 · 清譽 +10、政績 +34、聲望 +16、朝廷忌憚 -6", prob: 100, action: "evt_hol_ecr_ignore" }
         ]
       },
       {
@@ -3397,9 +3397,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.ancestral,
         desc: `連番烽煙驚動鄰郡，一位與本宗素有往來的世家故友連夜遣心腹趕至門前：對方塢堡正遭潰兵流寇窺伺，懇請暫將一匣先祖遺珍寄藏於${state.clanName}戒備森嚴的府庫中以避兵鋒，願奉厚謝！`,
         choices: [
-          { title: "【慨然應允並加派護院嚴密看守】江湖義氣重千金，以塢堡威望庇護友族傳家珍匣", meta: "100% 免費 · 隨機世家友好 +22、家族聲望 +36、清譽 +10、獲謝禮白銀 +110 兩", prob: 100, action: "evt_hol_chc_guard" },
-          { title: "【按商行保價規矩收取厚額押倉護寶費】公事公辦既保珍寶周全，亦充實本宗銀庫", meta: `勝算 ${comProb}% · 免費 · 成功收護寶銀 +210 兩、商才 +2、聲望 +16；對方略嫌市儈僅收 +120 兩、友好 -6`, prob: comProb, action: "evt_hol_chc_fee" },
-          { title: "【婉辭託寶，惟贈糧道密圖助其速遷】不替外族攬火上身，穩守自家門戶安寧", meta: "100% 免費 · 定力 +8、朝廷忌憚 -5、聲望 +14", prob: 100, action: "evt_hol_chc_decline" }
+          { title: "【慨然應允並加派護院嚴密看守】江湖義氣重千金，以塢堡威望庇護友族傳家珍匣", meta: "100% 免費 · 隨機世家友好 +22、家族聲望 +21、清譽 +10、獲謝禮白銀 +110 兩", prob: 100, action: "evt_hol_chc_guard" },
+          { title: "【按商行保價規矩收取厚額押倉護寶費】公事公辦既保珍寶周全，亦充實本宗銀庫", meta: `勝算 ${comProb}% · 免費 · 成功收護寶銀 +210 兩、商才 +2、聲望 +13；對方略嫌市儈僅收 +120 兩、友好 -6`, prob: comProb, action: "evt_hol_chc_fee" },
+          { title: "【婉辭託寶，惟贈糧道密圖助其速遷】不替外族攬火上身，穩守自家門戶安寧", meta: "100% 免費 · 定力 +8、朝廷忌憚 -5、聲望 +12", prob: 100, action: "evt_hol_chc_decline" }
         ]
       },
       {
@@ -3409,9 +3409,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.market,
         desc: `本郡新劃商業街市修築甫成，四方富商與鄰郡門閥聞風雲集郡署前爭相遞帖競標旺鋪！市集牙行報稱，此番開市競價熱度遠勝往年，正考驗你主政與理財的權衡手腕。`,
         choices: [
-          { title: "【設明標暗投公平競價，契稅盡入公私兩利】兼顧政績清名與銀庫進帳，商賈心服", meta: "100% 免費 · 獲契稅分潤 +185 兩、政績 +38、清譽 +10、聲望 +34", prob: 100, action: "evt_hol_csb_fair" },
-          { title: "【暗留兩處臨街黃金旺鋪交由族商低價承租】藉主政之便壯大本宗商號，財源滾滾", meta: `勝算 ${witProb}% · 免費 · 成功收銀 +185 兩、商才 +2、聲望 +20；遭清流非議清譽 -6、忌憚 +4（仍收 +175 兩）`, prob: witProb, action: "evt_hol_csb_reserve" },
-          { title: "【減免三成契稅招商引資，惠及寒門小販與行商】藏富於民博取賢良郡守美名", meta: "100% 免費 · 清譽 +12、政績 +42、聲望 +43、朝廷忌憚 -8、商會貢獻 +25", prob: 100, action: "evt_hol_csb_discount" }
+          { title: "【設明標暗投公平競價，契稅盡入公私兩利】兼顧政績清名與銀庫進帳，商賈心服", meta: "100% 免費 · 獲契稅分潤 +185 兩、政績 +32、清譽 +10、聲望 +20", prob: 100, action: "evt_hol_csb_fair" },
+          { title: "【暗留兩處臨街黃金旺鋪交由族商低價承租】藉主政之便壯大本宗商號，財源滾滾", meta: `勝算 ${witProb}% · 免費 · 成功收銀 +185 兩、商才 +2、聲望 +14；遭清流非議清譽 -6、忌憚 +4（仍收 +175 兩）`, prob: witProb, action: "evt_hol_csb_reserve" },
+          { title: "【減免三成契稅招商引資，惠及寒門小販與行商】藏富於民博取賢良郡守美名", meta: "100% 免費 · 清譽 +12、政績 +33、聲望 +24、朝廷忌憚 -8、商會貢獻 +25", prob: 100, action: "evt_hol_csb_discount" }
         ]
       },
       {
@@ -3421,9 +3421,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.war,
         desc: `三更梆響，府邸角門忽傳異響——巡夜護院發覺數名蒙面黑衣死士正藉著夜霧翻牆潛向私獄地牢，似欲滅口或劫走府中關押的要犯，刀光已在廊簷下微閃！`,
         choices: [
-          { title: "【將計就計張網設伏，生擒夜闖死士】趁黑合圍一網打盡，震懾暗中窺伺的敵手", meta: `勝算 ${marProb}% · 免費 · 成功繳獲贓銀 +165 兩、軍功 +34、聲望 +38、武藝 +2；激戰負傷健康 -12、修牆耗銀 -55 兩`, prob: marProb, action: "evt_hol_pep_ambush" },
-          { title: "【立發響箭召郡兵連夜押解要犯移交州府】借朝廷王法化解私怨，穩妥保府平安", meta: "100% 免費 · 政績 +34、清譽 +10、朝廷忌憚 -8、聲望 +22", prob: 100, action: "evt_hol_pep_transfer" },
-          { title: "【隔牆喝破幕後主使名號，逼其暗送賠罪銀兩退兵】以智謀反客為主，兵不血刃大賺一筆", meta: `勝算 ${witProb}% · 免費 · 成功對方驚退奉上封口銀 +210 兩、計謀 +2、聲望 +29；未能震懾致死士毀損偏院耗銀 -75 兩`, prob: witProb, action: "evt_hol_pep_deal" }
+          { title: "【將計就計張網設伏，生擒夜闖死士】趁黑合圍一網打盡，震懾暗中窺伺的敵手", meta: `勝算 ${marProb}% · 免費 · 成功繳獲贓銀 +165 兩、軍功 +31、聲望 +22、武藝 +2；激戰負傷健康 -12、修牆耗銀 -55 兩`, prob: marProb, action: "evt_hol_pep_ambush" },
+          { title: "【立發響箭召郡兵連夜押解要犯移交州府】借朝廷王法化解私怨，穩妥保府平安", meta: "100% 免費 · 政績 +31、清譽 +10、朝廷忌憚 -8、聲望 +15", prob: 100, action: "evt_hol_pep_transfer" },
+          { title: "【隔牆喝破幕後主使名號，逼其暗送賠罪銀兩退兵】以智謀反客為主，兵不血刃大賺一筆", meta: `勝算 ${witProb}% · 免費 · 成功對方驚退奉上封口銀 +210 兩、計謀 +2、聲望 +18；未能震懾致死士毀損偏院耗銀 -75 兩`, prob: witProb, action: "evt_hol_pep_deal" }
         ]
       },
       {
@@ -3433,9 +3433,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.study,
         desc: `秋陽灑入書院迴廊，鄰郡幾位德高望重的宿儒聞聽${state.clanName}重視家學、私塾絃誦不絕，特攜孤本經義登門拜訪，願與貴府名師及在學子弟共開杏壇論道之會！`,
         choices: [
-          { title: "【掃榻設茶開壇論道，廣邀本郡寒門書生旁聽】文名遠播九州，清望與家學齊飛", meta: "100% 免費 · 家族聲望 +38、清譽 +12、文才 +2、全體適齡子嗣文才 +2", prob: 100, action: "evt_hol_smd_host" },
-          { title: "【請宿儒親自點撥族中子嗣策論破題之法】借名家真傳打磨族中科舉種子", meta: "100% 免費 · 全體在世子嗣文才 +3、計謀 +2，家主政績 +45、心情 +10", prob: 100, action: "evt_hol_smd_children" },
-          { title: "【備銀 65 兩刊刻講學錄分贈九州書院】著書立言流芳士林，大增仕途底蘊", meta: "耗銀 65 · 100% 家族聲望 +36、清譽 +12、文才 +3、朝廷忌憚 -8", prob: 100, costSilver: 65, action: "evt_hol_smd_donate" }
+          { title: "【掃榻設茶開壇論道，廣邀本郡寒門書生旁聽】文名遠播九州，清望與家學齊飛", meta: "100% 免費 · 家族聲望 +22、清譽 +12、文才 +2、全體適齡子嗣文才 +2", prob: 100, action: "evt_hol_smd_host" },
+          { title: "【請宿儒親自點撥族中子嗣策論破題之法】借名家真傳打磨族中科舉種子", meta: "100% 免費 · 全體在世子嗣文才 +3、計謀 +2，家主政績 +34、心情 +10", prob: 100, action: "evt_hol_smd_children" },
+          { title: "【備銀 65 兩刊刻講學錄分贈九州書院】著書立言流芳士林，大增仕途底蘊", meta: "耗銀 65 · 100% 家族聲望 +21、清譽 +12、文才 +3、朝廷忌憚 -8", prob: 100, costSilver: 65, action: "evt_hol_smd_donate" }
         ]
       },
       {
@@ -3445,9 +3445,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.war,
         desc: `軍鎮換防在即，一名熟識的軍械庫老匠師趁夜遞來密帖：河朔官坊正暗中低價出清一批成色上佳的精鋼陌刀與強弩箭鏃，若能搶先吃下可令私兵戰力暴漲，然恐招御史多疑！`,
         choices: [
-          { title: "【擲銀 120 兩連夜買斷精鋼軍械裝備私兵】低價擴充武備，私兵士氣與戰力大振", meta: "耗銀 120 · 100% 私兵士氣 +14、軍功 +38、武藝 +2、聲望 +25（朝廷忌憚 +4）", prob: 100, costSilver: 120, action: "evt_hol_abl_buy" },
+          { title: "【擲銀 120 兩連夜買斷精鋼軍械裝備私兵】低價擴充武備，私兵士氣與戰力大振", meta: "耗銀 120 · 100% 私兵士氣 +10、軍功 +32、武藝 +2、聲望 +16（朝廷忌憚 +4）", prob: 100, costSilver: 120, action: "evt_hol_abl_buy" },
           { title: "【親驗火候巧議價，僅收合制護衛短刃與良鐵】精打細算避開違制忌諱，實惠穩妥", meta: `勝算 ${comProb}% · 免費 · 成功轉手生財 +135 兩、商才 +2、軍功 +30；辨鐵失準折損 -45 兩`, prob: comProb, action: "evt_hol_abl_inspect" },
-          { title: "【拒絕私購並將走私線索密呈軍鎮都督】明哲保身兼得忠君清名，消除朝廷猜忌", meta: "100% 免費 · 清譽 +12、政績 +34、朝廷忌憚 -10、聲望 +27", prob: 100, action: "evt_hol_abl_report" }
+          { title: "【拒絕私購並將走私線索密呈軍鎮都督】明哲保身兼得忠君清名，消除朝廷猜忌", meta: "100% 免費 · 清譽 +12、政績 +31、朝廷忌憚 -10、聲望 +17", prob: 100, action: "evt_hol_abl_report" }
         ]
       },
       {
@@ -3457,9 +3457,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.war,
         desc: `暮色四合，急促的竹哨與烽煙驟然劃破夜空！一股流竄過境的悍匪見我族田莊商路豐厚，竟趁夜集結百餘馬賊突襲駐防外營，企圖趁亂劫糧奪銀！`,
         choices: [
-          { title: "【憑堅壘強弩正面結陣迎擊，一舉擊潰來犯馬賊】以甲堅兵利痛擊流寇，揚威九州", meta: `勝算 ${marProb}% · 免費 · 成功繳獲賊銀 +190 兩、軍功 +42、聲望 +43、私兵士氣 +10；激戰折損私兵 -8 人、健康 -10`, prob: marProb, action: "evt_hol_grs_defend" },
-          { title: "【棄外哨誘敵深入，舉火兩翼合圍斷其歸路】兵法奇謀全殲匪眾，大顯將帥智略", meta: `勝算 ${witProb}% · 免費 · 成功俘獲戰利銀 +220 兩、計謀 +2、軍功 +42、聲望 +38；被識破遭掠糧草 -18 擔、銀 -65 兩`, prob: witProb, action: "evt_hol_grs_ambush" },
-          { title: "【備賞軍銀 45 兩固守塢堡，飛報郡兵兩面夾擊】保存實力零戰損，穩健化解危局", meta: "耗銀 45 · 100% 私兵無損 · 政績 +45、定力 +8、聲望 +18", prob: 100, costSilver: 45, action: "evt_hol_grs_parley" }
+          { title: "【憑堅壘強弩正面結陣迎擊，一舉擊潰來犯馬賊】以甲堅兵利痛擊流寇，揚威九州", meta: `勝算 ${marProb}% · 免費 · 成功繳獲賊銀 +190 兩、軍功 +33、聲望 +24、私兵士氣 +10；激戰折損私兵 -8 人、健康 -10`, prob: marProb, action: "evt_hol_grs_defend" },
+          { title: "【棄外哨誘敵深入，舉火兩翼合圍斷其歸路】兵法奇謀全殲匪眾，大顯將帥智略", meta: `勝算 ${witProb}% · 免費 · 成功俘獲戰利銀 +220 兩、計謀 +2、軍功 +33、聲望 +22；被識破遭掠糧草 -18 擔、銀 -65 兩`, prob: witProb, action: "evt_hol_grs_ambush" },
+          { title: "【備賞軍銀 45 兩固守塢堡，飛報郡兵兩面夾擊】保存實力零戰損，穩健化解危局", meta: "耗銀 45 · 100% 私兵無損 · 政績 +34、定力 +8、聲望 +13", prob: 100, costSilver: 45, action: "evt_hol_grs_parley" }
         ]
       },
       {
@@ -3469,8 +3469,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.official_county,
         desc: `退衙歸府途中，數名滿身塵土的寒門讀書人忽跪伏官道高舉訴狀，泣訴鄉中豪族藉債強佔其祖產田畝，沿途圍觀百姓漸聚，眾目睽睽正望著你如何表態！`,
         choices: [
-          { title: "【當街接狀升堂公審，鐵面勒令豪強退田賠罪】不畏權貴申張公道，博得青天美譽", meta: "100% 免費 · 政績 +40、清譽 +12、聲望 +34、朝廷忌憚 -8", prob: 100, action: "evt_hol_mp_justice" },
-          { title: "【邀雙方入偏廳曉以利害，折價調停息訟止爭】圓融權衡既保百姓田契亦不結死仇", meta: `勝算 ${witProb}% · 免費 · 成功兩造心服獲謝禮 +155 兩、政績 +32、商才 +2；反覆斡旋耗體力 -12`, prob: witProb, action: "evt_hol_mp_settle" },
+          { title: "【當街接狀升堂公審，鐵面勒令豪強退田賠罪】不畏權貴申張公道，博得青天美譽", meta: "100% 免費 · 政績 +33、清譽 +12、聲望 +20、朝廷忌憚 -8", prob: 100, action: "evt_hol_mp_justice" },
+          { title: "【邀雙方入偏廳曉以利害，折價調停息訟止爭】圓融權衡既保百姓田契亦不結死仇", meta: `勝算 ${witProb}% · 免費 · 成功兩造心服獲謝禮 +155 兩、政績 +31、商才 +2；反覆斡旋耗體力 -12`, prob: witProb, action: "evt_hol_mp_settle" },
           { title: "【暗囑幕僚壓下訴狀，轉由豪族備銀私了結案】收籠豪門厚銀與人脈，然損士林清評", meta: "100% 免費 · 獲暗奉謝銀 +210 兩、權勢 +6（清譽 -8、朝廷忌憚 +4）", prob: 100, action: "evt_hol_mp_dismiss" }
         ]
       },
@@ -3481,9 +3481,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.market,
         desc: `外郡別院管事連夜飛鴿傳書急報：因鄰境戰事阻斷官道，該郡茶葉錦緞一時奇貨可居、行價飆漲倍餘！若能趁機透過別院倉儲火速調貨，必可大發一筆亂世商財！`,
         choices: [
-          { title: "【急撥 80 兩腳銀動員別院車隊連夜搶運出貨】快人一步搶佔暴利窗口，銀庫大豐收", meta: "耗銀 80 · 100% 實收商利 +265 兩（淨賺 +185）、商才 +2、聲望 +25", prob: 100, costSilver: 80, action: "evt_hol_bcb_rush" },
-          { title: "【邀友好門閥合船分潤共銷緊俏貨源】獨樂不如眾樂，穩收利潤兼厚結世家商盟", meta: "100% 免費 · 實收分潤 +145 兩、隨機世家友好 +18、商會貢獻 +24、聲望 +29", prob: 100, action: "evt_hol_bcb_share" },
-          { title: "【平價開倉穩住市面行情，杜絕奸商哄抬物價】以義商風骨贏取官民與商會盛讚", meta: "100% 免費 · 商會貢獻 +18、清譽 +8、政績 +45、聲望 +27", prob: 100, action: "evt_hol_bcb_hoard" }
+          { title: "【急撥 80 兩腳銀動員別院車隊連夜搶運出貨】快人一步搶佔暴利窗口，銀庫大豐收", meta: "耗銀 80 · 100% 實收商利 +265 兩（淨賺 +185）、商才 +2、聲望 +16", prob: 100, costSilver: 80, action: "evt_hol_bcb_rush" },
+          { title: "【邀友好門閥合船分潤共銷緊俏貨源】獨樂不如眾樂，穩收利潤兼厚結世家商盟", meta: "100% 免費 · 實收分潤 +145 兩、隨機世家友好 +18、商會貢獻 +24、聲望 +18", prob: 100, action: "evt_hol_bcb_share" },
+          { title: "【平價開倉穩住市面行情，杜絕奸商哄抬物價】以義商風骨贏取官民與商會盛讚", meta: "100% 免費 · 商會貢獻 +18、清譽 +8、政績 +34、聲望 +17", prob: 100, action: "evt_hol_bcb_hoard" }
         ]
       },
       {
@@ -3493,9 +3493,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.other_official,
         desc: `先前辦案得罪的地方貪吏與豪強暗中串聯朝中黨羽，竟連夜遞上黑狀反咬${state.clanName}「私設衙刑、假公濟私」！若不及時反制，仕途考評與門庭清望皆恐受累！`,
         choices: [
-          { title: "【呈上鐵證如山之卷宗帳冊於朝堂當面反參】以法理與實證徹底粉碎誣告，反贏聖眷", meta: `勝算 ${lawProb}% · 免費 · 成功徹底反殺誣告 · 政績 +44、清譽 +12、聲望 +40、忌憚 -10；舉證波折暫罰俸 -65 兩`, prob: lawProb, action: "evt_hol_cat_evidence" },
-          { title: "【親訪朝堂故舊與清流御史聯名具保澄清】借人脈威望壓下黑狀，化險為夷", meta: `勝算 ${chaProb}% · 免費 · 成功故舊聯名力保 · 權勢 +8、聲望 +32、忌憚 -8；疏通費神耗銀 -75 兩`, prob: chaProb, action: "evt_hol_cat_allies" },
-          { title: "【出銀 110 兩請京中中人轉圜銷案平息風波】破財消災免陷黨爭漩渦，穩妥自保", meta: "耗銀 110 · 100% 平安平息誣告 · 定力 +6、政績 +35、朝廷忌憚 -4", prob: 100, costSilver: 110, action: "evt_hol_cat_bribe" }
+          { title: "【呈上鐵證如山之卷宗帳冊於朝堂當面反參】以法理與實證徹底粉碎誣告，反贏聖眷", meta: `勝算 ${lawProb}% · 免費 · 成功徹底反殺誣告 · 政績 +34、清譽 +12、聲望 +23、忌憚 -10；舉證波折暫罰俸 -65 兩`, prob: lawProb, action: "evt_hol_cat_evidence" },
+          { title: "【親訪朝堂故舊與清流御史聯名具保澄清】借人脈威望壓下黑狀，化險為夷", meta: `勝算 ${chaProb}% · 免費 · 成功故舊聯名力保 · 權勢 +8、聲望 +19、忌憚 -8；疏通費神耗銀 -75 兩`, prob: chaProb, action: "evt_hol_cat_allies" },
+          { title: "【出銀 110 兩請京中中人轉圜銷案平息風波】破財消災免陷黨爭漩渦，穩妥自保", meta: "耗銀 110 · 100% 平安平息誣告 · 定力 +6、政績 +31、朝廷忌憚 -4", prob: 100, costSilver: 110, action: "evt_hol_cat_bribe" }
         ]
       },
       {
@@ -3505,9 +3505,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.edict_gate,
         desc: `洛京傳旨使者策馬直抵門庭：朝廷大軍平叛在即、前線軍糧告急，聖上聽聞${state.clanName}田莊豐實，特下旨命本宗籌措軍糧支援皇家禁軍！`,
         choices: [
-          { title: "【慨然開倉上繳軍糧 30 擔報效社稷】傾力勤王贏得龍顏大悅，軍功與聖眷雙收", meta: "需糧草≥30 · 100% 零銀耗 · 軍功 +45、政績 +34、聲望 +43、洛京宗室關係 +15、忌憚 -12", prob: 100, action: "evt_hol_igl_full" },
-          { title: "【以銀代糧急奉軍餉 95 兩協辦糧草】保住倉中口糧又全臣子本分，穩妥體面", meta: "耗銀 95 · 100% 軍功 +38、政績 +45、聲望 +27、朝廷忌憚 -8", prob: 100, costSilver: 95, action: "evt_hol_igl_half" },
-          { title: "【上表陳明本郡收成尚薄，懇請減免緩徵】憑詞鋒博取寬限保庫存，惟恐聖上略生不悅", meta: `勝算 ${witProb}% · 免費 · 成功獲准免徵且得體察民情清譽 +6；未准遭斥聲望 -18、忌憚 +6`, prob: witProb, action: "evt_hol_igl_delay" }
+          { title: "【慨然開倉上繳軍糧 30 擔報效社稷】傾力勤王贏得龍顏大悅，軍功與聖眷雙收", meta: "需糧草≥30 · 100% 零銀耗 · 軍功 +34、政績 +31、聲望 +24、洛京宗室關係 +15、忌憚 -12", prob: 100, action: "evt_hol_igl_full" },
+          { title: "【以銀代糧急奉軍餉 95 兩協辦糧草】保住倉中口糧又全臣子本分，穩妥體面", meta: "耗銀 95 · 100% 軍功 +32、政績 +34、聲望 +17、朝廷忌憚 -8", prob: 100, costSilver: 95, action: "evt_hol_igl_half" },
+          { title: "【上表陳明本郡收成尚薄，懇請減免緩徵】憑詞鋒博取寬限保庫存，惟恐聖上略生不悅", meta: `勝算 ${witProb}% · 免費 · 成功獲准免徵且得體察民情清譽 +6；未准遭斥聲望 -14、忌憚 +6`, prob: witProb, action: "evt_hol_igl_delay" }
         ]
       },
       {
@@ -3517,9 +3517,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.spring,
         desc: `一位白鬚道骨的遊方老丹師循著藥香來到${state.clanName}門前，見貴府藥圃泉水清冽，欣然願於藥廬盤桓三日，將幾味失傳古藥方傾囊相授！`,
         choices: [
-          { title: "【掃榻留宿三日，親隨老丹師研習炮製古法】學得奇術兼獲成藥入庫，受益無窮", meta: "100% 免費 · 獲「金瘡玉露膏」×2、「紫蘇安胎飲」×1、文才 +2、健康 +10、聲望 +20", prob: 100, action: "evt_hol_wa_learn" },
+          { title: "【掃榻留宿三日，親隨老丹師研習炮製古法】學得奇術兼獲成藥入庫，受益無窮", meta: "100% 免費 · 獲「金瘡玉露膏」×2、「紫蘇安胎飲」×1、文才 +2、健康 +10、聲望 +14", prob: 100, action: "evt_hol_wa_learn" },
           { title: "【奉藥金 70 兩求購其隨身秘藏的珍稀丹丸】低價收羅名貴成藥充實家族藥庫", meta: "耗銀 70 · 100% 獲「麒麟送子湯」×1、「合歡醉春散」×2、「醉仙桃花釀」×2", prob: 100, costSilver: 70, action: "evt_hol_wa_buy" },
-          { title: "【贈上等糧米與路銀送行，請其為本宗賜福題匾】結善緣積福德，清名氣運雙旺", meta: "100% 免費 · 幸運 +3、清譽 +10、心情 +14、聲望 +29", prob: 100, action: "evt_hol_wa_gift" }
+          { title: "【贈上等糧米與路銀送行，請其為本宗賜福題匾】結善緣積福德，清名氣運雙旺", meta: "100% 免費 · 幸運 +3、清譽 +10、心情 +14、聲望 +18", prob: 100, action: "evt_hol_wa_gift" }
         ]
       },
       {
@@ -3529,9 +3529,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.war,
         desc: `我族協助官軍押運軍糧的車隊行至峽谷官道時，山坡林間忽射下漫天火箭！數十名叛軍輕騎呼嘯衝下，意圖焚毀輜重斷絕前線補給！`,
         choices: [
-          { title: "【親率私兵護衛迎面衝鋒，殺散叛軍遊騎】浴血保糧大破敵騎，立下顯赫戰功", meta: `勝算 ${marProb}% · 免費 · 成功軍功 +45、繳獲賞銀 +175 兩、聲望 +40、武藝 +2；遇創健康 -12、私兵 -6`, prob: marProb, action: "evt_hol_fsa_charge" },
-          { title: "【棄空車誘敵搶掠，主力繞後火攻反圍遊騎】以奇計全保軍糧並反殲來犯之敵", meta: `勝算 ${witProb}% · 免費 · 成功軍功 +44、計謀 +2、賞銀 +195 兩、聲望 +36；識破失糧 -15 擔`, prob: witProb, action: "evt_hol_fsa_decoy" },
-          { title: "【耗應急賞銀 55 兩就地結車陣死守待援】穩健護住全部輜重直至官軍趕來解圍", meta: "耗銀 55 · 100% 軍糧無損 · 軍功 +34、政績 +45、定力 +8、聲望 +22", prob: 100, costSilver: 55, action: "evt_hol_fsa_fortify" }
+          { title: "【親率私兵護衛迎面衝鋒，殺散叛軍遊騎】浴血保糧大破敵騎，立下顯赫戰功", meta: `勝算 ${marProb}% · 免費 · 成功軍功 +34、繳獲賞銀 +175 兩、聲望 +23、武藝 +2；遇創健康 -12、私兵 -6`, prob: marProb, action: "evt_hol_fsa_charge" },
+          { title: "【棄空車誘敵搶掠，主力繞後火攻反圍遊騎】以奇計全保軍糧並反殲來犯之敵", meta: `勝算 ${witProb}% · 免費 · 成功軍功 +34、計謀 +2、賞銀 +195 兩、聲望 +21；識破失糧 -15 擔`, prob: witProb, action: "evt_hol_fsa_decoy" },
+          { title: "【耗應急賞銀 55 兩就地結車陣死守待援】穩健護住全部輜重直至官軍趕來解圍", meta: "耗銀 55 · 100% 軍糧無損 · 軍功 +31、政績 +34、定力 +8、聲望 +15", prob: 100, costSilver: 55, action: "evt_hol_fsa_fortify" }
         ]
       },
       {
@@ -3541,9 +3541,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.chaos,
         desc: `薄暮回府行經杏花坊轉角，屋脊驟然射下三支淬毒冷箭！${state.bodyguard ? `貼身親衛「${state.bodyguard.name}」` : "隨行護院"}電光火石間拔刃格開冷箭並大喝護駕，數名蒙面刺客已持短刃撲下！`,
         choices: [
-          { title: "【與親衛並肩反殺刺客，當街立威震懾宵小】以武勇反客為主生擒或擊斃刺客", meta: `勝算 ${marProb}% · 免費 · 成功繳獲贓銀 +155 兩、軍功 +38、聲望 +38、武藝 +2；激戰負傷健康 -12`, prob: marProb, action: "evt_hol_ba_counter" },
-          { title: "【命親衛斷後活捉領頭刺客，拷問幕後黑手】追查暗殺線索與仇敵暗帳", meta: `勝算 ${witProb}% · 免費 · 成功得血仇線索 +1（若已雪仇則政績 +36）、計謀 +2、聲望 +32；刺客服毒逃逸心情 -8`, prob: witProb, action: "evt_hol_ba_capture" },
-          { title: "【護駕急撤並鳴鑼招喚巡城金吾衛緝兇】平安脫身免冒鋒鏑，順勢借官府查辦", meta: "100% 免費 · 毫髮無傷 · 定力 +6、政績 +35、朝廷忌憚 -6", prob: 100, action: "evt_hol_ba_evade" }
+          { title: "【與親衛並肩反殺刺客，當街立威震懾宵小】以武勇反客為主生擒或擊斃刺客", meta: `勝算 ${marProb}% · 免費 · 成功繳獲贓銀 +155 兩、軍功 +32、聲望 +22、武藝 +2；激戰負傷健康 -12`, prob: marProb, action: "evt_hol_ba_counter" },
+          { title: "【命親衛斷後活捉領頭刺客，拷問幕後黑手】追查暗殺線索與仇敵暗帳", meta: `勝算 ${witProb}% · 免費 · 成功得血仇線索 +1（若已雪仇則政績 +32）、計謀 +2、聲望 +19；刺客服毒逃逸心情 -8`, prob: witProb, action: "evt_hol_ba_capture" },
+          { title: "【護駕急撤並鳴鑼招喚巡城金吾衛緝兇】平安脫身免冒鋒鏑，順勢借官府查辦", meta: "100% 免費 · 毫髮無傷 · 定力 +6、政績 +31、朝廷忌憚 -6", prob: 100, action: "evt_hol_ba_evade" }
         ]
       },
       {
@@ -3553,9 +3553,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.clan_summit,
         desc: `聞聽${state.clanName}家風嚴謹、子弟及冠成材且門庭禮樂鼎盛，鄰近數家望族特遣執事奉上金玉賀儀與詩箋，登門慶賀並探詢今後聯宗往來之意！`,
         choices: [
-          { title: "【耗銀 70 兩大開宗祠宴席回禮款待諸使】以名門氣度大展門風，博取九州盛讚", meta: "耗銀 70 · 100% 實收賀儀折銀 +195 兩（淨賺 +125）、隨機世家友好 +20、聲望 +43、後宅和睦 +8", prob: 100, costSilver: 70, action: "evt_hol_ce_banquet" },
-          { title: "【依禮收下名帖賀儀並以自家墨寶回贈】不卑不亢清雅得體，名利兼收", meta: "100% 免費 · 收賀銀 +135 兩、聲望 +27、文才 +2、清譽 +6", prob: 100, action: "evt_hol_ce_accept" },
-          { title: "【將各族賀禮全數轉捐本郡義學與寒門書生】仁厚義舉傳遍士林，清望大振", meta: "100% 免費 · 清譽 +12、聲望 +34、政績 +32、朝廷忌憚 -8", prob: 100, action: "evt_hol_ce_charity" }
+          { title: "【耗銀 70 兩大開宗祠宴席回禮款待諸使】以名門氣度大展門風，博取九州盛讚", meta: "耗銀 70 · 100% 實收賀儀折銀 +195 兩（淨賺 +125）、隨機世家友好 +20、聲望 +24、後宅和睦 +8", prob: 100, costSilver: 70, action: "evt_hol_ce_banquet" },
+          { title: "【依禮收下名帖賀儀並以自家墨寶回贈】不卑不亢清雅得體，名利兼收", meta: "100% 免費 · 收賀銀 +135 兩、聲望 +17、文才 +2、清譽 +6", prob: 100, action: "evt_hol_ce_accept" },
+          { title: "【將各族賀禮全數轉捐本郡義學與寒門書生】仁厚義舉傳遍士林，清望大振", meta: "100% 免費 · 清譽 +12、聲望 +20、政績 +31、朝廷忌憚 -8", prob: 100, action: "evt_hol_ce_charity" }
         ]
       },
       {
@@ -3566,8 +3566,8 @@ const NarrativeEngine = (() => {
         desc: `與本宗結有姻親或盟約的世家大族密遣族老赴府議事：眼下諸藩動向未明，親家願與${state.clanName}合資開闢新商路，或於朝堂聯名舉薦互為奧援！`,
         choices: [
           { title: "【合資 90 兩與親家共拓跨郡茶鹽大商號】姻親同心合股分紅，商財滾滾而來", meta: "耗銀 90 · 100% 首期分紅實收 +255 兩（淨賺 +165）、商才 +2、商會貢獻 +24、親家友好 +16", prob: 100, costSilver: 90, action: "evt_hol_icf_joint" },
-          { title: "【於朝堂與親家互遞保薦摺、共築清流聲勢】借聯姻之力鞏固仕途與門閥權勢", meta: `勝算 ${lawProb}% · 免費 · 成功政績 +42、權勢 +8、聲望 +34、親家友好 +14；遭敵黨微彈清譽 -4`, prob: lawProb, action: "evt_hol_icf_court" },
-          { title: "【僅敘兒孫家常、婉拒過度捆綁以防禍福相連】亂世守拙明哲保身，細水長流", meta: "100% 免費 · 定力 +8、朝廷忌憚 -6、後宅和睦 +8、聲望 +16", prob: 100, action: "evt_hol_icf_cautious" }
+          { title: "【於朝堂與親家互遞保薦摺、共築清流聲勢】借聯姻之力鞏固仕途與門閥權勢", meta: `勝算 ${lawProb}% · 免費 · 成功政績 +33、權勢 +8、聲望 +20、親家友好 +14；遭敵黨微彈清譽 -4`, prob: lawProb, action: "evt_hol_icf_court" },
+          { title: "【僅敘兒孫家常、婉拒過度捆綁以防禍福相連】亂世守拙明哲保身，細水長流", meta: "100% 免費 · 定力 +8、朝廷忌憚 -6、後宅和睦 +8、聲望 +13", prob: 100, action: "evt_hol_icf_cautious" }
         ]
       },
       {
@@ -3577,9 +3577,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.ancestral_tomb,
         desc: `守陵老僕連夜策馬奔回報訊：三更時分有一夥手持洛陽鏟的摸金賊潛入${state.clanName}祖塋松林，竟企圖盜掘先人神道碑與陪葬明器，全族聞訊無不震怒！`,
         choices: [
-          { title: "【率親衛與武藝護院夜伏松林，生擒摸金賊首】親手雪恥護全祖塋，震懾四方宵小", meta: `勝算 ${marProb}% · 免費 · 成功繳獲賊贓 +165 兩、軍功 +38、聲望 +38、武藝 +2；夜戰受創健康 -12`, prob: marProb, action: "evt_hol_tr_ambush" },
-          { title: "【繪像行文郡衙並聯名九州世家通緝盜墓賊】以禮法輿論大張撻伐，借官府雷霆緝兇", meta: `勝算 ${lawProb}% · 免費 · 成功清譽 +12、政績 +38、聲望 +34、忌憚 -6；賊逃未獲心情 -8`, prob: lawProb, action: "evt_hol_tr_litigate" },
-          { title: "【耗銀 60 兩重築祖塋石牆並增派守陵莊丁】固若金湯永絕後患，先靈安穩無擾", meta: "耗銀 60 · 100% 祖塋無損 · 風水 +1（上限內）或聲望 +27、清譽 +8、和睦 +8", prob: 100, costSilver: 60, action: "evt_hol_tr_fortify" }
+          { title: "【率親衛與武藝護院夜伏松林，生擒摸金賊首】親手雪恥護全祖塋，震懾四方宵小", meta: `勝算 ${marProb}% · 免費 · 成功繳獲賊贓 +165 兩、軍功 +32、聲望 +22、武藝 +2；夜戰受創健康 -12`, prob: marProb, action: "evt_hol_tr_ambush" },
+          { title: "【繪像行文郡衙並聯名九州世家通緝盜墓賊】以禮法輿論大張撻伐，借官府雷霆緝兇", meta: `勝算 ${lawProb}% · 免費 · 成功清譽 +12、政績 +32、聲望 +20、忌憚 -6；賊逃未獲心情 -8`, prob: lawProb, action: "evt_hol_tr_litigate" },
+          { title: "【耗銀 60 兩重築祖塋石牆並增派守陵莊丁】固若金湯永絕後患，先靈安穩無擾", meta: "耗銀 60 · 100% 祖塋無損 · 風水 +1（上限內）或聲望 +17、清譽 +8、和睦 +8", prob: 100, costSilver: 60, action: "evt_hol_tr_fortify" }
         ]
       },
       {
@@ -3589,8 +3589,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.war,
         desc: `與我族交好的望族遣親信連夜飛騎送來蠟丸急書：大批亂世流寇突襲其郊外莊園，該族守備吃緊，懇請${state.clanName}念在同盟之誼火速發兵或籌糧解圍！`,
         choices: [
-          { title: "【急調府中精銳星夜馳援友族，合擊破寇】雪中送炭結下過命交情，威震九州諸閥", meta: `勝算 ${marProb}% · 免費 · 成功友族關係 +16、厚謝禮銀 +210 兩、軍功 +42、聲望 +43；苦戰健康 -10、私兵 -5`, prob: marProb, action: "evt_hol_aca_march" },
-          { title: "【籌銀 85 兩雇募義勇並備乾糧馳援解圍】不折損本宗私兵而盡盟友之義，穩妥圓滿", meta: "耗銀 85 · 100% 實收謝禮 +145 兩（淨賺 +60）、友族關係 +15、清譽 +10、聲望 +29", prob: 100, costSilver: 85, action: "evt_hol_aca_supplies" },
+          { title: "【急調府中精銳星夜馳援友族，合擊破寇】雪中送炭結下過命交情，威震九州諸閥", meta: `勝算 ${marProb}% · 免費 · 成功友族關係 +16、厚謝禮銀 +210 兩、軍功 +33、聲望 +24；苦戰健康 -10、私兵 -5`, prob: marProb, action: "evt_hol_aca_march" },
+          { title: "【籌銀 85 兩雇募義勇並備乾糧馳援解圍】不折損本宗私兵而盡盟友之義，穩妥圓滿", meta: "耗銀 85 · 100% 實收謝禮 +145 兩（淨賺 +60）、友族關係 +15、清譽 +10、聲望 +18", prob: 100, costSilver: 85, action: "evt_hol_aca_supplies" },
           { title: "【稱本郡亦有匪警婉拒出兵，僅修書慰問】亂世先保自家根基，謹慎避戰", meta: "100% 免費 · 兵力無損 · 定力 +6，然該友族心寒關係 -10、清譽 -4", prob: 100, action: "evt_hol_aca_decline" }
         ]
       },
@@ -3601,9 +3601,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.study,
         desc: `名動九州的當代文章宗師遊歷路過本郡，聽聞${state.clanName}孤門中興、慎終追遠仁孝可風，竟主動遣門生遞帖，願親撰千字神道碑文與墓誌銘傳諸後世！`,
         choices: [
-          { title: "【備潤筆禮銀 75 兩盛筵恭請大儒揮毫刻碑】名文配名門流芳百世，全族書香大振", meta: "耗銀 75 · 100% 聲望 +36、清譽 +12、家主文才 +3、全體在世子嗣文才 +2、和睦 +8", prob: 100, costSilver: 75, action: "evt_hol_em_feast" },
-          { title: "【邀大儒品茶論經，以真才實學折服免潤筆】清雅論道以文會友，名利雙收", meta: `勝算 ${witProb}% · 免費 · 成功聲望 +32、清譽 +10、文才 +2、藝才 +2；平手仍獲聲望 +20、文才 +1`, prob: witProb, action: "evt_hol_em_poetry" },
-          { title: "【誠邀大儒順道赴家族私塾開壇講學半日】惠澤闔府幼嗣學業，清譽遠播", meta: "100% 免費 · 聲望 +34、清譽 +8、全體在世子嗣文才與計謀各 +2", prob: 100, action: "evt_hol_em_donate" }
+          { title: "【備潤筆禮銀 75 兩盛筵恭請大儒揮毫刻碑】名文配名門流芳百世，全族書香大振", meta: "耗銀 75 · 100% 聲望 +21、清譽 +12、家主文才 +3、全體在世子嗣文才 +2、和睦 +8", prob: 100, costSilver: 75, action: "evt_hol_em_feast" },
+          { title: "【邀大儒品茶論經，以真才實學折服免潤筆】清雅論道以文會友，名利雙收", meta: `勝算 ${witProb}% · 免費 · 成功聲望 +19、清譽 +10、文才 +2、藝才 +2；平手仍獲聲望 +14、文才 +1`, prob: witProb, action: "evt_hol_em_poetry" },
+          { title: "【誠邀大儒順道赴家族私塾開壇講學半日】惠澤闔府幼嗣學業，清譽遠播", meta: "100% 免費 · 聲望 +20、清譽 +8、全體在世子嗣文才與計謀各 +2", prob: 100, action: "evt_hol_em_donate" }
         ]
       },
       {
@@ -3613,9 +3613,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.court,
         desc: `早朝散班之際，吏部尚書傳達御旨：京畿與江淮尚有數處清要官缺待補，天子素聞${state.clanName}家學淵源、門生遍布九州，特允你密摺舉薦堪當大任之才！`,
         choices: [
-          { title: "【舉賢不避親，力薦府中俊彥與清流門生補缺】壯大本宗朝堂聲勢與門生故吏網絡", meta: `勝算 ${lawProb}% · 免費 · 成功政績 +44、權勢 +10、聲望 +43、出師文生 +1；未蒙採納仍得清譽 +4`, prob: lawProb, action: "evt_hol_iv_merit" },
-          { title: "【耗銀 60 兩順水推舟舉薦友好世家子弟結下深誼】博取友族重謝並築跨族政商同盟", meta: "耗銀 60 · 100% 實收友族厚禮 +140 兩（淨賺 +80）、隨機世家友好 +24、聲望 +29、權勢 +6", prob: 100, costSilver: 60, action: "evt_hol_iv_ally" },
-          { title: "【謙稱不敢專擅用人之權，請聖上乾綱獨斷】急流守拙大消帝王猜忌，清流齊讚", meta: "100% 免費 · 清譽 +12、朝廷忌憚 -10、定力 +8、聲望 +20", prob: 100, action: "evt_hol_iv_humble" }
+          { title: "【舉賢不避親，力薦府中俊彥與清流門生補缺】壯大本宗朝堂聲勢與門生故吏網絡", meta: `勝算 ${lawProb}% · 免費 · 成功政績 +34、權勢 +10、聲望 +24、出師文生 +1；未蒙採納仍得清譽 +4`, prob: lawProb, action: "evt_hol_iv_merit" },
+          { title: "【耗銀 60 兩順水推舟舉薦友好世家子弟結下深誼】博取友族重謝並築跨族政商同盟", meta: "耗銀 60 · 100% 實收友族厚禮 +140 兩（淨賺 +80）、隨機世家友好 +24、聲望 +18、權勢 +6", prob: 100, costSilver: 60, action: "evt_hol_iv_ally" },
+          { title: "【謙稱不敢專擅用人之權，請聖上乾綱獨斷】急流守拙大消帝王猜忌，清流齊讚", meta: "100% 免費 · 清譽 +12、朝廷忌憚 -10、定力 +8、聲望 +14", prob: 100, action: "evt_hol_iv_humble" }
         ]
       },
       {
@@ -3625,8 +3625,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.garden_banquet,
         desc: `府中園林花木正盛，數名九州聞名的詩畫名士與風雅公子攜琴載酒慕名登門，願與${state.clanName}於水榭亭台共開一場流芳文壇的風雅盛會！`,
         choices: [
-          { title: "【耗銀 70 兩開爐溫酒大辦九州詩畫雅宴】高朋滿座名士揮毫贈畫，名利雙收", meta: "耗銀 70 · 100% 賓客墨寶折銀 +160 兩（淨賺 +90）、文才 +2、藝才 +2、聲望 +43、和睦 +10", prob: 100, costSilver: 70, action: "evt_hol_gsf_grand" },
-          { title: "【以即席聯句奪魁折服四座名士，風華絕代】不費分文憑才貌贏得滿堂喝采", meta: `勝算 ${witProb}% · 免費 · 成功聲望 +32、清譽 +10、文才 +2、魅力 +2；平手仍獲聲望 +20、心情 +10`, prob: witProb, action: "evt_hol_gsf_verse" },
+          { title: "【耗銀 70 兩開爐溫酒大辦九州詩畫雅宴】高朋滿座名士揮毫贈畫，名利雙收", meta: "耗銀 70 · 100% 賓客墨寶折銀 +160 兩（淨賺 +90）、文才 +2、藝才 +2、聲望 +24、和睦 +10", prob: 100, costSilver: 70, action: "evt_hol_gsf_grand" },
+          { title: "【以即席聯句奪魁折服四座名士，風華絕代】不費分文憑才貌贏得滿堂喝采", meta: `勝算 ${witProb}% · 免費 · 成功聲望 +19、清譽 +10、文才 +2、魅力 +2；平手仍獲聲望 +14、心情 +10`, prob: witProb, action: "evt_hol_gsf_verse" },
           { title: "【婉謝外客改設暖閣私家團圓席，與正側室子嗣共賞】家宅溫馨細水長流", meta: "100% 免費 · 全體正側室與在世子嗣好感 +10、和睦 +12、心情 +18、情意 +14", prob: 100, action: "evt_hol_gsf_family" }
         ]
       },
@@ -3637,8 +3637,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.other_official,
         desc: `一名出身本宗門下、外放州縣的門生故吏近日在查稅時得罪權貴黨羽，反遭對方御史羅織罪名彈劾，連帶著朝中亦有風言影射${state.clanName}御下不嚴！`,
         choices: [
-          { title: "【親撰辯疏於朝堂據理力爭，力保門生清白】護短明志令九州門生歸心效死", meta: `勝算 ${lawProb}% · 免費 · 成功政績 +42、權勢 +8、聲望 +38、清譽 +6；落敗忌憚 +6、心情 -8`, prob: lawProb, action: "evt_hol_ds_defend" },
-          { title: "【耗銀 95 兩暗中疏通都察院息事寧人並調離漩渦】化險為夷保住門生與本宗顏面", meta: "耗銀 95 · 100% 平安化解風波 · 定力 +6、聲望 +20、隨機世家友好 +10", prob: 100, costSilver: 95, action: "evt_hol_ds_mediate" },
+          { title: "【親撰辯疏於朝堂據理力爭，力保門生清白】護短明志令九州門生歸心效死", meta: `勝算 ${lawProb}% · 免費 · 成功政績 +33、權勢 +8、聲望 +22、清譽 +6；落敗忌憚 +6、心情 -8`, prob: lawProb, action: "evt_hol_ds_defend" },
+          { title: "【耗銀 95 兩暗中疏通都察院息事寧人並調離漩渦】化險為夷保住門生與本宗顏面", meta: "耗銀 95 · 100% 平安化解風波 · 定力 +6、聲望 +14、隨機世家友好 +10", prob: 100, costSilver: 95, action: "evt_hol_ds_mediate" },
           { title: "【大義滅親主動劃清界線並請朝廷依法嚴辦】即時止損換取天子信任，然失門生之心", meta: "100% 免費 · 清譽 +10、朝廷忌憚 -10，然權勢 -4", prob: 100, action: "evt_hol_ds_distance" }
         ]
       },
@@ -3649,8 +3649,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.farm_harvest,
         desc: `轉運使司快馬下達急令：北方邊鎮秋防將至，特向本郡殷實世家溢價急採新穀與桑麻，凡如期足額交付者皆賜軍功政績與官採金字憑證！`,
         choices: [
-          { title: "【撥出精糧 18 擔搶先接下邊鎮官採急單】以充足存糧博取朝廷重賞與高價折銀", meta: "需糧≥18 · 100% 實收銀 +165 兩、軍功 +32、聲望 +29、清譽 +8（存糧不足則改抽銀助運）", prob: 100, action: "evt_hol_ip_deliver" },
-          { title: "【耗銀 65 兩精選莊園上等貢茶與良種並呈】以極品成色博取轉運使特等嘉許", meta: "耗銀 65 · 100% 實收賞銀 +145 兩（淨賺 +80）、政績 +34、商才 +2、聲望 +32", prob: 100, costSilver: 65, action: "evt_hol_ip_quality" },
+          { title: "【撥出精糧 18 擔搶先接下邊鎮官採急單】以充足存糧博取朝廷重賞與高價折銀", meta: "需糧≥18 · 100% 實收銀 +165 兩、軍功 +31、聲望 +18、清譽 +8（存糧不足則改抽銀助運）", prob: 100, action: "evt_hol_ip_deliver" },
+          { title: "【耗銀 65 兩精選莊園上等貢茶與良種並呈】以極品成色博取轉運使特等嘉許", meta: "耗銀 65 · 100% 實收賞銀 +145 兩（淨賺 +80）、政績 +31、商才 +2、聲望 +19", prob: 100, costSilver: 65, action: "evt_hol_ip_quality" },
           { title: "【婉謝官採保留存糧自守，防備亂世荒年】寧留餘糧在手以安闔府上下", meta: "100% 免費 · 粗糧 +12 擔、定力 +6、後宅和睦 +6", prob: 100, action: "evt_hol_ip_decline" }
         ]
       },
@@ -3661,8 +3661,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.canal_caravan,
         desc: `一隊載滿綢緞與藥材的${state.clanName}運河商船行至石橋閘口時，忽遭地方漕幫頭目帶數十水手橫船截道，藉口水閘修繕強索重額「過江茶水銀」！`,
         choices: [
-          { title: "【調遣府中親衛與鏢師硬闖閘口震懾漕幫】以雷霆武力立威，令水路宵小聞風讓道", meta: `勝算 ${marProb}% · 免費 · 成功繳獲賠禮銀 +150 兩、軍功 +45、聲望 +27；衝突受損銀 -55 兩、健康 -8`, prob: marProb, action: "evt_hol_cs_escort" },
-          { title: "【憑九州商會名帖登船與漕幫總舵主談判議和】以商道規矩折服對方免去苛索", meta: `勝算 ${comProb}% · 免費 · 成功免稅通行並獲商利 +115 兩、商才 +2、聲望 +20；議價不成付銀 -50 兩`, prob: comProb, action: "evt_hol_cs_negotiate" },
+          { title: "【調遣府中親衛與鏢師硬闖閘口震懾漕幫】以雷霆武力立威，令水路宵小聞風讓道", meta: `勝算 ${marProb}% · 免費 · 成功繳獲賠禮銀 +150 兩、軍功 +34、聲望 +17；衝突受損銀 -55 兩、健康 -8`, prob: marProb, action: "evt_hol_cs_escort" },
+          { title: "【憑九州商會名帖登船與漕幫總舵主談判議和】以商道規矩折服對方免去苛索", meta: `勝算 ${comProb}% · 免費 · 成功免稅通行並獲商利 +115 兩、商才 +2、聲望 +14；議價不成付銀 -50 兩`, prob: comProb, action: "evt_hol_cs_negotiate" },
           { title: "【耗銀 60 兩付清過江費並簽訂常年水道平安契】破財消災換取日後水路暢通", meta: "耗銀 60 · 100% 商貨安抵回收 +95 兩（淨賺 +35）、商會貢獻 +14、定力 +4", prob: 100, costSilver: 60, action: "evt_hol_cs_reroute" }
         ]
       },
@@ -3673,7 +3673,7 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.other_official,
         desc: `深夜書齋，心腹暗樁悄悄送入一封自酒肆驛卒手中截獲的火漆密信——信中赫然載有九州某強藩望族私通漕運漏稅與圖謀排擠清流的確鑿把柄！`,
         choices: [
-          { title: "【具疏密呈御前揭發強閥不法，立功邀賞】以鐵面忠貞贏得天子與清流盛讚", meta: `勝算 ${lawProb}% · 免費 · 成功政績 +42、清譽 +10、聲望 +36、最強敵族威勢 -10；遭反咬忌憚 +6`, prob: lawProb, action: "evt_hol_si_expose" },
+          { title: "【具疏密呈御前揭發強閥不法，立功邀賞】以鐵面忠貞贏得天子與清流盛讚", meta: `勝算 ${lawProb}% · 免費 · 成功政績 +33、清譽 +10、聲望 +21、最強敵族威勢 -10；遭反咬忌憚 +6`, prob: lawProb, action: "evt_hol_si_expose" },
           { title: "【暗遣心腹持抄本秘會對方家主，以把柄換取商路讓利】不動聲色榨取實惠銀兩", meta: `勝算 ${witProb}% · 免費 · 成功獲封口讓利銀 +195 兩、計謀 +2、權勢 +6（清譽 -3）；談崩對方關係 -12`, prob: witProb, action: "evt_hol_si_leverage" },
           { title: "【當場焚毀密信不涉朝堂黨爭漩渦】深諳亂世明哲保身之道，守正養晦", meta: "100% 免費 · 朝廷忌憚 -8、定力 +8、清譽 +6、心情 +6", prob: 100, action: "evt_hol_si_burn" }
         ]
@@ -3685,9 +3685,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.canal_caravan,
         desc: `兩淮轉運衙門臨時釋出一批官鹽水運引票，南來北往的巨賈聞風雲集運河碼頭！憑${state.clanName}如今的商望與船路人脈，正可搶佔頭籌！`,
         choices: [
-          { title: "【籌銀 95 兩獨包頭批官鹽引票沿河疾運】趁市高北銷，賺取驚人漕運厚利", meta: "耗銀 95 · 100% 實收銀 +175 兩（淨賺 +160）、商才 +2、商會貢獻 +16、聲望 +22", prob: 100, costSilver: 95, action: "evt_hol_csw_charter" },
-          { title: "【邀友好望族合股分運鹽引，共享水運之利】有錢同賺鞏固九州商盟根基", meta: "100% 免費 · 分紅實收 +145 兩、隨機望族友好 +18、聲望 +25、清譽 +4", prob: 100, action: "evt_hol_csw_share" },
-          { title: "【購下平價官鹽轉撥本郡義倉平價惠民】不逐私利而收民心，清流齊聲讚譽", meta: "100% 免費 · 清譽 +12、政績 +34、朝廷忌憚 -8、聲望 +34", prob: 100, action: "evt_hol_csw_donate" }
+          { title: "【籌銀 95 兩獨包頭批官鹽引票沿河疾運】趁市高北銷，賺取驚人漕運厚利", meta: "耗銀 95 · 100% 實收銀 +175 兩（淨賺 +160）、商才 +2、商會貢獻 +16、聲望 +15", prob: 100, costSilver: 95, action: "evt_hol_csw_charter" },
+          { title: "【邀友好望族合股分運鹽引，共享水運之利】有錢同賺鞏固九州商盟根基", meta: "100% 免費 · 分紅實收 +145 兩、隨機望族友好 +18、聲望 +16、清譽 +4", prob: 100, action: "evt_hol_csw_share" },
+          { title: "【購下平價官鹽轉撥本郡義倉平價惠民】不逐私利而收民心，清流齊聲讚譽", meta: "100% 免費 · 清譽 +12、政績 +31、朝廷忌憚 -8、聲望 +20", prob: 100, action: "evt_hol_csw_donate" }
         ]
       },
       {
@@ -3697,9 +3697,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.academy_courtyard,
         desc: `春風拂過白鹿講壇，中原理學大儒與江南經世才子因賦稅與科舉策論激辯不下，書院山長素仰${state.clanName}書香清望，特請你登壇主持公論！`,
         choices: [
-          { title: "【親登講壇融貫南北兩派立言折衝】憑真才實學定鼎士林輿論，名動天下書院", meta: `勝算 ${litProb}% · 免費 · 成功文才 +3、清譽 +12、聲望 +43、在府子嗣文才 +2；平局仍得文才 +1、聲望 +16`, prob: litProb, action: "evt_hol_adc_lead" },
-          { title: "【出資 65 兩刻板印行雙方論著以廣文脈】慷慨捐資化解紛爭，兼收兩派好感", meta: "耗銀 65 · 100% 聲望 +38、清譽 +10、政績 +45、出師文生 +1（若已建書院）", prob: 100, costSilver: 65, action: "evt_hol_adc_patron" },
-          { title: "【謙稱後學旁聽觀摩，不輕捲學派門戶之爭】靜觀其變反得計謀與清靜定力", meta: "100% 免費 · 計謀 +2、定力 +6、心情 +8、聲望 +11", prob: 100, action: "evt_hol_adc_neutral" }
+          { title: "【親登講壇融貫南北兩派立言折衝】憑真才實學定鼎士林輿論，名動天下書院", meta: `勝算 ${litProb}% · 免費 · 成功文才 +3、清譽 +12、聲望 +24、在府子嗣文才 +2；平局仍得文才 +1、聲望 +13`, prob: litProb, action: "evt_hol_adc_lead" },
+          { title: "【出資 65 兩刻板印行雙方論著以廣文脈】慷慨捐資化解紛爭，兼收兩派好感", meta: "耗銀 65 · 100% 聲望 +22、清譽 +10、政績 +34、出師文生 +1（若已建書院）", prob: 100, costSilver: 65, action: "evt_hol_adc_patron" },
+          { title: "【謙稱後學旁聽觀摩，不輕捲學派門戶之爭】靜觀其變反得計謀與清靜定力", meta: "100% 免費 · 計謀 +2、定力 +6、心情 +8、聲望 +10", prob: 100, action: "evt_hol_adc_neutral" }
         ]
       },
       {
@@ -3709,8 +3709,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.hunting_ground,
         desc: `楓林深處忽聞尖銳哨響！一夥潛伏於深山圍場外圍的潰兵流寇見${state.clanName}獵隊人馬鮮衣怒馬，竟拉弓圍攏妄圖劫馬擄人！`,
         choices: [
-          { title: "【親率親衛與獵手策馬反衝，一舉擊潰伏寇】血戰揚威奪回賊馬與軍資", meta: `勝算 ${marProb}% · 免費 · 成功繳獲銀 +175 兩、軍功 +40、武藝 +2、聲望 +36；負傷健康 -12、軍功 +20`, prob: marProb, action: "evt_hol_ha_charge" },
-          { title: "【借楓林地形布設連弩誘敵，以奇計破陣】兵不血刃重創悍匪並顯統兵智略", meta: `勝算 ${witProb}% · 免費 · 成功計謀 +2、軍功 +36、私兵士氣 +10、聲望 +32；失算折銀 -60 兩`, prob: witProb, action: "evt_hol_ha_ambush" },
+          { title: "【親率親衛與獵手策馬反衝，一舉擊潰伏寇】血戰揚威奪回賊馬與軍資", meta: `勝算 ${marProb}% · 免費 · 成功繳獲銀 +175 兩、軍功 +33、武藝 +2、聲望 +21；負傷健康 -12、軍功 +20`, prob: marProb, action: "evt_hol_ha_charge" },
+          { title: "【借楓林地形布設連弩誘敵，以奇計破陣】兵不血刃重創悍匪並顯統兵智略", meta: `勝算 ${witProb}% · 免費 · 成功計謀 +2、軍功 +32、私兵士氣 +10、聲望 +19；失算折銀 -60 兩`, prob: witProb, action: "evt_hol_ha_ambush" },
           { title: "【鳴響求援鏑箭棄置獵獲全速退回營盤】保全人馬性命為先，不與亡命之徒硬拚", meta: "100% 免費 · 全員平安、定力 +6，微損粗糧 -10 擔、聲望 -12", prob: 100, action: "evt_hol_ha_retreat" }
         ]
       }
@@ -3724,7 +3724,7 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.chamber,
         desc: `昨夜你與「${topRom ? topRom.name : "心儀之人"}」於杏花巷月下私會談心，竟被一名好事的文士撞破，今早茶樓裡已傳出風言風語，對家宗族也派人前來探問虛實！`,
         choices: [
-          { title: "【坦然護愛明心志】當眾牽住對方手腕大方承認兩情相悅", meta: `勝算 ${chaProb}% · 免費 · 成功對方友誼 +10、愛戀 +11、聲望 +16、心情 +12、其宗族關係 +10；失敗清譽 -8、聲望 -20（對方仍感動友誼 +6、愛戀 +5）`, prob: chaProb, action: "evt_rom_tryst_admit" },
+          { title: "【坦然護愛明心志】當眾牽住對方手腕大方承認兩情相悅", meta: `勝算 ${chaProb}% · 免費 · 成功對方友誼 +10、愛戀 +11、聲望 +13、心情 +12、其宗族關係 +10；失敗清譽 -8、聲望 -15（對方仍感動友誼 +6、愛戀 +5）`, prob: chaProb, action: "evt_rom_tryst_admit" },
           { title: "【打點茶肆平流言】花 75 兩請說書人改口稱為「夜會論詩」", meta: "耗銀 75 · 100% 圓滿化解流言 · 對方友誼 +6、愛戀 +6 · 清譽 +4", prob: 100, costSilver: 75, action: "evt_rom_tryst_cover" },
           { title: "【矢口否認先保清名】淡然撇清關係免惹世家清流閒話", meta: "100% 免費 · 清譽 +6、聲望 +5，然對方心冷友誼 -12、愛戀 -8、心情 -10", prob: 100, action: "evt_rom_tryst_deny" }
         ]
@@ -3748,9 +3748,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.court,
         desc: `與「${topRom ? topRom.name : "心上人"}」行經長街酒樓時，一名傲慢的藩鎮紈絝公子忽率家丁攔住去路，色眯眯盯著對方姿色才情，竟揚言要強行下聘納作禁臠！`,
         choices: [
-          { title: "【挺身對峙護愛侶】跨前一步以武藝或銳辭當街壓服狂徒", meta: `勝算 ${duelProb}% · 免費 · 成功對方友誼 +10、愛戀 +12、聲望 +22、情意 +14；失敗擦傷健康 -10、聲望 -15（對方關切友誼 +6、愛戀 +6）`, prob: duelProb, action: "evt_rom_rival_duel" },
-          { title: "【重金包場宣示主權】豪擲 95 兩包下整座畫舫酒樓令情敵顏面掃地", meta: "耗銀 95 · 100% 震懾情敵 · 對方友誼 +9、愛戀 +10 · 聲望 +16 · 心情 +12", prob: 100, costSilver: 95, action: "evt_rom_rival_outbid" },
-          { title: "【暫避鋒芒拉人繞道】顧忌對方權勢不願硬碰，匆匆帶人離場", meta: "100% 免費 · 無傷無損，然聲望 -15、對方微覺委屈友誼 -7、愛戀 -4、心情 -8", prob: 100, action: "evt_rom_rival_yield" }
+          { title: "【挺身對峙護愛侶】跨前一步以武藝或銳辭當街壓服狂徒", meta: `勝算 ${duelProb}% · 免費 · 成功對方友誼 +10、愛戀 +12、聲望 +15、情意 +14；失敗擦傷健康 -10、聲望 -13（對方關切友誼 +6、愛戀 +6）`, prob: duelProb, action: "evt_rom_rival_duel" },
+          { title: "【重金包場宣示主權】豪擲 95 兩包下整座畫舫酒樓令情敵顏面掃地", meta: "耗銀 95 · 100% 震懾情敵 · 對方友誼 +9、愛戀 +10 · 聲望 +13 · 心情 +12", prob: 100, costSilver: 95, action: "evt_rom_rival_outbid" },
+          { title: "【暫避鋒芒拉人繞道】顧忌對方權勢不願硬碰，匆匆帶人離場", meta: "100% 免費 · 無傷無損，然聲望 -13、對方微覺委屈友誼 -7、愛戀 -4、心情 -8", prob: 100, action: "evt_rom_rival_yield" }
         ]
       },
       {
@@ -3760,8 +3760,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.chamber,
         desc: `府中一名年輕族人與門下才俊日久生情、竟已暗換同心結私定終身！今日二人攜手跪於正堂階下，眼眶微紅懇請家主破除門第偏見，認下這樁良緣！`,
         choices: [
-          { title: "【破格成全賜彩禮】撥銀 70 兩為二人操辦婚儀成就佳話", meta: "耗銀 70 · 100% 後宅和睦 +12 · 清譽 +8 · 聲望 +20 · 心情 +14", prob: 100, costSilver: 70, action: "evt_rom_elope_bless" },
-          { title: "【出題考校才德再定】親自考較對方人品學識，過關便准入族", meta: `勝算 ${witProb}% · 免費 · 成功得佳婿聲望 +22、和睦 +10、定力 +6；未過關怨聲微起和睦 -8、心情 -6`, prob: witProb, action: "evt_rom_elope_test" },
+          { title: "【破格成全賜彩禮】撥銀 70 兩為二人操辦婚儀成就佳話", meta: "耗銀 70 · 100% 後宅和睦 +12 · 清譽 +8 · 聲望 +14 · 心情 +14", prob: 100, costSilver: 70, action: "evt_rom_elope_bless" },
+          { title: "【出題考校才德再定】親自考較對方人品學識，過關便准入族", meta: `勝算 ${witProb}% · 免費 · 成功得佳婿聲望 +15、和睦 +10、定力 +6；未過關怨聲微起和睦 -8、心情 -6`, prob: witProb, action: "evt_rom_elope_test" },
           { title: "【恪守門第嚴令拆散】以世家聯姻大局為重，喝令二人斷絕往來", meta: "100% 免費 · 聲望 +9、清譽 +4，然府中怨氣深重和睦 -12、心情 -10", prob: 100, action: "evt_rom_elope_forbid" }
         ]
       },
@@ -3772,7 +3772,7 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.court,
         desc: `你隨手題在花箋上的一首婉約情詩不知被誰抄了出去，如今竟紅遍${pref.name}青樓茶肆與名門書齋！無數世家公子爭相傳抄寄贈心上人，更有人重金求見你這位異瞳詩仙！`,
         choices: [
-          { title: "【蘭亭設茶以詩會友】順勢雅集回應滿城仰慕結識絕色知音", meta: `勝算 ${chaProb}% · 免費 · 成功結識高魅名流（友誼 +10、愛戀 +11）、聲望 +22、情意 +14、藝才 +2；受擾微累仍得聲望 +8`, prob: chaProb, action: "evt_rom_poem_embrace" },
+          { title: "【蘭亭設茶以詩會友】順勢雅集回應滿城仰慕結識絕色知音", meta: `勝算 ${chaProb}% · 免費 · 成功結識高魅名流（友誼 +10、愛戀 +11）、聲望 +15、情意 +14、藝才 +2；受擾微累仍得聲望 +8`, prob: chaProb, action: "evt_rom_poem_embrace" },
           { title: "【書肆刊印賺取潤筆】授權書商雕版印行《異瞳風月集》分紅", meta: `勝算 ${comProb}% · 免費 · 成功大賺潤筆銀 +145 兩、藝才 +2（清譽微降 -4）；銷路平平得 +40 兩`, prob: comProb, action: "evt_rom_poem_sell" },
           { title: "【閉門謝客靜守清名】婉拒一切風月邀約專心家學免生桃花債", meta: "100% 免費 · 清譽 +8、定力 +6、文才 +2", prob: 100, action: "evt_rom_poem_lowkey" }
         ]
@@ -3796,8 +3796,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.chamber,
         desc: `忽得密信急報：「${topRom ? topRom.name : "心上人"}」家中長輩欲強行逼其與陌生權閥聯姻，對方含淚託僕送來一支定情紫玉釵，只留八字「見釵如見人，盼君定奪」！`,
         choices: [
-          { title: "【攜釵闖府當堂搶親】直赴對家門庭憑風采與深情力挽狂瀾", meta: `勝算 ${chaProb}% · 免費 · 成功對方友誼 +12、愛戀 +12、聲望 +25、情意 +14、心情 +16；失敗受阻健康 -8、聲望 -18（對方仍感念友誼 +6、愛戀 +6）`, prob: chaProb, action: "evt_rom_pin_rescue" },
-          { title: "【備厚禮以正禮壓服】親攜 110 兩聘禮上門說服對家長輩退讓", meta: "耗銀 110 · 100% 圓滿化解逼婚 · 對方友誼 +10、愛戀 +11 · 該世家關係 +16 · 聲望 +18", prob: 100, costSilver: 110, action: "evt_rom_pin_dowry" },
+          { title: "【攜釵闖府當堂搶親】直赴對家門庭憑風采與深情力挽狂瀾", meta: `勝算 ${chaProb}% · 免費 · 成功對方友誼 +12、愛戀 +12、聲望 +16、情意 +14、心情 +16；失敗受阻健康 -8、聲望 -14（對方仍感念友誼 +6、愛戀 +6）`, prob: chaProb, action: "evt_rom_pin_rescue" },
+          { title: "【備厚禮以正禮壓服】親攜 110 兩聘禮上門說服對家長輩退讓", meta: "耗銀 110 · 100% 圓滿化解逼婚 · 對方友誼 +10、愛戀 +11 · 該世家關係 +16 · 聲望 +13", prob: 100, costSilver: 110, action: "evt_rom_pin_dowry" },
           { title: "【密遞深情長信相約】託人回書安撫對方並立誓功成之日必迎歸", meta: "100% 免費 · 對方友誼 +6、愛戀 +5、定力 +6、文才 +2、心情 -4", prob: 100, action: "evt_rom_pin_letter" }
         ]
       },
@@ -3822,7 +3822,7 @@ const NarrativeEngine = (() => {
         choices: [
           { title: "【留伴榻畔相依而眠】輕握對方微涼掌心，溫存調養整夜", meta: "100% 免費 · 對方友誼 +10、愛戀 +11、默契 +12、和睦 +10、健康 +10、心情 +14", prob: 100, action: "evt_rom_sick_stay" },
           { title: "【執玉簪替其挽青絲】感念照料之恩，親手替其整理散落長髮", meta: "100% 免費 · 對方友誼 +8、愛戀 +10、情意 +14、文才 +2、心情 +12", prob: 100, action: "evt_rom_sick_herb" },
-          { title: "【執手許下白首之約】於病榻低聲立誓此生定不負這番深情", meta: "100% 免費 · 對方友誼 +9、愛戀 +10、情動 +12、定力 +6、聲望 +11", prob: 100, action: "evt_rom_sick_pledge" }
+          { title: "【執手許下白首之約】於病榻低聲立誓此生定不負這番深情", meta: "100% 免費 · 對方友誼 +9、愛戀 +10、情動 +12、定力 +6、聲望 +10", prob: 100, action: "evt_rom_sick_pledge" }
         ]
       },
       {
@@ -3832,8 +3832,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.mansion,
         desc: `吉日良辰，${mainPartner ? `「${mainPartner.name}」本家親族遣使迎請省親團圓` : "已聯姻成家的子嗣攜姻親回門省親"}，對方族中長輩盛讚${state.clanName}待人溫厚、家風清正，特意回贈禮箱慶賀兩姓之好！`,
         choices: [
-          { title: "【八抬軟轎盛儀陪行】親自備禮護送省親彰顯無雙寵愛", meta: "100% 免費 · 伴侶友誼 +8、愛戀 +10、親家世家關係 +16、和睦 +12、聲望 +22、心情 +16", prob: 100, action: "evt_rom_home_escort" },
-          { title: "【花廳設席反宴親家】邀請親家過府共聚把酒言歡並收賀禮", meta: "100% 免費 · 聲望 +20、收親家賀銀 +90 兩、和睦 +10、情意 +14", prob: 100, action: "evt_rom_home_feast" },
+          { title: "【八抬軟轎盛儀陪行】親自備禮護送省親彰顯無雙寵愛", meta: "100% 免費 · 伴侶友誼 +8、愛戀 +10、親家世家關係 +16、和睦 +12、聲望 +15、心情 +16", prob: 100, action: "evt_rom_home_escort" },
+          { title: "【花廳設席反宴親家】邀請親家過府共聚把酒言歡並收賀禮", meta: "100% 免費 · 聲望 +14、收親家賀銀 +90 兩、和睦 +10、情意 +14", prob: 100, action: "evt_rom_home_feast" },
           { title: "【留居暖閣靜享清閒】謝絕繁文縟節，在府中共度甜蜜二人時光", meta: "100% 免費 · 伴侶友誼 +8、愛戀 +9、情動 +12、心情 +18、體力 +18", prob: 100, action: "evt_rom_home_quiet" }
         ]
       },
@@ -3859,8 +3859,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.court,
         desc: `你與「${topRom ? topRom.name : "心上人"}」往來漸密的消息傳回對方宗族，對家一位固執的族老竟親自登門，言辭間嫌棄${state.clanName}歷經戰禍根基尚淺，欲強令子弟與你斷絕往來！`,
         choices: [
-          { title: "【據理陳述興族實績】不卑不亢展露才略與治家宏圖折服族老", meta: `勝算 ${witProb}% · 免費 · 成功對方友誼 +10、愛戀 +11、其世家關係 +15、聲望 +20；失敗遭奚落聲望 -18、心情 -8（對方私下安慰友誼 +5、愛戀 +4）`, prob: witProb, action: "evt_rom_obj_prove" },
-          { title: "【備厚禮商契彰顯誠意】奉上 100 兩重禮與互市契書打動長輩", meta: "耗銀 100 · 100% 族老點頭認可 · 對方友誼 +8、愛戀 +10、其世家關係 +16、聲望 +16", prob: 100, costSilver: 100, action: "evt_rom_obj_dowry" },
+          { title: "【據理陳述興族實績】不卑不亢展露才略與治家宏圖折服族老", meta: `勝算 ${witProb}% · 免費 · 成功對方友誼 +10、愛戀 +11、其世家關係 +15、聲望 +14；失敗遭奚落聲望 -14、心情 -8（對方私下安慰友誼 +5、愛戀 +4）`, prob: witProb, action: "evt_rom_obj_prove" },
+          { title: "【備厚禮商契彰顯誠意】奉上 100 兩重禮與互市契書打動長輩", meta: "耗銀 100 · 100% 族老點頭認可 · 對方友誼 +8、愛戀 +10、其世家關係 +16、聲望 +13", prob: 100, costSilver: 100, action: "evt_rom_obj_dowry" },
           { title: "【暫時退讓約定低調】先允諾減少明面往來，待功成名就再提親", meta: "100% 免費 · 定力 +6、清譽 +4，然對方黯然友誼 -7、愛戀 -4、心情 -8", prob: 100, action: "evt_rom_obj_stepback" }
         ]
       },
@@ -3871,8 +3871,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.war,
         desc: `夜歸行經石板暗巷，數名蒙面死士忽自瓦簷撲落揮刀直取要害！危急關頭，「${topRom ? topRom.name : "心上人"}」竟本能拉住你欲以身相擋，刀光映照出兩人眼底的驚悸與牽掛！`,
         choices: [
-          { title: "【反身護愛揮刃破敵】一把將對方護入身後迎擊死士，生死與共", meta: `勝算 ${combatProb}% · 免費 · 成功對方友誼 +12、愛戀 +12、默契 +12、情意 +14、聲望 +20；失敗護人負傷健康 -12（對方含淚照料友誼 +8、愛戀 +9）`, prob: combatProb, action: "evt_rom_ass_shield" },
-          { title: "【鳴鏑召護院官兵合圍】速發求援信號並擲銀 85 兩賞巡街武卒解圍", meta: "耗銀 85 · 100% 雙雙無恙脫險 · 對方友誼 +8、愛戀 +10、聲望 +11、和睦 +8", prob: 100, costSilver: 85, action: "evt_rom_ass_guard" },
+          { title: "【反身護愛揮刃破敵】一把將對方護入身後迎擊死士，生死與共", meta: `勝算 ${combatProb}% · 免費 · 成功對方友誼 +12、愛戀 +12、默契 +12、情意 +14、聲望 +14；失敗護人負傷健康 -12（對方含淚照料友誼 +8、愛戀 +9）`, prob: combatProb, action: "evt_rom_ass_shield" },
+          { title: "【鳴鏑召護院官兵合圍】速發求援信號並擲銀 85 兩賞巡街武卒解圍", meta: "耗銀 85 · 100% 雙雙無恙脫險 · 對方友誼 +8、愛戀 +10、聲望 +10、和睦 +8", prob: 100, costSilver: 85, action: "evt_rom_ass_guard" },
           { title: "【十指緊扣借夜霧突圍】無意戀戰，緊握對方掌心熟稔抄近巷脫身", meta: "100% 免費 · 驚險脫險無重傷，對方友誼 +6、愛戀 +5、心情 -6、聲望 -10", prob: 100, action: "evt_rom_ass_flee" }
         ]
       },
@@ -3895,7 +3895,7 @@ const NarrativeEngine = (() => {
         desc: `午後晴光照進畫舫軒窗，「${topRom ? topRom.name : "心上人"}」斜倚欄杆微風拂袖美如畫卷。鄰船幾位風雅文士見狀竟起鬨願出重金求一張小像，對方笑望向你等著你拿主意。`,
         choices: [
           { title: "【親自執筆細描眉眼】笑斥旁人莫窺，親手研墨替對方繪製絕色丹青", meta: `勝算 ${chaProb}% · 免費 · 成功對方友誼 +9、愛戀 +10、藝才 +3、情意 +14、心情 +12；筆拙畫歪惹對方輕笑友誼 +5、愛戀 +4`, prob: chaProb, action: "evt_rom_paint_self" },
-          { title: "【重金延師繪雙人並蒂圖】花銀 65 兩請丹青聖手合繪二人並肩行樂圖", meta: "耗銀 65 · 100% 傳為風流佳話 · 對方友誼 +8、愛戀 +10、和睦 +10、聲望 +14", prob: 100, costSilver: 65, action: "evt_rom_paint_master" },
+          { title: "【重金延師繪雙人並蒂圖】花銀 65 兩請丹青聖手合繪二人並肩行樂圖", meta: "耗銀 65 · 100% 傳為風流佳話 · 對方友誼 +8、愛戀 +10、和睦 +10、聲望 +12", prob: 100, costSilver: 65, action: "evt_rom_paint_master" },
           { title: "【婉謝起鬨獨藏心底】拉下竹簾淡笑護住隱私，只留兩人私語時光", meta: "100% 免費 · 對方友誼 +6、愛戀 +5、情動 +10、清譽 +6", prob: 100, action: "evt_rom_paint_keep" }
         ]
       },
@@ -3908,7 +3908,7 @@ const NarrativeEngine = (() => {
         choices: [
           { title: "【循墨香筆跡暗訪尋人】憑文采與細心推斷贈匣人身分並登門回禮", meta: `勝算 ${witProb}% · 免費 · 成功結識傾慕名流（友誼 +10、愛戀 +11）、情意 +14、計謀 +2；線索中斷仍得玉飾折銀 +60`, prob: witProb, action: "evt_rom_adm_trace" },
           { title: "【收玉折銀免生枝節】淡笑收下這番無名仰慕並妥存私庫", meta: "100% 免費 · 銀兩 +105、心情 +8（艷名 +3）", prob: 100, action: "evt_rom_adm_keep" },
-          { title: "【原匣奉還明示守節】遣人將玉匣置回門房婉謝，彰顯世家清正門風", meta: "100% 免費 · 清譽 +10、和睦 +8、聲望 +11", prob: 100, action: "evt_rom_adm_return" }
+          { title: "【原匣奉還明示守節】遣人將玉匣置回門房婉謝，彰顯世家清正門風", meta: "100% 免費 · 清譽 +10、和睦 +8、聲望 +10", prob: 100, action: "evt_rom_adm_return" }
         ]
       },
       {
@@ -3917,8 +3917,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.court,
         desc: `松竹風月閣今夜懸起百盞走馬宮燈，一位才貌雙絕的清倌於樓頭設下三道高難詩謎，聲稱不看門第財帛，凡能連破三題者即可入雅閣共品新茶、聽其獨奏一曲！`,
         choices: [
-          { title: "【提筆揮毫連破三謎】展露世家文采驚艷滿樓賓客，奪得知音之約", meta: `勝算 ${witProb}% · 免費 · 成功結識絕色清倌（友誼 +10、愛戀 +12）、聲望 +20、藝才 +2、情意 +14；偶卡一題仍得文才 +1`, prob: witProb, action: "evt_rom_rid_solve" },
-          { title: "【擲銀 70 兩包茶同樂】大度請滿廳雅士共賞絲竹順勢結交風流名士", meta: "耗銀 70 · 100% 結識一名松竹館／雅士人物（友誼 +8、愛戀 +9）、聲望 +16、心情 +12", prob: 100, costSilver: 70, action: "evt_rom_rid_bid" },
+          { title: "【提筆揮毫連破三謎】展露世家文采驚艷滿樓賓客，奪得知音之約", meta: `勝算 ${witProb}% · 免費 · 成功結識絕色清倌（友誼 +10、愛戀 +12）、聲望 +14、藝才 +2、情意 +14；偶卡一題仍得文才 +1`, prob: witProb, action: "evt_rom_rid_solve" },
+          { title: "【擲銀 70 兩包茶同樂】大度請滿廳雅士共賞絲竹順勢結交風流名士", meta: "耗銀 70 · 100% 結識一名松竹館／雅士人物（友誼 +8、愛戀 +9）、聲望 +13、心情 +12", prob: 100, costSilver: 70, action: "evt_rom_rid_bid" },
           { title: "【靜坐品茗細聽風聞】不爭風頭，趁滿座熱鬧暗中打聽坊間奇聞線索", meta: "100% 免費 · 計謀 +2、心情 +8，並偶得血仇線索或商道情報", prob: 100, action: "evt_rom_rid_watch" }
         ]
       },
@@ -3942,7 +3942,7 @@ const NarrativeEngine = (() => {
         desc: `夜色溫柔，護城河面星火點點如落銀河。「${topRom ? topRom.name : "心上人"}」親手糊了兩盞精緻的並蒂蓮花燈，在岸邊青石階上輕喚你並肩俯身，將心願寫在燈芯紙箋裡。`,
         choices: [
           { title: "【許願歲歲白首不離】十指相扣輕推蓮燈入水，唯願此生執手相伴", meta: "100% 免費 · 對方友誼 +10、愛戀 +11、默契 +10、情意 +14、心情 +16", prob: 100, action: "evt_rom_wish_love" },
-          { title: "【共祈門庭昌盛安康】許願亂世早息、家族血脈綿延，彼此扶持共進", meta: "100% 免費 · 對方友誼 +8、愛戀 +9、聲望 +18、後宅和睦 +10、幸運 +2", prob: 100, action: "evt_rom_wish_clan" },
+          { title: "【共祈門庭昌盛安康】許願亂世早息、家族血脈綿延，彼此扶持共進", meta: "100% 免費 · 對方友誼 +8、愛戀 +9、聲望 +13、後宅和睦 +10、幸運 +2", prob: 100, action: "evt_rom_wish_clan" },
           { title: "【笑稱秘願湊近留吻】賣個關子不說願望，趁燈影昏黃輕吻對方眉心", meta: "100% 免費 · 對方友誼 +9、愛戀 +10、情動 +12、心情 +18", prob: 100, action: "evt_rom_wish_secret" }
         ]
       },
@@ -3953,7 +3953,7 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.chamber,
         desc: `光陰荏苒，今日恰逢你與「${(mainPartner || romPool.find(n => n.loveToken) || topRom) ? (mainPartner || romPool.find(n => n.loveToken) || topRom).name : "摯愛"}」締結良緣的周年紀念。對方早已暗自點亮龍鳳紅燭、溫好當年同飲的花雕，眉眼間滿是藏不住的溫柔期盼。`,
         choices: [
-          { title: "【花廳家宴闔府同賀】小設溫馨家席，與親近族人共慶百年好合", meta: "100% 免費 · 伴侶友誼 +8、愛戀 +10、後宅和睦 +12、聲望 +20、心情 +16", prob: 100, action: "evt_rom_anniv_banquet" },
+          { title: "【花廳家宴闔府同賀】小設溫馨家席，與親近族人共慶百年好合", meta: "100% 免費 · 伴侶友誼 +8、愛戀 +10、後宅和睦 +12、聲望 +14、心情 +16", prob: 100, action: "evt_rom_anniv_banquet" },
           { title: "【暖閣紅燭重斟合巹】摒退僕役相擁耳鬢廝磨，重溫初定終身之夜", meta: "100% 免費 · 伴侶友誼 +10、愛戀 +12、默契 +12、情動 +12、情意 +14", prob: 100, action: "evt_rom_anniv_chamber" },
           { title: "【銘刻信物互贈情箋】親手替定情信物繫上新穗並互贈手書長箋珍藏", meta: "100% 免費 · 伴侶友誼 +9、愛戀 +10、文才 +2、藝才 +2、清譽 +8、和睦 +12", prob: 100, action: "evt_rom_anniv_gift" }
         ]
@@ -3965,7 +3965,7 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.court,
         desc: `${mainPartner ? `${mainPartner.isSpouse ? "正室" : "側君"}「${mainPartner.name}」` : "枕邊人"}的本家長輩今日忽然過府省親，進門便對花廳茶具與排場挑三揀四，明裡暗裡心疼自家子弟委屈，令${mainPartner ? mainPartner.name : "伴侶"}夾在中間既焦急又愧疚！`,
         choices: [
-          { title: "【執手迎客溫言折服】當堂握緊伴侶之手細數婚後相扶點滴", meta: `勝算 ${chaProb}% · 免費 · 成功伴侶友誼 +10、愛戀 +11、親家世家關係 +16、和睦 +12、聲望 +16；失敗遭數落聲望 -15、和睦 -8`, prob: chaProb, action: "evt_mar_inlaw_defend" },
+          { title: "【執手迎客溫言折服】當堂握緊伴侶之手細數婚後相扶點滴", meta: `勝算 ${chaProb}% · 免費 · 成功伴侶友誼 +10、愛戀 +11、親家世家關係 +16、和睦 +12、聲望 +13；失敗遭數落聲望 -13、和睦 -8`, prob: chaProb, action: "evt_mar_inlaw_defend" },
           { title: "【立備珍饈孝敬厚禮】耗銀 85 兩擺開盛席並回贈禮箱掙足顏面", meta: "耗銀 85 · 100% 親家笑逐顏開 · 伴侶友誼 +8、愛戀 +10、親家關係 +16、和睦 +12", prob: 100, costSilver: 85, action: "evt_mar_inlaw_feast" },
           { title: "【不卑不亢冷淡應付】只守常禮不願曲意逢迎，送走挑剔親家", meta: "100% 免費 · 定力 +6，然親家關係 -15、伴侶難堪友誼 -7、愛戀 -4、和睦 -12", prob: 100, action: "evt_mar_inlaw_cold" }
         ]
@@ -3989,7 +3989,7 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.chamber,
         desc: `市井茶肆不知被誰散播流言，誣指你「貴盛易心、漸漸冷落結髮枕邊人」。深夜回房時，竟撞見「${mainPartner ? mainPartner.name : "伴侶"}」獨坐孤燈前拭淚，見你進門又忙強顏歡笑替你捧上熱茶……`,
         choices: [
-          { title: "【相擁徹夜攜手巡街破謠】溫存哄慰整夜，次日高調牽手逛遍長街", meta: `勝算 ${chaProb}% · 免費 · 成功伴侶友誼 +10、愛戀 +12、默契 +12、和睦 +12、聲望 +16；風聞猶存仍損聲望 -12（伴侶感念友誼 +6、愛戀 +5）`, prob: chaProb, action: "evt_mar_rumor_vow" },
+          { title: "【相擁徹夜攜手巡街破謠】溫存哄慰整夜，次日高調牽手逛遍長街", meta: `勝算 ${chaProb}% · 免費 · 成功伴侶友誼 +10、愛戀 +12、默契 +12、和睦 +12、聲望 +13；風聞猶存仍損聲望 -12（伴侶感念友誼 +6、愛戀 +5）`, prob: chaProb, action: "evt_mar_rumor_vow" },
           { title: "【斥銀查源嚴懲長舌宵小】撥銀 80 兩查出造謠幕後並令其登門謝罪", meta: "耗銀 80 · 100% 徹底洗刷冤名 · 伴侶友誼 +9、愛戀 +10、和睦 +12、清譽 +8", prob: 100, costSilver: 80, action: "evt_mar_rumor_trace" },
           { title: "【淡稱清者自清草草帶過】嫌流言荒唐未加細哄便逕自歇息", meta: "100% 免費 · 體力 +10，然枕邊人寒心友誼 -11、愛戀 -8、和睦 -12、心情 -10", prob: 100, action: "evt_mar_rumor_dismiss" }
         ]
@@ -4025,9 +4025,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.court,
         desc: `「${mainPartner ? mainPartner.name : "伴侶"}」本家一位遠房堂弟欲借${state.clanName}聲望走捷徑謀一樁商道差事，伴侶雖知不合家規，礙於本家親情仍輕聲替其求了半句情。`,
         choices: [
-          { title: "【公開考校憑真本事錄用】立下公平試題，過關則錄、不過則婉謝", meta: `勝算 ${witProb}% · 免費 · 成功兩全其美！聲望 +20、清譽 +10、伴侶友誼 +7、愛戀 +8、親家關係 +15；對方落榜微怨親家 -8`, prob: witProb, action: "evt_mar_fav_tact" },
+          { title: "【公開考校憑真本事錄用】立下公平試題，過關則錄、不過則婉謝", meta: `勝算 ${witProb}% · 免費 · 成功兩全其美！聲望 +14、清譽 +10、伴侶友誼 +7、愛戀 +8、親家關係 +15；對方落榜微怨親家 -8`, prob: witProb, action: "evt_mar_fav_tact" },
           { title: "【念伴侶情面破例開方便】順水推舟給親家留足體面，籠絡姻親人心", meta: "100% 免費 · 伴侶友誼 +7、愛戀 +8、親家世家關係 +16、和睦 +10，然清譽 -10、忌憚 +4", prob: 100, action: "evt_mar_fav_grant" },
-          { title: "【嚴守清規婉拒並溫言哄伴】不徇私情回絕託請，再親手烹茶安撫伴侶", meta: "100% 免費 · 清譽 +12、聲望 +14、定力 +6，然親家關係 -10、伴侶微嘆友誼 -4、愛戀 -2", prob: 100, action: "evt_mar_fav_reject" }
+          { title: "【嚴守清規婉拒並溫言哄伴】不徇私情回絕託請，再親手烹茶安撫伴侶", meta: "100% 免費 · 清譽 +12、聲望 +12、定力 +6，然親家關係 -10、伴侶微嘆友誼 -4、愛戀 -2", prob: 100, action: "evt_mar_fav_reject" }
         ]
       },
       {
@@ -4062,7 +4062,7 @@ const NarrativeEngine = (() => {
         desc: `偷得半日清閒，「${mainPartner ? mainPartner.name : "伴侶"}」興致勃勃支開府中廚子拉你鑽進小灶房。兩人挽起織錦長袖切春筍、試鮮湯，鼻尖沾了點細灰相視大笑，滿院都是最踏實的人間煙火氣。`,
         choices: [
           { title: "【親夾筍尖吹涼餵到唇邊】灶火微暖間打趣餵食，甜意直抵心坎", meta: "100% 免費 · 伴侶友誼 +10、愛戀 +11、情動 +12、和睦 +12、心情 +18", prob: 100, action: "evt_mar_cook_taste" },
-          { title: "【喚來子嗣族人共享家宴】端出雙人親烹佳餚與闔府晚輩同樂", meta: "100% 免費 · 伴侶友誼 +8、愛戀 +9、和睦 +12、聲望 +11，全體在世子嗣好感 +8（無子則體力 +18）", prob: 100, action: "evt_mar_cook_kids" },
+          { title: "【喚來子嗣族人共享家宴】端出雙人親烹佳餚與闔府晚輩同樂", meta: "100% 免費 · 伴侶友誼 +8、愛戀 +9、和睦 +12、聲望 +10，全體在世子嗣好感 +8（無子則體力 +18）", prob: 100, action: "evt_mar_cook_kids" },
           { title: "【石桌開壇對酌陳年桂花釀】趁微風小院舉杯，卸下一切世家枷鎖", meta: "100% 免費 · 伴侶友誼 +8、愛戀 +10、默契 +12、情意 +14、健康 +6", prob: 100, action: "evt_mar_cook_wine" }
         ]
       },
@@ -4074,7 +4074,7 @@ const NarrativeEngine = (() => {
         desc: `霜降楓紅，「${mainPartner ? mainPartner.name : "伴侶"}」早已悄悄備妥城郊溫泉別院的車馬與行李，笑吟吟遞來鎏金手爐邀你拋開三日案牘，躲進紅葉溫泉山谷重溫新婚蜜意。`,
         choices: [
           { title: "【溫泉霧暖耳鬢廝磨纏綿】於山莊湯池洗盡風塵，兩人濃情似火", meta: "100% 免費 · 伴侶友誼 +10、愛戀 +12、默契 +12、情動 +12、和睦 +12、健康 +8", prob: 100, action: "evt_mar_ret_spring" },
-          { title: "【攜手登高採楓夾入家譜】並肩看遍萬山紅遍，許願共赴十年之約", meta: "100% 免費 · 伴侶友誼 +9、愛戀 +10、聲望 +16、情意 +14、心情 +18", prob: 100, action: "evt_mar_ret_maple" },
+          { title: "【攜手登高採楓夾入家譜】並肩看遍萬山紅遍，許願共赴十年之約", meta: "100% 免費 · 伴侶友誼 +9、愛戀 +10、聲望 +13、情意 +14、心情 +18", prob: 100, action: "evt_mar_ret_maple" },
           { title: "【古楓樹下封埋十年情書】各寫一封寄予十年後彼此的密箋藏於林間", meta: "100% 免費 · 伴侶友誼 +10、愛戀 +11、文才 +2、定力 +6、和睦 +12", prob: 100, action: "evt_mar_ret_letter" }
         ]
       },
@@ -4098,8 +4098,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.chamber,
         desc: `夜宴散席之際，「${desireTarget ? desireTarget.name : "心上人"}」不勝桃花醇釀醉得衣領微斜、眼尾染紅，獨自於假山竹林吹風醒酒時，竟遭一名好色紈絝攔住去路動手動腳！`,
         choices: [
-          { title: "【挺身奪人擁入懷中護歸】寒聲震懾狂徒，將微醺失力的佳人緊擁回閣", meta: `勝算 ${duelProb}% · 免費 · 成功對方友誼 +10、愛戀 +12、情動 +12、春心 +12、聲望 +18、和睦 +10；纏鬥略傷健康 -10`, prob: duelProb, action: "evt_des_drk_rescue" },
-          { title: "【重金召護院清場乘輿護送】耗銀 70 兩命護院驅逐登徒子並親送安歇", meta: "耗銀 70 · 100% 滴水不漏 · 對方友誼 +8、愛戀 +10、和睦 +12、聲望 +11、春心 +10", prob: 100, costSilver: 70, action: "evt_des_drk_fend" },
+          { title: "【挺身奪人擁入懷中護歸】寒聲震懾狂徒，將微醺失力的佳人緊擁回閣", meta: `勝算 ${duelProb}% · 免費 · 成功對方友誼 +10、愛戀 +12、情動 +12、春心 +12、聲望 +13、和睦 +10；纏鬥略傷健康 -10`, prob: duelProb, action: "evt_des_drk_rescue" },
+          { title: "【重金召護院清場乘輿護送】耗銀 70 兩命護院驅逐登徒子並親送安歇", meta: "耗銀 70 · 100% 滴水不漏 · 對方友誼 +8、愛戀 +10、和睦 +12、聲望 +10、春心 +10", prob: 100, costSilver: 70, action: "evt_des_drk_fend" },
           { title: "【遣僕役遠遠解圍以避瓜田】差人出面送走紈絝並扶對方回院，自己守禮避嫌", meta: "100% 免費 · 清譽 +8、定力 +6，然對方醉中落寞友誼 -6、愛戀 -4、心情 -6", prob: 100, action: "evt_des_drk_guard" }
         ]
       },
@@ -4206,8 +4206,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.war,
         desc: `車馬行經${pref.name}城郊荒道，數名持刀山匪忽自密林躍出攔住去路！匪首見你生就雙色異瞳絕世容顏，頓時目露貪婪淫邪，狂笑著喝令手下扯繩套人，企圖將你強擄回山寨充作壓寨玩物！`,
         choices: [
-          { title: "【拔劍血戰斬繩反殺突圍】冷眸一凜親率護衛與暗衛殺出重圍", meta: `勝算 ${combatProb}% · 免費 · 成功武藝 +3、聲望 +25、繳獲銀兩 +140、偶得血仇線索；負傷脫身健康 -14`, prob: combatProb, action: "evt_pas_abd_fight" },
-          { title: "【佯作柔弱暗藏金針迷香反制】以美色誘匪首近身再驟然下藥點穴脫困", meta: `勝算 ${witProb}% · 免費 · 成功計謀 +3、艷名 +4、聲望 +20、春心 +8；驚險逃脫健康 -10、體力 -15`, prob: witProb, action: "evt_pas_abd_wit" },
+          { title: "【拔劍血戰斬繩反殺突圍】冷眸一凜親率護衛與暗衛殺出重圍", meta: `勝算 ${combatProb}% · 免費 · 成功武藝 +3、聲望 +16、繳獲銀兩 +140、偶得血仇線索；負傷脫身健康 -14`, prob: combatProb, action: "evt_pas_abd_fight" },
+          { title: "【佯作柔弱暗藏金針迷香反制】以美色誘匪首近身再驟然下藥點穴脫困", meta: `勝算 ${witProb}% · 免費 · 成功計謀 +3、艷名 +4、聲望 +14、春心 +8；驚險逃脫健康 -10、體力 -15`, prob: witProb, action: "evt_pas_abd_wit" },
           { title: "【放響箭急召知己／玄影馳援】發出密訊呼救或棄銀設餌脫險", meta: "100% 脫險 · 有正側室／關注知己時觸發英雄救美深情擁護（友誼 +10、愛戀 +11、情動 +12、春心 +12）；無援則棄銀或耗體力脫身", prob: 100, action: "evt_pas_abd_rescue" }
         ]
       },
@@ -4217,9 +4217,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.market,
         desc: `上燈時分漫步${pref.name}繁華夜市，一名滿身酒氣的豪門紈絝搖著泥金折扇攔住去路，竟大膽伸扇企圖輕挑你下頷，語帶輕佻調戲欲強拉你入畫舫雅間陪飲，引得長街行人紛紛側目！`,
         choices: [
-          { title: "【反腕點穴當街掌摑立威】冷笑扣住對方手腕反抽一記響亮耳光斥退狂徒", meta: `勝算 ${duelProb}% · 免費 · 成功聲望 +20、清譽 +8、艷名 +4、心情 +12；推搡略損健康 -8、聲望 -12`, prob: duelProb, action: "evt_pas_har_slap" },
+          { title: "【反腕點穴當街掌摑立威】冷笑扣住對方手腕反抽一記響亮耳光斥退狂徒", meta: `勝算 ${duelProb}% · 免費 · 成功聲望 +14、清譽 +8、艷名 +4、心情 +12；推搡略損健康 -8、聲望 -12`, prob: duelProb, action: "evt_pas_har_slap" },
           { title: "【眼波流轉笑語反撩榨銀賠罪】故作嬌媚幾句暗諷令紈絝魂不守舍自掏重銀", meta: `勝算 ${chaProb}% · 免費 · 成功反賺銀兩 +120、艷名 +6、春心 +10、計謀 +2；惹閒話清譽 -6、心情 -6`, prob: chaProb, action: "evt_pas_har_tease" },
-          { title: "【擲銀召護院與巡街衙差拿人】花銀 60 兩令衙差將登徒子押赴公堂震懾全街", meta: "耗銀 60 · 100% 體面完勝 · 聲望 +14、清譽 +6、定力 +6", prob: 100, costSilver: 60, action: "evt_pas_har_guard" }
+          { title: "【擲銀召護院與巡街衙差拿人】花銀 60 兩令衙差將登徒子押赴公堂震懾全街", meta: "耗銀 60 · 100% 體面完勝 · 聲望 +12、清譽 +6、定力 +6", prob: 100, costSilver: 60, action: "evt_pas_har_guard" }
         ]
       },
       {
@@ -4229,8 +4229,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.court,
         desc: `${pref.name}一名手握實權的倨傲權貴遣甲士送來夜宴帖子，名曰商議商路，入席後卻屏退侍從鎖上軒門，借酒端詳你絕世容顏，竟威逼利誘欲將你強行留宿內院迫作外室禁臠！`,
         choices: [
-          { title: "【佯醉套話反握其貪墨把柄】假意應承周旋灌酒，反手握住死穴逼其開門賠禮", meta: `勝算 ${witProb}% · 免費 · 成功計謀 +3、權勢 +10、聲望 +22、忌憚 -4；僵持脫身耗體力 -18、心情 -10`, prob: witProb, action: "evt_pas_frc_outwit" },
-          { title: "【亮出匕首與族誓破窗突圍】寧為玉碎不作瓦全，寒刃橫頸震懾宵小殺出別院", meta: `勝算 ${combatProb}% · 免費 · 成功武藝 +2、定力 +10、聲望 +25；衝撞負傷健康 -12`, prob: combatProb, action: "evt_pas_frc_threat" },
+          { title: "【佯醉套話反握其貪墨把柄】假意應承周旋灌酒，反手握住死穴逼其開門賠禮", meta: `勝算 ${witProb}% · 免費 · 成功計謀 +3、權勢 +10、聲望 +15、忌憚 -4；僵持脫身耗體力 -18、心情 -10`, prob: witProb, action: "evt_pas_frc_outwit" },
+          { title: "【亮出匕首與族誓破窗突圍】寧為玉碎不作瓦全，寒刃橫頸震懾宵小殺出別院", meta: `勝算 ${combatProb}% · 免費 · 成功武藝 +2、定力 +10、聲望 +16；衝撞負傷健康 -12`, prob: combatProb, action: "evt_pas_frc_threat" },
           { title: "【重金暗賄管事假傳軍報脫身】塞給門房總管 95 兩假報急務，從容抽身離席", meta: "耗銀 95 · 100% 毫髮無損脫身 · 定力 +6、計謀 +1", prob: 100, costSilver: 95, action: "evt_pas_frc_bribe" }
         ]
       },
@@ -4241,8 +4241,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.court,
         desc: `攜${mainPartner ? `${mainPartner.isSpouse ? "正室" : "側君"}「${mainPartner.name}」` : "伴侶"}赴名門園宴，席間一名不知分寸的外郡客商竟藉遞酒之機輕撫你手背出言調戲！身旁的${mainPartner ? mainPartner.name : "伴侶"}登時眼神驟冷，掌中白玉杯幾乎捏碎，滿身醋火與佔有欲瞬間燃爆！`,
         choices: [
-          { title: "【當眾抽手吻落伴侶頰畔宣示主權】笑喚「我家醋罈真酸」並許諾回閣任其折騰", meta: "100% 免費 · 伴侶友誼 +10、愛戀 +12、情動 +12、春心 +12、和睦 +12、聲望 +11", prob: 100, action: "evt_pas_mrt_kiss" },
-          { title: "【挽住伴侶並肩銳辭斥退登徒子】夫婦同心冷言譏諷令輕薄外客當眾無地自容", meta: `勝算 ${witProb}% · 免費 · 成功伴侶友誼 +9、愛戀 +10、聲望 +20、和睦 +12；爭執微失儀聲望 -10（伴侶仍感念友誼 +6、愛戀 +5）`, prob: witProb, action: "evt_pas_mrt_duel" },
+          { title: "【當眾抽手吻落伴侶頰畔宣示主權】笑喚「我家醋罈真酸」並許諾回閣任其折騰", meta: "100% 免費 · 伴侶友誼 +10、愛戀 +12、情動 +12、春心 +12、和睦 +12、聲望 +10", prob: 100, action: "evt_pas_mrt_kiss" },
+          { title: "【挽住伴侶並肩銳辭斥退登徒子】夫婦同心冷言譏諷令輕薄外客當眾無地自容", meta: `勝算 ${witProb}% · 免費 · 成功伴侶友誼 +9、愛戀 +10、聲望 +14、和睦 +12；爭執微失儀聲望 -10（伴侶仍感念友誼 +6、愛戀 +5）`, prob: witProb, action: "evt_pas_mrt_duel" },
           { title: "【顧全顏面溫言打圓場息事寧人】顧忌商誼淡笑帶過未加嚴斥，惹枕邊人暗自生悶氣", meta: "100% 免費 · 清譽 +6、定力 +4，然伴侶醋意難平友誼 -7、愛戀 -4、和睦 -12", prob: 100, action: "evt_pas_mrt_calm" }
         ]
       },
@@ -4326,8 +4326,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.chaos,
         desc: `五季兵火蔓延，深夜暴雨中忽有一名身著染血素錦、容貌清艷絕倫的流亡世家公子拍響${state.clanName}大門求庇，身後遠處已見叛鎮輕騎火把逼近！收留恐招兵禍，拒之則見死不救。`,
         choices: [
-          { title: "【拔劍開門庇護 · 擊退叛鎮追騎】親率護院迎擊追兵，將受驚落難公子護入塢堡", meta: `勝算 ${combatProb}% · 免費 · 成功結識未遇名士（友誼 +10、愛戀 +11、情動 +12）、聲望 +25、武藝 +2；負傷擊退健康 -12`, prob: combatProb, action: "evt_cln_flt_shelter" },
-          { title: "【藏人暗室 · 擲銀 75 兩酒肉打發追兵】將落難公子引入書齋密室，備酒銀送走叛軍", meta: "耗銀 75 · 100% 平安庇護 · 結識未遇名士（友誼 +8、愛戀 +10、情動 +12）、計謀 +2、聲望 +14", prob: 100, costSilver: 75, action: "evt_cln_flt_bribe" },
+          { title: "【拔劍開門庇護 · 擊退叛鎮追騎】親率護院迎擊追兵，將受驚落難公子護入塢堡", meta: `勝算 ${combatProb}% · 免費 · 成功結識未遇名士（友誼 +10、愛戀 +11、情動 +12）、聲望 +16、武藝 +2；負傷擊退健康 -12`, prob: combatProb, action: "evt_cln_flt_shelter" },
+          { title: "【藏人暗室 · 擲銀 75 兩酒肉打發追兵】將落難公子引入書齋密室，備酒銀送走叛軍", meta: "耗銀 75 · 100% 平安庇護 · 結識未遇名士（友誼 +8、愛戀 +10、情動 +12）、計謀 +2、聲望 +12", prob: 100, costSilver: 75, action: "evt_cln_flt_bribe" },
           { title: "【緊閉塢堡門閂 · 贈乾糧指小路離去】亂世保全族為先，遞過包袱助其繞道避禍", meta: "100% 免費無險 · 塢堡安然無虞、定力 +6，然清譽微降 -4", prob: 100, action: "evt_cln_flt_refuse" }
         ]
       },
@@ -4338,8 +4338,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.market,
         desc: `門房深夜急報：年已 ${adultChild ? adultChild.age : 16} 歲的族中子弟「${adultChild ? adultChild.name : "族中俊彥"}」竟瞞著宗祠收拾好包袱，正欲翻牆赴秦淮畫舫與心儀已久的清雅樂師相約私奔！亂世流離在外險象環生，闔府上下頓時炸開了鍋。`,
         choices: [
-          { title: "【開明作主 · 撥銀 85 兩明禮迎樂師入府相聚】念及亂世真情難得，成全後輩免其流離", meta: "耗銀 85 · 100% 化解私奔 · 子嗣好感 +12、藝才 +3、後宅和睦 +12、情意 +14、聲望 +11", prob: 100, costSilver: 85, action: "evt_cln_elp_bless" },
-          { title: "【攔下長談曉以亂世利害 · 許其緩圖正緣】秉燭深談兵荒險惡，勸服子嗣先立業再論情", meta: `勝算 ${witProb}% · 免費 · 成功折服子嗣（計謀 +3、文才 +2、好感 +10、聲望 +16）；爭執生隙和睦 -10、心情 -8`, prob: witProb, action: "evt_cln_elp_talk" },
+          { title: "【開明作主 · 撥銀 85 兩明禮迎樂師入府相聚】念及亂世真情難得，成全後輩免其流離", meta: "耗銀 85 · 100% 化解私奔 · 子嗣好感 +12、藝才 +3、後宅和睦 +12、情意 +14、聲望 +10", prob: 100, costSilver: 85, action: "evt_cln_elp_bless" },
+          { title: "【攔下長談曉以亂世利害 · 許其緩圖正緣】秉燭深談兵荒險惡，勸服子嗣先立業再論情", meta: `勝算 ${witProb}% · 免費 · 成功折服子嗣（計謀 +3、文才 +2、好感 +10、聲望 +13）；爭執生隙和睦 -10、心情 -8`, prob: witProb, action: "evt_cln_elp_talk" },
           { title: "【嚴申家法閉門思過 · 斷絕風月往來】命護院攔人入祠抄書，絕不容亂世荒唐私奔", meta: "100% 免費 · 守住門風清譽 +10、定力 +6，然子嗣怨懟好感 -12、和睦 -10（嚴明家法減半和睦損耗）", prob: 100, action: "evt_cln_elp_forbid" }
         ]
       },
@@ -4350,8 +4350,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.study,
         desc: `深夜巡查藏書閣外廊時，竟撞見府中門客「${anyRetainer ? anyRetainer.name : "府中門客"}」正與一名容姿俊艷的敵藩細作在暗燈下低語擁抱！對方原是奉命以色相誘探${state.clanName}商路與防務，卻似也對你家門客動了幾分真情。`,
         choices: [
-          { title: "【將計就計 · 策反細作反遞假軍情給敵藩】寬言安撫這對苦命鴛鴦，聯手設局反陰敵藩", meta: `勝算 ${witProb}% · 免費 · 成功計謀 +3、聲望 +25、門客好感 +12、獲銀 +115（偶得血仇線索）；識破失銀 -65、聲望 -15`, prob: witProb, action: "evt_cln_ret_counter" },
-          { title: "【擲銀 80 兩替細作贖身脫籍 · 成全亂世孽緣】暗助對方假死脫身，換得兩人死心塌地效忠", meta: "耗銀 80 · 100% 化敵為友 · 門客好感 +12、和睦 +10、情意 +12、聲望 +11", prob: 100, costSilver: 80, action: "evt_cln_ret_ransom" },
+          { title: "【將計就計 · 策反細作反遞假軍情給敵藩】寬言安撫這對苦命鴛鴦，聯手設局反陰敵藩", meta: `勝算 ${witProb}% · 免費 · 成功計謀 +3、聲望 +16、門客好感 +12、獲銀 +115（偶得血仇線索）；識破失銀 -65、聲望 -13`, prob: witProb, action: "evt_cln_ret_counter" },
+          { title: "【擲銀 80 兩替細作贖身脫籍 · 成全亂世孽緣】暗助對方假死脫身，換得兩人死心塌地效忠", meta: "耗銀 80 · 100% 化敵為友 · 門客好感 +12、和睦 +10、情意 +12、聲望 +10", prob: 100, costSilver: 80, action: "evt_cln_ret_ransom" },
           { title: "【當場逐出細作並依家法申飭門客】鐵面無私絕不留患，立時清查書齋密檔", meta: "100% 免費保住機密 · 清譽 +8、定力 +6，然門客黯然好感 -12、和睦 -6（嚴明家法免降和睦）", prob: 100, action: "evt_cln_ret_punish" }
         ]
       },
@@ -4362,9 +4362,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.war,
         desc: `割據鄰郡的驕橫節度使藉口「巡境討逆」陳兵${pref.name}城外，其使者竟傲慢登門傳話：耳聞${state.clanName}滿門風雅俊彥、家主更有異瞳傾城之貌，若肯送出族中美色入幕侍宴和親，便保你族平安無事，否則立時斷糧封城！`,
         choices: [
-          { title: "【據塢堡列陣拒辱 · 聯手鄰族亮劍逼退強藩】寧折不彎誓保闔族尊嚴，點兵登城迎戰", meta: `勝算 ${combatProb}% · 免費 · 成功聲望 +32、軍功 +32、武藝 +2、全族和睦 +12；苦戰守城損銀 -75、健康 -10`, prob: combatProb, action: "evt_cln_wld_defy" },
-          { title: "【單騎赴宴談笑斡旋 · 以絕色氣度折服節度使】不卑不亢親赴軍帳舌戰利害，反令強藩敬服退兵", meta: `勝算 ${chaProb}% · 免費 · 成功聲望 +27、權勢 +10、艷名 +5、魅力 +2、情意 +12；僵持脫身耗體力 -18、心情 -8`, prob: chaProb, action: "evt_cln_wld_charm" },
-          { title: "【備軍糧勞軍銀 110 兩體面換取退兵】寧破財也不折辱族中任何一人名節", meta: "耗銀 110 · 100% 平安保住闔府名節 · 聲望 +16、清譽 +8、和睦 +8", prob: 100, costSilver: 110, action: "evt_cln_wld_pay" }
+          { title: "【據塢堡列陣拒辱 · 聯手鄰族亮劍逼退強藩】寧折不彎誓保闔族尊嚴，點兵登城迎戰", meta: `勝算 ${combatProb}% · 免費 · 成功聲望 +19、軍功 +31、武藝 +2、全族和睦 +12；苦戰守城損銀 -75、健康 -10`, prob: combatProb, action: "evt_cln_wld_defy" },
+          { title: "【單騎赴宴談笑斡旋 · 以絕色氣度折服節度使】不卑不亢親赴軍帳舌戰利害，反令強藩敬服退兵", meta: `勝算 ${chaProb}% · 免費 · 成功聲望 +17、權勢 +10、艷名 +5、魅力 +2、情意 +12；僵持脫身耗體力 -18、心情 -8`, prob: chaProb, action: "evt_cln_wld_charm" },
+          { title: "【備軍糧勞軍銀 110 兩體面換取退兵】寧破財也不折辱族中任何一人名節", meta: "耗銀 110 · 100% 平安保住闔府名節 · 聲望 +13、清譽 +8、和睦 +8", prob: 100, costSilver: 110, action: "evt_cln_wld_pay" }
         ]
       },
       {
@@ -4375,8 +4375,8 @@ const NarrativeEngine = (() => {
         desc: `五季軍管宵禁極嚴，你族一名風流年輕的旁支堂弟竟按捺不住相思，深夜偷偷爬出松竹閣花魁軒窗，被巡夜軍士當場扣住！消息已傳遍半條長街，軍營校尉正等著${state.clanName}家主親自前去領人處置。`,
         choices: [
           { title: "【出銀 70 兩打點軍營贖回族弟並低調掩飾】先將人平安領回府中再私下叮囑", meta: "耗銀 70 · 100% 穩妥領回 · 家族和睦 +10、情意 +8、聲望 +8（清譽微降 -3，嚴明家法免降）", prob: 100, costSilver: 70, action: "evt_cln_crf_bail" },
-          { title: "【親赴巡防營引律據理周旋 · 替族弟保全面子】憑世家威望與朝野法度領人回府", meta: `勝算 ${lawProb}% · 免費 · 成功聲望 +18、政績 +20、清譽 +6、和睦 +8；遭軍官譏諷聲望 -14`, prob: lawProb, action: "evt_cln_crf_plead" },
-          { title: "【當眾按宗法責罰二十戒尺以正家風】不徇私情嚴懲違禁，展現世家鐵面門規", meta: "100% 免費 · 清譽 +12、聲望 +14、定力 +6（和睦微降 -5，嚴明家法反增 +4）", prob: 100, action: "evt_cln_crf_cane" }
+          { title: "【親赴巡防營引律據理周旋 · 替族弟保全面子】憑世家威望與朝野法度領人回府", meta: `勝算 ${lawProb}% · 免費 · 成功聲望 +13、政績 +20、清譽 +6、和睦 +8；遭軍官譏諷聲望 -13`, prob: lawProb, action: "evt_cln_crf_plead" },
+          { title: "【當眾按宗法責罰二十戒尺以正家風】不徇私情嚴懲違禁，展現世家鐵面門規", meta: "100% 免費 · 清譽 +12、聲望 +12、定力 +6（和睦微降 -5，嚴明家法反增 +4）", prob: 100, action: "evt_cln_crf_cane" }
         ]
       },
       {
@@ -4386,9 +4386,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.chamber,
         desc: `北地戰火迫使一名風度翩翩的落難公子逃奔至此，竟是府中伴侶「${mainPartner ? mainPartner.name : "枕邊伴侶"}」成婚前曾有數面之緣、對其痴心念念不忘的昔日愛慕者！如今對方登門求見敘舊，眼神裡藏不住半分熾熱與不甘，滿屋氣氛頓時微妙暗湧。`,
         choices: [
-          { title: "【從容留茶設席 · 當眾牽手宣示恩愛令故人知難而退】大方落座與伴侶十指緊扣，溫柔而篤定", meta: `勝算 ${chaProb}% · 免費 · 成功伴侶友誼 +10、愛戀 +11、默契 +12、和睦 +12、春心 +12、聲望 +11；略生尷尬和睦 -6`, prob: chaProb, action: "evt_cln_cnr_trust" },
+          { title: "【從容留茶設席 · 當眾牽手宣示恩愛令故人知難而退】大方落座與伴侶十指緊扣，溫柔而篤定", meta: `勝算 ${chaProb}% · 免費 · 成功伴侶友誼 +10、愛戀 +11、默契 +12、和睦 +12、春心 +12、聲望 +10；略生尷尬和睦 -6`, prob: chaProb, action: "evt_cln_cnr_trust" },
           { title: "【借題打趣反挑伴侶醋意 · 夜裡紅帳細細討賞】故意笑誇來客俊雅，激起枕邊人濃烈佔有慾", meta: `勝算 ${witProb}% · 免費 · 成功伴侶友誼 +9、愛戀 +10、情動 +12、春心 +12、情意 +14；醋意翻騰和睦 -10`, prob: witProb, action: "evt_cln_cnr_flirt" },
-          { title: "【慨贈盤纏 60 兩妥善安置別院 · 以大度收服人心】不與落難人計較，彰顯名門氣度", meta: "耗銀 60 · 100% 體面圓滿 · 清譽 +10、聲望 +16、伴侶友誼 +7、愛戀 +8、和睦 +10", prob: 100, costSilver: 60, action: "evt_cln_cnr_gift" }
+          { title: "【慨贈盤纏 60 兩妥善安置別院 · 以大度收服人心】不與落難人計較，彰顯名門氣度", meta: "耗銀 60 · 100% 體面圓滿 · 清譽 +10、聲望 +13、伴侶友誼 +7、愛戀 +8、和睦 +10", prob: 100, costSilver: 60, action: "evt_cln_cnr_gift" }
         ]
       },
       {
@@ -4398,8 +4398,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.market,
         desc: `城中松竹閣昨夜鬥詩選魁，${state.clanName}一位血氣方剛的旁支公子竟與鄰郡豪族少主為爭奪新晉絕色花魁的「頭夜聽曲帖」當眾填艷詞叫價，滿樓賓客起鬨叫好，一時風流傳聞沸沸揚揚！`,
         choices: [
-          { title: "【替族弟拍下頭夜雅席 90 兩 · 壓下豪族威風】既保族人顏面，亦順勢結交絕色花魁", meta: "耗銀 90 · 100% 揚眉吐氣 · 聲望 +16、艷名 +6、情意 +14、結識花魁／樂師友誼 +8、愛戀 +9（清譽微降 -4，嚴明家法減半）", prob: 100, costSilver: 90, action: "evt_cln_pav_buy" },
-          { title: "【親自登樓題雅詩一首 · 將風月爭端化作文壇佳話】揮毫壓場折服滿座名流與花魁", meta: `勝算 ${witProb}% · 免費 · 成功文才 +2、藝才 +2、聲望 +25、清譽 +10、魅力 +2；反惹起鬨清譽 -6`, prob: witProb, action: "evt_cln_pav_poem" },
+          { title: "【替族弟拍下頭夜雅席 90 兩 · 壓下豪族威風】既保族人顏面，亦順勢結交絕色花魁", meta: "耗銀 90 · 100% 揚眉吐氣 · 聲望 +13、艷名 +6、情意 +14、結識花魁／樂師友誼 +8、愛戀 +9（清譽微降 -4，嚴明家法減半）", prob: 100, costSilver: 90, action: "evt_cln_pav_buy" },
+          { title: "【親自登樓題雅詩一首 · 將風月爭端化作文壇佳話】揮毫壓場折服滿座名流與花魁", meta: `勝算 ${witProb}% · 免費 · 成功文才 +2、藝才 +2、聲望 +16、清譽 +10、魅力 +2；反惹起鬨清譽 -6`, prob: witProb, action: "evt_cln_pav_poem" },
           { title: "【遣護院將風流族弟拎回宗祠抄寫家訓】嚴加管束不許族中子弟流連煙花場所", meta: "100% 免費 · 清譽 +10、定力 +6、聲望 +9（和睦微降 -4，嚴明家法免降）", prob: 100, action: "evt_cln_pav_drag" }
         ]
       },
@@ -4411,7 +4411,7 @@ const NarrativeEngine = (() => {
         desc: `城外遠處隱隱傳來藩鎮夜戰的鼓角與流火，大雪封鎖長街，${state.clanName}塢堡高牆內卻銀炭通紅。「${desireTarget ? desireTarget.name : "心上人"}」親自提著暖壺與狐裘推門而入，望著你被爐火映亮的異瞳低聲嘆道：亂世浮沉，唯此刻緊擁懷中之人才是真實。`,
         choices: [
           { title: "【扯過狐裘將人拉入懷中 · 烽火雪夜抵死擁吻取暖】忘卻城外兵戈，在紅爐錦毯間炙熱相擁", meta: "100% 免費 · 對方友誼 +10、愛戀 +12、默契 +12、情動 +12、春心 +12、心情 +18、情意 +14", prob: 100, action: "evt_cln_sgw_kiss" },
-          { title: "【與知己同巡塢堡分發熱酒肉湯 · 安定全族人心】並肩披雪慰勞護院與族人，暖意滿堡", meta: "100% 免費 · 對方友誼 +8、愛戀 +10、後宅和睦 +12、私兵士氣 +8、聲望 +20、心情 +14", prob: 100, action: "evt_cln_sgw_feast" },
+          { title: "【與知己同巡塢堡分發熱酒肉湯 · 安定全族人心】並肩披雪慰勞護院與族人，暖意滿堡", meta: "100% 免費 · 對方友誼 +8、愛戀 +10、後宅和睦 +12、私兵士氣 +8、聲望 +14、心情 +14", prob: 100, action: "evt_cln_sgw_feast" },
           { title: "【紅爐前十指相扣許下亂世生死相守之盟】共飲屠蘇暖酒，立誓共度五季風雪白頭", meta: "100% 免費 · 對方友誼 +10、愛戀 +11、默契 +12、和睦 +12、定力 +8、健康 +8", prob: 100, action: "evt_cln_sgw_vow" }
         ]
       },
@@ -4422,9 +4422,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.ancestral,
         desc: `兵荒馬亂之中最難得人間喜事！${state.clanName}一位勤勉忠厚的旁支族弟與郡中世交名門才俊喜結連理，兩府新人並肩於世家宗祠叩拜先祖，紅綢漫捲、絲竹喧天，沖淡了多月來五季戰禍的陰霾！`,
         choices: [
-          { title: "【親為主婚人訓勉新人 · 並贈宗祠龍鳳玉佩賀禮】莊重主持合族婚禮，兩姓世交更添情誼", meta: "100% 免費 · 家族聲望 +29、後宅和睦 +12、清譽 +10、心情 +16、友族關係 +12", prob: 100, action: "evt_cln_wed_preside" },
+          { title: "【親為主婚人訓勉新人 · 並贈宗祠龍鳳玉佩賀禮】莊重主持合族婚禮，兩姓世交更添情誼", meta: "100% 免費 · 家族聲望 +18、後宅和睦 +12、清譽 +10、心情 +16、友族關係 +12", prob: 100, action: "evt_cln_wed_preside" },
           { title: "【喜宴上與枕邊人／知己趁醉暗中牽手添春意】滿堂紅燭酒香裡眉目傳情，歸房心火難抑", meta: "100% 免費 · 情意 +14、春心 +12、心情 +18，心儀之人友誼 +8、愛戀 +9、情動 +12", prob: 100, action: "evt_cln_wed_drink" },
-          { title: "【收下賓客賀儀並分賞全府僕役護院共慶良宵】合府上下喜氣洋洋，人手齊心", meta: "100% 免費 · 淨收禮銀 +115 兩、和睦 +12、聲望 +16、體力 +16", prob: 100, action: "evt_cln_wed_gift" }
+          { title: "【收下賓客賀儀並分賞全府僕役護院共慶良宵】合府上下喜氣洋洋，人手齊心", meta: "100% 免費 · 淨收禮銀 +115 兩、和睦 +12、聲望 +13、體力 +16", prob: 100, action: "evt_cln_wed_gift" }
         ]
       },
       {
@@ -4436,7 +4436,7 @@ const NarrativeEngine = (() => {
         choices: [
           { title: "【屏退僕從邀心上人共入裡池 · 水霧氤氳極盡纏綿】鎖上竹扉浸身溫泉，紅梅雪夜共訴濃情", meta: "100% 免費 · 情動 +12、春心 +12、情意 +14、健康 +12、心情 +18（有心儀之人則友誼 +10、愛戀 +11、默契 +12）", prob: 100, action: "evt_cln_sps_private" },
           { title: "【開放外湯邀闔府子嗣門客同浴養生 · 舒筋活血】洗盡亂世風霜與暗傷，闔家身康體健", meta: "100% 免費 · 健康 +18、體力 +18、傷病全消、後宅和睦 +12、全體在世子嗣各屬性 +1", prob: 100, action: "evt_cln_sps_clan" },
-          { title: "【倚泉烹茶與門客親友夜話天下大勢 · 運籌來年】借難得清閒梳理商路與朝局良策", meta: "100% 免費 · 計謀 +3、文才 +2、聲望 +20、政績 +25、心情 +14", prob: 100, action: "evt_cln_sps_plan" }
+          { title: "【倚泉烹茶與門客親友夜話天下大勢 · 運籌來年】借難得清閒梳理商路與朝局良策", meta: "100% 免費 · 計謀 +3、文才 +2、聲望 +14、政績 +25、心情 +14", prob: 100, action: "evt_cln_sps_plan" }
         ]
       },
       // 6 New Chaotic-Era Sensual, Drunk, Aphrodisiac, Pre-Marital Chastity & Sworn-Brother Romance Events (18 action handlers)
@@ -4461,7 +4461,7 @@ const NarrativeEngine = (() => {
         choices: [
           { title: "【藥性難抑 · 扯落衣帶求歡共解春毒】放棄抵抗緊攀對方肩頸，以激烈歡好化解蝕骨春藥（觸發真實破身與受孕檢定）", meta: "100% 免費 · 觸發完整長篇春藥歡好劇情 · 友誼 +10、愛戀 +14、默契 +12、春心 +12（注意：受方若為處子將破身！）", prob: 100, action: "evt_pas_aph_yield" },
           { title: "【忍痛咬破舌尖 · 憑定力與金針自逼春毒】強行刺穴排毒並讓對方遠站把風，死守清白名節", meta: `勝算 ${medProb}% · 免費 · 成功守住處子 · 定力 +10、清譽 +10、計謀 +2、友誼 +7、愛戀 +7；內傷耗損健康 -14`, prob: medProb, action: "evt_pas_aph_needle" },
-          { title: "【擲銀 80 兩命暗衛封門急傳郎中解毒】重金連夜召名醫灌服解藥並反查下藥元兇", meta: "耗銀 80 · 100% 守住處子 · 聲望 +14、清譽 +8、計謀 +2、對方友誼 +6、愛戀 +6", prob: 100, costSilver: 80, action: "evt_pas_aph_doctor" }
+          { title: "【擲銀 80 兩命暗衛封門急傳郎中解毒】重金連夜召名醫灌服解藥並反查下藥元兇", meta: "耗銀 80 · 100% 守住處子 · 聲望 +12、清譽 +8、計謀 +2、對方友誼 +6、愛戀 +6", prob: 100, costSilver: 80, action: "evt_pas_aph_doctor" }
         ]
       },
       {
@@ -4485,7 +4485,7 @@ const NarrativeEngine = (() => {
         choices: [
           { title: "【不再壓抑 · 醉擁義兄傾訴兩情相悅纏綿一夜】順應心動與金蘭義兄弟跨越界線，展開完整深情歡好", meta: "100% 免費 · 觸發完整長篇金蘭動情劇情 · 友誼 +10、愛戀 +16、默契 +12、情動 +12（日後可直接提親結為「金蘭連理」！）", prob: 100, action: "evt_pas_swr_love" },
           { title: "【輕吻額角許諾心意 · 待正禮提親化金蘭為連理】回應愛意卻珍重對方名節，守住處子待明媒正娶", meta: "100% 免費 · 守住處子 · 友誼 +9、愛戀 +10、默契 +12、情意 +14、清譽 +6（提親享金蘭好感減免！）", prob: 100, action: "evt_pas_swr_token" },
-          { title: "【拍肩笑嘆醉話 · 珍重維持肝膽相照的金蘭之誼】從容化解尷尬，仍以生死義兄弟相扶前行", meta: "100% 免費 · 好感 +8、定力 +8、聲望 +11、清譽 +6", prob: 100, action: "evt_pas_swr_brother" }
+          { title: "【拍肩笑嘆醉話 · 珍重維持肝膽相照的金蘭之誼】從容化解尷尬，仍以生死義兄弟相扶前行", meta: "100% 免費 · 好感 +8、定力 +8、聲望 +10、清譽 +6", prob: 100, action: "evt_pas_swr_brother" }
         ]
       },
       {
@@ -4495,8 +4495,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.clan_summit,
         desc: `九州門閥向來嚴苛看重婚嫁時受方是否冰清處子。今日清流茶會上，幾名與你家素有嫌隙的世家子弟竟在屏風後搖扇竊語，影射你府中風流多情、有失古禮處子門風，惹得滿座賓客目光頻頻投來！`,
         choices: [
-          { title: "【凜然執禮反駁 · 當眾折服長舌門閥護住名節】引用經史禮義與自身實績反將一軍，震懾群小", meta: `勝算 ${witProb}% · 免費 · 成功聲望 +25、清譽 +10、權勢 +6、伴侶友誼 +6、愛戀 +5；略受掣肘清譽 -6`, prob: witProb, action: "evt_pas_chg_defend" },
-          { title: "【擲銀 70 兩託茶肆雅士改頌世家仁義佳話】花銀疏通清流文壇壓下流言，保住內宅安寧", meta: "耗銀 70 · 100% 平息風波 · 清譽 +8、聲望 +14、後宅和睦 +8", prob: 100, costSilver: 70, action: "evt_pas_chg_bribe" },
+          { title: "【凜然執禮反駁 · 當眾折服長舌門閥護住名節】引用經史禮義與自身實績反將一軍，震懾群小", meta: `勝算 ${witProb}% · 免費 · 成功聲望 +16、清譽 +10、權勢 +6、伴侶友誼 +6、愛戀 +5；略受掣肘清譽 -6`, prob: witProb, action: "evt_pas_chg_defend" },
+          { title: "【擲銀 70 兩託茶肆雅士改頌世家仁義佳話】花銀疏通清流文壇壓下流言，保住內宅安寧", meta: "耗銀 70 · 100% 平息風波 · 清譽 +8、聲望 +12、後宅和睦 +8", prob: 100, costSilver: 70, action: "evt_pas_chg_bribe" },
           { title: "【淡笑自若 · 稱「真情豈容庸人置喙」坦蕩離席】不屑為流言低頭，灑脫氣度反令心儀之人傾慕", meta: "100% 免費 · 定力 +10、心情 +12、艷名 +6、伴侶／知己友誼 +6、愛戀 +6（清譽微降 -4）", prob: 100, action: "evt_pas_chg_proud" }
         ]
       },
@@ -4507,8 +4507,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.study,
         desc: `五季亂世禮崩樂壞之際，你府中嚴守婚前處子清名、進退合乎古禮的風骨傳遍郡城。白鹿書院一位德高望重的大儒特親書「冰清玉潔 · 百年禮範」卷軸遣弟子登門致敬，令九州高門對你家刮目相看！`,
         choices: [
-          { title: "【高懸正廳答謝 · 弘揚世家冰清禮範】將大儒墨寶懸於正房中堂，門庭清望一時無兩", meta: "100% 免費 · 家族聲望 +29、清譽 +12、政績 +25、心情 +12", prob: 100, action: "evt_pas_wpp_hang" },
-          { title: "【設茶席 50 兩回謝大儒 · 廣結高門名流】邀書院清流共賞墨寶，順勢結識名士並獲媒官紅線契書", meta: "耗銀 50 · 100% 聲望 +20、清譽 +10、結識高門名士友誼 +7、愛戀 +8、免費獲媒官紅線七折！", prob: 100, costSilver: 50, action: "evt_pas_wpp_banquet" },
+          { title: "【高懸正廳答謝 · 弘揚世家冰清禮範】將大儒墨寶懸於正房中堂，門庭清望一時無兩", meta: "100% 免費 · 家族聲望 +18、清譽 +12、政績 +25、心情 +12", prob: 100, action: "evt_pas_wpp_hang" },
+          { title: "【設茶席 50 兩回謝大儒 · 廣結高門名流】邀書院清流共賞墨寶，順勢結識名士並獲媒官紅線契書", meta: "耗銀 50 · 100% 聲望 +14、清譽 +10、結識高門名士友誼 +7、愛戀 +8、免費獲媒官紅線七折！", prob: 100, costSilver: 50, action: "evt_pas_wpp_banquet" },
           { title: "【謙謝珍藏書齋 · 與心上人細品清白相守深意】不事張揚，將這份讚譽化作彼此間最溫柔的約定", meta: "100% 免費 · 清譽 +8、文才 +2、後宅和睦 +10、心儀之人友誼 +7、愛戀 +7", prob: 100, action: "evt_pas_wpp_humble" }
         ]
       },
@@ -4520,7 +4520,7 @@ const NarrativeEngine = (() => {
         desc: `誰言世家多內鬥？你回府踏進花廳時，只見「${mainPartner ? mainPartner.name : "正室"}」與「${secondPartner ? secondPartner.name : "側君"}」正並肩坐在窗畔竹案前，一人核對月度庫房帳目、一人親手沏好明前新茶並分裝你愛吃的桂花糕，見你歸來雙雙含笑相迎，滿院清和雅靜！`,
         choices: [
           { title: "【並肩品茗笑讚二人賢德 · 共度暖閣清歡】牽住二人微暖掌心細訴珍重，後宅甜如蜜", meta: "100% 免費 · 二人友誼各 +7、愛戀各 +8、後宅和睦 +12、情意 +14、心情 +18", prob: 100, action: "evt_mar_ch_tea" },
-          { title: "【嘉許中饋節流有方 · 商定開春家用新策】藉二人聯手理家之功省下不少公中開銷", meta: "100% 免費 · 省回銀兩 +135、商才 +2、二人友誼各 +6、愛戀各 +6、聲望 +16、和睦 +10", prob: 100, action: "evt_mar_ch_ledger" },
+          { title: "【嘉許中饋節流有方 · 商定開春家用新策】藉二人聯手理家之功省下不少公中開銷", meta: "100% 免費 · 省回銀兩 +135、商才 +2、二人友誼各 +6、愛戀各 +6、聲望 +13、和睦 +10", prob: 100, action: "evt_mar_ch_ledger" },
           { title: "【親書「琴瑟同心」雙扇回贈二人珍藏】各贈題詩折扇留作百年相守佳話", meta: "100% 免費 · 二人友誼各 +8、愛戀各 +9、藝才 +2、清譽 +8、後宅和睦 +12", prob: 100, action: "evt_mar_ch_gift" }
         ]
       }
@@ -4967,9 +4967,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.ancestral,
         desc: `宗祠外梅雪初晴，素來「${pers}」的${nm}手捧一隻雕花紫檀木匣走來。匣內是他耗費數月親筆小楷謄寫的《並蒂家乘》，末頁還用紅線細細繫著一縷剪下的黑髮。他在長明燈前握緊你的雙手，眼底溫柔得彷彿盛滿整個天下：「亂世如萍，多少門閥轉眼成煙。唯獨與你相守的每一日，叫我覺得此生無憾。願以青絲結髮為證，無論往後是繁華錦繡還是風雪泥濘，我都陪你走到白頭。」`,
         choices: [
-          { title: "【剪下一縷青絲與他並結同心收入錦囊】結髮為盟永不相負", meta: "100% · 愛戀封頂 +10 · 友誼 +10 · 默契 +12 · 和睦 +12 · 聲望 +15 · 情意 +14", prob: 100, action: "evt_rom_s4_g_a" },
+          { title: "【剪下一縷青絲與他並結同心收入錦囊】結髮為盟永不相負", meta: "100% · 愛戀封頂 +10 · 友誼 +10 · 默契 +12 · 和睦 +12 · 聲望 +12 · 情意 +14", prob: 100, action: "evt_rom_s4_g_a" },
           { title: "【含淚相擁歸房共度結髮圓滿良宵】以整夜溫存銘刻白首之約", meta: "100% · 觸發完整結髮纏綿劇情 · 愛戀 +10 · 默契 +12 · 和睦 +12 · 心情 +16", prob: 100, action: "evt_rom_s4_g_b" },
-          { title: "【將《並蒂家乘》鄭重供入書齋案頭、共飲合巹溫酒】細水長流歲歲相依", meta: "100% · 愛戀 +10 · 友誼 +10 · 清譽 +8 · 文才 +2 · 聲望 +12", prob: 100, action: "evt_rom_s4_g_c" }
+          { title: "【將《並蒂家乘》鄭重供入書齋案頭、共飲合巹溫酒】細水長流歲歲相依", meta: "100% · 愛戀 +10 · 友誼 +10 · 清譽 +8 · 文才 +2 · 聲望 +11", prob: 100, action: "evt_rom_s4_g_c" }
         ]
       },
       s4_bold: {
@@ -4978,9 +4978,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.chaos,
         desc: `歸宅途經青石暗巷，屋瓦上忽有敵對餘孽放冷箭暗算！千鈞一髮之際，「${pers}」的${nm}竟連半瞬猶豫也無，猛地飛身將你死死護入懷底，自己以肩頭玄甲硬生生扛下那支流矢！箭矢僅劃破護肩皮肉，侍衛轉眼擒下刺客。他卻顧不得包紮滲血的臂膀，急切地捧著你的臉上下端詳，見你毫髮無損方才咧嘴一笑，滿目深情如火：「別哭，老子的命早就拴在你身上了，替你擋箭是我的福氣！」`,
         choices: [
-          { title: "【紅著眼眶親手替他敷藥包紮、緊緊抱住不放】生死與共深情入骨", meta: "100% · 愛戀封頂 +10 · 友誼 +12 · 默契 +12 · 和睦 +12 · 聲望 +15 · 情意 +14", prob: 100, action: "evt_rom_s4_b_a" },
+          { title: "【紅著眼眶親手替他敷藥包紮、緊緊抱住不放】生死與共深情入骨", meta: "100% · 愛戀封頂 +10 · 友誼 +12 · 默契 +12 · 和睦 +12 · 聲望 +12 · 情意 +14", prob: 100, action: "evt_rom_s4_b_a" },
           { title: "【歸府後在暖閣輕憐慢吻以身慰藉這份捨命之愛】溫柔纏綿共證生死盟", meta: "100% · 觸發完整深情纏綿劇情 · 愛戀 +10 · 默契 +12 · 春心 +12 · 心情 +16", prob: 100, action: "evt_rom_s4_b_b" },
-          { title: "【拔劍冷聲命親衛徹查幕後、立誓絕不讓愛人再涉險】並肩鐵血守護彼此", meta: "100% · 愛戀 +10 · 友誼 +10 · 武藝 +2 · 軍功 +25 · 聲望 +14", prob: 100, action: "evt_rom_s4_b_c" }
+          { title: "【拔劍冷聲命親衛徹查幕後、立誓絕不讓愛人再涉險】並肩鐵血守護彼此", meta: "100% · 愛戀 +10 · 友誼 +10 · 武藝 +2 · 軍功 +25 · 聲望 +12", prob: 100, action: "evt_rom_s4_b_c" }
         ]
       },
       s4_aloof: {
@@ -4989,7 +4989,7 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.mansion_courtyard,
         desc: `大雪漫庭，紅梅映階。一向超凡脫塵、「${pers}」的${nm}立於雪簷之下，親手將多年來視若性命的隱世玉簡與遠遊行囊緩緩封入紫檀匣中交予你保管。他步近身前，不再掩飾眼底熾烈而澄澈的愛意，低頭虔誠地輕吻過你左眼金瞳與右眼藍瞳，嗓音清冷卻重逾千鈞：「昔年我以為紅塵皆苦、唯獨清修可長久。如今方悟，只要人間有你在處，便是我的極樂與歸途。此生不離，不棄。」`,
         choices: [
-          { title: "【緊握檀匣與他雪中相擁許下三生之約】從此仙骨歸塵只為一人", meta: "100% · 愛戀封頂 +10 · 友誼 +10 · 默契 +12 · 清譽 +8 · 聲望 +15 · 情意 +14", prob: 100, action: "evt_rom_s4_a_a" },
+          { title: "【緊握檀匣與他雪中相擁許下三生之約】從此仙骨歸塵只為一人", meta: "100% · 愛戀封頂 +10 · 友誼 +10 · 默契 +12 · 清譽 +8 · 聲望 +12 · 情意 +14", prob: 100, action: "evt_rom_s4_a_a" },
           { title: "【牽他入紅燭暖閣於飛雪夜徹底交融】以滾燙體溫銘記歸塵誓言", meta: "100% · 觸發完整雪夜纏綿劇情 · 愛戀 +10 · 默契 +12 · 春心 +12 · 和睦 +12", prob: 100, action: "evt_rom_s4_a_b" },
           { title: "【為他掃去眉間落雪笑道「往後歲月我陪你慢慢看盡」】清雅相知萬年不渝", meta: "100% · 愛戀 +10 · 友誼 +12 · 藝才 +2 · 定力 +8 · 心情 +16", prob: 100, action: "evt_rom_s4_a_c" }
         ]
@@ -5000,7 +5000,7 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.chamber,
         desc: `深宵燭火明滅，素來步步為營、對天下人皆留三分戒心的「${pers}」${nm}，今夜卻將自己暗中經營十數載的商號印信、私庫密鑰與所有足以掣肘自己的軟肋密冊，一併放入你掌心。他罕見地收斂了所有狡黠鋒芒，單膝微屈於錦榻前仰首望著你，唇角彎起一抹既無奈又痴迷的笑：「世人都怕我笑裡藏刀，唯有你——拿著我的命門，我反倒比任何時候都安心。${p.name}，這輩子我便徹底交給你管束了。」`,
         choices: [
-          { title: "【扶他起身將印信與他的手一同握緊】雙強並肩共掌亂世棋局", meta: "100% · 愛戀封頂 +10 · 友誼 +10 · 默契 +12 · 計謀 +2 · 權勢 +6 · 聲望 +15", prob: 100, action: "evt_rom_s4_s_a" },
+          { title: "【扶他起身將印信與他的手一同握緊】雙強並肩共掌亂世棋局", meta: "100% · 愛戀封頂 +10 · 友誼 +10 · 默契 +12 · 計謀 +2 · 權勢 +6 · 聲望 +12", prob: 100, action: "evt_rom_s4_s_a" },
           { title: "【笑著勾起他下頷吻落紅帳 · 讓這位狐狸徹底臣服】甜虐交織情潮難收", meta: "100% · 觸發完整深宵纏綿劇情 · 愛戀 +10 · 默契 +12 · 春心 +12 · 情意 +14", prob: 100, action: "evt_rom_s4_s_b" },
           { title: "【收下私印笑言「若敢負心便連本帶利討回來」】愛恨濃烈卻信任無間", meta: "100% · 愛戀 +10 · 友誼 +10 · 商才 +2 · 和睦 +12 · 心情 +16", prob: 100, action: "evt_rom_s4_s_c" }
         ]
@@ -5086,8 +5086,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.other_official,
         desc: `近日郡中忽有匿名揭帖四散，藉你昔年遭劫流落之事惡意中傷宗族清譽，連幾位素日交好的文士也開始觀望避嫌。危急之際，素來「${pers}」的${nm}竟親冒物議登門，展開連夜查訪得來的筆跡證據與親撰辯文，語氣溫和卻字字鏗鏘：「太平年方能坐等清者自清，亂世裡若無人替你執筆正名，黑水便會漫過門檻。這篇聯名檄文，我替你領銜！」`,
         choices: [
-          { title: "【攜手將實證與辯文送印坊散播全郡、徹底反擊造謠者】聯手清源挽回門庭清譽", meta: "100% · 友誼 +9 · 默契 +8 · 清譽 +7 · 聲望 +14 · 文才 +1", prob: 100, action: "evt_frd_f2_g_a" },
-          { title: "【勸他莫要獨扛政敵鋒芒、聯手暗查幕後指使者】護友周全兩心益堅", meta: `${witProb}%（智謀檢定）· 成則友誼 +10、計謀 +2、聲望 +12、宗族關係 +8；敗則友誼 +6、清譽 +4`, prob: witProb, action: "evt_frd_f2_g_b" },
+          { title: "【攜手將實證與辯文送印坊散播全郡、徹底反擊造謠者】聯手清源挽回門庭清譽", meta: "100% · 友誼 +9 · 默契 +8 · 清譽 +7 · 聲望 +12 · 文才 +1", prob: 100, action: "evt_frd_f2_g_a" },
+          { title: "【勸他莫要獨扛政敵鋒芒、聯手暗查幕後指使者】護友周全兩心益堅", meta: `${witProb}%（智謀檢定）· 成則友誼 +10、計謀 +2、聲望 +11、宗族關係 +8；敗則友誼 +6、清譽 +4`, prob: witProb, action: "evt_frd_f2_g_b" },
           { title: "【於府中設清茶謝席、將家族藏書閣鑰匙抄副相贈】投桃報李深結書香之盟", meta: "100% · 友誼 +8 · 默契 +7 · 和睦 +6 · 聲望 +10", prob: 100, action: "evt_frd_f2_g_c" }
         ]
       },
@@ -5098,7 +5098,7 @@ const NarrativeEngine = (() => {
         desc: `暮色蒼茫的官道密林間，一批亡命流寇借著大霧攔截你的車馬，刀光四起之際，馬蹄聲如雷霆貫耳！素來「${pers}」的${nm}竟聞訊疾馳十餘里趕來，單騎衝破匪陣躍下馬背，反手與你背靠背立於車轅之前，咧嘴朗笑聲震林葉：「這幫雜碎連我朋友的車馬也敢動！${p.name}，左邊歸你，右邊歸我，今兒個殺他個痛快！」`,
         choices: [
           { title: "【拔刀與他背靠背迎戰流寇、殺出一條血路】生死並肩立下過命交情", meta: `${marProb}%（武藝檢定）· 成則友誼 +10、默契 +8、武藝 +2、軍功 +20、銀兩 +60；敗則友誼 +6、體力 -8、武藝 +1`, prob: marProb, action: "evt_frd_f2_b_a" },
-          { title: "【指揮車夫結陣護貨、配合他側翼突擊合圍殲敵】文武配合天衣無縫", meta: "100% · 友誼 +9 · 默契 +8 · 計謀 +1 · 聲望 +12 · 軍功 +15", prob: 100, action: "evt_frd_f2_b_b" },
+          { title: "【指揮車夫結陣護貨、配合他側翼突擊合圍殲敵】文武配合天衣無縫", meta: "100% · 友誼 +9 · 默契 +8 · 計謀 +1 · 聲望 +11 · 軍功 +15", prob: 100, action: "evt_frd_f2_b_b" },
           { title: "【擊退匪眾後替他包紮擦傷、並將追回輜重分半致謝】有福同享重情重義", meta: "100% · 友誼 +8 · 默契 +7 · 和睦 +6 · 銀兩 +45 · 聲望 +10", prob: 100, action: "evt_frd_f2_b_c" }
         ]
       },
@@ -5109,7 +5109,7 @@ const NarrativeEngine = (() => {
         desc: `入冬時節${prefName}突發時疫，藥價一日三漲，連你府上亦有僕役染寒發熱、坊間卻一劑難求。正當你焦頭爛額之際，三更門房忽報牆頭有人留下一隻封蠟紫檀藥箱。你推門追至雪巷，只見素來「${pers}」的${nm}一襲素袍立於冷月之下，肩頭落滿霜雪。他未多客套，只微頷首道：「裡面是連夜配齊的避瘟散與參片，夠你全府撐過寒冬。保重。」`,
         choices: [
           { title: "【執燈追送出巷、鄭重許諾此恩銘記五內】雪中送炭點破外冷內熱", meta: "100% · 友誼 +10 · 默契 +8 · 健康 +8 · 和睦 +6 · 心情 +8", prob: 100, action: "evt_frd_f2_a_a" },
-          { title: "【安頓本府之餘更煎半數於巷口施藥救濟鄰里】以仁德回應知音孤高之心", meta: "100% · 友誼 +9 · 清譽 +8 · 聲望 +16 · 健康 +6", prob: 100, action: "evt_frd_f2_a_b" },
+          { title: "【安頓本府之餘更煎半數於巷口施藥救濟鄰里】以仁德回應知音孤高之心", meta: "100% · 友誼 +9 · 清譽 +8 · 聲望 +13 · 健康 +6", prob: 100, action: "evt_frd_f2_a_b" },
           { title: "【暗記恩情並尋稀世寒潭古墨與藥典靜置其案頭】不事張揚最合清冷脾性", meta: "100% · 友誼 +8 · 默契 +8 · 藝才 +1 · 定力 +6", prob: 100, action: "evt_frd_f2_a_c" }
         ]
       },
@@ -5120,7 +5120,7 @@ const NarrativeEngine = (() => {
         desc: `城中一名跋扈權貴眼紅你近日商途漸起，假借夜宴之名設下鴻門債契欲低價吞併你的字號。酒過三巡正要攤牌，素來「${pers}」的${nm}竟笑吟吟搖著摺扇踱入席間，順手把一本蓋滿官倉暗戳的密帳拍在案上，眼尾一挑看向臉色鐵青的設局者：「真巧，在下正巧查到貴府去年倒賣軍糧的舊帳。這桌酒若是吃得不痛快，明兒個《京報》頭版可就有好戲看了。」`,
         choices: [
           { title: "【順勢一唱一和逼對方倒賠違約銀兩與鋪面】聯手反殺盆滿缽滿", meta: `${witProb}%（智謀檢定）· 成則友誼 +10、默契 +8、銀兩 +80、商才 +1、計謀 +1；敗則友誼 +6、計謀 +1`, prob: witProb, action: "evt_frd_f2_s_a" },
-          { title: "【趁機壓下密帳換取對手在官場的讓步與人情】以退為進擴大門第勢力", meta: "100% · 友誼 +9 · 權勢 +6 · 聲望 +14 · 計謀 +1", prob: 100, action: "evt_frd_f2_s_b" },
+          { title: "【趁機壓下密帳換取對手在官場的讓步與人情】以退為進擴大門第勢力", meta: "100% · 友誼 +9 · 權勢 +6 · 聲望 +12 · 計謀 +1", prob: 100, action: "evt_frd_f2_s_b" },
           { title: "【事成後邀他在河舫對飲笑道「欠你一計、來日雙倍奉還」】損友默契渾然天成", meta: "100% · 友誼 +8 · 默契 +8 · 心情 +10 · 銀兩 +50", prob: 100, action: "evt_frd_f2_s_c" }
         ]
       },
@@ -5132,8 +5132,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.court,
         desc: `朝堂與藩鎮暗潮洶湧，地方苛稅與漕運積弊已令數郡民怨沸騰。素來「${pers}」的${nm}攜一疊親手勘察三月的戶籍鹽鐵策論登門，神色凝重而誠懇：「單憑一己之力難撼舊黨盤根錯節，可你我如今既有書香清名、又通庶務商情。若由你補足錢糧實算、由我聯絡清流聯署上陳，或能替這亂世百姓爭來三年喘息之機！」`,
         choices: [
-          { title: "【連夜合著《均賦安民十策》呈遞朝野並刊登《京報》】名動九州清流共仰", meta: `${witProb}%（智謀檢定）· 成則友誼 +10、默契 +10、文才 +2、清譽 +8、聲望 +22；敗則友誼 +6、文才 +1、清譽 +5`, prob: witProb, action: "evt_frd_f3_g_a" },
-          { title: "【暗中協調沿途商會配合平糶糧價、務求策論落地見效】腳踏實地福澤鄉梓", meta: "100% · 友誼 +9 · 默契 +9 · 商才 +1 · 聲望 +18 · 銀兩 +75", prob: 100, action: "evt_frd_f3_g_b" },
+          { title: "【連夜合著《均賦安民十策》呈遞朝野並刊登《京報》】名動九州清流共仰", meta: `${witProb}%（智謀檢定）· 成則友誼 +10、默契 +10、文才 +2、清譽 +8、聲望 +15；敗則友誼 +6、文才 +1、清譽 +5`, prob: witProb, action: "evt_frd_f3_g_a" },
+          { title: "【暗中協調沿途商會配合平糶糧價、務求策論落地見效】腳踏實地福澤鄉梓", meta: "100% · 友誼 +9 · 默契 +9 · 商才 +1 · 聲望 +13 · 銀兩 +75", prob: 100, action: "evt_frd_f3_g_b" },
           { title: "【替他預留退路並勸其隱去過激彈劾字眼、保二人周全】肝膽相照思慮萬全", meta: "100% · 友誼 +9 · 計謀 +2 · 定力 +7 · 宗族關係 +10", prob: 100, action: "evt_frd_f3_g_c" }
         ]
       },
@@ -5143,8 +5143,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.fief_stronghold,
         desc: `夜色深沉，巡防營帳內火把獵獵。素來「${pers}」的${nm}命親兵退至十丈之外，將繪有九州關隘、私兵駐點與山匪暗道的機密沙盤攤開在你面前，重重拍上你肩頭：「外頭爾虞我詐，我信不過那幫滿口仁義的滑頭，唯獨信得過你${p.name}！這幅關防佈勢圖連我族叔都沒看過，今日邀你同參，往後兩家守望相助，誰也休想動咱們一根汗毛！」`,
         choices: [
-          { title: "【俯身推演關隘地形、補出三處伏兵奇策與糧道接應】雙傑合謀震懾宵小", meta: `${marProb}%（武藝檢定）· 成則友誼 +10、默契 +10、武藝 +2、軍功 +26、聲望 +18；敗則友誼 +6、武藝 +1、軍功 +14`, prob: marProb, action: "evt_frd_f3_b_a" },
-          { title: "【當場承諾兩家塢堡互開糧草軍械通路、立下攻守約】鐵血同盟固若金湯", meta: "100% · 友誼 +9 · 默契 +10 · 權勢 +6 · 宗族關係 +12 · 聲望 +16", prob: 100, action: "evt_frd_f3_b_b" },
+          { title: "【俯身推演關隘地形、補出三處伏兵奇策與糧道接應】雙傑合謀震懾宵小", meta: `${marProb}%（武藝檢定）· 成則友誼 +10、默契 +10、武藝 +2、軍功 +26、聲望 +13；敗則友誼 +6、武藝 +1、軍功 +14`, prob: marProb, action: "evt_frd_f3_b_a" },
+          { title: "【當場承諾兩家塢堡互開糧草軍械通路、立下攻守約】鐵血同盟固若金湯", meta: "100% · 友誼 +9 · 默契 +10 · 權勢 +6 · 宗族關係 +12 · 聲望 +13", prob: 100, action: "evt_frd_f3_b_b" },
           { title: "【大笑舉碗敬他赤誠肝膽、並贈家傳精鍛護心鏡】英雄惜英雄義薄雲天", meta: "100% · 友誼 +9 · 體力 +10 · 心情 +10 · 軍功 +18 · 和睦 +6", prob: 100, action: "evt_frd_f3_b_c" }
         ]
       },
@@ -5154,8 +5154,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.study,
         desc: `雨後竹林清氣沁人，素來守口如瓶、「${pers}」的${nm}親自汲泉烹茶，竟罕見地褪去所有防備，緩緩說起自己早年家族蒙冤、隱忍流離的陳年舊痛，並從袖中取出一枚封存十載的秘聞玉牒。他垂眸看著杯中浮沉的翠葉，嗓音清冷卻無比鄭重：「這樁隱秘我藏了十餘載，從未對第二人提起。唯有你，值得我毫無保留。」`,
         choices: [
-          { title: "【靜靜傾聽並起誓必助其守密、待時機成熟共雪前恥】千金一諾徹底走進孤高心扉", meta: "100% · 友誼 +10 · 默契 +10 · 清譽 +7 · 定力 +7 · 聲望 +16", prob: 100, action: "evt_frd_f3_a_a" },
-          { title: "【細讀秘牒替他抽絲剝繭理出當年的真兇脈絡】以智解憂成為唯一依靠", meta: `${witProb}%（智謀檢定）· 成則友誼 +10、計謀 +2、文才 +1、聲望 +18；敗則友誼 +6、定力 +6`, prob: witProb, action: "evt_frd_f3_a_b" },
+          { title: "【靜靜傾聽並起誓必助其守密、待時機成熟共雪前恥】千金一諾徹底走進孤高心扉", meta: "100% · 友誼 +10 · 默契 +10 · 清譽 +7 · 定力 +7 · 聲望 +13", prob: 100, action: "evt_frd_f3_a_a" },
+          { title: "【細讀秘牒替他抽絲剝繭理出當年的真兇脈絡】以智解憂成為唯一依靠", meta: `${witProb}%（智謀檢定）· 成則友誼 +10、計謀 +2、文才 +1、聲望 +13；敗則友誼 +6、定力 +6`, prob: witProb, action: "evt_frd_f3_a_b" },
           { title: "【續上一盞熱茶輕道「往事已矣，今後你背後尚有我與宗族」】不驚不擾最撫孤心", meta: "100% · 友誼 +9 · 默契 +9 · 心情 +12 · 和睦 +8", prob: 100, action: "evt_frd_f3_a_c" }
         ]
       },
@@ -5166,8 +5166,8 @@ const NarrativeEngine = (() => {
         desc: `漕幫暗樓頂層紅燈微搖，素來對天下人皆留八分心眼、「${pers}」的${nm}竟主動揮退暗樁，將自己手下商線眼線、南北水路暗號與三樁足以震動鄰郡官場的籌碼名錄全數推到你案前。他托腮笑得妖冶卻眼底一片清明：「別裝驚訝了，${p.name}。這亂世裡聰明人多得是，能跟我既算得清利害、又絕不會背後捅刀子的，數來數去也就你一個。敢不敢搭個夥，把這半壁商道捏在咱們手裡？」`,
         choices: [
           { title: "【爽快簽下暗股密契、兩家商號情報互通共分厚利】雙狐合謀財源廣進", meta: `${comProb}%（商才檢定）· 成則友誼 +10、默契 +10、銀兩 +110、商才 +2、權勢 +6；敗則友誼 +6、商才 +1、銀兩 +50`, prob: comProb, action: "evt_frd_f3_s_a" },
-          { title: "【收下名錄並回贈自家商路密信、笑稱互攥把柄方才踏實】勢均力敵最得狐狸敬重", meta: "100% · 友誼 +9 · 默契 +10 · 計謀 +2 · 聲望 +16", prob: 100, action: "evt_frd_f3_s_b" },
-          { title: "【借其情報網順手清剿幾處黑市蠹蟲、既賺清名又得實利】黑白通吃穩紮穩打", meta: "100% · 友誼 +8 · 清譽 +6 · 聲望 +20 · 銀兩 +75", prob: 100, action: "evt_frd_f3_s_c" }
+          { title: "【收下名錄並回贈自家商路密信、笑稱互攥把柄方才踏實】勢均力敵最得狐狸敬重", meta: "100% · 友誼 +9 · 默契 +10 · 計謀 +2 · 聲望 +13", prob: 100, action: "evt_frd_f3_s_b" },
+          { title: "【借其情報網順手清剿幾處黑市蠹蟲、既賺清名又得實利】黑白通吃穩紮穩打", meta: "100% · 友誼 +8 · 清譽 +6 · 聲望 +14 · 銀兩 +75", prob: 100, action: "evt_frd_f3_s_c" }
         ]
       },
 
@@ -5178,9 +5178,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.clan_summit,
         desc: `春風拂過宗祠古柏，素來「${pers}」的${nm}捧著一卷裝幀莊重的《兩姓世交金蘭譜》親自登門。譜中載明兩家日後子弟互為師友、科場互相舉薦、危難互為庇護之約，更附有他以平生清譽作保的宗門印信。他鄭重拱手長揖，眼底光華溫潤而篤定：「五代十國興衰無常，多少高門轉眼成灰。唯願你我兩族締結百年世交，縱使日後天翻地覆，子孫憑此譜相見，仍當如手足相扶持！」`,
         choices: [
-          { title: "【於祠堂長明燈前鄭重落印、宣告兩族締結百年世交】清流盛譽震動九州", meta: "100% · 友誼封頂 +10 · 默契 +12 · 清譽 +10 · 文才 +2 · 聲望 +28 · 解鎖成就「知交滿天下」", prob: 100, action: "evt_frd_f4_g_a" },
-          { title: "【籌資合辦兩姓義塾與藏書樓、惠澤寒門後進子弟】德澤綿長家風大振", meta: "100% · 友誼 +10 · 默契 +10 · 藝才 +2 · 和睦 +10 · 聲望 +24 · 宗族關係 +14 · 解鎖成就「知交滿天下」", prob: 100, action: "evt_frd_f4_g_b" },
-          { title: "【將家族孤本與手札回贈存檔、許諾世代互為清流奧援】君子之盟萬載不磨", meta: "100% · 友誼 +10 · 默契 +12 · 定力 +10 · 心情 +14 · 聲望 +22 · 解鎖成就「知交滿天下」", prob: 100, action: "evt_frd_f4_g_c" }
+          { title: "【於祠堂長明燈前鄭重落印、宣告兩族締結百年世交】清流盛譽震動九州", meta: "100% · 友誼封頂 +10 · 默契 +12 · 清譽 +10 · 文才 +2 · 聲望 +18 · 解鎖成就「知交滿天下」", prob: 100, action: "evt_frd_f4_g_a" },
+          { title: "【籌資合辦兩姓義塾與藏書樓、惠澤寒門後進子弟】德澤綿長家風大振", meta: "100% · 友誼 +10 · 默契 +10 · 藝才 +2 · 和睦 +10 · 聲望 +16 · 宗族關係 +14 · 解鎖成就「知交滿天下」", prob: 100, action: "evt_frd_f4_g_b" },
+          { title: "【將家族孤本與手札回贈存檔、許諾世代互為清流奧援】君子之盟萬載不磨", meta: "100% · 友誼 +10 · 默契 +12 · 定力 +10 · 心情 +14 · 聲望 +15 · 解鎖成就「知交滿天下」", prob: 100, action: "evt_frd_f4_g_c" }
         ]
       },
       f4_bold: {
@@ -5189,9 +5189,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.war,
         desc: `烽煙漸起於遠郊，素來「${pers}」的${nm}解下腰間象徵親兵調度權的半枚玄鐵虎符，重重按進你掌心，又親自倒滿兩大碗烈酒，目光如炬直視著你：「亂世裡空口白話不值半文錢！這半枚玄鐵符見之如見我本人。日後無論是藩鎮兵變、還是朝廷構陷，只要你遣人送符來，我便是提著腦袋也帶弟兄殺出來護你滿門！幹了這碗，咱們生死同舟！」`,
         choices: [
-          { title: "【仰頭飲盡烈酒並將本族信印相換、立下亂世互保死盟】肝膽照九州無人敢犯", meta: "100% · 友誼封頂 +10 · 默契 +12 · 武藝 +2 · 軍功 +35 · 聲望 +26 · 解鎖成就「知交滿天下」", prob: 100, action: "evt_frd_f4_b_a" },
+          { title: "【仰頭飲盡烈酒並將本族信印相換、立下亂世互保死盟】肝膽照九州無人敢犯", meta: "100% · 友誼封頂 +10 · 默契 +12 · 武藝 +2 · 軍功 +31 · 聲望 +17 · 解鎖成就「知交滿天下」", prob: 100, action: "evt_frd_f4_b_a" },
           { title: "【檢閱兩家聯防護衛並合演陣法、打造亂世鐵壁塢堡】兵威震四境基業穩固", meta: "100% · 友誼 +10 · 默契 +12 · 權勢 +8 · 軍功 +30 · 宗族關係 +14 · 解鎖成就「知交滿天下」", prob: 100, action: "evt_frd_f4_b_b" },
-          { title: "【握緊虎符沉聲許諾「若君有難，我亦傾族相救絕不退半步」】鐵血赤誠動天地", meta: "100% · 友誼 +10 · 健康 +8 · 定力 +10 · 和睦 +10 · 聲望 +24 · 解鎖成就「知交滿天下」", prob: 100, action: "evt_frd_f4_b_c" }
+          { title: "【握緊虎符沉聲許諾「若君有難，我亦傾族相救絕不退半步」】鐵血赤誠動天地", meta: "100% · 友誼 +10 · 健康 +8 · 定力 +10 · 和睦 +10 · 聲望 +16 · 解鎖成就「知交滿天下」", prob: 100, action: "evt_frd_f4_b_c" }
         ]
       },
       f4_aloof: {
@@ -5200,8 +5200,8 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.ancestral,
         desc: `秋雪微降，庭前疏竹映月。一向不染凡塵、「${pers}」的${nm}今夜親捧一隻塵封的沉香木匣步入中堂，匣中乃他師門與家傳數代的珍稀秘典、人脈玉簡與一方隱世暗印。他神情清冽卻破天荒地朝你深深一禮，字字清越如玉石相擊：「半生獨行，從不信世間有所謂莫逆。遇見你之後方知，高山流水原來真非虛言。此匣交予你妥存，自此往後，不論隱逸出世或身陷危局，你皆是我此生唯一可託生死之人。」`,
         choices: [
-          { title: "【雙手鄭重接過木匣、許諾誓死護其傳承永不負託】高士託孤般之至高信任", meta: "100% · 友誼封頂 +10 · 默契 +12 · 藝才 +2 · 清譽 +10 · 聲望 +26 · 解鎖成就「知交滿天下」", prob: 100, action: "evt_frd_f4_a_a" },
-          { title: "【將秘典要義與其切磋印證、共同點亮亂世文脈薪火】雙絕相得益彰傳世千秋", meta: "100% · 友誼 +10 · 默契 +12 · 文才 +2 · 定力 +10 · 心情 +14 · 聲望 +24 · 解鎖成就「知交滿天下」", prob: 100, action: "evt_frd_f4_a_b" },
+          { title: "【雙手鄭重接過木匣、許諾誓死護其傳承永不負託】高士託孤般之至高信任", meta: "100% · 友誼封頂 +10 · 默契 +12 · 藝才 +2 · 清譽 +10 · 聲望 +17 · 解鎖成就「知交滿天下」", prob: 100, action: "evt_frd_f4_a_a" },
+          { title: "【將秘典要義與其切磋印證、共同點亮亂世文脈薪火】雙絕相得益彰傳世千秋", meta: "100% · 友誼 +10 · 默契 +12 · 文才 +2 · 定力 +10 · 心情 +14 · 聲望 +16 · 解鎖成就「知交滿天下」", prob: 100, action: "evt_frd_f4_a_b" },
           { title: "【於府中闢出一座靜竹別院永留其名、道明隨時皆有歸處】留一片清淨人間伴知音", meta: "100% · 友誼 +10 · 默契 +10 · 健康 +8 · 和睦 +10 · 宗族關係 +14 · 解鎖成就「知交滿天下」", prob: 100, action: "evt_frd_f4_a_c" }
         ]
       },
@@ -5211,9 +5211,9 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.official_chancellor,
         desc: `高閣夜風吹動鎏金紗帳，俯瞰${prefName}萬家燈火。素來笑裡藏刀、連枕邊人都未必輕信的「${pers}」${nm}，今夜卻將自己暗中掌控的九州錢莊總契、江湖暗線總冊與一柄從未示人的烏金摺扇盡數置於棋盤中央。他執起一顆黑子落定天元，抬眸望你笑得肆意張揚：「這天下棋局太大，一個人下未免無趣，交給蠢貨又不放心。${p.name}，黑子歸我，白子歸你——咱們聯手，把這亂世翻個底朝天，如何？」`,
         choices: [
-          { title: "【執起白子落於星位與他舉杯碰盞、結成九州幕後雙璧】權謀商路所向披靡", meta: "100% · 友誼封頂 +10 · 默契 +12 · 計謀 +2 · 權勢 +10 · 銀兩 +140 · 聲望 +26 · 解鎖成就「知交滿天下」", prob: 100, action: "evt_frd_f4_s_a" },
-          { title: "【與他合資立下貫通南北十三郡的秘密聯號商行】富甲天下兩族共榮", meta: "100% · 友誼 +10 · 默契 +12 · 商才 +2 · 銀兩 +140 · 宗族關係 +14 · 聲望 +24 · 解鎖成就「知交滿天下」", prob: 100, action: "evt_frd_f4_s_b" },
-          { title: "【笑接烏金摺扇約法三章「外事聯手、內不負義」】奇謀相伴亦守心中底線", meta: "100% · 友誼 +10 · 默契 +12 · 魅力 +2 · 清譽 +8 · 定力 +8 · 聲望 +24 · 解鎖成就「知交滿天下」", prob: 100, action: "evt_frd_f4_s_c" }
+          { title: "【執起白子落於星位與他舉杯碰盞、結成九州幕後雙璧】權謀商路所向披靡", meta: "100% · 友誼封頂 +10 · 默契 +12 · 計謀 +2 · 權勢 +10 · 銀兩 +140 · 聲望 +17 · 解鎖成就「知交滿天下」", prob: 100, action: "evt_frd_f4_s_a" },
+          { title: "【與他合資立下貫通南北十三郡的秘密聯號商行】富甲天下兩族共榮", meta: "100% · 友誼 +10 · 默契 +12 · 商才 +2 · 銀兩 +140 · 宗族關係 +14 · 聲望 +16 · 解鎖成就「知交滿天下」", prob: 100, action: "evt_frd_f4_s_b" },
+          { title: "【笑接烏金摺扇約法三章「外事聯手、內不負義」】奇謀相伴亦守心中底線", meta: "100% · 友誼 +10 · 默契 +12 · 魅力 +2 · 清譽 +8 · 定力 +8 · 聲望 +16 · 解鎖成就「知交滿天下」", prob: 100, action: "evt_frd_f4_s_c" }
         ]
       }
     };
@@ -5227,6 +5227,456 @@ const NarrativeEngine = (() => {
       friendshipArch: archDef.id,
       friendshipStageTitle: stageDef.title
     };
+  }
+
+  // Generate status- & stat-matched interactive events triggered by Jingbao newspaper intelligence clues (7 categories x 3 choices = 21 actions)
+  function generateGazetteLeadEvent(state, clue) {
+    if (!state || !clue) return null;
+    const p = state.player;
+    const pref = (state.prefectures || []).find(pr => pr.id === (clue.prefId || state.currentPrefId)) || (state.prefectures || [])[0];
+    const prefName = pref ? pref.name : "郡城";
+    const luckyBoost = (p.gifts || []).includes("吉星高照") ? 6 : 0;
+    const litProb = Math.min(94, Math.max(40, Math.round(42 + p.stats.lit * 0.50 + p.stats.sch * 0.14 + luckyBoost)));
+    const marProb = Math.min(94, Math.max(40, Math.round(42 + p.stats.mar * 0.52 + p.stats.sch * 0.12 + luckyBoost)));
+    const comProb = Math.min(94, Math.max(40, Math.round(42 + p.stats.com * 0.48 + p.stats.sch * 0.18 + luckyBoost)));
+    const artProb = Math.min(94, Math.max(40, Math.round(42 + p.stats.art * 0.50 + p.stats.cha * 0.12 + luckyBoost)));
+    const witProb = Math.min(94, Math.max(40, Math.round(42 + (p.stats.lit + p.stats.sch) * 0.34 + luckyBoost)));
+    const medProb = Math.min(94, witProb + ((p.skills || []).includes("杏林妙手") ? 14 : 0));
+    const lawProb = Math.min(94, Math.max(42, Math.round(40 + (p.stats.lit + p.stats.sch) * 0.33 + Math.max(p.officialRank || 0, p.retiredOfficial?.rank || 0) * 3 + luckyBoost)));
+
+    // 1. Official & Gentry Salon Celebrity Clue (replaces instant direct visit)
+    if (clue.id === "lead_social") {
+      const npc = (state.npcs || []).find(n => n.id === clue.npcId && n.alive) || null;
+      if (!npc) return null;
+      const occName = (typeof OCCUPATION_CATALOG !== "undefined" && OCCUPATION_CATALOG[npc.occId]) ? OCCUPATION_CATALOG[npc.occId].name : "名士";
+      const venue = clue.venue || "清風茶軒";
+      const activity = clue.activity || "雅集清談";
+      const npcPref = (state.prefectures || []).find(pr => pr.id === npc.prefId);
+      const spotPref = npcPref ? npcPref.name : prefName;
+      const isMet = !!npc.met;
+      let checkProb = witProb;
+      let checkLabel = "才識檢定";
+      let cgImg = CG_BANNERS.teahouse_salon;
+      let statKey = "lit";
+      if (npc.occId === "occ_general") {
+        checkProb = marProb; checkLabel = "武藝兵謀檢定"; cgImg = CG_BANNERS.hunting_ground; statKey = "mar";
+      } else if (npc.occId === "occ_official") {
+        checkProb = witProb; checkLabel = "政論智謀檢定"; cgImg = CG_BANNERS.other_official; statKey = "sch";
+      } else if (npc.occId === "occ_noble") {
+        checkProb = p.stats.art >= p.stats.lit ? artProb : litProb;
+        checkLabel = p.stats.art >= p.stats.lit ? "風雅藝才檢定" : "詩文才學檢定";
+        cgImg = CG_BANNERS.garden_banquet;
+        statKey = p.stats.art >= p.stats.lit ? "art" : "lit";
+      } else if (npc.occId === "occ_courtesan") {
+        checkProb = artProb; checkLabel = "音律藝才檢定"; cgImg = CG_BANNERS.garden_banquet; statKey = "art";
+      } else if (["occ_pawnbroker", "occ_graincloth", "occ_broker", "occ_peddler"].includes(npc.occId)) {
+        checkProb = comProb; checkLabel = "商略行情檢定"; cgImg = CG_BANNERS.market; statKey = "com";
+      } else if (["occ_healer", "occ_diviner"].includes(npc.occId)) {
+        checkProb = medProb; checkLabel = "醫理見識檢定"; cgImg = CG_BANNERS.academy_courtyard; statKey = "lit";
+      } else {
+        checkProb = witProb; checkLabel = "機變見識檢定"; cgImg = CG_BANNERS.teahouse_salon; statKey = "sch";
+      }
+      const statCn = { lit: "文才", mar: "武藝", com: "商才", art: "藝才", sch: "計謀" }[statKey] || "文才";
+      const desc = isMet
+        ? `循著《京報》刊載的名流行蹤，你於${spotPref}「${venue}」恰遇故友「${occName}」${npc.name}（${npc.personality || "沉穩儒雅"}）正與座客${activity}。遠遠瞥見你進門，${npc.name}眉梢微展，抬手示意身旁留了半席空位。座中官紳商賈往來不絕，談鋒正健，既是續舊之良機，亦是一場無聲較量氣度與真本事的雅集。`
+        : `你按《京報》線索尋至${spotPref}「${venue}」，只見檐下燈影微明，聞名一方的「${occName}」${npc.name}（${npc.personality || "沉穩儒雅"} · ${npc.temperament || "氣度不凡"}）果真在席中主持${activity}。門外賓客俱須憑實打實的門第與才名方能入內，貿然上前套近乎只會遭人冷待；你理好衣襟步入軒中，正思量如何借席間話題恰到好處地與其搭上話頭。`;
+      return {
+        id: "evt_jb_social",
+        category: "gazette",
+        tone: "tradeoff",
+        title: `京報線索 · ${venue}${isMet ? "雅集重逢" : "循跡遇"}${npc.name}`,
+        cg: cgImg,
+        desc,
+        gazetteLeadId: clue.id,
+        targetNpcId: npc.id,
+        leadStatKey: statKey,
+        leadWasMet: isMet,
+        choices: [
+          {
+            title: isMet
+              ? `【順著席間議題與${npc.name}一唱一和、力壓全座】以真才實學共揚清名`
+              : `【借席間${activity}之題切入對答、展露匹配其圈層的真才實學】憑實力贏得青眼結識`,
+            meta: `${checkProb}%（${checkLabel}）· 成則${isMet ? "友誼 +8、默契 +5" : "正式結識並友誼 +7"}、${statCn} +1、聲望 +8；敗則${isMet ? "友誼 +2" : "僅點頭留面（未深交）"}、${statCn} +1、心情 -3`,
+            prob: checkProb,
+            action: "evt_jb_soc_impress"
+          },
+          {
+            title: isMet
+              ? `【不搶鋒芒，待散席後邀${npc.name}移步廊下烹茶敘舊】細水長流穩固交情`
+              : `【按禮數於旁奉茶致意、投其所好溫和攀談】循序漸進結下初識之緣`,
+            meta: `100% · ${isMet ? "友誼 +5 · 默契 +4" : "正式結識並友誼 +4"} · 清譽 +3 · 心情 +4 · 聲望 +5`,
+            prob: 100,
+            action: "evt_jb_soc_polite"
+          },
+          {
+            title: `【暫不急於登前攀談，於角落靜觀席中人脈往來與言外風聲】先蓄籌碼再圖後效`,
+            meta: `100% · 計謀 +1 · 定力 +4 · 心情 +4（若血仇未雪，有機率聽得黑風寨線索）`,
+            prob: 100,
+            action: "evt_jb_soc_observe"
+          }
+        ]
+      };
+    }
+
+    // 2. Front-Page Editorial Debate & Submission Clue
+    if (clue.id === "lead_editorial") {
+      const topic = clue.topic || "時政論說";
+      const edTitle = clue.refTitle || "時政社論";
+      const isBizTopic = ["ed_salt_commerce", "ed_steamer_canal"].includes(clue.subtype);
+      const salonProb = isBizTopic ? comProb : litProb;
+      const salonCheckLabel = isBizTopic ? "商才檢定" : "文才檢定";
+      const inOffice = (p.officialRank || 0) >= 1;
+      return {
+        id: "evt_jb_editorial",
+        category: "gazette",
+        tone: "tradeoff",
+        title: `京報論說線索 · 「${topic}」清議交鋒`,
+        cg: CG_BANNERS.academy_courtyard,
+        desc: `本期《京報》頭版一篇《${edTitle}》刊出後，${prefName}的書院茶社與商會公所頓時議論蜂起。報館主筆放出話來，凡言之有物、出身與學識足以服眾者，其駁論或補策皆可擇優刊登次期「來稿選錄」；城中士紳商賈亦正為此題聚議分歧，正是你憑自身門第與見解發聲立名的契機。`,
+        gazetteLeadId: clue.id,
+        leadSubtype: clue.subtype || "ed_exam_merit",
+        leadRefTitle: edTitle,
+        choices: [
+          {
+            title: `【連夜援筆撰寫實務策論投寄《京報》館】爭登清議頭欄揚名九州`,
+            meta: `${witProb}%（智謀文策檢定）· 成則文才 +1、清譽 +6、聲望 +12、稿酬 +35兩${inOffice ? "、政績 +14" : ""}；敗則退稿積累文才 +1、定力 +3、心情 -2`,
+            prob: witProb,
+            action: "evt_jb_ed_submit"
+          },
+          {
+            title: isBizTopic
+              ? `【親赴沿江商會公所就鹽鐵轉運之弊展開實務辯論】以實帳算術折服眾商`
+              : `【步入郡城清議書院與諸位名士舉子當面切磋】舌戰群儒立清流風骨`,
+            meta: `${salonProb}%（${salonCheckLabel}）· 成則${isBizTopic ? "商才" : "計謀"} +1、聲望 +10、清譽 +4${isBizTopic ? "、酬銀 +45兩" : ""}；敗則計謀 +1、聲望 +4、心情 -2`,
+            prob: salonProb,
+            action: "evt_jb_ed_salon"
+          },
+          {
+            title: `【不爭口舌之快，細拆社論背後的政策風向以調整自家籌謀】靜水深流先佔便宜`,
+            meta: `100% · 計謀 +1 · 定力 +4 · 心情 +5 · 銀兩 +25兩`,
+            prob: 100,
+            action: "evt_jb_ed_apply"
+          }
+        ]
+      };
+    }
+
+    // 3. Telegraphic Dispatch Clue (Disaster Relief / Rebel Border War / Overseas Port Commerce)
+    if (clue.id === "lead_telegraph") {
+      const mode = clue.subtype || "port";
+      if (mode === "disaster") {
+        const dName = clue.disasterName || "天災";
+        return {
+          id: "evt_jb_telegraph_disaster",
+          category: "gazette",
+          tone: "tradeoff",
+          title: `京報急電線索 · ${prefName}「${dName}」義賑平糶`,
+          cg: CG_BANNERS.tax_street,
+          desc: `《京報》前線急電甫一貼出，${prefName}因「${dName}」導致街市糧緊、災民惶然。城中幾家大糧商已蠢蠢欲動打算囤糧抬價，地方官署則焦頭爛額四處籌銀調米。你既早一步讀透電報細情，又身具相應門第與籌算手腕，此刻正是搶在流言失控前插手救局的關鍵時刻。`,
+          gazetteLeadId: clue.id,
+          leadSubtype: "disaster",
+          leadPrefId: clue.prefId || state.currentPrefId,
+          choices: [
+            {
+              title: `【自墊本銀搶先調糧平價糶賣、正面壓制奸商哄抬】仗義疏財博取朝野盛讚`,
+              meta: `${comProb}%（商才檢定）· 成則耗銀 40兩（不足按現銀）換清譽 +8、聲望 +14、政績 +16；敗則清譽 +4、聲望 +5`,
+              prob: comProb,
+              action: "evt_jb_tel_act"
+            },
+            {
+              title: `【聯絡官署與鄰郡友好世家合組義賑隊分擔糧責】同舟共濟穩妥施惠`,
+              meta: `100% · 清譽 +6 · 聲望 +9 · 政績 +10 · 隨機非匪世家關係 +6`,
+              prob: 100,
+              action: "evt_jb_tel_coord"
+            },
+            {
+              title: `【比對電報災情與沿江糧道帳冊、核查是否有人藉災貪墨】暗握把柄留作後著`,
+              meta: `100% · 計謀 +1 · 定力 +4 · 銀兩 +20兩 · 聲望 +4`,
+              prob: 100,
+              action: "evt_jb_tel_intel"
+            }
+          ]
+        };
+      }
+      if (mode === "rebel") {
+        return {
+          id: "evt_jb_telegraph_rebel",
+          category: "gazette",
+          tone: "crisis",
+          title: `京報軍電線索 · ${prefName}叛部渡口暗流`,
+          cg: CG_BANNERS.war,
+          desc: `《京報》邊鎮專電披露${prefName}叛部正於渡口集結轉運私糧，官軍哨探雖察其跡卻一時兵力分散。你反覆推敲電文中提及的河道時辰與山隘位置，察覺叛軍補給線正露出一處轉瞬即逝的空檔；憑你如今的身分與武略見識，足以遞策軍前或率幹練人手伺機截斷其走私暗線。`,
+          gazetteLeadId: clue.id,
+          leadSubtype: "rebel",
+          leadPrefId: clue.prefId || state.currentPrefId,
+          choices: [
+            {
+              title: `【趁夜親率精銳或聯同官哨突襲叛軍渡口走私糧船】出奇制勝立邊防實功`,
+              meta: `${marProb}%（武藝檢定）· 成則軍功 +22、聲望 +13、繳獲銀 +70兩（未雪仇有機會獲血仇線索）；敗則體力 -8、武藝 +1、軍功 +8`,
+              prob: marProb,
+              action: "evt_jb_tel_act"
+            },
+            {
+              title: `【整理詳實地形與糧道線索呈送州郡守備並共商合圍】協防地方不冒孤險`,
+              meta: `100% · 軍功 +14 · 聲望 +9 · 清譽 +4 · 隨機非匪世家關係 +6`,
+              prob: 100,
+              action: "evt_jb_tel_coord"
+            },
+            {
+              title: `【暗中抄錄邊防電報異動與各鎮糧價關聯、預先佈置自家商道防線】居安思危`,
+              meta: `100% · 計謀 +1 · 定力 +4 · 銀兩 +20兩 · 聲望 +4`,
+              prob: 100,
+              action: "evt_jb_tel_intel"
+            }
+          ]
+        };
+      }
+      const cheapNm = clue.cheapGoodName || "江南絲綢";
+      const hotNm = clue.hotGoodName || "西域香料";
+      return {
+        id: "evt_jb_telegraph_port",
+        category: "gazette",
+        tone: "tradeoff",
+        title: `京報商電線索 · 域外商埠「${cheapNm}／${hotNm}」行情突變`,
+        cg: CG_BANNERS.canal_caravan,
+        desc: `海西商埠專電搶先半日傳入郡城：大批南洋與西域商舶抵港搶購「${hotNm}」，而「${cheapNm}」則因集中卸貨壓倉急跌。市面多數小商尚未反應過來，碼頭牙行卻已暗流湧動，既有真貨急拋，亦混著奸商趁亂開出的虛假提貨單。`,
+        gazetteLeadId: clue.id,
+        leadSubtype: "port",
+        leadRefTitle: `${cheapNm}／${hotNm}`,
+        choices: [
+          {
+            title: `【親赴牙行核驗艙單、趁價差窗口搶簽「${cheapNm}」低買高轉短單】快準狠奪商埠厚利`,
+            meta: `${comProb}%（商才檢定）· 成則銀兩 +95兩、商才 +1、聲望 +10；敗則誤簽滯單損銀 -25兩、商才 +1`,
+            prob: comProb,
+            action: "evt_jb_tel_act"
+          },
+          {
+            title: `【攜專電消息尋相熟世家商幫合資分攤艙位、穩賺居間佣金】互利共贏零險生財`,
+            meta: `100% · 銀兩 +45兩 · 商才 +1 · 聲望 +8 · 隨機非匪世家關係 +6`,
+            prob: 100,
+            action: "evt_jb_tel_coord"
+          },
+          {
+            title: `【不急於下場博弈，先記錄外港商舶抵離週期與各行市暗盤規律】蓄勢待時`,
+            meta: `100% · 計謀 +1 · 定力 +4 · 銀兩 +20兩 · 聲望 +4`,
+            prob: 100,
+            action: "evt_jb_tel_intel"
+          }
+        ]
+      };
+    }
+
+    // 4. Street-Level Society News Clue (grounded for Tier 0+ commoners and gentry alike)
+    if (clue.id === "lead_society") {
+      const sub = clue.subtype || "soc_tea_poem";
+      const newsTitle = clue.refTitle || "坊市奇聞";
+      let stepProb = witProb;
+      let stepLabel = "智謀檢定";
+      let statKey = "sch";
+      let cgImg = CG_BANNERS.market;
+      let sceneText = `你順著《京報》市井新聞「${newsTitle}」的來稿線索走訪${prefName}坊市，正撞見街坊商賈聚在一處議論此事。當事掌櫃與幾名街頭好手正犯難如何收場，見你神色沉穩、舉止合度，紛紛側目看過來。`;
+      let choice1Title = `【上前點破關鍵、露一手真本事幫現場解圍】贏得坊間喝采與酬謝`;
+      if (sub === "soc_tea_poem" || sub === "soc_academy_debate") {
+        stepProb = litProb; stepLabel = "文才檢定"; statKey = "lit"; cgImg = CG_BANNERS.teahouse_salon;
+        sceneText = `你循《京報》「${newsTitle}」尋至${prefName}茶樓酒肆，果見廳中懸著徵詩論策的木牌，幾名寒門書生與富商東家正圍案爭鋒。茶博士笑迎進門，道凡自認胸藏筆墨者皆可即席題詠或駁論，勝者免茶資更有東家贈銀。`;
+        choice1Title = `【拂袖提筆當眾應題和詩論策】以錦繡文章折服滿座`;
+      } else if (sub === "soc_pawn_inkstone" || sub === "soc_fake_bill" || sub === "soc_night_steamer" || sub === "soc_beggar_ledger") {
+        stepProb = comProb; stepLabel = "商才檢定"; statKey = "com"; cgImg = CG_BANNERS.market;
+        sceneText = `你按《京報》「${newsTitle}」所載走進${prefName}西市商號與渡口，正逢掌櫃對著一疊可疑銀票、流當舊物與殘缺貨帳眉頭緊鎖。亂世坊間魚龍混雜，若能幫其辨明真偽、理順帳目，既能掙筆實在酬銀，亦能贏得商行口碑。`;
+        choice1Title = `【細查印紋貨色與帳腳破綻、替掌櫃當場辨偽理帳】憑好眼力掙實利口碑`;
+      } else if (sub === "soc_herb_charity") {
+        stepProb = medProb; stepLabel = "醫理文才檢定"; statKey = "lit"; cgImg = CG_BANNERS.tax_street;
+        sceneText = `你循《京報》「${newsTitle}」來到${prefName}濟世藥堂外，只見領藥的搬運腳夫排成長龍，老郎中忙得汗透青衫，連藥方登記與藥材配伍都險些出岔。你見狀立於廊下，正可憑自身識字辨藥之能上前搭手。`;
+        choice1Title = `【挽袖協助分揀藥材、核對藥方並安撫候診坊眾】義舉贏得街坊交口稱讚`;
+      } else if (sub === "soc_opera_star") {
+        stepProb = artProb; stepLabel = "藝才檢定"; statKey = "art"; cgImg = CG_BANNERS.garden_banquet;
+        sceneText = `你依《京報》「${newsTitle}」步入${prefName}丹桂戲樓，紅燈高掛、鑼鼓初歇，頭牌男旦剛下台歇息，茶座間幾位戲迷卻因曲牌宮調爭得面紅耳赤，連戲班管事也在旁為難如何打圓場。`;
+        choice1Title = `【輕叩茶盞點出崑腔板眼精妙處、替名伶解圍圓場】知音之譽傳遍戲園`;
+      }
+      const statCn = { lit: "文才", com: "商才", art: "藝才", sch: "計謀" }[statKey] || "計謀";
+      return {
+        id: "evt_jb_society",
+        category: "gazette",
+        tone: "blessing",
+        title: `京報市井線索 · ${newsTitle}`,
+        cg: cgImg,
+        desc: sceneText,
+        gazetteLeadId: clue.id,
+        leadSubtype: sub,
+        leadStatKey: statKey,
+        leadRefTitle: newsTitle,
+        choices: [
+          {
+            title: choice1Title,
+            meta: `${stepProb}%（${stepLabel}）· 成則銀兩 +38兩、${statCn} +1、清譽 +5、聲望 +8、心情 +6（有機緣結識市井同圈層人物）；敗則${statCn} +1、銀兩 +12兩、心情 -2`,
+            prob: stepProb,
+            action: "evt_jb_socnews_stepin"
+          },
+          {
+            title: `【不圖顯擺風頭，默默搭手幫忙維持秩序與跑腿照應】務實積攢街坊好感`,
+            meta: `100% · 銀兩 +24兩 · 清譽 +4 · 聲望 +5 · 心情 +5`,
+            prob: 100,
+            action: "evt_jb_socnews_help"
+          },
+          {
+            title: `【退坐茶棚點壺粗茶、靜聽坊間三教九流閒話收集暗情】於煙火處聽風辨向`,
+            meta: `100% · 計謀 +1 · 體力 +6 · 心情 +4（治安／當鋪／渡口案於血仇未雪時有機會得黑風寨線索）`,
+            prob: 100,
+            action: "evt_jb_socnews_listen"
+          }
+        ]
+      };
+    }
+
+    // 5. Commerce Steamer Schedule / Theater Playbill Clue
+    if (clue.id === "lead_commerce") {
+      const mode = clue.subtype || "theater";
+      const refTitle = clue.refTitle || (mode === "steamer" ? "沿江商輪航線" : "城中戲園新戲");
+      if (mode === "steamer") {
+        return {
+          id: "evt_jb_commerce_steamer",
+          category: "gazette",
+          tone: "tradeoff",
+          title: `京報船期線索 · ${refTitle}急艙商機`,
+          cg: CG_BANNERS.canal_caravan,
+          desc: `你按《京報》船期表算準啟碇時辰趕至江岸碼頭，只見「${refTitle}」正升火待發，汽笛隱隱作響。原來有一家外郡商號臨行退了半艙急位，船老大為免空艙虧損願折價轉讓，然而江面風汛未定，關津查驗亦須過硬的算帳與交涉本事。`,
+          gazetteLeadId: clue.id,
+          leadSubtype: "steamer",
+          leadRefTitle: refTitle,
+          choices: [
+            {
+              title: `【趁開船前迅速配齊暢銷輕貨搶下特價急艙、押運轉手】借輪船時效賺取厚差`,
+              meta: `${comProb}%（商才檢定）· 成則淨賺銀兩 +90兩、商才 +1、聲望 +10；敗則風阻微利 +15兩、商才 +1`,
+              prob: comProb,
+              action: "evt_jb_com_bold"
+            },
+            {
+              title: `【僅搭少許樣貨試運並於船頭請船商共飲、摸熟沿江轉運門路】穩健拓網`,
+              meta: `100% · 銀兩 +48兩 · 商才 +1 · 聲望 +6`,
+              prob: 100,
+              action: "evt_jb_com_steady"
+            },
+            {
+              title: `【站在棧橋詳記各幫卸貨品類與水關稅率、留作日後行市參照】暗蓄商情`,
+              meta: `100% · 計謀 +1 · 定力 +4 · 銀兩 +20兩 · 心情 +4`,
+              prob: 100,
+              action: "evt_jb_com_watch"
+            }
+          ]
+        };
+      }
+      const socialTier = (typeof GameEngine !== "undefined" && GameEngine.getSocialStatus) ? GameEngine.getSocialStatus(state).tier : 0;
+      const seatDesc = socialTier >= 2 ? "憑著郡中望戶以上的體面，管事殷勤引你登上二樓珠簾雅廂" : "你買了張池座清茶票，於熱鬧紛呈的堂下找了個視線絕佳的位子坐定";
+      return {
+        id: "evt_jb_commerce_theater",
+        category: "gazette",
+        tone: "blessing",
+        title: `京報戲碼線索 · ${refTitle}觀戲際遇`,
+        cg: CG_BANNERS.garden_banquet,
+        desc: `循著《京報》戲碼預告，你赴園觀賞壓軸劇目「${refTitle}」。${seatDesc}。台上水袖翻飛、鑼鼓鏗鏘，唱到緊要處，滿堂喝采此起彼落；中場歇息時，戲班班主與幾位雅客正就劇本尾聲改編與曲韻拿捏低聲商議。`,
+        gazetteLeadId: clue.id,
+        leadSubtype: "theater",
+        leadRefTitle: refTitle,
+        choices: [
+          {
+            title: `【趁中場品茶之際妙論唱詞立意與節奏轉折】以過人雅藝贏得滿席讚賞`,
+            meta: `${artProb}%（藝才檢定）· 成則藝才 +1、魅力 +1、心情 +10、清譽 +3、聲望 +9；敗則藝才 +1、心情 +2`,
+            prob: artProb,
+            action: "evt_jb_com_bold"
+          },
+          {
+            title: `【安心聽完整本好戲並隨手打賞後台班底十兩茶錢】雅俗共賞愉悅身心`,
+            meta: `100% · 耗銀 10兩（不足免耗）· 心情 +10 · 藝才 +1 · 清譽 +3 · 聲望 +6`,
+            prob: 100,
+            action: "evt_jb_com_steady"
+          },
+          {
+            title: `【借聽戲之名留心觀察周遭官紳商客的私下交頭接耳】於絲竹聲裡窺知風向`,
+            meta: `100% · 計謀 +1 · 定力 +4 · 銀兩 +20兩 · 心情 +4`,
+            prob: 100,
+            action: "evt_jb_com_watch"
+          }
+        ]
+      };
+    }
+
+    // 6. Imperial Court Gazette & Memorial Excerpt Clue (Officials / Tier 2+ Only)
+    if (clue.id === "lead_court") {
+      const memTitle = clue.refTitle || "朝臣奏摺政務";
+      const memAuthor = clue.author || "朝堂堂官";
+      return {
+        id: "evt_jb_court",
+        category: "gazette",
+        tone: "tradeoff",
+        title: `京報宮門抄線索 · 因應「${memTitle}」`,
+        cg: CG_BANNERS.edict_gate,
+        desc: `你細讀《京報》後半版摘錄的宮門抄與${memAuthor}《${memTitle}》，一眼便看出朝廷近月即將在倉儲、關津或地方吏治上動真格。尋常百姓看過只作談資，而你憑現有官身或郡中望戶門第，既摸得到衙署與清流脈絡，更可搶在公文下達州郡之前未雨綢繆、借勢建功。`,
+        gazetteLeadId: clue.id,
+        leadRefTitle: memTitle,
+        choices: [
+          {
+            title: `【順應奏摺主旨連夜草擬地方實務條陳、托官脈呈遞州署與部堂】切中時弊博取考課嘉許`,
+            meta: `${lawProb}%（政略法理檢定）· 成則政績 +22、清譽 +7、聲望 +14、忌憚 -6、計謀 +1；敗則留中參考政績 +8、計謀 +1、定力 +3`,
+            prob: lawProb,
+            action: "evt_jb_crt_memorial"
+          },
+          {
+            title: `【搶先整頓本郡門下倉帳稅契、配合新詔公開示信於地方】務實穩健樹立清名`,
+            meta: `100% · 政績 +14 · 清譽 +5 · 聲望 +10 · 忌憚 -4 · 銀兩 +50兩`,
+            prob: 100,
+            action: "evt_jb_crt_align"
+          },
+          {
+            title: `【暗中盤點奏摺背後牽涉的朝堂派系與州郡利益網】以靜制動化險為夷`,
+            meta: `100% · 計謀 +1 · 權勢 +4 · 忌憚 -5 · 聲望 +7`,
+            prob: 100,
+            action: "evt_jb_crt_probe"
+          }
+        ]
+      };
+    }
+
+    // 7. Literary Supplement Poetry & Essay Exchange Clue
+    if (clue.id === "lead_literary") {
+      const litTitle = clue.refTitle || "《江樓夜雨聽鐘》";
+      const isArt = clue.leadStatKey === "art";
+      const checkProb = isArt ? artProb : litProb;
+      const checkLabel = isArt ? "藝才檢定" : "文才檢定";
+      const statCn = isArt ? "藝才" : "文才";
+      return {
+        id: "evt_jb_literary",
+        category: "gazette",
+        tone: "blessing",
+        title: `京報副刊線索 · 唱和${litTitle}`,
+        cg: CG_BANNERS.study,
+        desc: `本期《京報》文藝副刊所載佳作${litTitle}在城中書肆茶寮一時洛陽紙貴，副刊編輯更於文末附啟：凡依原韻續賦和詩、題畫補記或撰精闢短評寄至報館者，擇優刊登下期副刊並致薄酬。憑你積累的${statCn}功底，正可借此筆墨雅事一展胸襟。`,
+        gazetteLeadId: clue.id,
+        leadStatKey: isArt ? "art" : "lit",
+        leadRefTitle: litTitle,
+        choices: [
+          {
+            title: isArt ? `【磨墨展箋依其意境配成小品題畫、寄送報館副刊評選】筆墨生輝揚名文苑` : `【依原韻精斟字句賦和詩短評、投寄報館爭登副刊頭條】以才情贏得士林交譽`,
+            meta: `${checkProb}%（${checkLabel}）· 成則${statCn} +1、清譽 +6、聲望 +11、稿酬 +36兩、心情 +8；敗則蒙覆箋勉勵${statCn} +1、清譽 +2、心情 +4`,
+            prob: checkProb,
+            action: "evt_jb_lit_reply"
+          },
+          {
+            title: `【循副刊線索赴城中墨莊茶寮與同好文士清談雅評】不求虛名只覓同頻知音`,
+            meta: `100% · ${statCn} +1 · 心情 +8 · 清譽 +4 · 聲望 +7`,
+            prob: 100,
+            action: "evt_jb_lit_gather"
+          },
+          {
+            title: `【將佳作精抄批註置於自家書案、留與族中後輩臨摹涵養】文脈傳家靜養心氣`,
+            meta: `100% · ${statCn} +1 · 定力 +4 · 和睦 +4（在府學齡子嗣隨機 1 人${statCn} +1，無則心情 +6）`,
+            prob: 100,
+            action: "evt_jb_lit_copy"
+          }
+        ]
+      };
+    }
+
+    return null;
   }
 
   return {
@@ -5243,6 +5693,7 @@ const NarrativeEngine = (() => {
     generateRandomEvent,
     generateWorkEvent,
     generateRomanceStageEvent,
-    generateFriendshipStageEvent
+    generateFriendshipStageEvent,
+    generateGazetteLeadEvent
   };
 })();

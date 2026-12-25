@@ -1091,7 +1091,7 @@ const GameUI = (() => {
           </div>
           <div class="sub-card">
             <h4>舉辦世家雅宴（需戲台花廳 Lv.1 · 耗銀 ${st.clanTroupe?.formed ? "150 · 私家梨園省30兩" : "180"}）</h4>
-            <p>每月限辦一次，邀請各郡名士公子赴府賞戲品茗，擴展人脈並大幅提升家族聲望與後宅和睦度${st.clanTroupe?.formed ? "（私家梨園登台：聲望額外 +13、和睦 +4）" : ""}。</p>
+            <p>每月限辦一次，邀請各郡名士公子赴府賞戲品茗，擴展人脈並大幅提升家族聲望與後宅和睦度${st.clanTroupe?.formed ? "（私家梨園登台：聲望額外 +8、和睦 +4）" : ""}。</p>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
               <button class="btn btn-sm btn-primary" ${st.banquetDoneThisMonth ? "disabled" : ""} onclick="GameEngine.hostClanBanquet('春宵賞燈宴')">辦賞燈宴</button>
               <button class="btn btn-sm btn-jade" ${st.banquetDoneThisMonth ? "disabled" : ""} onclick="GameEngine.hostClanBanquet('竹林吟詩宴')">辦竹林詩宴</button>
@@ -1114,6 +1114,7 @@ const GameUI = (() => {
                   ${tr.formed ? `<span class="pill ${playDone ? "pill-jade" : "pill-plum"}">${playDone ? "本季已開戲" : "本季可排演 1 場大戲"}</span>` : ""}
                 </div>
               </div>
+              <div class="cg-banner" style="margin-bottom:10px;"><img src="${CG_BANNERS.opera_playhouse}" alt="城中戲園與私家梨園戲台" onclick="GameUI.openLightbox('${CG_BANNERS.opera_playhouse}')" style="cursor:zoom-in;"><div class="cg-caption"><span>丹桂戲樓 · 世家梨園大戲台</span><span>水袖絲竹 · 雅俗共賞</span></div></div>
               ${!tr.formed
                 ? `<p style="margin:0 0 10px; font-size:13.5px; color:var(--text-sub);">於戲台花廳招募名角樂師組建專屬私家戲班：除每季可擇四大經典話本開戲賺銀博望外，舉辦世家雅宴更永久省費 30 兩並獲額外聲望 +8！</p>
                    <button class="btn btn-sm btn-plum" ${!hasStage ? "disabled" : ""} onclick="GameEngine.foundClanTroupe()">${hasStage ? "組建世家私家梨園戲班 (240兩 · 12體力 · 聲望+16 · 藝才+2)" : "須先修復府邸「戲台花廳 Lv.1」"}</button>`
@@ -2737,6 +2738,7 @@ const GameUI = (() => {
                 <span class="pill ${!hasHerb ? "pill-crimson" : (apothDone ? "pill-jade" : "pill-gold")}">${!hasHerb ? "須湯泉Lv.1 / 園林Lv.2 / 農莊≥1" : (apothDone ? "本月藥爐已煉畢" : "每月可自煉 1 批入庫")}</span>
               </div>
             </div>
+            <div class="cg-banner" style="margin-bottom:10px;"><img src="${CG_BANNERS.apothecary_hall}" alt="世家藥廬與濟世藥堂" onclick="GameUI.openLightbox('${CG_BANNERS.apothecary_hall}')" style="cursor:zoom-in;"><div class="cg-caption"><span>世家藥廬丹房 · 百子藥櫃與草堂</span><span>自煉成藥 · 亂世濟民</span></div></div>
             <p style="margin:0 0 10px; font-size:13px; color:var(--text-sub);">亂世藥價騰貴，自設藥圃丹房可直接以極低工本銀與農莊粗糧自煉金瘡玉露膏、紫蘇安胎飲、麒麟送子湯與合歡醉春散直入行囊，徹底擺脫坊市缺貨困擾！</p>
             <div class="grid-2">
               ${APOTHECARY_RECIPES.map(rx => {
@@ -2805,7 +2807,7 @@ const GameUI = (() => {
       const civilSched = GameEngine.getExamScheduleStatus(p, "civil", st);
       const martialSched = GameEngine.getExamScheduleStatus(p, "martial", st);
       return `
-        <div class="cg-banner"><img src="${CG_BANNERS.study}" alt="書齋科舉"><div class="cg-caption"><span>文科功名：${p.examTitle || curExam.title} ｜ 武科功名：${p.martialExamTitle || curMarExam.title}</span><span>現時第 ${st.date.year} 年 ${st.date.month} 月 · 文才 ${p.stats.lit} · 武藝 ${p.stats.mar} · 幸運 ${p.stats.luc}${elderExamBonus ? ` · 元老遺澤 +${elderExamBonus}%` : ""}${tombExamBonus ? " · 牌位閣 +3%" : ""}${plaqueExamBonus ? " · 御匾 +3%" : ""}${st.clanStance === "stance_strict" ? " · 嚴明家法 +6%" : ""}</span></div></div>
+        <div class="cg-banner"><img src="${CG_BANNERS.exam_hall}" alt="九州貢院科舉試場" onclick="GameUI.openLightbox('${CG_BANNERS.exam_hall}')" style="cursor:zoom-in;"><div class="cg-caption"><span>文科功名：${p.examTitle || curExam.title} ｜ 武科功名：${p.martialExamTitle || curMarExam.title}</span><span>現時第 ${st.date.year} 年 ${st.date.month} 月 · 文才 ${p.stats.lit} · 武藝 ${p.stats.mar} · 幸運 ${p.stats.luc}${elderExamBonus ? ` · 元老遺澤 +${elderExamBonus}%` : ""}${tombExamBonus ? " · 牌位閣 +3%" : ""}${plaqueExamBonus ? " · 御匾 +3%" : ""}${st.clanStance === "stance_strict" ? " · 嚴明家法 +6%" : ""}</span></div></div>
         <div class="sub-card" style="margin-bottom:14px; padding:10px 14px; border-color:rgba(229,193,123,0.42); background:rgba(20,17,12,0.85);">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:4px;">
             <strong style="color:var(--gold-bright);">古代科舉正科曆制（按月定試 · 各階相隔備試）</strong>
@@ -4659,7 +4661,7 @@ const GameUI = (() => {
 
     if (tab === 0) {
       return `
-        <div class="cg-banner"><img src="${CG_BANNERS.edict_gate}" alt="京報"><div class="cg-caption"><span>《京報》· ${esc(g.issue)}</span><span>兼具政務、專電、商情與大眾文化之綜合性日報</span></div></div>
+        <div class="cg-banner"><img src="${CG_BANNERS.jingbao_press}" alt="京報報館與電報房" onclick="GameUI.openLightbox('${CG_BANNERS.jingbao_press}')" style="cursor:zoom-in;"><div class="cg-caption"><span>《京報》報館與電報房 · ${esc(g.issue)}</span><span>兼具政務、專電、商情與大眾文化之綜合性日報</span></div></div>
         ${renderGazetteClueTrackerBar(st)}
         <div class="sub-card" style="margin-bottom:14px; border-color:rgba(229,193,123,0.62); background:rgba(30,24,14,0.88);">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
@@ -4717,6 +4719,7 @@ const GameUI = (() => {
 
     if (tab === 1) {
       return `
+        <div class="cg-banner"><img src="${CG_BANNERS.steamer_wharf}" alt="沿江輪船渡口與通商碼頭" onclick="GameUI.openLightbox('${CG_BANNERS.steamer_wharf}')" style="cursor:zoom-in;"><div class="cg-caption"><span>《京報》商情專版 · 輪船船期與行市戲碼</span><span>江海通商 · 市井繁華</span></div></div>
         ${renderGazetteClueTrackerBar(st)}
         <div class="sub-card" style="margin-bottom:14px; border-color:rgba(79,168,130,0.52); background:rgba(14,26,22,0.86);">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
@@ -4789,6 +4792,7 @@ const GameUI = (() => {
 
     if (tab === 2) {
       return `
+        <div class="cg-banner"><img src="${CG_BANNERS.edict_gate}" alt="宮門抄與天子上諭" onclick="GameUI.openLightbox('${CG_BANNERS.edict_gate}')" style="cursor:zoom-in;"><div class="cg-caption"><span>《京報》宮門抄 · 上諭奏摺與官紳雅集</span><span>朝野政令 · 名流動向</span></div></div>
         ${renderGazetteClueTrackerBar(st)}
         <div class="sub-card" style="margin-bottom:14px; border-color:rgba(229,193,123,0.58); background:rgba(32,24,14,0.88);">
           <h4 style="color:var(--gold-bright); margin:0 0 6px;">【天子上諭摘錄 · ${esc(court.imperialEdict?.name || curEdict.name)}】</h4>
@@ -4823,6 +4827,7 @@ const GameUI = (() => {
     }
 
     return `
+      <div class="cg-banner"><img src="${CG_BANNERS.study}" alt="京報文藝副刊書齋" onclick="GameUI.openLightbox('${CG_BANNERS.study}')" style="cursor:zoom-in;"><div class="cg-caption"><span>《京報》文藝副刊 · 詩詞筆記與士林唱和</span><span>翰墨清流 · 亂世餘韻</span></div></div>
       ${renderGazetteClueTrackerBar(st)}
       <div class="sub-card" style="border-color:rgba(229,193,123,0.52); background:rgba(24,20,18,0.9); padding:18px 20px;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">

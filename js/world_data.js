@@ -2,7 +2,7 @@
 // Adapted for an all-male ancient Chinese aristocratic clan legacy RPG.
 // Includes 4 casual + 5 official/marshal/princely-robe heterochromatic beauty protagonists, 6 heterochromatic child growth portraits,
 // 7 non-heterochromatic NPC-descendant child portraits, 97 distinct multi-age / multi-hairstyle /
-// multi-temperament adult NPC portraits, 28 painterly scene CG banners (incl. mansion, officialdom, farm, banquet, tomb, canal, academy, hunt, teahouse & fief),
+// multi-temperament adult NPC portraits, 33 painterly scene CG banners (incl. mansion, officialdom, farm, banquet, tomb, canal, academy, hunt, teahouse, fief, Jingbao press, opera playhouse, steamer wharf, exam hall & apothecary),
 // and 16 interactive occupations.
 
 const ATTRIBUTE_TIERS = {
@@ -319,7 +319,12 @@ const CG_BANNERS = {
   academy_courtyard: "assets/cg_academy_courtyard.jpg",
   hunting_ground: "assets/cg_hunting_ground.jpg",
   teahouse_salon: "assets/cg_teahouse_salon.jpg",
-  fief_stronghold: "assets/cg_fief_stronghold.jpg"
+  fief_stronghold: "assets/cg_fief_stronghold.jpg",
+  jingbao_press: "assets/cg_jingbao_press.jpg",
+  opera_playhouse: "assets/cg_opera_playhouse.jpg",
+  steamer_wharf: "assets/cg_steamer_wharf.jpg",
+  exam_hall: "assets/cg_exam_hall.jpg",
+  apothecary_hall: "assets/cg_apothecary_hall.jpg"
 };
 
 // Chaotic-era clan household stances switchable once per month

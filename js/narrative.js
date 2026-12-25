@@ -1708,7 +1708,7 @@ const NarrativeEngine = (() => {
         id: "evt_hol_exam_scandal", category: "hol", tone: "tradeoff",
         reqCond: () => p.examRank >= 1 || p.officialRank >= 1,
         title: "科場舞弊案 · 主考徇私風波",
-        cg: CG_BANNERS.court,
+        cg: CG_BANNERS.exam_hall,
         desc: `本屆秋闈放榜後爆出驚天醜聞：某副主考竟收受權貴賄賂，暗中將一名落榜紈絝改為中舉！你恰巧握有當時謄錄試卷的關鍵旁證，正反兩派皆連夜派人登門遊說。`,
         choices: [
           { title: "【鐵面作證雪冤】呈上鐵證揭發科場徇私護住寒門學子", meta: `勝算 ${lawProb}% · 免費 · 成功政績 +31、聲望 +15、清譽 +10；失敗遭考官同黨報復忌憚 +8、聲望 -14`, prob: lawProb, action: "evt_hol_exam_truth" },
@@ -1736,7 +1736,7 @@ const NarrativeEngine = (() => {
         desc: `鄰郡百年名門書院特邀當世大儒開壇講學三日，廣發英雄帖邀約天下士子與世家子弟前來游學切磋，正是打破學業瓶頸、結交當世名流的大好良機！`,
         choices: [
           { title: "【親赴書院問道】攜筆墨親赴講壇研習經史並結識賢才", meta: "100% 免費 · 文才 +3、計謀 +2，並結識一位溫潤書生名士（好感 +12）", prob: 100, action: "evt_hol_acad_self" },
-          { title: "【遣子嗣入院旁聽】帶族中幼童少年赴書院開闊眼界（無子則自修）", meta: "100% 免費 · 全體子嗣文才與藝才各 +5（若尚無子嗣則主角文才 +3、藝才 +3）", prob: 100, action: "evt_hol_acad_kids" },
+          { title: "【遣子嗣入院旁聽】帶族中幼童少年赴書院開闊眼界（無子則自修）", meta: "100% 免費 · 全體子嗣文才與藝才各 +3（若尚無子嗣則主角文才 +3、藝才 +3）", prob: 100, action: "evt_hol_acad_kids" },
           { title: "【以詩會友奪彩】在書院文會吟詩作賦贏取山長筆墨賞銀", meta: "100% 免費 · 聲望 +14、銀兩 +75 兩、藝才 +2", prob: 100, action: "evt_hol_acad_poem" }
         ]
       },
@@ -1792,7 +1792,7 @@ const NarrativeEngine = (() => {
         id: "evt_hol_plague_outbreak", category: "hol", tone: "crisis",
         reqCond: () => hasHome || socialTier >= 1,
         title: "時疫肆虐 · 施藥濟世風波",
-        cg: CG_BANNERS.war,
+        cg: CG_BANNERS.apothecary_hall,
         desc: `亂世大災之後必有大疫！${pref.name}城中忽起寒熱時疫，藥鋪湯劑一帖難求，街坊人心惶惶。若坐視疫氣蔓延，不僅百姓遭殃，府中下人亦恐受牽連！`,
         choices: [
           { title: "【辨證配藥設棚濟世】憑學識醫理煎煮辟瘟湯分發鄉鄰", meta: `勝算 ${medProb}%（杏林妙手 +15%）· 免費 · 成功聲望 +17、清譽 +12、文才 +2；失敗染疫健康 -14、心情 -10`, prob: medProb, action: "evt_hol_plague_herb" },
@@ -4675,7 +4675,7 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.teahouse_salon,
         desc: `抄經歇腕之際，路過書肆的「${patronName}」停步案前，見你一筆楷書清勁挺拔、抬眸時異瞳流光更添風華，不禁擊節讚嘆，當場取出素面摺扇欲請你題詩留墨並出銀致謝。`,
         choices: [
-          { title: `【揮毫題扇與「${patronName}」結交】借翰墨因緣結識城中雅士`, meta: `100% · 潤筆賞銀 +8 兩、文才 +1、聲望 +6、結識${patronName}(好感 +14)`, prob: 100, action: "evt_work_sp_gift", targetNpcId: patronNpc ? patronNpc.id : null },
+          { title: `【揮毫題扇與「${patronName}」結交】借翰墨因緣結識城中雅士`, meta: `100% · 潤筆賞銀 +8 兩、文才 +1、聲望 +6、結識${patronName}(好感 +12)`, prob: 100, action: "evt_work_sp_gift", targetNpcId: patronNpc ? patronNpc.id : null },
           { title: "【婉謝逾格厚賞 · 僅收書肆常例】不卑不亢守住寒門士子風骨", meta: `100% · 實收常例 +4 兩、清譽 +5、定力 +3、${patronName}好感 +10`, prob: 100, action: "evt_work_sp_humble", targetNpcId: patronNpc ? patronNpc.id : null },
           { title: "【藉題字閒談探聽城中秘聞】順口問起近日藩鎮動向與舊案傳言", meta: "100% · 潤筆 +3 兩、計謀 +1，血仇未雪再獲線索 +1（或聲望 +6）", prob: 100, action: "evt_work_sp_ask" }
         ]
@@ -4727,7 +4727,7 @@ const NarrativeEngine = (() => {
       {
         id: "evt_work_apothecary_herb", category: "work", gigId: "gig_apothecary", tone: "crisis",
         title: "濟世藥堂 · 錯抓虎狼之藥驚魂",
-        cg: CG_BANNERS.market,
+        cg: CG_BANNERS.apothecary_hall,
         desc: `藥堂午後門庭若市，你替郎中校對藥包時眼尖一瞥，竟發現身旁忙昏頭的學徒把性烈有毒的生川烏當作熟地黃抓進了一帖安胎補劑裡，病家夥計馬上就要拎走！`,
         choices: [
           { title: "【當堂喝止並依方重配救人】人命關天絕不姑息，立保病家父子平安", meta: "100% · 郎中重謝 +9 兩、獲贈傷寒金瘡藥 1 份、清譽 +5、文才 +1", prob: 100, action: "evt_work_ah_stop" },
@@ -4760,7 +4760,7 @@ const NarrativeEngine = (() => {
       {
         id: "evt_work_music_patron", category: "work", gigId: "gig_music_hall", tone: "tradeoff",
         title: "松竹風月閣 · 貴客擲金求揭面紗",
-        cg: CG_BANNERS.garden_banquet,
+        cg: CG_BANNERS.opera_playhouse,
         desc: `一曲清商琴音方歇，二樓雕花雅座裡一名氣派不凡的權貴「${patronName}」竟擲下一錠雪花銀在紅毯上，含笑點名要你摘下輕紗近前奉茶一盞，滿堂賓客霎時鴉雀無聲。`,
         choices: [
           { title: "【隔簾斂袖婉拒 · 守身立規】明言只售清音不侍杯酒，寸步不失體面", meta: "100% · 保住元陽清白 · 清譽 +4、定力 +5、獲清賞 +6 兩", prob: 100, action: "evt_work_mp_refuse" },
@@ -5268,11 +5268,11 @@ const NarrativeEngine = (() => {
         cgImg = CG_BANNERS.garden_banquet;
         statKey = p.stats.art >= p.stats.lit ? "art" : "lit";
       } else if (npc.occId === "occ_courtesan") {
-        checkProb = artProb; checkLabel = "音律藝才檢定"; cgImg = CG_BANNERS.garden_banquet; statKey = "art";
+        checkProb = artProb; checkLabel = "音律藝才檢定"; cgImg = CG_BANNERS.opera_playhouse; statKey = "art";
       } else if (["occ_pawnbroker", "occ_graincloth", "occ_broker", "occ_peddler"].includes(npc.occId)) {
         checkProb = comProb; checkLabel = "商略行情檢定"; cgImg = CG_BANNERS.market; statKey = "com";
       } else if (["occ_healer", "occ_diviner"].includes(npc.occId)) {
-        checkProb = medProb; checkLabel = "醫理見識檢定"; cgImg = CG_BANNERS.academy_courtyard; statKey = "lit";
+        checkProb = medProb; checkLabel = "醫理見識檢定"; cgImg = CG_BANNERS.apothecary_hall; statKey = "lit";
       } else {
         checkProb = witProb; checkLabel = "機變見識檢定"; cgImg = CG_BANNERS.teahouse_salon; statKey = "sch";
       }
@@ -5331,7 +5331,7 @@ const NarrativeEngine = (() => {
         category: "gazette",
         tone: "tradeoff",
         title: `京報論說線索 · 「${topic}」清議交鋒`,
-        cg: CG_BANNERS.academy_courtyard,
+        cg: CG_BANNERS.jingbao_press,
         desc: `本期《京報》頭版一篇《${edTitle}》刊出後，${prefName}的書院茶社與商會公所頓時議論蜂起。報館主筆放出話來，凡言之有物、出身與學識足以服眾者，其駁論或補策皆可擇優刊登次期「來稿選錄」；城中士紳商賈亦正為此題聚議分歧，正是你憑自身門第與見解發聲立名的契機。`,
         gazetteLeadId: clue.id,
         leadSubtype: clue.subtype || "ed_exam_merit",
@@ -5438,7 +5438,7 @@ const NarrativeEngine = (() => {
         category: "gazette",
         tone: "tradeoff",
         title: `京報商電線索 · 域外商埠「${cheapNm}／${hotNm}」行情突變`,
-        cg: CG_BANNERS.canal_caravan,
+        cg: CG_BANNERS.steamer_wharf,
         desc: `海西商埠專電搶先半日傳入郡城：大批南洋與西域商舶抵港搶購「${hotNm}」，而「${cheapNm}」則因集中卸貨壓倉急跌。市面多數小商尚未反應過來，碼頭牙行卻已暗流湧動，既有真貨急拋，亦混著奸商趁亂開出的虛假提貨單。`,
         gazetteLeadId: clue.id,
         leadSubtype: "port",
@@ -5481,15 +5481,15 @@ const NarrativeEngine = (() => {
         sceneText = `你循《京報》「${newsTitle}」尋至${prefName}茶樓酒肆，果見廳中懸著徵詩論策的木牌，幾名寒門書生與富商東家正圍案爭鋒。茶博士笑迎進門，道凡自認胸藏筆墨者皆可即席題詠或駁論，勝者免茶資更有東家贈銀。`;
         choice1Title = `【拂袖提筆當眾應題和詩論策】以錦繡文章折服滿座`;
       } else if (sub === "soc_pawn_inkstone" || sub === "soc_fake_bill" || sub === "soc_night_steamer" || sub === "soc_beggar_ledger") {
-        stepProb = comProb; stepLabel = "商才檢定"; statKey = "com"; cgImg = CG_BANNERS.market;
+        stepProb = comProb; stepLabel = "商才檢定"; statKey = "com"; cgImg = sub === "soc_night_steamer" ? CG_BANNERS.steamer_wharf : CG_BANNERS.market;
         sceneText = `你按《京報》「${newsTitle}」所載走進${prefName}西市商號與渡口，正逢掌櫃對著一疊可疑銀票、流當舊物與殘缺貨帳眉頭緊鎖。亂世坊間魚龍混雜，若能幫其辨明真偽、理順帳目，既能掙筆實在酬銀，亦能贏得商行口碑。`;
         choice1Title = `【細查印紋貨色與帳腳破綻、替掌櫃當場辨偽理帳】憑好眼力掙實利口碑`;
       } else if (sub === "soc_herb_charity") {
-        stepProb = medProb; stepLabel = "醫理文才檢定"; statKey = "lit"; cgImg = CG_BANNERS.tax_street;
+        stepProb = medProb; stepLabel = "醫理文才檢定"; statKey = "lit"; cgImg = CG_BANNERS.apothecary_hall;
         sceneText = `你循《京報》「${newsTitle}」來到${prefName}濟世藥堂外，只見領藥的搬運腳夫排成長龍，老郎中忙得汗透青衫，連藥方登記與藥材配伍都險些出岔。你見狀立於廊下，正可憑自身識字辨藥之能上前搭手。`;
         choice1Title = `【挽袖協助分揀藥材、核對藥方並安撫候診坊眾】義舉贏得街坊交口稱讚`;
       } else if (sub === "soc_opera_star") {
-        stepProb = artProb; stepLabel = "藝才檢定"; statKey = "art"; cgImg = CG_BANNERS.garden_banquet;
+        stepProb = artProb; stepLabel = "藝才檢定"; statKey = "art"; cgImg = CG_BANNERS.opera_playhouse;
         sceneText = `你依《京報》「${newsTitle}」步入${prefName}丹桂戲樓，紅燈高掛、鑼鼓初歇，頭牌男旦剛下台歇息，茶座間幾位戲迷卻因曲牌宮調爭得面紅耳赤，連戲班管事也在旁為難如何打圓場。`;
         choice1Title = `【輕叩茶盞點出崑腔板眼精妙處、替名伶解圍圓場】知音之譽傳遍戲園`;
       }
@@ -5538,7 +5538,7 @@ const NarrativeEngine = (() => {
           category: "gazette",
           tone: "tradeoff",
           title: `京報船期線索 · ${refTitle}急艙商機`,
-          cg: CG_BANNERS.canal_caravan,
+          cg: CG_BANNERS.steamer_wharf,
           desc: `你按《京報》船期表算準啟碇時辰趕至江岸碼頭，只見「${refTitle}」正升火待發，汽笛隱隱作響。原來有一家外郡商號臨行退了半艙急位，船老大為免空艙虧損願折價轉讓，然而江面風汛未定，關津查驗亦須過硬的算帳與交涉本事。`,
           gazetteLeadId: clue.id,
           leadSubtype: "steamer",
@@ -5572,7 +5572,7 @@ const NarrativeEngine = (() => {
         category: "gazette",
         tone: "blessing",
         title: `京報戲碼線索 · ${refTitle}觀戲際遇`,
-        cg: CG_BANNERS.garden_banquet,
+        cg: CG_BANNERS.opera_playhouse,
         desc: `循著《京報》戲碼預告，你赴園觀賞壓軸劇目「${refTitle}」。${seatDesc}。台上水袖翻飛、鑼鼓鏗鏘，唱到緊要處，滿堂喝采此起彼落；中場歇息時，戲班班主與幾位雅客正就劇本尾聲改編與曲韻拿捏低聲商議。`,
         gazetteLeadId: clue.id,
         leadSubtype: "theater",

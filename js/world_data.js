@@ -1,8 +1,8 @@
 // World data catalog inspired by House of Legacy (Wu Jin You Shi Jia)
 // Adapted for an all-male ancient Chinese aristocratic clan legacy RPG.
 // Includes 4 casual + 5 official/marshal/princely-robe heterochromatic beauty protagonists, 11 heterochromatic child growth portraits,
-// 9 non-heterochromatic NPC-descendant child portraits, 101 distinct multi-age / multi-hairstyle /
-// multi-temperament adult NPC portraits, 37 painterly scene CG banners (incl. mansion, officialdom, farm, banquet, tomb, canal, academy, hunt, teahouse, fief, Jingbao press, opera playhouse, steamer wharf, exam hall, apothecary, lantern festival, wedding banquet, sworn oath & full-moon feast),
+// 9 non-heterochromatic NPC-descendant child portraits, 105 distinct multi-age / multi-hairstyle /
+// multi-temperament adult NPC portraits, 41 painterly scene CG banners (incl. mansion, officialdom, farm, banquet, tomb, canal, academy, hunt, teahouse, fief, Jingbao press, opera playhouse, steamer wharf, exam hall, apothecary, lantern festival, wedding banquet, sworn oath, full-moon feast, captive chamber, secret pavilion, night raid & NP silk chamber),
 // and 16 interactive occupations.
 
 const ATTRIBUTE_TIERS = {
@@ -112,7 +112,7 @@ const TEMPERAMENT_GROUPS = [
   }
 ];
 
-// 101 Distinct NPC Portrait entries spanning all 13 hairstyles, diverse ages (19-52), bone structures & all 15 temperaments
+// 105 Distinct NPC Portrait entries spanning all 13 hairstyles, diverse ages (19-52), bone structures & all 15 temperaments
 const NPC_PORTRAIT_CATALOG = [
   { id: "npc_01", src: "assets/npc_01.jpg", hairstyle: "束髮", group: "溫潤與書卷氣", temperament: "溫文爾雅、儒雅大方", beauty: "俊秀公子" },
   { id: "npc_02", src: "assets/npc_02.jpg", hairstyle: "幞頭", group: "溫潤與書卷氣", temperament: "溫文爾雅、儒雅大方", beauty: "端方官員" },
@@ -217,7 +217,11 @@ const NPC_PORTRAIT_CATALOG = [
   { id: "npc_98", src: "assets/npc_98.jpg", hairstyle: "束髮", group: "溫潤與書卷氣", temperament: "相貌堂堂、一表人才", beauty: "江南酒肆御廚俊才" },
   { id: "npc_99", src: "assets/npc_99.jpg", hairstyle: "束髮", group: "剛毅與威武感", temperament: "川渟岳峙、沉穩內斂", beauty: "銀鬢老練典當東家" },
   { id: "npc_100", src: "assets/npc_100.jpg", hairstyle: "披髮", group: "溫潤與書卷氣", temperament: "芝蘭玉樹、面如冠玉", beauty: "丁香雅韻調香名士" },
-  { id: "npc_101", src: "assets/npc_101.jpg", hairstyle: "短髮長辮", group: "剛毅與威武感", temperament: "劍眉星眸、虎背熊腰", beauty: "滄桑疤面江湖刀客" }
+  { id: "npc_101", src: "assets/npc_101.jpg", hairstyle: "短髮長辮", group: "剛毅與威武感", temperament: "劍眉星眸、虎背熊腰", beauty: "滄桑疤面江湖刀客" },
+  { id: "npc_102", src: "assets/npc_102.jpg", hairstyle: "馬尾束髮", group: "清冷與出塵系", temperament: "冷若冰霜、孤高自許", beauty: "玄衣銀紋暗衛統領" },
+  { id: "npc_103", src: "assets/npc_103.jpg", hairstyle: "束髮", group: "溫潤與書卷氣", temperament: "溫文爾雅、儒雅大方", beauty: "黛青錦袍御史清流" },
+  { id: "npc_104", src: "assets/npc_104.jpg", hairstyle: "半披髮", group: "剛毅與威武感", temperament: "不怒自威、殺伐果斷", beauty: "玄裘銅甲山寨梟雄" },
+  { id: "npc_105", src: "assets/npc_105.jpg", hairstyle: "半束垂髮", group: "清冷與出塵系", temperament: "仙風道骨、超凡脫俗", beauty: "天青竹影濟世藥仙" }
 ];
 
 const NPC_PORTRAIT_MAP = Object.fromEntries(NPC_PORTRAIT_CATALOG.map(p => [p.id, p.src]));
@@ -339,7 +343,11 @@ const CG_BANNERS = {
   festival_lantern: "assets/cg_festival_lantern.jpg",
   wedding_banquet: "assets/cg_wedding_banquet.jpg",
   sworn_oath: "assets/cg_sworn_oath.jpg",
-  fullmoon_feast: "assets/cg_fullmoon_feast.jpg"
+  fullmoon_feast: "assets/cg_fullmoon_feast.jpg",
+  captive_chamber: "assets/cg_captive_chamber.jpg",
+  secret_pavilion: "assets/cg_secret_pavilion.jpg",
+  night_raid: "assets/cg_night_raid.jpg",
+  np_chamber: "assets/cg_np_silk_chamber.jpg"
 };
 
 // Chaotic-era clan household stances switchable once per month
@@ -585,11 +593,11 @@ const NOBILITY_TITLES = [
 const DESTINY_MODES = [
   {
     id: "standard", name: "標準世家", subtitle: "均衡體驗 · 門閥興衰",
-    desc: "標準收支、朝堂考評與亂匪威脅，親密關係被內射方基礎懷孕率 15%，細水流長經營百年門閥。"
+    desc: "標準收支、朝堂考評與亂匪威脅，親密關係被內射方基礎懷孕率 15%，後代子嗣亦有機率天生純愛專情（不受限於純愛模式），細水流長經營百年門閥。"
   },
   {
     id: "shura", name: "亂世修羅", subtitle: "高危亂局 · 厚賞軍功",
-    desc: "叛軍劫掠與朝堂彈劾難度 +25%，開局糧銀更緊俏，但平叛軍功、查案回報與科舉聲望額外 +40%。"
+    desc: "叛軍劫掠與朝堂彈劾難度 +25%，開局糧銀更緊俏，平叛軍功、查案回報與科舉聲望額外 +40%；族中後代亦有機率天生純愛專情。"
   },
   {
     id: "pure_love", name: "一生一世一雙人", subtitle: "純愛專情 · 並肩白頭",
@@ -597,7 +605,7 @@ const DESTINY_MODES = [
   },
   {
     id: "harem", name: "風流門閥", subtitle: "紅塵萬花 · 醋海生波",
-    desc: "廣納正室、側君與知己，好感提升 +20%，宴席私會與修羅場爭風吃醋事件頻率加倍，枝繁葉茂。"
+    desc: "廣納正室、側君與知己，好感提升 +20%，宴席私會與修羅場爭風吃醋事件頻率加倍；族中後代仍有機率天生純愛專情，枝繁葉茂。"
   }
 ];
 
@@ -1822,7 +1830,7 @@ const APPRAISAL_SALONS = [
 // ==================== JINGBAO COMPREHENSIVE NEWSPAPER CORPORA ====================
 
 // Monthly cap on Jingbao intelligence clue events triggered or actively tracked
-const JINGBAO_LEAD_MONTHLY_CAP = 2;
+const JINGBAO_LEAD_MONTHLY_CAP = 1;
 
 // Front-page lead editorials covering politics, diplomacy, and social reform
 const JINGBAO_EDITORIALS = [
@@ -1832,17 +1840,18 @@ const JINGBAO_EDITORIALS = [
     title: "論速設州郡電報驛線以通軍政商情",
     body: "近歲九州戰雲未歇，邊報每因山川阻隔延誤旬日，致使糧價劇震而救災遲緩。本館以為，宜仿沿江商埠舊例，官民合股架設州郡電報快線，上可達天聽以安軍心，下可明市價以抑奸商囤積，實乃亂世自強之要圖。",
     minTier: 2,
-    statAny: [{ key: "lit", min: 56 }, { key: "sch", min: 56 }],
-    leadHook: "報館與士林正就「官民合辦電報驛線」徵集望族策論，具郡中望戶以上門第且通曉文策者可投書清議或赴席共商。"
+    statAny: [{ key: "lit", min: 74 }, { key: "sch", min: 74 }],
+    leadHook: "報館與士林正就「官民合辦電報驛線」徵集望族策論，須具郡中望戶以上門第且文策造詣深厚者方有資格投書或赴席。"
   },
   {
     id: "ed_salt_commerce",
     topic: "商政時評",
     title: "論放寬鹽鐵商幫轉運以蘇民困",
     body: "國庫空虛固當籌餉，然重關疊稅徒使小商歇業、米鹽騰貴。觀廣陵會稽諸郡，凡許世家商會與官倉互保聯運者，市面皆穩而賦入反增。與其竭澤而漁，莫若輕關疏流，令百貨暢行而四民安業。",
-    minTier: 1,
-    statAny: [{ key: "com", min: 48 }, { key: "sch", min: 50 }],
-    leadHook: "沿江商會正據此社論聯名擬議鹽鐵互保章程，已立門戶且精於商略者可循線入席建言、把握商政風向。"
+    minTier: 2,
+    statAny: [{ key: "com", min: 68 }, { key: "sch", min: 68 }],
+    requireAssetOrSilver: 260,
+    leadHook: "沿江商會正據此社論聯名擬議鹽鐵互保章程，須具郡中望戶門第、深諳商略且有商鋪或相當資力者方可入席建言。"
   },
   {
     id: "ed_diplomacy_envoy",
@@ -1850,17 +1859,18 @@ const JINGBAO_EDITORIALS = [
     title: "論諸藩會盟通使與域外互市利弊",
     body: "五季分崩，列鎮擁兵自重，外邦商舶亦頻叩江海關津。若一味閉關自守，則孤立無援；若漫無章法割利求和，則喪權失體。唯有修明內政、整飭水陸商道，於平等互市之中廣結善鄰，方能進退裕如。",
     minTier: 2,
-    statAny: [{ key: "lit", min: 56 }, { key: "sch", min: 56 }],
-    leadHook: "郡城清議壇正辯諸藩通使與外港互市之得失，具郡望門第與過人見識者可赴辯或撰論投報。"
+    statAny: [{ key: "lit", min: 74 }, { key: "sch", min: 74 }],
+    leadHook: "郡城清議壇正辯諸藩通使與外港互市之得失，須具郡望門第與老辣見識者方能登壇論辯或撰策投報。"
   },
   {
     id: "ed_exam_merit",
     topic: "社會革新",
     title: "論科舉兼重實學算術以拔寒門英才",
     body: "昔日取士偏重章句詞賦，及至臨民治水、籌算倉儲，往往束手無策。近聞朝野清議皆倡於童試鄉試增策問水利、鹽政與律法實務，使寒門真才憑真本事立身，破除膏粱壟斷之弊。",
-    minTier: 0,
-    statAny: [{ key: "lit", min: 42 }],
-    leadHook: "報館特闢「寒門實學徵論」專欄，不論出身布衣或士紳，凡文才紮實者皆可撰文投書或赴書院共議。"
+    minTier: 1,
+    allowExamScholar: true,
+    statAny: [{ key: "lit", min: 64 }],
+    leadHook: "報館特闢「實學徵論」專欄，須已立門戶（或具秀才以上功名）且文才紮實者方可投書清議或赴書院共議。"
   },
   {
     id: "ed_steamer_canal",
@@ -1868,30 +1878,32 @@ const JINGBAO_EDITORIALS = [
     title: "論沿江輪船與大運河漕幫並興之策",
     body: "大江南北商貨日繁，舊式木帆每受風汛阻滯，而新式官督商辦輪船晝夜兼程，三日可抵千里。若能劃分幹線與支河航路，令輪船運急貨、漕船載重糧，既免船工失業之虞，又開九州富庶之局。",
     minTier: 1,
-    statAny: [{ key: "com", min: 48 }],
-    leadHook: "漕幫與商輪局將於碼頭茶樓協商分線章程，初立門戶且精曉貨殖者可往參與議論、搶佔水運人脈。"
+    statAny: [{ key: "com", min: 66 }],
+    requireAssetOrSilver: 220,
+    leadHook: "漕幫與商輪局將於碼頭茶樓協商分線章程，須初立門戶、精曉貨殖且備商鋪或資本者方可參與議論。"
   },
   {
     id: "ed_relief_granary",
     topic: "民生社論",
     title: "論整頓常平義倉並倡紳商義賑之風",
     body: "歲有豐歉，亂世尤甚。近日數郡傳聞旱蝗，市井米價一日三漲。本館呼籲各州郡官署公開倉儲帳冊，更望城中大戶與商號踴躍設棚施粥、平價糶糧，凡義舉者本報必登名表揚，以勵清風。",
-    minTier: 0,
-    statAny: [{ key: "lit", min: 40 }, { key: "com", min: 42 }],
-    leadHook: "坊間義倉籌備會正廣徵懂帳理與民情之士共議平糶章程，不拘門第，有學識商才者皆可投效。"
+    minTier: 1,
+    statAny: [{ key: "lit", min: 62 }, { key: "com", min: 62 }],
+    requireGrainOrSilver: 160,
+    leadHook: "坊間義倉籌備會正邀已立門戶、懂帳理且確有糧銀儲備之士紳共議平糶章程，絕非空談可預。"
   }
 ];
 
 // Grounded street-level society & municipal news stories (all-male world) with realistic clue hooks
 const JINGBAO_SOCIETY_NEWS = [
-  { id: "soc_tea_poem", tag: "巷議民生", title: "城南茶肆書生辨詩折服豪商", body: "昨日城南水畔茶樓聚眾鬥詩，一名布衣書生以三首詠亂世流民之七律令滿座動容，連原本傲慢的富商東家亦起立敬茶，當場解囊贈銀助其赴試，傳為街頭佳話。", statAny: [{ key: "lit", min: 40 }], leadHook: "茶肆東家興致未減，放話數日內續設平價詩擂，文才出眾者不論出身皆可登台一試身手。" },
-  { id: "soc_pawn_inkstone", tag: "坊市奇聞", title: "當鋪老掌櫃慧眼識破贗品古硯", body: "西市老字號當鋪日前來了一名自稱前朝遺老之客，兜售所謂御賜端溪名硯，卻被老掌櫃一眼點出落款刀工破綻。本報特此提醒諸位藏家，亂世流當珍玩宜細辨真偽。", statAny: [{ key: "com", min: 40 }, { key: "sch", min: 40 }], leadHook: "西市當鋪近來常有亂世流當舊物待鑑，眼力精明、通曉行情者可往店中掌眼淘珍。" },
-  { id: "soc_herb_charity", tag: "醫道善行", title: "濟世藥堂連夜施藥平息秋燥時疾", body: "入季以來碼頭搬運腳夫多染風熱咳嗽，城西老郎中聯同兩名年輕學徒連夜熬製清肺草湯免費施予三百餘碗，街坊聯名送去「仁心妙手」木匾一面。", statAny: [{ key: "lit", min: 38 }, { key: "sch", min: 38 }], skillBypass: "杏林妙手", leadHook: "藥堂施藥人手吃緊，正尋識文理、懂藥性或能助記藥帳者搭手相助，最易積攢坊間清望。" },
-  { id: "soc_opera_star", tag: "戲園趣聞", title: "丹桂戲樓頭牌清衣一曲《長安雪》滿堂彩", body: "昨晚丹桂戲樓夜場座無虛席，頭牌男旦水袖翻飛、唱腔清越，樓上雅座諸位名流爭擲香囊與賞銀，散場後長街燈火直到二更方歇。", statAny: [{ key: "art", min: 40 }], leadHook: "丹桂戲樓近兩夜尚有加演場次，通曉音律詞牌者赴園品戲頗易與戲班名伶或雅客投契。" },
-  { id: "soc_night_steamer", tag: "商埠雜記", title: "碼頭輪船新開夜航引來滿岸看客", body: "廣陵渡口近來試開掛燈夜航商輪，汽笛聲響徹江面，兩岸茶棚小販與書生紛至沓來觀奇，連帶渡口宵夜餛飩攤一夜多賣出二百碗。", statAny: [{ key: "com", min: 40 }, { key: "sch", min: 40 }], leadHook: "碼頭夜航初試帶來短途急貨與小商門路，精於籌算者赴渡口察看頗有撿漏良機。" },
-  { id: "soc_fake_bill", tag: "治安警訊", title: "巡防營破獲偽造銀票案提醒坊市核印", body: "郡城巡防兵丁昨夜於城北客棧查獲一夥私刻錢莊印信之徒。各商號掌櫃與百姓收兌大額銀票時，務必對光查驗暗紋防偽，切莫貪快吃虧。", statAny: [{ key: "sch", min: 40 }, { key: "com", min: 40 }], leadHook: "坊間仍有零星假票暗流未清，心細明察者若助商鋪核查票印，既得酬銀又恐牽出暗線風聲。" },
-  { id: "soc_academy_debate", tag: "文壇軼事", title: "書院學子於酒樓辯論鹽鐵策論至夜半", body: "數名準備赴考之寒門舉子昨夜在青雲酒樓圍爐夜話，就均田與商稅爭得面紅耳赤，掌櫃聽得入神竟免去整桌溫酒之資，笑言「預祝諸君早登金榜」。", statAny: [{ key: "lit", min: 40 }], leadHook: "舉子們相約旬內再聚青雲酒樓續論時務，文才相當者前往旁聽切磋，最利開拓策論眼界。" },
-  { id: "soc_beggar_ledger", tag: "市井暖聞", title: "寒夜老乞丐歸還遺落帳冊獲布莊留用", body: "布莊夥計日前趕路不慎遺落年終總帳，幸得街角老乞丐原封拾還並守候兩個時辰。布莊東家感激其義，不僅贈以棉袍十兩，更破例收其入庫房照看門戶。", statAny: [{ key: "com", min: 38 }, { key: "sch", min: 38 }], leadHook: "布莊東家因這樁義舉大開善門，近正招募可靠懂帳之人協助清點換季存布，酬勞頗厚。" }
+  { id: "soc_tea_poem", tag: "巷議民生", title: "城南茶肆書生辨詩折服豪商", body: "昨日城南水畔茶樓聚眾鬥詩，一名布衣書生以三首詠亂世流民之七律令滿座動容，連原本傲慢的富商東家亦起立敬茶，當場解囊贈銀助其赴試，傳為街頭佳話。", statAny: [{ key: "lit", min: 60 }], leadHook: "茶肆東家興致未減，數日內續設詩擂，須具紮實詩文底子方敢登台應試。" },
+  { id: "soc_pawn_inkstone", tag: "坊市奇聞", title: "當鋪老掌櫃慧眼識破贗品古硯", body: "西市老字號當鋪日前來了一名自稱前朝遺老之客，兜售所謂御賜端溪名硯，卻被老掌櫃一眼點出落款刀工破綻。本報特此提醒諸位藏家，亂世流當珍玩宜細辨真偽。", statAny: [{ key: "com", min: 58 }, { key: "sch", min: 58 }], leadHook: "西市當鋪近來常有亂世流當舊物待鑑，須眼力老道、深諳行情者方能受邀掌眼。" },
+  { id: "soc_herb_charity", tag: "醫道善行", title: "濟世藥堂連夜施藥平息秋燥時疾", body: "入季以來碼頭搬運腳夫多染風熱咳嗽，城西老郎中聯同兩名年輕學徒連夜熬製清肺草湯免費施予三百餘碗，街坊聯名送去「仁心妙手」木匾一面。", statAny: [{ key: "lit", min: 56 }, { key: "sch", min: 56 }], skillBypass: "杏林妙手", leadHook: "藥堂施藥人手吃緊，正尋通曉文理藥性（或具杏林妙手）之人搭手理方記帳。" },
+  { id: "soc_opera_star", tag: "戲園趣聞", title: "丹桂戲樓頭牌清衣一曲《長安雪》滿堂彩", body: "昨晚丹桂戲樓夜場座無虛席，頭牌男旦水袖翻飛、唱腔清越，樓上雅座諸位名流爭擲香囊與賞銀，散場後長街燈火直到二更方歇。", statAny: [{ key: "art", min: 58 }], leadHook: "丹桂戲樓尚有加演場次，唯音律詞牌造詣深厚者方能於戲迷論曲間說得上話。" },
+  { id: "soc_night_steamer", tag: "商埠雜記", title: "碼頭輪船新開夜航引來滿岸看客", body: "廣陵渡口近來試開掛燈夜航商輪，汽笛聲響徹江面，兩岸茶棚小販與書生紛至沓來觀奇，連帶渡口宵夜餛飩攤一夜多賣出二百碗。", statAny: [{ key: "com", min: 58 }, { key: "sch", min: 58 }], leadHook: "碼頭夜航初試牽動短途急貨帳務，須久歷商市、精於籌算者方能看出門道。" },
+  { id: "soc_fake_bill", tag: "治安警訊", title: "巡防營破獲偽造銀票案提醒坊市核印", body: "郡城巡防兵丁昨夜於城北客棧查獲一夥私刻錢莊印信之徒。各商號掌櫃與百姓收兌大額銀票時，務必對光查驗暗紋防偽，切莫貪快吃虧。", statAny: [{ key: "sch", min: 60 }, { key: "com", min: 58 }], leadHook: "坊間仍有零星假票暗流未清，唯思慮縝密、識得錢莊暗記之人方敢代商鋪核票查印。" },
+  { id: "soc_academy_debate", tag: "文壇軼事", title: "書院學子於酒樓辯論鹽鐵策論至夜半", body: "數名準備赴考之寒門舉子昨夜在青雲酒樓圍爐夜話，就均田與商稅爭得面紅耳赤，掌櫃聽得入神竟免去整桌溫酒之資，笑言「預祝諸君早登金榜」。", statAny: [{ key: "lit", min: 60 }], leadHook: "舉子們相約旬內再聚青雲酒樓續論時務，須經史策論功底紮實者方能入席切磋。" },
+  { id: "soc_beggar_ledger", tag: "市井暖聞", title: "寒夜老乞丐歸還遺落帳冊獲布莊留用", body: "布莊夥計日前趕路不慎遺落年終總帳，幸得街角老乞丐原封拾還並守候兩個時辰。布莊東家感激其義，不僅贈以棉袍十兩，更破例收其入庫房照看門戶。", statAny: [{ key: "com", min: 56 }, { key: "sch", min: 56 }], leadHook: "布莊東家正招募精熟算盤帳目之人協助清點換季存布，非粗通字墨者所能勝任。" }
 ];
 
 // Steamer / river-shipping timetable definitions

@@ -1,4 +1,4 @@
-// Complete character name whitelist and curated 101-portrait signature profiles.
+// Complete character name whitelist and curated 105-portrait signature profiles.
 // Every NPC and newborn child name in the game is strictly drawn from ALLOWED_CHARACTER_NAMES.
 
 const ALLOWED_CHARACTER_NAMES = [
@@ -45,7 +45,7 @@ const ALLOWED_CHARACTER_NAMES = [
   "成步堂龍一", "御劍怜侍", "矢張政志", "王泥喜法介", "牙琉霧人", "牙琉響也", "成步堂龍之介", "亞雙義一真", "夏洛克", "巴洛克"
 ];
 
-// 101 Signature NPC profiles mapped 1-to-1 to npc_01..npc_101 across all 13 hairstyles,
+// 105 Signature NPC profiles mapped 1-to-1 to npc_01..npc_105 across all 13 hairstyles,
 // diverse ages (19-52) & facial bone structures, all 15 temperaments, and all 16 occupations.
 const FEATURED_NPC_PROFILES = [
   { name: "景元", role: "攻", personality: "溫潤腹黑", occId: "occ_official", clanId: "clan_crown", rank: 10, prefId: "pref_capital", portraitKey: "npc_44", age: 27, stats: { lit: 88, mar: 82, com: 76, art: 84, sch: 94, cha: 92, luc: 85 }, traits: ["奇骨貫頂", "神機妙算"], bio: "掌兵權而不顯山露水的京城重臣，笑意溫煦而深不可測。" },
@@ -156,5 +156,10 @@ const FEATURED_NPC_PROFILES = [
   { name: "了了", role: "互攻", personality: "朗潤赤誠", occId: "occ_storyteller", clanId: "clan_guangling", rank: 3, prefId: "pref_guangling", portraitKey: "npc_98", age: 23, stats: { lit: 78, mar: 64, com: 86, art: 92, sch: 76, cha: 89, luc: 88 }, traits: ["商聖轉世", "巧舌如簧"], bio: "青帶束髮、笑意爽朗的江南名樓御廚兼茶肆掌杓雅士，烹茶製膳一絕，最熟絡運河兩岸市井風聞。" },
   { name: "梵", role: "攻", personality: "沉穩儒雅", occId: "occ_pawnbroker", clanId: "clan_danyang", rank: 6, prefId: "pref_danyang", portraitKey: "npc_99", age: 44, stats: { lit: 90, mar: 58, com: 96, art: 86, sch: 94, cha: 87, luc: 85 }, traits: ["商聖轉世", "神機妙算"], bio: "兩鬢微雪、白玉束冠的丹陽大當鋪老東家，眼光如炬善鑑孤本古玉，處事沉穩最講誠信契諾。" },
   { name: "陵", role: "受", personality: "溫柔忠犬", occId: "occ_noble", clanId: "clan_kuaiji", rank: 5, prefId: "pref_kuaiji", portraitKey: "npc_100", age: 25, stats: { lit: 88, mar: 54, com: 76, art: 96, sch: 80, cha: 95, luc: 84 }, traits: ["體有異香", "琴仙轉世"], bio: "長髮綴金步搖、衣染丁香冷韻的會稽調香世家名士，溫潤守禮，精於古方合香安神與詩畫琴律。" },
-  { name: "驚墨", role: "攻", personality: "桀驁剛烈", occId: "occ_general", clanId: "clan_shu", rank: 7, prefId: "pref_shu", portraitKey: "npc_101", age: 32, stats: { lit: 68, mar: 96, com: 66, art: 60, sch: 84, cha: 88, luc: 80 }, traits: ["武聖轉世", "天生反骨"], bio: "鼻樑帶舊戰疤、短髮長辮披玄鐵護肩的蜀道江湖刀客兼護商校尉，剛毅重諾，一諾千金能託生死。" }
+  { name: "驚墨", role: "攻", personality: "桀驁剛烈", occId: "occ_general", clanId: "clan_shu", rank: 7, prefId: "pref_shu", portraitKey: "npc_101", age: 32, stats: { lit: 68, mar: 96, com: 66, art: 60, sch: 84, cha: 88, luc: 80 }, traits: ["武聖轉世", "天生反骨"], bio: "鼻樑帶舊戰疤、短髮長辮披玄鐵護肩的蜀道江湖刀客兼護商校尉，剛毅重諾，一諾千金能託生死。" },
+  // 4 Newly Curated Shadow-Guard, Imperial Censor, Bandit Warlord & Azure Healer Archetypes (npc_102..npc_105)
+  { name: "魈", role: "攻", personality: "清冷克制", occId: "occ_general", clanId: "clan_crown", rank: 7, prefId: "pref_capital", portraitKey: "npc_102", age: 25, stats: { lit: 76, mar: 97, com: 62, art: 68, sch: 92, cha: 94, luc: 80 }, traits: ["武聖轉世", "奇骨貫頂"], bio: "玄衣銀紋高束馬尾的皇城夜巡暗衛統領，面若寒霜、出手如電，獨行暗夜替主清剿奸佞與悍匪。" },
+  { name: "那刻夏", role: "互攻", personality: "端方克制", occId: "occ_official", clanId: "clan_danyang", rank: 8, prefId: "pref_danyang", portraitKey: "npc_103", age: 29, stats: { lit: 97, mar: 60, com: 78, art: 88, sch: 95, cha: 92, luc: 84 }, traits: ["文魁轉世", "神機妙算"], bio: "身著黛青織金錦袍的江南都察院清流御史，溫文爾雅而筆鋒如刀，專司覆查冤獄與彈劾貪墨。" },
+  { name: "酒吞", role: "攻", personality: "霸道梟雄", occId: "occ_bandit", clanId: "clan_bandit", rank: 7, prefId: "pref_changsha", portraitKey: "npc_104", age: 28, stats: { lit: 62, mar: 98, com: 70, art: 64, sch: 85, cha: 93, luc: 82 }, traits: ["天生反骨", "武聖轉世"], bio: "玄裘披肩配青銅獸面肩甲的山寨大當家，雄踞險關、狂傲嗜酒，對世家絕色懷有驚人佔有欲。" },
+  { name: "一目連", role: "受", personality: "溫柔忠犬", occId: "occ_healer", clanId: "clan_kuaiji", rank: 5, prefId: "pref_kuaiji", portraitKey: "npc_105", age: 26, stats: { lit: 93, mar: 66, com: 74, art: 92, sch: 86, cha: 95, luc: 90 }, traits: ["龜年鶴壽", "體有異香"], bio: "天青竹紋素袍、執玉軸藥方的會稽濟世藥仙，眉目清雅如風，精研護胎培元與解毒延壽奇方。" }
 ];

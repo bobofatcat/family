@@ -1237,7 +1237,7 @@ const FIEF_BUILDINGS = [
   },
   {
     id: "fief_academy", name: "封邑文昌官學", baseCost: 240, maxLv: 3,
-    desc: "每級每月政績 +5、聲望 +3、清譽 +1，全族科舉高中勝算每級 +1%。"
+    desc: "每級每月政績 +3、聲望 +3、清譽 +1，全族科舉高中勝算每級 +1%。"
   }
 ];
 
@@ -1494,7 +1494,7 @@ const TRADE_CONTRACT_CONFIG = {
   maxActive: 2,
   minRelation: 25,
   maturityBonus: 120,
-  maturityRep: 12,
+  maturityRep: 9,
   maturityRel: 8
 };
 
@@ -1502,15 +1502,15 @@ const TRADE_CONTRACT_CONFIG = {
 const BRANCH_LORD_ORDERS = [
   {
     id: "order_trade", name: "外郡商路拓銷",
-    desc: "令所有坐鎮外郡之別房房主聯手批售名產：每處房主別院賺回紅利 +75 兩（上限 240）、聲望 +8（上限 20），家主商才 +1、各房主商才 +2！"
+    desc: "令所有坐鎮外郡之別房房主聯手批售名產：每處房主別院賺回紅利 +75 兩（上限 240）、聲望 +3（上限 9），家主商才 +1、各房主商才 +2！"
   },
   {
     id: "order_charity", name: "別房施粥廣善",
-    desc: "令外郡別房於當地開倉施粥修橋：每處房主別院增聲望 +6（上限 24）、清譽 +5、和睦 +4、消忌 -4，各房主文才與魅力各 +2！"
+    desc: "令外郡別房於當地開倉施粥修橋：每處房主別院增聲望 +3、清譽 +3、和睦 +3、消忌 -3（各項上限 9），各房主文才與魅力各 +2！"
   },
   {
     id: "order_intel", name: "外郡密網查案",
-    desc: "令各郡別房暗中串聯商隊與官府探聽情報：每處房主別院增政績 +5（上限 34）、軍功 +5（上限 32），血仇未雪再得線索 +1，各房主計謀 +2！"
+    desc: "令各郡別房暗中串聯商隊與官府探聽情報：每處房主別院增政績 +4、軍功 +4（各項上限 9），血仇未雪再得線索 +1，各房主計謀 +2！"
   }
 ];
 
@@ -1537,7 +1537,7 @@ const FAMOUS_ACADEMIES = [
   { id: "acad_huanhua", name: "浣花書院", prefId: "pref_shu", prefName: "蜀郡", mainStat: "art", secStat: "cha", mainGain: 2, secGain: 1, cost: 75, rep: 8, desc: "巴蜀詩畫絲竹雅壇，陶冶絕代風華（藝才 +2、魅力 +1、聲望 +8）。" },
   { id: "acad_tianyi", name: "天一書院", prefId: "pref_kuaiji", prefName: "會稽郡", mainStat: "com", secStat: "lit", mainGain: 2, secGain: 1, cost: 75, rep: 8, desc: "浙東藏書與計然貨殖學派，深研商道算學（商才 +2、文才 +1、聲望 +8）。" },
   { id: "acad_qinglian", name: "青蓮書院", prefId: "pref_capital", prefName: "洛京", mainStat: "lit", secStat: "cha", mainGain: 2, secGain: 2, cost: 85, rep: 6, cleanRep: 4, desc: "京華清流禮樂學宮，兼增清譽與雅望（文才 +2、魅力 +2、清譽 +4、聲望 +6）。" },
-  { id: "acad_yunlin", name: "雲林武院", prefId: "pref_taiyuan", prefName: "太原郡", mainStat: "mar", secStat: "com", mainGain: 2, secGain: 1, cost: 85, rep: 6, merit: 20, desc: "河東將門騎射軍略學堂，磨礪戰陣英氣（武藝 +2、商才 +1、軍功 +6、聲望 +6）。" }
+  { id: "acad_yunlin", name: "雲林武院", prefId: "pref_taiyuan", prefName: "太原郡", mainStat: "mar", secStat: "com", mainGain: 2, secGain: 1, cost: 85, rep: 6, merit: 6, desc: "河東將門騎射軍略學堂，磨礪戰陣英氣（武藝 +2、商才 +1、軍功 +6、聲望 +6）。" }
 ];
 
 // 4 Classical Play Scripts staged by the Clan's Private Opera Troupe (House of Legacy Stage Hall & Troupe)
@@ -1558,17 +1558,17 @@ const RETIREMENT_HONORS = [
 // 4 Nine-Provinces Merchant Guild Ranks (House of Legacy Chamber of Commerce Representative & Chairman System)
 const MERCHANT_GUILD_RANKS = [
   { id: "guild_guest", minContrib: 0, title: "商會客席", shopBonus: 0, buyDiscount: 0, feeWaiver: false, canPriceOrder: false, desc: "已派駐族中代表入席商會，可承接季度商會任務累積貢獻。" },
-  { id: "guild_director", minContrib: 35, title: "商會理事", shopBonus: 0.04, buyDiscount: 0, feeWaiver: false, canPriceOrder: false, desc: "名下所有商鋪月利永久 +4%。" },
-  { id: "guild_vice", minContrib: 85, title: "商會副會長", shopBonus: 0.08, buyDiscount: 0.03, feeWaiver: false, canPriceOrder: false, desc: "名下商鋪月利 +8%、九州行市進貨享額外 -3% 折扣。" },
-  { id: "guild_chairman", minContrib: 150, title: "九州商會會長", shopBonus: 0.12, buyDiscount: 0.06, feeWaiver: true, canPriceOrder: true, desc: "商鋪月利 +12%、行市進貨 -6%、全境出貨免 5% 市稅，並解鎖每季「特產漲價令」行市定價權！" }
+  { id: "guild_director", minContrib: 24, title: "商會理事", shopBonus: 0.04, buyDiscount: 0, feeWaiver: false, canPriceOrder: false, desc: "名下所有商鋪月利永久 +4%。" },
+  { id: "guild_vice", minContrib: 56, title: "商會副會長", shopBonus: 0.08, buyDiscount: 0.03, feeWaiver: false, canPriceOrder: false, desc: "名下商鋪月利 +8%、九州行市進貨享額外 -3% 折扣。" },
+  { id: "guild_chairman", minContrib: 96, title: "九州商會會長", shopBonus: 0.12, buyDiscount: 0.06, feeWaiver: true, canPriceOrder: true, desc: "商鋪月利 +12%、行市進貨 -6%、全境出貨免 5% 市稅，並解鎖每季「特產漲價令」行市定價權！" }
 ];
 
 // 4 Seasonal Nine-Provinces Merchant Guild Commissions (requires non-official stationed representative)
 const MERCHANT_GUILD_TASKS = [
-  { id: "guild_silk_supply", name: "籌辦九州綢緞官採", costSilver: 110, costGrain: 0, stamina: 7, contrib: 28, desc: "墊銀 110 兩統籌官採綢緞交付：完工實收回籠 +165 兩、商會貢獻 +9（依代表商才加成）、聲望 +6。" },
-  { id: "guild_grain_escort", name: "平抑鄰郡災市糧價", costSilver: 0, costGrain: 25, stamina: 7, contrib: 32, desc: "撥糧 25 擔平價輸運穩市：獲商會補貼 +125 兩、商會貢獻 +9、清譽 +6、聲望 +7。" },
-  { id: "guild_tea_auction", name: "主辦名茶珍寶鑑賣會", costSilver: 40, costGrain: 0, stamina: 7, reqShop: true, contrib: 26, desc: "憑自家商鋪承辦商會鑑賣雅會（耗銀 40 兩）：抽佣實收 +145 兩、商會貢獻 +9、商才 +2、聲望 +6。" },
-  { id: "guild_route_pact", name: "聯名疏通水陸關津", costSilver: 90, costGrain: 0, stamina: 7, contrib: 30, desc: "耗銀 90 兩聯名各家疏通水陸關隘：獲商會貢獻 +9、友好世家關係 +7、聲望 +7、清譽 +4。" }
+  { id: "guild_silk_supply", name: "籌辦九州綢緞官採", costSilver: 110, costGrain: 0, stamina: 7, contrib: 7, desc: "墊銀 110 兩統籌官採綢緞交付：完工實收回籠 +165 兩、商會貢獻 +7~9（依代表商才加成）、聲望 +6。" },
+  { id: "guild_grain_escort", name: "平抑鄰郡災市糧價", costSilver: 0, costGrain: 25, stamina: 7, contrib: 8, desc: "撥糧 25 擔平價輸運穩市：獲商會補貼 +125 兩、商會貢獻 +8~9、清譽 +6、聲望 +7。" },
+  { id: "guild_tea_auction", name: "主辦名茶珍寶鑑賣會", costSilver: 40, costGrain: 0, stamina: 7, reqShop: true, contrib: 7, desc: "憑自家商鋪承辦商會鑑賣雅會（耗銀 40 兩）：抽佣實收 +145 兩、商會貢獻 +7~9、商才 +2、聲望 +6。" },
+  { id: "guild_route_pact", name: "聯名疏通水陸關津", costSilver: 90, costGrain: 0, stamina: 7, contrib: 8, desc: "耗銀 90 兩聯名各家疏通水陸關隘：獲商會貢獻 +8~9、友好世家關係 +7、聲望 +7、清譽 +4。" }
 ];
 
 // Pawnshop item pawning & redemption parameters (House of Legacy Pawnshop system)
@@ -1648,7 +1648,7 @@ const CLAN_HUNT_GROUNDS = [
     marGain: 2,
     meritGain: 7,
     repGain: 7,
-    moraleGain: 10,
+    moraleGain: 9,
     rareChance: 0.45,
     desc: "隨洛京天子與宗室王孫於皇家南苑較射奪彩，拔得頭籌即獲御賜厚賞與宗室盛讚。"
   }
@@ -1680,7 +1680,7 @@ const MANSION_GARDENS = [
 
 // Clan Private Brewery Vintages & Western Merchant Haggle Trade (House of Legacy Brewery & Haggle)
 const CLAN_BREWS = [
-  { id: "brew_yellow", name: "會稽陳年黃酒", grainCost: 12, silverCost: 30, baseValue: 115, stamina: 7, desc: "以糯稻曲水慢釀，外銷議價可衝 155–180 兩，或留窖備佳釀令下回同僚宴請好感+4、政績+5並回體力 +9！" },
+  { id: "brew_yellow", name: "會稽陳年黃酒", grainCost: 12, silverCost: 30, baseValue: 115, stamina: 7, desc: "以糯稻曲水慢釀，外銷議價可衝 155–180 兩，或留窖備佳釀令下回同僚宴請好感+2、政績+2並回體力 +9！" },
   { id: "brew_red", name: "丹陽琥珀紅曲酒", grainCost: 18, silverCost: 55, baseValue: 185, stamina: 7, desc: "紅曲入釀色如琥珀，外銷議價可衝 250–285 兩，或留窖溫補健康 +7、體力 +9、正側室好感各 +6！" },
   { id: "brew_chrysanthemum", name: "重陽延壽菊花酒", grainCost: 24, silverCost: 85, baseValue: 265, stamina: 8, desc: "秋菊配陳糟古法精釀，外銷議價可衝 355–410 兩，或留窖自飲增聲望 +8、清譽 +6、家主壽元 +1（每代限 3 次）！" }
 ];
@@ -1688,17 +1688,17 @@ const CLAN_BREWS = [
 // City Teahouse Salon Seating Tiers (House of Legacy Teahouse Social Networking — gated by protagonist social stratum)
 const TEAHOUSE_SEATS = [
   {
-    id: "seat_street", name: "市井散座 · 販夫走卒茶棚", minSocialTier: 0, cost: 15, teaShopFree: true, stamina: 8, affGain: 7, moodGain: 10, repGain: 4,
+    id: "seat_street", name: "市井散座 · 販夫走卒茶棚", minSocialTier: 0, cost: 15, teaShopFree: true, stamina: 8, affGain: 7, moodGain: 7, repGain: 4,
     occPool: ["occ_peddler", "occ_pawnbroker", "occ_broker", "occ_graincloth", "occ_storyteller", "occ_beggar", "occ_matchmaker"],
     desc: "布衣平民即可入座（名下有清風茶肆則免費）：結交市井行當奇人友誼 +7、心情 +7、聲望 +4，並有機會探獲血仇線索或商情！"
   },
   {
-    id: "seat_scholar", name: "雅閣清茶 · 寒門舉子清流座", minSocialTier: 1, cost: 45, teaShopFree: true, stamina: 8, affGain: 7, moodGain: 12, repGain: 8,
+    id: "seat_scholar", name: "雅閣清茶 · 寒門舉子清流座", minSocialTier: 1, cost: 45, teaShopFree: true, stamina: 8, affGain: 7, moodGain: 8, repGain: 8,
     occPool: ["occ_healer", "occ_diviner", "occ_courtesan", "occ_official", "occ_storyteller"],
     desc: "須達第 1 階「寒門士商」（秀才／入仕／寒門立戶置產）：結交清流雅士友誼 +7、文才 +1、清譽 +4、聲望 +8，並有機會遇英才願免費拜入府中為門客！"
   },
   {
-    id: "seat_noble", name: "天字花廳 · 世家公子名流席", minSocialTier: 2, cost: 90, teaShopFree: false, stamina: 7, affGain: 8, moodGain: 14, repGain: 6,
+    id: "seat_noble", name: "天字花廳 · 世家公子名流席", minSocialTier: 2, cost: 90, teaShopFree: false, stamina: 7, affGain: 8, moodGain: 8, repGain: 6,
     occPool: ["occ_noble", "occ_official", "occ_general"],
     desc: "須達第 2 階「郡中望戶」（舉人／七品官／封爵／縣中大戶）：結交世家公子與朝堂命官友誼 +8、聲望 +6、所屬世家關係 +7、心情 +8！"
   }
@@ -1728,9 +1728,9 @@ const FIEF_PROJECTS = [
 
 // All-Male Imperial Palace Consort Selection Ranks (House of Legacy Royal Selection)
 const IMPERIAL_SELECTION_RANKS = [
-  { id: "sel_tier1", minScore: 92, title: "一甲 · 玉階貴君", monthlySilver: 95, monthlyRep: 10, wantedRelief: 2, crownRel: 16, initRep: 24, influence: 12, desc: "姿容絕世、藝才冠絕京華，直入椒房宮苑榮封玉階貴君，每月恩賞 95 兩、聲望 +6 並立享皇親資格！" },
-  { id: "sel_tier2", minScore: 76, title: "二甲 · 蘭臺承恩郎", monthlySilver: 60, monthlyRep: 6, wantedRelief: 1, crownRel: 12, initRep: 18, influence: 8, desc: "風華秀逸、詩畫皆精，蒙聖上親點為蘭臺承恩郎，每月恩賞 60 兩、聲望 +6 並消忌 -1！" },
-  { id: "sel_tier3", minScore: 60, title: "三甲 · 御前清譽侍讀", monthlySilver: 35, monthlyRep: 4, wantedRelief: 1, crownRel: 10, initRep: 14, influence: 4, desc: "氣度清雅入選御前伴讀侍君，每月恩賞 35 兩、聲望 +4 並穩固與洛京宗室情誼！" }
+  { id: "sel_tier1", minScore: 92, title: "一甲 · 玉階貴君", monthlySilver: 95, monthlyRep: 6, wantedRelief: 2, crownRel: 9, initRep: 9, influence: 8, desc: "姿容絕世、藝才冠絕京華，直入椒房宮苑榮封玉階貴君，每月恩賞 95 兩、聲望 +6 並立享皇親資格！" },
+  { id: "sel_tier2", minScore: 76, title: "二甲 · 蘭臺承恩郎", monthlySilver: 60, monthlyRep: 5, wantedRelief: 1, crownRel: 7, initRep: 7, influence: 6, desc: "風華秀逸、詩畫皆精，蒙聖上親點為蘭臺承恩郎，每月恩賞 60 兩、聲望 +5 並消忌 -1！" },
+  { id: "sel_tier3", minScore: 60, title: "三甲 · 御前清譽侍讀", monthlySilver: 35, monthlyRep: 4, wantedRelief: 1, crownRel: 6, initRep: 6, influence: 4, desc: "氣度清雅入選御前伴讀侍君，每月恩賞 35 兩、聲望 +4 並穩固與洛京宗室情誼！" }
 ];
 
 // Seasonal Clan Mansion & City Temple Worship Shrines (House of Legacy Wen / Wu / Wealth Shrines)

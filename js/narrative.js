@@ -1552,7 +1552,8 @@ const NarrativeEngine = (() => {
   // Dynamic incoming private letter templates
   function generateLetter(state, npc) {
     const p = state.player;
-    const isTaboo = !!(npc.marriedToChildId || npc.isPriorGenElder || npc.relation === "先代長輩");
+    const isBioKinLtr = !!(typeof GameEngine !== "undefined" && GameEngine.isPlayerBioKin && GameEngine.isPlayerBioKin(npc, state));
+    const isTaboo = !!(npc.marriedToChildId || npc.isPriorGenElder || npc.relation === "先代長輩" || isBioKinLtr);
     const mainSpLtr = state.npcs.find(x => x.alive && x.isSpouse) || null;
     const pureLocked = isPureHead(state) && !!mainSpLtr && mainSpLtr.id !== npc.id;
     const isTakenByOther = !!(npc.spouseNpcId || npc.fianceNpcId);
@@ -1565,7 +1566,7 @@ const NarrativeEngine = (() => {
     if (isTaboo) {
       templates = [
         {
-          subject: npc.marriedToChildId ? "親家問安 · 兩府近況家書" : "長輩叮嚀 · 族務安康家書",
+          subject: npc.marriedToChildId ? "親家問安 · 兩府近況家書" : ((npc.isPriorGenElder || npc.relation === "先代長輩") ? "長輩叮嚀 · 族務安康家書" : "骨肉家書 · 宗親問安平安箋"),
           body: `${p.name}見字安好：近日氣候轉涼，聞你料理${state.clanName}內外事務辛勞，特遣家僕送來一箋問候並附潤筆薄銀，盼你保重玉體、穩固門庭，切莫熬夜傷神。`,
           choices: [
             { label: "恭謹回箋請安並致謝厚意", effectText: "友誼 +7 · 銀兩 +55 · 心情 +8", type: "warm" },
@@ -1793,7 +1794,8 @@ const NarrativeEngine = (() => {
     const minSpouseAff = lowestPartner ? (lowestPartner.affinity || 0) : 100;
     const isHomeKid = c => !!(c && c.alive && !c.expelled && !c.splitOut && !c.inPalace && !c.abductedByNpcId);
     const isClanKid = c => !!(c && c.alive && !c.expelled);
-    const isRomEligible = n => isFreeLive(n) && n.met && !isBloodFeud(n) && n.clanId !== "clan_bandit" && !n.marriedToChildId && !n.isPriorGenElder && n.relation !== "先代長輩" && !n.spouseNpcId && !n.fianceNpcId && !(n.bondIntent === "friendship" && !n.isSpouse && !n.isSideConsort) && !(n.isSwornBrother && !n.isSpouse && !n.isSideConsort && n.bondIntent !== "romance" && !n.loveToken && (n.romance || 0) < 35) && (!pureLockedGlobal || n.isSpouse) && (n.isSpouse || n.isSideConsort || (n.romance || 0) >= 20);
+    const isBioKin = (a, b) => (typeof GameEngine !== "undefined" && GameEngine.isBiologicalKinPair) ? GameEngine.isBiologicalKinPair(a, b) : false;
+    const isRomEligible = n => isFreeLive(n) && n.met && !isBloodFeud(n) && n.clanId !== "clan_bandit" && !n.marriedToChildId && !n.isPriorGenElder && n.relation !== "先代長輩" && !isBioKin(p, n) && !n.spouseNpcId && !n.fianceNpcId && !(n.bondIntent === "friendship" && !n.isSpouse && !n.isSideConsort) && !(n.isSwornBrother && !n.isSpouse && !n.isSideConsort && n.bondIntent !== "romance" && !n.loveToken && (n.romance || 0) < 35) && (!pureLockedGlobal || n.isSpouse) && (n.isSpouse || n.isSideConsort || (n.romance || 0) >= 20);
     const romPool = state.npcs.filter(isRomEligible).sort((a, b) => (b.romance || 0) - (a.romance || 0) || (b.affinity || 0) - (a.affinity || 0));
     const topRom = romPool[0] || null;
     const secondRom = romPool[1] || null;
@@ -1802,7 +1804,7 @@ const NarrativeEngine = (() => {
     const outsideRom = pureLockedGlobal ? null : (romPool.find(n => !n.isSpouse && !n.isSideConsort && (n.romance || 0) >= 25) || null);
     const unmarriedRom = pureLockedGlobal ? null : (romPool.find(n => !n.isSpouse && !n.isSideConsort && (n.romance || 0) >= 35) || null);
     const unmarriedClanRom = pureLockedGlobal ? null : (romPool.find(n => !n.isSpouse && !n.isSideConsort && (n.romance || 0) >= 45) || null);
-    const swornRom = (pureLockedGlobal || p.pregnancy) ? null : (state.npcs.filter(n => isFreeLive(n) && n.met && !isBloodFeud(n) && !n.pregnancy && n.isSwornBrother && !n.isSpouse && !n.isSideConsort && !n.spouseNpcId && !n.fianceNpcId && n.bondIntent !== "friendship" && !n.marriedToChildId && !n.isPriorGenElder && n.relation !== "先代長輩" && (n.romance || 0) >= 25).sort((a, b) => (b.romance || 0) - (a.romance || 0))[0] || null);
+    const swornRom = (pureLockedGlobal || p.pregnancy) ? null : (state.npcs.filter(n => isFreeLive(n) && n.met && !isBloodFeud(n) && !n.pregnancy && n.isSwornBrother && !n.isSpouse && !n.isSideConsort && !n.spouseNpcId && !n.fianceNpcId && n.bondIntent !== "friendship" && !n.marriedToChildId && !n.isPriorGenElder && n.relation !== "先代長輩" && !isBioKin(p, n) && (n.romance || 0) >= 25).sort((a, b) => (b.romance || 0) - (a.romance || 0))[0] || null);
     const premaritalVirginTarget = (pureLockedGlobal || p.pregnancy) ? null : (romPool.find(n => {
       if (n.isSpouse || n.isSideConsort || n.pregnancy || (n.romance || 0) < 35) return false;
       const recIsP = (p.role === "受" && n.role !== "受") || (n.role === "攻" && p.role === "互攻");
@@ -1826,8 +1828,8 @@ const NarrativeEngine = (() => {
       || (spousePool.length >= 1 && !!p.virginity?.chuzi && spousePool.every(n => n.marriedWithPureBottom !== false));
     const campaignChild = state.children.find(c => isHomeKid(c) && c.age >= 15 && !c.pregnancy) || null;
     const annivTarget = mainPartner || romPool.find(n => n.loveToken) || topRom || null;
-    const bsPastLover = state.npcs.find(n => isFreeLive(n) && !isBloodFeud(n) && n.intimacyCount > 0 && n.role !== "攻" && !n.isSpouse && !n.isSideConsort && !n.isPriorGenElder && !n.marriedToChildId && n.relation !== "先代長輩")
-      || state.npcs.find(n => !n.alive && !isBloodFeud(n) && n.intimacyCount > 0 && n.role !== "攻" && !n.isSpouse && !n.isSideConsort && !n.isPriorGenElder && !n.marriedToChildId && n.relation !== "先代長輩")
+    const bsPastLover = state.npcs.find(n => isFreeLive(n) && !isBloodFeud(n) && n.intimacyCount > 0 && n.role !== "攻" && !n.isSpouse && !n.isSideConsort && !n.isPriorGenElder && !n.marriedToChildId && n.relation !== "先代長輩" && !isBioKin(p, n))
+      || state.npcs.find(n => !n.alive && !isBloodFeud(n) && n.intimacyCount > 0 && n.role !== "攻" && !n.isSpouse && !n.isSideConsort && !n.isPriorGenElder && !n.marriedToChildId && n.relation !== "先代長輩" && !isBioKin(p, n))
       || null;
     const bsIsPlayerOwn = !pureLockedGlobal && p.role !== "受" && !p.virginity?.yuanyang && !!bsPastLover;
     const bsAdultSon = !bsIsPlayerOwn
@@ -1924,7 +1926,7 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.edict_gate,
         desc: `駐守此方的節度使為備戰沙陀與南藩，下令各戶徵發丁壯與軍餉。軍府都虞候見你儀表不凡、字跡工整，倒提出可讓你入幕暫充十日「節度掌書記」以代兵役。`,
         choices: [
-          { title: "【入幕充任掌書記】親赴軍府整理糧冊軍報折抵兵役", meta: `勝算 ${witProb}% · 100% 免費 · 成功得犒銀 +120、軍功 +7、政績 +6並結識一名武將`, prob: witProb, action: "evt_draft_scribe" },
+          { title: "【入幕充任掌書記】親赴軍府整理糧冊軍報折抵兵役", meta: `勝算 ${witProb}% · 免費 · 成功得犒銀 +120、軍功 +7、政績 +6並結識一名武將`, prob: witProb, action: "evt_draft_scribe" },
           { title: "【自薦校場比試】以武藝折服都虞候免去族中攤派", meta: `勝算 ${combatProb}% · 免費 · 成功武藝 +3、軍功 +7、聲望 +6`, prob: combatProb, action: "evt_draft_martial" },
           { title: "【出資免役銀】繳納 80 兩免役銀安穩留守祖宅", meta: "耗銀 80 · 100% 平安免役 · 心情 +4", prob: 100, costSilver: 80, action: "evt_draft_pay" }
         ]
@@ -1937,7 +1939,7 @@ const NarrativeEngine = (() => {
         desc: `你獨自穿過長街坊市時，幾名藩鎮權貴家的囂張豪奴瞧見你那雙流光溢彩的異瞳與傾城容貌，竟淫笑著圍上前伸手欲扯衣袖，叫囂著要把你「請回府中做清倌侍酒」！`,
         choices: [
           { title: "【冷眼抽手迎擊】當街教訓囂張惡奴立威", meta: `勝算 ${combatProb}% · 成功聲望 +6、武藝 +2、清譽 +5；失敗擦傷健康 -7`, prob: combatProb, action: "evt_beauty_fight" },
-          { title: "【高聲借勢周旋】巧借名流俠客出手解圍", meta: `勝算 ${chaProb}% · 免費 · 觸發名士英雄救美！立即結識一位未遇才俊（好感 +7）並贈壓驚銀 50 兩`, prob: chaProb, action: "evt_beauty_rescue" },
+          { title: "【高聲借勢周旋】巧借名流俠客出手解圍", meta: `勝算 ${chaProb}% · 免費 · 觸發名士英雄救美！立即結識一位未遇才俊（好感 +8）並贈壓驚銀 50 兩`, prob: chaProb, action: "evt_beauty_rescue" },
           { title: "【急智脫身避禍】借人群雜巷甩開惡奴歸宅", meta: "100% 免費 · 平安脫身 · 計謀 +2 · 艷名 +2", prob: 100, action: "evt_beauty_escape" }
         ]
       },
@@ -1948,7 +1950,7 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.mansion,
         desc: `一支穿越十六國烽煙南下的朔漠胡漢駱駝商隊途經${pref.name}，因戰亂急欲脫手西域香料、良藥與奇珍。胡商首領見你通曉書算，既願廉價出貨，也願重金請你代核一批漢文關單。`,
         choices: [
-          { title: "【代核胡漢關單】憑商才與文才替商隊核帳賺取重佣", meta: `勝算 ${comProb}% · 100% 免費 · 成功得佣銀 +145、商才 +3、獲贈靈藥`, prob: comProb, action: "evt_caravan_clerk" },
+          { title: "【代核胡漢關單】憑商才與文才替商隊核帳賺取重佣", meta: `勝算 ${comProb}% · 免費 · 成功得佣銀 +145、商才 +3、獲贈靈藥`, prob: comProb, action: "evt_caravan_clerk" },
           { title: "【趁低收購奇珍】出銀 120 兩買下西域壓箱寶物", meta: "耗銀 120 · 100% 隨機獲得珍貴紅塵秘器或延壽／助孕秘藥 1 件", prob: 100, costSilver: 120, action: "evt_caravan_buy" },
           { title: "【打聽北疆風聞】請商隊喝茶換取中原與邊境情報", meta: state.revenge?.resolved ? "100% 免費 · 商才 +2，並獲悉北疆商道與諸藩情報" : "100% 免費 · 獲血仇線索 +1 或商才 +2", prob: 100, action: "evt_caravan_intel" }
         ]
@@ -3307,7 +3309,7 @@ const NarrativeEngine = (() => {
         choices: [
           { title: "【紫宸殿前引律舌戰群儒】直面御史台逐條痛駁構陷，反揭其門戶私見", meta: `勝算 ${lawProb}% · 免費 · 成功政績 +7、聲望 +7、清譽 +7、忌憚 -8；受挫聲望 -7、忌憚 +8`, prob: lawProb, action: "evt_dip_imp_debate" },
           { title: "【夜備茶禮 90 兩奔走同僚說項】暗訪朝中中立派大老出面轉圜壓下彈章", meta: "耗銀 90 · 100% 平安化險 · 政績 +7、忌憚 -6、聲望 +6", prob: 100, costSilver: 90, action: "evt_dip_imp_lobby" },
-          { title: "【主動呈疏自陳微疵以退為進】不與清流硬槓，自降鋒芒換取帝王安心", meta: "100% 免費 · 朝廷忌憚 -7、定力 +8（聲望微降 -13）", prob: 100, action: "evt_dip_imp_bow" }
+          { title: "【主動呈疏自陳微疵以退為進】不與清流硬槓，自降鋒芒換取帝王安心", meta: "100% 免費 · 朝廷忌憚 -7、定力 +8（聲望微降 -6）", prob: 100, action: "evt_dip_imp_bow" }
         ]
       },
       {
@@ -3343,7 +3345,7 @@ const NarrativeEngine = (() => {
         cg: CG_BANNERS.clan_summit,
         desc: `巧合的是，互為朝堂死對頭的兩家九州名門竟選在同一吉日舉辦世子大婚，且同時向${state.clanName}遞來燙金喜帖！滿朝文武都在盯著你究竟會親自登哪一家的門檻。`,
         choices: [
-          { title: "【備 80 兩厚禮親赴強勢望族道賀】明確擇木而棲，趁喜宴直結世家商盟", meta: "耗銀 80 · 100% 該族關係 +8 並結商盟、聲望 +6、商才 +2（另一族微慍 -10）", prob: 100, costSilver: 80, action: "evt_dip_mrg_rich" },
+          { title: "【備 80 兩厚禮親赴強勢望族道賀】明確擇木而棲，趁喜宴直結世家商盟", meta: "耗銀 80 · 100% 該族關係 +8 並結商盟、聲望 +6、商才 +2（另一族微慍 -7）", prob: 100, costSilver: 80, action: "evt_dip_mrg_rich" },
           { title: "【親題雙詩分遣心腹同時赴宴】長袖善舞展現世家手腕，令兩家皆覺備受尊崇", meta: `勝算 ${witProb}% · 免費 · 成功聲望 +7、計謀 +2、魅力 +2、雙族關係各 +8；疏漏聲望 -6`, prob: witProb, action: "evt_dip_mrg_balance" },
           { title: "【託病閉門兩邊皆送清雅薄禮】遠離朝堂門閥紛爭，守正自重不站隊", meta: "100% 免費 · 清譽 +8、定力 +6", prob: 100, action: "evt_dip_mrg_skip" }
         ]
@@ -3539,7 +3541,7 @@ const NarrativeEngine = (() => {
       },
       {
         id: "evt_hol_official_kin", category: "hol", tone: "blessing",
-        reqCond: () => state.children.some(c => isHomeKid(c) && c.recommendedOffice) || state.npcs.some(n => n.alive && (n.isRetainer || n.isSpouse || n.isSideConsort) && n.recommendedOffice),
+        reqCond: () => state.children.some(c => isHomeKid(c) && !c.abductedByNpcId && c.recommendedOffice) || state.npcs.some(n => isFreeLive(n) && !isBloodFeud(n) && (n.isRetainer || n.isSpouse || n.isSideConsort) && n.recommendedOffice),
         title: "族親外放歸京述職 · 攜朝堂密報登門",
         cg: CG_BANNERS.other_official,
         desc: `${curSeason}風清朗，${state.clanName}蒙舉薦或登科出仕在外的族官趁入京述職之機，特攜各部司密報與地方土儀歸府省親！一門簪纓相聚書齋，令闔府上下倍感榮光！`,
@@ -3635,7 +3637,7 @@ const NarrativeEngine = (() => {
       },
       {
         id: "evt_hol_steward_yearend", category: "hol", tone: "tradeoff",
-        reqCond: () => (curSeason === "冬" || curMonth >= 11) && state.shops.length >= 1 && (state.shops.length >= 2 || state.npcs.some(n => n.alive && n.isRetainer)),
+        reqCond: () => (curSeason === "冬" || curMonth >= 11) && state.shops.length >= 1 && (state.shops.length >= 2 || state.npcs.some(n => isFreeLive(n) && !isBloodFeud(n) && n.isRetainer)),
         title: "歲末總管清查 · 商號掌櫃獻策革新",
         cg: CG_BANNERS.market,
         desc: `歲末核帳之際，府中總管與名下商肆掌櫃聯名呈上一本朱筆革新策：提議統一各鋪採辦渠道並推行分紅賞罰，以杜絕浮報耗損並大幅拉升客源！`,
@@ -3731,7 +3733,7 @@ const NarrativeEngine = (() => {
       },
       {
         id: "evt_hol_family_reward_feast", category: "hol", tone: "blessing",
-        reqCond: () => (curSeason === "冬" || curMonth >= 11) && (state.children.some(isHomeKid) || state.npcs.some(n => n.alive && n.isRetainer)),
+        reqCond: () => (curSeason === "冬" || curMonth >= 11) && (state.children.some(c => isHomeKid(c) && !c.abductedByNpcId) || state.npcs.some(n => isFreeLive(n) && !isBloodFeud(n) && n.isRetainer)),
         title: "歲末家主頒賞 · 滿府上下翹首以盼",
         cg: CG_BANNERS.mansion_courtyard,
         desc: `臘梅初綻，府中帳房結清一季收支，家僕早已將成匹錦緞、端溪筆墨與賀歲紅封擺滿正廳長案。族中子嗣、門客與正側室齊聚花廳，等候家主主持歲末頒賞大禮！`,
@@ -3755,7 +3757,7 @@ const NarrativeEngine = (() => {
       },
       {
         id: "evt_hol_spy_intercept", category: "hol", tone: "tradeoff",
-        reqCond: () => state.npcs.some(n => n.alive && n.isRetainer && n.retainerDuty === "spy"),
+        reqCond: () => state.npcs.some(n => isFreeLive(n) && !isBloodFeud(n) && !n.pregnancy && n.isRetainer && n.retainerDuty === "spy"),
         title: "暗夜鴿哨密報 · 截獲藩鎮軍商密函",
         cg: CG_BANNERS.market,
         desc: `三更時分，府中暗線於城西驛道截獲一封臘封密函，內裡既詳載鄰鎮叛軍糧道破綻，又暗藏明春江南絲米調撥的內部差價！這封燙手密函該呈朝廷、藉以套利，還是趁早焚毀明哲保身？`,
@@ -3863,7 +3865,7 @@ const NarrativeEngine = (() => {
       },
       {
         id: "evt_hol_advisor_summons", category: "hol", tone: "tradeoff",
-        reqCond: () => state.npcs.some(n => n.alive && n.isRetainer),
+        reqCond: () => state.npcs.some(n => isFreeLive(n) && !isBloodFeud(n) && n.isRetainer),
         title: "藩鎮高官密聘幕僚 · 智囊外交博弈",
         cg: CG_BANNERS.other_official,
         desc: `鄰郡望族高官聞聽${state.clanName}府中門客人才濟濟、智計過人，特遣心腹持重金名帖登門，欲商借一位高才門客客座幕府三月參贊軍政要務！`,
@@ -4247,7 +4249,7 @@ const NarrativeEngine = (() => {
       },
       {
         id: "evt_hol_school_master_debate", category: "hol", tone: "blessing",
-        reqCond: () => (state.mansion.school || 0) >= 1 || !!state.clanSchoolMaster,
+        reqCond: () => (state.mansion.school || 0) >= 1 || !!(typeof GameEngine !== "undefined" && GameEngine.resolveActiveSchoolMaster ? GameEngine.resolveActiveSchoolMaster(state) : state.clanSchoolMaster),
         title: "杏壇講學論道 · 鄰郡鴻儒登門問學",
         cg: CG_BANNERS.study,
         desc: `晴光灑入書院迴廊，鄰郡幾位德高望重的宿儒聞聽${state.clanName}重視家學、私塾絃誦不絕，特攜孤本經義登門拜訪，願與貴府名師及在學子弟共開杏壇論道之會！`,
@@ -4355,10 +4357,10 @@ const NarrativeEngine = (() => {
       },
       {
         id: "evt_hol_bodyguard_assassin", category: "hol", tone: "crisis",
-        reqCond: () => !!state.bodyguard || (state.guards || 0) >= 1,
+        reqCond: () => !!activeBg || (state.guards || 0) >= 1,
         title: "長街暗箭 · 敵族刺客狙殺家主、親衛挺身護駕",
         cg: CG_BANNERS.chaos,
-        desc: `薄暮回府行經杏花坊轉角，屋脊驟然射下三支淬毒冷箭！${state.bodyguard ? `貼身親衛「${state.bodyguard.name}」` : "隨行護院"}電光火石間拔刃格開冷箭並大喝護駕，數名蒙面刺客已持短刃撲下！`,
+        desc: `薄暮回府行經杏花坊轉角，屋脊驟然射下三支淬毒冷箭！${activeBg ? `貼身親衛「${activeBg.name}」` : "隨行護院"}電光火石間拔刃格開冷箭並大喝護駕，數名蒙面刺客已持短刃撲下！`,
         choices: [
           { title: "【與親衛並肩反殺刺客，當街立威震懾宵小】以武勇反客為主生擒或擊斃刺客", meta: `勝算 ${marProb}% · 免費 · 成功繳獲贓銀 +155 兩、軍功 +7、聲望 +8、武藝 +2；激戰負傷健康 -7`, prob: marProb, action: "evt_hol_ba_counter" },
           { title: "【命親衛斷後活捉領頭刺客，拷問幕後黑手】追查暗殺線索與仇敵暗帳", meta: `勝算 ${witProb}% · 免費 · 成功得血仇線索 +1（若已雪仇則政績 +7）、計謀 +2、聲望 +7；刺客服毒逃逸心情 -8`, prob: witProb, action: "evt_hol_ba_capture" },
@@ -4487,7 +4489,7 @@ const NarrativeEngine = (() => {
       },
       {
         id: "evt_hol_shadow_intercept", category: "hol", tone: "tradeoff",
-        reqCond: () => state.npcs.some(n => n.alive && n.isRetainer && n.retainerDuty === "spy"),
+        reqCond: () => state.npcs.some(n => isFreeLive(n) && !isBloodFeud(n) && !n.pregnancy && n.isRetainer && n.retainerDuty === "spy"),
         title: "暗樁截獲敵族密信 · 朝堂密檔機鋒權衡",
         cg: CG_BANNERS.other_official,
         desc: `深夜書齋，心腹暗樁悄悄送入一封自酒肆驛卒手中截獲的火漆密信——信中赫然載有九州某強藩望族私通漕運漏稅與圖謀排擠清流的確鑿把柄！`,
@@ -4577,7 +4579,7 @@ const NarrativeEngine = (() => {
       },
       {
         id: "evt_rom_elopement_plea", category: "romance", tone: "tradeoff",
-        reqCond: () => state.children.some(c => c.alive && !c.expelled && !c.splitOut && !c.inPalace && c.age >= 15 && !c.spouseName),
+        reqCond: () => state.children.some(c => isHomeKid(c) && !c.abductedByNpcId && c.age >= 15 && !c.spouseName),
         title: "兩情相悅私定終身 · 族人叩請成全",
         cg: CG_BANNERS.chamber,
         desc: `府中一名年輕族人與門下才俊日久生情、竟已暗換同心結私定終身！今日二人攜手跪於正堂階下，眼眶微紅懇請家主破除門第偏見，認下這樁良緣！`,
@@ -5405,17 +5407,17 @@ const NarrativeEngine = (() => {
 
     // Candidates for protagonist life-drama events (forced marriage, framed, abducted, promotion, sworn brotherhood, rescue)
     // Indefinite captive playthings strictly require eliminating their captor and are never trivially freed by a casual rescue event
-    const crisisNpcEv = state.npcs.find(n => n.alive && ((n.abductedByNpcId && !n.captiveIndefinite) || (n.imprisonedMonths || 0) > 0)) || null;
-    const rescueCandPool = state.npcs.filter(n => n.alive && n.clanId !== "clan_bandit" && !n.isPriorGenElder && !n.marriedToChildId && !n.abductedByNpcId && !(n.imprisonedMonths > 0) && (n.met || n.followed || (n.age || 20) <= 42));
+    const crisisNpcEv = state.npcs.find(n => n.alive && !isBloodFeud(n) && ((n.abductedByNpcId && !n.captiveIndefinite) || (n.imprisonedMonths || 0) > 0)) || null;
+    const rescueCandPool = state.npcs.filter(n => n.alive && !isBloodFeud(n) && n.clanId !== "clan_bandit" && !n.isPriorGenElder && !n.marriedToChildId && !n.abductedByNpcId && !(n.imprisonedMonths > 0) && (n.met || n.followed || (n.age || 20) <= 42));
     const rescueCandidateNpc = crisisNpcEv || (rescueCandPool.length ? pick(rescueCandPool) : null);
-    const aggPoolAll = state.npcs.filter(n => n.alive && !n.isSpouse && !n.isSideConsort && !n.isSwornBrother && !n.isRetainer && !n.isPriorGenElder && !n.marriedToChildId && (n.affinity || 0) < 35 && !n.abductedByNpcId && !(n.imprisonedMonths > 0) && (n.role === "攻" || n.role === "互攻"));
+    const aggPoolAll = state.npcs.filter(n => n.alive && !n.isSpouse && !n.isSideConsort && !n.isSwornBrother && !n.isRetainer && !n.isPriorGenElder && !n.marriedToChildId && !isBioKin(p, n) && (n.affinity || 0) < 35 && !n.abductedByNpcId && !(n.imprisonedMonths > 0) && (n.role === "攻" || n.role === "互攻"));
     const banditAggPool = aggPoolAll.filter(n => n.occId === "occ_bandit" || n.occId === "occ_thug" || n.clanId === "clan_bandit");
     const nobleAggPool = aggPoolAll.filter(n => ["occ_noble", "occ_official", "occ_general"].includes(n.occId));
     const abductorNpc = banditAggPool.length ? pick(banditAggPool) : (aggPoolAll.length ? pick(aggPoolAll) : null);
     const framerNpc = nobleAggPool.length ? pick(nobleAggPool) : (aggPoolAll.length ? pick(aggPoolAll) : null);
     const forcedSuitorNpc = nobleAggPool.find(n => !n.spouseNpcId && !n.fianceNpcId) || nobleAggPool[0] || aggPoolAll[0] || null;
     const curSwornCntEv = state.npcs.filter(n => n.alive && n.isSwornBrother).length;
-    const swornCandPool = state.npcs.filter(n => isFreeLive(n) && n.met && !isBloodFeud(n) && !n.isSwornBrother && !n.isSpouse && !n.isSideConsort && !n.isPriorGenElder && !n.marriedToChildId && (n.affinity || 0) >= 35 && (n.clanId !== "clan_bandit" || state.revenge?.resolved || (n.affinity || 0) >= 85));
+    const swornCandPool = state.npcs.filter(n => isFreeLive(n) && n.met && !isBloodFeud(n) && !n.isSwornBrother && !n.isSpouse && !n.isSideConsort && !n.isPriorGenElder && !n.marriedToChildId && !isBioKin(p, n) && (n.affinity || 0) >= 35 && (n.clanId !== "clan_bandit" || state.revenge?.resolved || (n.affinity || 0) >= 85));
     const swornCandNpc = swornCandPool.length ? pick(swornCandPool) : null;
     const rescueAllyNpc = state.npcs.find(n => isFreeLive(n) && !isBloodFeud(n) && (n.isSwornBrother || n.isSpouse || n.isSideConsort || (n.met && (n.affinity || 0) >= 60))) || null;
 
@@ -5427,27 +5429,28 @@ const NarrativeEngine = (() => {
       || state.children.find(c => isHomeKid(c) && !c.abductedByNpcId && c.age >= 12 && !c.pregnancy)
       || null;
     const childPeerPool = state.npcs.filter(n => isFreeLive(n) && !isBloodFeud(n) && n.clanId !== "clan_bandit" && !n.isSpouse && !n.isSideConsort && !n.isPriorGenElder && !n.marriedToChildId && (n.age || 20) >= 16 && (n.age || 20) <= 32);
-    const childPeerNpc = childPeerPool.length ? pick(childPeerPool) : null;
-    const childLovePeerPool = unmarriedAdultChild ? childPeerPool.filter(n => !n.spouseNpcId && !n.fianceNpcId && !n.pregnancy && !n.loveToken && (n.romance || 0) < 35 && n.name !== unmarriedAdultChild.fatherName && n.name !== unmarriedAdultChild.carrierName && (unmarriedAdultChild.role === "攻" ? n.role !== "攻" : (unmarriedAdultChild.role === "受" ? n.role !== "受" : true))) : [];
+    const childSwornPeerPool = teenOrAdultChild ? childPeerPool.filter(n => !isBioKin(teenOrAdultChild, n)) : childPeerPool;
+    const childPeerNpc = childSwornPeerPool.length ? pick(childSwornPeerPool) : null;
+    const childLovePeerPool = unmarriedAdultChild ? childPeerPool.filter(n => !n.isRetainer && !n.isSwornBrother && !n.spouseNpcId && !n.fianceNpcId && !n.pregnancy && !n.loveToken && (n.romance || 0) < 35 && !isBioKin(unmarriedAdultChild, n) && (unmarriedAdultChild.role === "攻" ? n.role !== "攻" : (unmarriedAdultChild.role === "受" ? n.role !== "受" : true))) : [];
     const childLovePeerNpc = childLovePeerPool.length ? pick(childLovePeerPool) : null;
     const spouseEventTarget = spousePool.length ? pick(spousePool) : null;
     const spouseWithClan = spousePool.find(n => n.clanId && n.clanId !== "clan_bandit" && n.clanId !== "clan_market") || null;
     const activePalaceConsort = (state.palaceConsorts || []).find(pc => pc.alive !== false) || null;
     const activeCadetHouse = (state.cadetHouses || []).length ? pick(state.cadetHouses) : null;
     const activeRetiredElder = (state.retiredElders || []).find(e => e.alive !== false) || null;
-    const aidFriendPool = state.npcs.filter(n => isFreeLive(n) && n.met && !isBloodFeud(n) && !n.isSpouse && !n.isSideConsort && !n.isPriorGenElder && !n.marriedToChildId && n.clanId !== "clan_bandit" && (n.affinity || 0) >= 35);
+    const aidFriendPool = state.npcs.filter(n => isFreeLive(n) && n.met && !isBloodFeud(n) && !n.isSpouse && !n.isSideConsort && !n.isPriorGenElder && !n.marriedToChildId && n.relation !== "先代長輩" && !isBioKin(p, n) && n.clanId !== "clan_bandit" && (n.affinity || 0) >= 35);
     const aidFriendNpc = aidFriendPool.length ? pick(aidFriendPool) : null;
-    const rivalEventPool = state.npcs.filter(n => isFreeLive(n) && n.met && !n.isSpouse && !n.isSideConsort && !n.isPriorGenElder && !n.marriedToChildId && ((n.affinity || 0) <= -15 || n.relation === "血仇宿敵"));
+    const rivalEventPool = state.npcs.filter(n => isFreeLive(n) && n.met && !n.isSpouse && !n.isSideConsort && !n.isPriorGenElder && !n.marriedToChildId && n.relation !== "先代長輩" && !isBioKin(p, n) && ((n.affinity || 0) <= -15 || n.relation === "血仇宿敵"));
     const rivalEventNpc = rivalEventPool.length ? pick(rivalEventPool) : null;
     const moonVowTarget = topRom && isFreeLive(topRom) && (topRom.romance || 0) >= 40 ? topRom : null;
     const rainShelterTarget = topRom && isFreeLive(topRom) && (topRom.romance || 0) >= 35 ? topRom : null;
-    const crossroadsPool = pureLockedGlobal ? [] : state.npcs.filter(n => isFreeLive(n) && n.met && !isBloodFeud(n) && n.clanId !== "clan_bandit" && !n.isSpouse && !n.isSideConsort && !n.isSwornBrother && !n.spouseNpcId && !n.fianceNpcId && !n.marriedToChildId && !n.isPriorGenElder && n.relation !== "先代長輩" && !n.bondIntent && (n.affinity || 0) >= 45);
+    const crossroadsPool = pureLockedGlobal ? [] : state.npcs.filter(n => isFreeLive(n) && n.met && !isBloodFeud(n) && n.clanId !== "clan_bandit" && !n.isSpouse && !n.isSideConsort && !n.isSwornBrother && !n.spouseNpcId && !n.fianceNpcId && !n.marriedToChildId && !n.isPriorGenElder && n.relation !== "先代長輩" && !isBioKin(p, n) && !n.bondIntent && (n.affinity || 0) >= 45);
     const crossroadsNpc = crossroadsPool.length ? pick(crossroadsPool) : null;
     const swornFreePool = state.npcs.filter(n => isFreeLive(n) && n.isSwornBrother && !isBloodFeud(n));
     const swornFreeNpc = swornFreePool.length ? pick(swornFreePool) : null;
     const healerPool = state.npcs.filter(n => isFreeLive(n) && n.occId === "occ_healer" && !isBloodFeud(n));
     const townHealerNpc = healerPool.length ? pick(healerPool) : null;
-    const reunionPool = state.npcs.filter(n => isFreeLive(n) && !isBloodFeud(n) && n.clanId !== "clan_bandit" && !n.isSpouse && !n.isSideConsort && !n.isPriorGenElder && !n.marriedToChildId && n.relation !== "先代長輩" && (n.age || 22) <= 45);
+    const reunionPool = state.npcs.filter(n => isFreeLive(n) && !isBloodFeud(n) && n.clanId !== "clan_bandit" && !n.isSpouse && !n.isSideConsort && !n.isPriorGenElder && !n.marriedToChildId && n.relation !== "先代長輩" && !isBioKin(p, n) && (n.age || 22) <= 45);
     const reunionNpc = reunionPool.length ? pick(reunionPool) : null;
     const lanternCompNpc = rainShelterTarget || aidFriendNpc || swornFreeNpc || null;
     const lanternCompIsRom = !!(lanternCompNpc && rainShelterTarget && lanternCompNpc.id === rainShelterTarget.id);
@@ -5527,7 +5530,7 @@ const NarrativeEngine = (() => {
         desc: `清秋月下，與你素來投契的知交「${swornCandNpc ? swornCandNpc.name : "故友"}」備下兩碗清酒與三炷高香，神色鄭重地舉杯向你笑道：「亂世浮沉，得一肝膽相照之知音難如登天！今日你我不如對月盟誓，義結金蘭為異姓兄弟，此後福禍同當！」`,
         choices: [
           { title: "【焚香歃酒對天盟誓 · 正式結為八拜金蘭義兄弟】以生死兄弟相扶持，默契無雙", meta: "100% 免費 · 結為金蘭義兄弟（預設守純友情 · 合擊+20%）· 友誼 +8 · 默契 +8 · 聲望 +6", prob: 100, action: "evt_lf_sw_oath" },
-          ...((swornCandNpc && !pureLockedGlobal && !swornCandNpc.spouseNpcId && !swornCandNpc.fianceNpcId && swornCandNpc.bondIntent !== "friendship")
+          ...((swornCandNpc && !pureLockedGlobal && !swornCandNpc.spouseNpcId && !swornCandNpc.fianceNpcId && swornCandNpc.bondIntent !== "friendship" && !isBioKin(swornCandNpc, p))
             ? [{ title: "【溫聲吐露藏於心底的傾慕 · 願以情緣相許而非兄弟】若心動相印便轉入細水長流的愛戀", meta: "100% 免費 · 切換發展愛戀 · 愛戀 +7 · 友誼 +6 · 默契 +6", prob: 100, action: "evt_lf_sw_romance" }]
             : []),
           { title: "【笑讚知己情誼 · 舉杯共飲保留君子清交】淡然致意，彼此照舊以摯友相待", meta: "100% 免費 · 友誼 +6 · 清譽 +5 · 心情 +6", prob: 100, action: "evt_lf_sw_polite" }
@@ -5625,7 +5628,7 @@ const NarrativeEngine = (() => {
         reqCond: () => !!activePalaceConsort,
         title: "深宮暗箭 · 入宮君侍密箋急報後宮構陷",
         cg: CG_BANNERS.edict_gate,
-        desc: `深夜一隻信鴿悄然落在書齋窗欞——竟是在洛京深宮侍君的本宗子弟「${activePalaceConsort ? activePalaceConsort.name : "宮中族親"}」（${activePalaceConsort ? activePalaceConsort.title : "君侍"}）託心腹送出的密箋！信中稱宮內嫉妒他得寵的對頭暗中設局栽贓巫蠱違禁物，急需本宗裡應外合化解危局！`,
+        desc: `深夜一隻信鴿悄然落在書齋窗欞——竟是在洛京深宮侍君的本宗子弟「${activePalaceConsort ? activePalaceConsort.name : "宮中族親"}」（${activePalaceConsort ? (activePalaceConsort.rankTitle || activePalaceConsort.title || "君侍") : "君侍"}）託心腹送出的密箋！信中稱宮內嫉妒他得寵的對頭暗中設局栽贓巫蠱違禁物，急需本宗裡應外合化解危局！`,
         choices: [
           { title: "【連夜籌銀 95 兩打通內廷近侍反栽贓證、助君侍步步高升】財勢通神，反手徹底扳倒宮中對頭", meta: "耗銀 95 · 100% 化解宮變 · 君侍月例永久 +15 兩 · 聲望 +7 · 權勢 +6", prob: 100, costSilver: 95, action: "evt_fm_pi_bribe" },
           { title: "【調動族中暗探截獲偽物來源，呈交御史臺反殺政敵】以智謀洗清嫌疑並博天子深信", meta: `勝算 ${witProb}% · 免費 · 成功聲望 +8、清譽 +7、朝廷忌憚 -6、計謀 +2；受阻仍保君侍平安僅微損聲望 -4`, prob: witProb, action: "evt_fm_pi_intel" },
@@ -5878,7 +5881,7 @@ const NarrativeEngine = (() => {
         desc: `無月寒夜，瓦片忽傳一聲極輕微的異響——一道黑衣蒙面身影已如鬼魅般掠破窗紙，寒光直取你所在${hasHome ? "內室書案" : "燈下客榻"}！這名身手狠辣的死士顯然受暗敵買兇而來，千鈞一髮間唯有憑決斷化險為夷！`,
         choices: [
           { title: "【反手拔劍正面硬撼死士 · 欲生擒逼問幕後主使】以武止戈震懾暗敵", meta: `勝算 ${combatProb}% · 免費 · 成功武藝 +2、軍功 +6、聲望 +8${state.revenge?.resolved ? "" : "、血仇線索 +1"}；失手重創健康 -9（極險恐當場殉命由二代承祧！）`, prob: combatProb, action: "evt_lf_ma_fight" },
-          { title: state.bodyguard ? `【急喚貼身親衛「${state.bodyguard.name}」聯手合圍生擒死士】親衛護駕萬無一失` : "【拉動案下暗鈴觸發疑陣圍困刺客】憑事先佈防智擒歹徒", meta: state.bodyguard ? `100% 免費 · 平安擒賊繳賞銀 +90 兩 · 計謀 +2 · 聲望 +7 · 親衛好感 +8` : `勝算 ${witProb}% · 免費 · 成功繳賞銀 +90 兩、計謀 +2、聲望 +7；機關微偏擦傷健康 -6`, prob: state.bodyguard ? 100 : witProb, action: "evt_lf_ma_trap" },
+          { title: activeBg ? `【急喚貼身親衛「${activeBg.name}」聯手合圍生擒死士】親衛護駕萬無一失` : "【拉動案下暗鈴觸發疑陣圍困刺客】憑事先佈防智擒歹徒", meta: activeBg ? `100% 免費 · 平安擒賊繳賞銀 +90 兩 · 計謀 +2 · 聲望 +7 · 親衛好感 +8` : `勝算 ${witProb}% · 免費 · 成功繳賞銀 +90 兩、計謀 +2、聲望 +7；機關微偏擦傷健康 -6`, prob: activeBg ? 100 : witProb, action: "evt_lf_ma_trap" },
           { title: "【借書案掩護翻窗鳴哨召來巡城兵馬】先保周全不逞匹夫之勇", meta: "100% 免費 · 毫髮無損 · 定力 +6 · 清譽 +5", prob: 100, action: "evt_lf_ma_escape" }
         ]
       },
@@ -6166,7 +6169,7 @@ const NarrativeEngine = (() => {
     // Check if an eligible met NPC has reached a new unseen Romance Stage (20 / 45 / 70 / 90)
     if (!categoryFilter && typeof GameEngine !== "undefined" && GameEngine.getRomanceStage && Math.random() < 0.35) {
       const romStageCands = (state.npcs || []).filter(n => {
-        if (!n.alive || !n.met || n.abductedByNpcId || (n.imprisonedMonths || 0) > 0 || n.marriedToChildId || n.isPriorGenElder || n.relation === "先代長輩") return false;
+        if (!n.alive || !n.met || n.abductedByNpcId || (n.imprisonedMonths || 0) > 0 || isBloodFeud(n) || n.marriedToChildId || n.isPriorGenElder || n.relation === "先代長輩" || isBioKin(p, n)) return false;
         if (!(n.isSpouse || n.isSideConsort || n.isRetainer || n.isSwornBrother) && GameEngine.canAccessNpcStratum && !GameEngine.canAccessNpcStratum(n, state).allowed) return false;
         if (pureLockedGlobal && !n.isSpouse) return false;
         const rs = GameEngine.getRomanceStage(n);
@@ -6187,7 +6190,7 @@ const NarrativeEngine = (() => {
     // Check if an eligible met NPC has reached a new unseen Friendship Stage (20 / 45 / 70 / 90)
     if (!categoryFilter && typeof GameEngine !== "undefined" && GameEngine.getFriendshipStage && Math.random() < 0.32) {
       const frdStageCands = (state.npcs || []).filter(n => {
-        if (!n.alive || !n.met || n.abductedByNpcId || (n.imprisonedMonths || 0) > 0 || n.marriedToChildId || n.isPriorGenElder || n.relation === "先代長輩") return false;
+        if (!n.alive || !n.met || n.abductedByNpcId || (n.imprisonedMonths || 0) > 0 || isBloodFeud(n) || n.marriedToChildId || n.isPriorGenElder || n.relation === "先代長輩" || isBioKin(p, n)) return false;
         if (!(n.isSpouse || n.isSideConsort || n.isRetainer || n.isSwornBrother) && GameEngine.canAccessNpcStratum && !GameEngine.canAccessNpcStratum(n, state).allowed) return false;
         if (n.clanId === "clan_bandit" && !(state.revenge && state.revenge.resolved) && (n.affinity || 0) < 85) return false;
         const fs = GameEngine.getFriendshipStage(n);
@@ -6226,7 +6229,9 @@ const NarrativeEngine = (() => {
     const prefName = pref ? pref.name : "郡城";
     const era = (typeof GameEngine !== "undefined" && GameEngine.getDynastyEra) ? GameEngine.getDynastyEra(state) : { name: "亂世" };
     const canMeetWorkNpc = n => (typeof GameEngine !== "undefined" && GameEngine.canAccessNpcStratum) ? GameEngine.canAccessNpcStratum(n, state).allowed : true;
-    const baseWorkPool = (state.npcs || []).filter(n => n.alive && n.clanId !== "clan_bandit" && !n.marriedToChildId && !n.isPriorGenElder && n.relation !== "先代長輩" && canMeetWorkNpc(n));
+    const isWorkBioKin = n => (typeof GameEngine !== "undefined" && GameEngine.isPlayerBioKin) ? GameEngine.isPlayerBioKin(n, state) : false;
+    const isWorkBloodFeud = n => !!(n && n.relation === "血仇宿敵" && (n.affinity || 0) < 20);
+    const baseWorkPool = (state.npcs || []).filter(n => n.alive && !n.abductedByNpcId && !(n.imprisonedMonths > 0) && !isWorkBloodFeud(n) && n.clanId !== "clan_bandit" && !n.marriedToChildId && !n.isPriorGenElder && n.relation !== "先代長輩" && !isWorkBioKin(n) && canMeetWorkNpc(n));
     const culturedWorkPool = baseWorkPool.filter(n => ["occ_noble", "occ_official", "occ_storyteller", "occ_pawnbroker", "occ_healer", "occ_courtesan", "occ_graincloth"].includes(n.occId));
     const scholarPool = culturedWorkPool.length ? culturedWorkPool : baseWorkPool;
     const patronNpc = scholarPool.length ? pick(scholarPool) : null;
@@ -6409,7 +6414,7 @@ const NarrativeEngine = (() => {
     const romHasGarden = (state.mansion?.garden || 0) >= 1;
     const romHasSpring = (state.mansion?.warm_spring || 0) >= 1;
     const romHasHall = (state.mansion?.ancestral_hall || 0) >= 1;
-    const romHasGuards = (state.guards || 0) >= 1 || !!state.bodyguard;
+    const romHasGuards = (state.guards || 0) >= 1 || !!(typeof GameEngine !== "undefined" && GameEngine.resolveActiveBodyguard ? GameEngine.resolveActiveBodyguard() : state.bodyguard);
 
     const events = {
       // ==================== STAGE 1: Budding Affection (Romance 20-44) ====================

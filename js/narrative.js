@@ -559,7 +559,7 @@ const NarrativeEngine = (() => {
     if (conceived) {
       const targetWho = receiverIsPlayer ? `${p.name}（你自己）` : `${npc.name}`;
       paragraphs.push(
-        `${firstNightTag}${lustTag}【溫存餘韻 · 喜結珠胎】事後${topName}赤著腳下榻取來早已溫在炭盆旁的清水與柔軟錦帕，極盡輕柔地替昏昏欲睡的${bottomName}擦淨腿間流出的殘液與滿身香汗，再將人嚴嚴實實裹進乾燥鬆暖的雲錦被中，低頭親了親對方泛紅的鼻尖輕拍哄睡。就在這場深情熾烈的內射交融之中（本次受孕機率 ${pctText}%${usedFertility ? "，已服麒麟送子湯加持" : ""}${anyFirstNight ? "，元陽初合先天胎象 +10" : ""}），溫熱新脈已悄然在${targetWho}腹中落地生根——一段承襲雙色異瞳的新生世家血脈就此孕育！`
+        `${firstNightTag}${lustTag}【溫存餘韻 · 喜結珠胎】事後${topName}赤著腳下榻取來早已溫在炭盆旁的清水與柔軟錦帕，極盡輕柔地替昏昏欲睡的${bottomName}擦淨腿間流出的殘液與滿身香汗，再將人嚴嚴實實裹進乾燥鬆暖的雲錦被中，低頭親了親對方泛紅的鼻尖輕拍哄睡。就在這場深情熾烈的內射交融之中（本次受孕機率 ${pctText}%${usedFertility ? "，已服麒麟送子湯加持" : ""}${anyFirstNight ? "，元陽初合先天胎象 +8" : ""}），溫熱新脈已悄然在${targetWho}腹中落地生根——一段承襲雙色異瞳的新生世家血脈就此孕育！`
       );
     } else if (receiverPregnant) {
       paragraphs.push(
